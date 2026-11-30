@@ -124,7 +124,7 @@ private:
 
     QString Search;
     QStringList FilterKeys;
-    QString SortKey = QStringLiteral("word");
+    QString SortKey = QStringLiteral("lastupdated");
     bool bSortDescending = false;
 
     QVariantList VisibleCards;

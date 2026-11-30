@@ -1,6 +1,9 @@
 #include "AppQuickLookup.h"
 
+#include "AppDictionary.h"
+
 #include "core/FTLog.h"
+#include "core/FTSettings.h"
 
 #include <QClipboard>
 #include <QCursor>
@@ -10,6 +13,7 @@
 #include <QThread>
 #include <QWindow>
 #include <QtCore/qt_windows.h>
+#include <algorithm>
 #include <atomic>
 
 struct AppQuickLookup::FKeyboardCapture : QObject
@@ -87,6 +91,10 @@ AppQuickLookup::AppQuickLookup(QObject* Parent)
     connect(&ClipboardTimer, &QTimer::timeout, this, &AppQuickLookup::ReadSelection);
 
     ApplyEnabled(QSettings{}.value(QStringLiteral("desktop/quickLookup"), true).toBool());
+    bForeignDefinitions = QSettings{}.value(QStringLiteral("desktop/quickAddForeignDefinitions"), false).toBool();
+    Language = QSettings{}.value(QStringLiteral("desktop/quickAddLanguage")).toString();
+
+    connect(&AppDictionary::Notifier(), &AppDictionaryNotifier::languagesChanged, this, &AppQuickLookup::languageChanged);
 }
 
 AppQuickLookup::~AppQuickLookup() = default;
@@ -109,6 +117,57 @@ void AppQuickLookup::SetEnabled(bool bEnable)
         QSettings{}.setValue(QStringLiteral("desktop/quickLookup"), bEnable);
     }
     emit enabledChanged();
+}
+
+bool AppQuickLookup::ShowsForeignDefinitions() const
+{
+    return bForeignDefinitions;
+}
+
+void AppQuickLookup::SetForeignDefinitions(bool bForeign)
+{
+    if (bForeign == bForeignDefinitions)
+    {
+        return;
+    }
+
+    bForeignDefinitions = bForeign;
+    QSettings{}.setValue(QStringLiteral("desktop/quickAddForeignDefinitions"), bForeign);
+    qCInfo(LogApp) << "Quick Add shows definitions in" << (bForeign ? "the language learned" : "the native language");
+    emit foreignDefinitionsChanged();
+}
+
+QString AppQuickLookup::GetLanguage() const
+{
+    if (Language.isEmpty())
+    {
+        return {};
+    }
+
+    const std::string Wanted{Language.toStdString()};
+    const std::vector<FTDictionaryPackage>& Packages{AppDictionary::Get().GetPackages()};
+
+    const bool bInstalled{std::any_of(Packages.begin(), Packages.end(), [&Wanted](const FTDictionaryPackage& Package)
+    {
+        return Package.TargetLanguage == Wanted;
+    })};
+
+    return bInstalled ? Language : QString{};
+}
+
+void AppQuickLookup::SetLanguage(const QString& Value)
+{
+    const QString Chosen{Value.toStdString() == FTSettings::Get().GetLanguageRules().TargetLanguage ? QString{} : Value};
+
+    if (Chosen == Language)
+    {
+        return;
+    }
+
+    Language = Chosen;
+    QSettings{}.setValue(QStringLiteral("desktop/quickAddLanguage"), Language);
+    qCInfo(LogApp) << "Quick Add looks up" << (Language.isEmpty() ? QStringLiteral("the language learned") : Language);
+    emit languageChanged();
 }
 
 void AppQuickLookup::ApplyEnabled(bool bEnable)
@@ -326,19 +385,23 @@ void AppQuickLookup::ReadSelection()
 
 void AppQuickLookup::present(QWindow* Window)
 {
-    constexpr QPoint CursorOffset{12, 16};
-    const QPoint Position{QCursor::pos()};
+    Anchor = QCursor::pos();
+    bAnchored = true;
 
-    if (QScreen* Screen = QGuiApplication::screenAt(Position))
+    if (QScreen* Screen = QGuiApplication::screenAt(Anchor))
     {
         Window->setScreen(Screen);
     }
 
-    Window->setFramePosition(Position + CursorOffset);
     Window->show();
     Window->raise();
     Window->requestActivate();
     keepOnScreen(Window);
+}
+
+void AppQuickLookup::releaseAnchor()
+{
+    bAnchored = false;
 }
 
 void AppQuickLookup::keepOnScreen(QWindow* Window)
@@ -352,17 +415,51 @@ void AppQuickLookup::keepOnScreen(QWindow* Window)
 
     const QRect Area{Screen->availableGeometry()};
     const QRect Frame{Window->frameGeometry()};
+    const int Right{Area.left() + Area.width()};
+    const int Bottom{Area.top() + Area.height()};
 
-    Window->setFramePosition({
-        qBound(Area.left(), Frame.left(), qMax(Area.left(), Area.right() - Frame.width())),
-        qBound(Area.top(), Frame.top(), qMax(Area.top(), Area.bottom() - Frame.height()))});
+    if (!bAnchored)
+    {
+        Window->setFramePosition({
+            qBound(Area.left(), Frame.left(), qMax(Area.left(), Right - Frame.width())),
+            qBound(Area.top(), Frame.top(), qMax(Area.top(), Bottom - Frame.height()))});
+
+        return;
+    }
+
+    const int Left{qBound(Area.left(), Anchor.x() + AnchorGap.x(), qMax(Area.left(), Right - Frame.width()))};
+    const int Below{Anchor.y() + AnchorGap.y()};
+    const int Above{Anchor.y() - AnchorGap.y() - Frame.height()};
+    int Top{Below};
+
+    if (Below + Frame.height() > Bottom)
+    {
+        Top = Above >= Area.top() ? Above : qBound(Area.top(), Below, qMax(Area.top(), Bottom - Frame.height()));
+    }
+
+    Window->setFramePosition({Left, Top});
 }
 
 int AppQuickLookup::availableHeight(QWindow* Window) const
 {
     QScreen* Screen{Window->screen() != nullptr ? Window->screen() : QGuiApplication::screenAt(QCursor::pos())};
 
-    return Screen != nullptr ? Screen->availableGeometry().height() : 0;
+    if (Screen == nullptr)
+    {
+        return 0;
+    }
+
+    const QRect Area{Screen->availableGeometry()};
+
+    if (!bAnchored || !Area.contains(Anchor))
+    {
+        return Area.height();
+    }
+
+    const int Below{Area.top() + Area.height() - Anchor.y() - AnchorGap.y()};
+    const int Above{Anchor.y() - AnchorGap.y() - Area.top()};
+
+    return qMax(Below, Above);
 }
 
 QSize AppQuickLookup::savedSize() const
@@ -387,6 +484,7 @@ void AppQuickLookup::dismiss(QWindow* Window, bool bRestoreFocus)
 {
     const HWND PreviousWindow{Capture->ReturnWindow};
     Capture->ReturnWindow = nullptr;
+    bAnchored = false;
 
     if (bRestoreFocus && GetForegroundWindow() == reinterpret_cast<HWND>(Window->winId())
         && PreviousWindow != nullptr && IsWindow(PreviousWindow))

@@ -8,6 +8,10 @@ DesktopPopover
 
     required property var store
     property bool installedOnly: false
+    property bool switchesActive: true
+    property string selectedCode: root.store.targetLanguageCode
+
+    signal chosen(string code)
 
     heading: qsTr("I am learning")
 
@@ -45,11 +49,19 @@ DesktopPopover
             flagCode: languageRow.modelData.code
             description: languageRow.language.status
             showsCheck: true
-            selected: languageRow.language.active
+            selected: root.switchesActive ? languageRow.language.active : languageRow.modelData.code === root.selectedCode
             enabled: languageRow.modelData.compatible && !languageRow.language.fetching
 
             onClicked:
             {
+                if (!root.switchesActive && languageRow.modelData.installed)
+                {
+                    root.chosen(languageRow.modelData.code)
+                    root.close()
+
+                    return
+                }
+
                 languageRow.language.act()
 
                 if (languageRow.modelData.installed)

@@ -19,6 +19,7 @@ ListView
     spacing: AppMetrics.borderWidth
     boundsBehavior: Flickable.StopAtBounds
     keyNavigationEnabled: false
+    reuseItems: true
 
     Accessible.role: Accessible.List
 

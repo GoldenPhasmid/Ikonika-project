@@ -5,6 +5,11 @@ ReaderTranslationBase
 {
     id: root
 
+    property real topCover: 0
+    property real bottomCover: 0
+
+    wordWidth: AppMetrics.readerPopupWidth
+
     Rectangle
     {
         id: box
@@ -13,12 +18,18 @@ ReaderTranslationBase
 
         readonly property real below: root.geometry ? root.geometry.bottom + AppMetrics.gapSmall : 0
         readonly property real above: root.geometry ? root.geometry.top - AppMetrics.gapSmall - box.height : 0
+        readonly property real highest: root.topCover + AppMetrics.gapMedium
+        readonly property real lowest: root.height - root.bottomCover - AppMetrics.gapMedium - box.height
+        readonly property real preferred: box.below <= box.lowest || box.above < box.highest ? box.below : box.above
+        readonly property bool hugsDownload: root.downloadShown && !root.lookup.machinePack.downloading
+                                             && root.lookup.formTerm.length === 0
+        readonly property real padding: box.hugsDownload ? AppMetrics.gapTight : AppMetrics.gapSmall
 
         visible: root.open && root.onScreen && !root.searching
-        width: Math.min(root.width - AppMetrics.gapMedium * 2, AppMetrics.readerPopupWidth)
-        height: content.implicitHeight + AppMetrics.gapSmall * 2
+        width: box.hugsDownload ? machine.downloadWidth + box.padding * 2 : root.popupWidth
+        height: content.implicitHeight + box.padding * 2
         x: Math.max(AppMetrics.gapMedium, Math.min(root.width - box.width - AppMetrics.gapMedium, root.geometry ? root.geometry.left : 0))
-        y: box.below + box.height <= root.height - AppMetrics.gapMedium || box.above < AppMetrics.gapMedium ? box.below : box.above
+        y: Math.max(box.highest, Math.min(box.lowest, box.preferred))
 
         radius: AppMetrics.radiusLarge
         color: AppTheme.colourPanel
@@ -54,7 +65,7 @@ ReaderTranslationBase
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.top: parent.top
-            anchors.margins: AppMetrics.gapSmall
+            anchors.margins: box.padding
             spacing: AppMetrics.gapTight
 
             Repeater
@@ -90,8 +101,12 @@ ReaderTranslationBase
 
             MobileMachineTranslation
             {
+                id: machine
+
+                downloadTone: "ghost"
                 Layout.fillWidth: true
-                visible: AppMachineTranslation.enabled && (!root.cardShown || root.lookup.formTerm.length > 0)
+                visible: AppMachineTranslation.enabled && (root.lookup.formTerm.length > 0
+                         || (!root.cardShown && (root.lookup.translating || root.translated || root.downloadShown)))
                 lookup: root.lookup
                 term: root.text
 
@@ -115,100 +130,25 @@ ReaderTranslationBase
                 textFormat: Text.PlainText
             }
 
-            RowLayout
+            MobileReaderLookupActions
             {
                 Layout.fillWidth: true
                 Layout.preferredHeight: AppMetrics.iconTapSize
                 visible: root.actionsShown
-                spacing: 0
 
-                MobileIconButton
-                {
-                    objectName: "reader_translation_listen"
+                match: root.match
+                brief: root.brief
+                translated: root.translated
+                readAloudOffered: root.readAloudOffered
+                knowable: root.knowable
+                known: root.known
 
-                    Layout.fillHeight: true
-
-                    iconName: "speaker_on"
-                    iconColour: AppTheme.colourMuted
-                    text: qsTr("Listen")
-
-                    onClicked: root.lookup.speak(root.cardShown ? root.match.word : root.text)
-                }
-
-                MobileIconButton
-                {
-                    objectName: "reader_translation_read_aloud"
-
-                    Layout.fillHeight: true
-
-                    visible: root.readAloudOffered
-                    iconName: "headphones"
-                    iconColour: AppTheme.colourMuted
-                    text: qsTr("Read aloud from here")
-
-                    onClicked: root.readAloudRequested()
-                }
-
-                MobileIconButton
-                {
-                    objectName: "reader_translation_copy"
-
-                    Layout.fillHeight: true
-
-                    visible: !root.cardShown && root.translated
-                    iconName: "copy"
-                    iconColour: AppTheme.colourMuted
-                    text: qsTr("Copy translation")
-
-                    onClicked: root.lookup.copyToClipboard(root.lookup.machineTranslation)
-                }
-
-                MobileIconButton
-                {
-                    objectName: "reader_translation_dictionary"
-
-                    Layout.fillHeight: true
-
-                    visible: root.cardShown
-                    iconName: "nav_words"
-                    iconColour: AppTheme.colourMuted
-                    text: qsTr("Open in dictionary")
-
-                    onClicked: root.dictionaryRequested(root.match.word)
-                }
-
-                MobileIconButton
-                {
-                    objectName: "reader_translation_add"
-
-                    Layout.fillHeight: true
-
-                    visible: root.brief || root.translated
-                    iconName: "plus"
-                    iconColour: AppTheme.colourMuted
-                    text: qsTr("Add to My Vocabulary")
-
-                    onClicked: root.addWord()
-                }
-
-                MobileIconButton
-                {
-                    objectName: "reader_translation_known"
-
-                    Layout.fillHeight: true
-
-                    visible: root.knowable
-                    iconName: root.known ? "circle_check" : "check"
-                    iconColour: root.known ? AppTheme.colourAccent : AppTheme.colourMuted
-                    text: root.known ? qsTr("Known. Tap to undo") : qsTr("I know this word")
-
-                    onClicked: root.toggleKnown()
-                }
-
-                Item
-                {
-                    Layout.fillWidth: true
-                }
+                onListenRequested: root.lookup.speak(root.cardShown ? root.match.word : root.text)
+                onReadAloudRequested: root.readAloudRequested()
+                onCopyRequested: root.lookup.copyToClipboard(root.lookup.machineTranslation)
+                onDictionaryRequested: root.dictionaryRequested(root.match.word)
+                onAddRequested: root.addWord()
+                onKnownToggled: root.toggleKnown()
             }
         }
     }

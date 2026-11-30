@@ -14,25 +14,39 @@ Button
     property bool primary: false
     property bool compact: false
     property bool blocked: false
-    property color dotColour: "transparent"
+    property color tone: "transparent"
+    property color ink: "transparent"
+    property color deep: "transparent"
 
     signal activated()
     signal blockedClicked()
 
+    readonly property bool toned: root.tone.a > 0
     readonly property bool filled: root.primary && !root.blocked
-    readonly property bool locked: root.blocked && !root.primary
+    readonly property bool locked: root.blocked && !root.primary && !root.toned
     readonly property bool revealed: root.hovered && !root.blocked
-    readonly property color contentColour: root.filled ? AppTheme.colourPanel
-                                                       : (root.primary || root.locked || root.completed ? AppTheme.colourMuted
-                                                                                                        : AppTheme.colourText)
+    readonly property color contentColour:
+    {
+        if (root.toned)
+        {
+            return root.ink
+        }
+
+        if (root.filled)
+        {
+            return AppTheme.colourPanel
+        }
+
+        return root.primary || root.locked || root.completed ? AppTheme.colourMuted : AppTheme.colourText
+    }
 
     Layout.fillWidth: true
     implicitHeight: root.compact ? AppMetrics.sessionTileHeightCompact : AppMetrics.sessionTileHeight
 
     leftPadding: root.compact ? AppMetrics.gapCompact : AppMetrics.gapWide
     rightPadding: root.compact ? AppMetrics.gapCompact : AppMetrics.gapWide
-    topPadding: root.compact ? 0 : AppMetrics.gapWide
-    bottomPadding: root.compact ? 0 : AppMetrics.gapWide
+    topPadding: root.compact ? AppMetrics.gapCompact : AppMetrics.gapWide
+    bottomPadding: root.compact ? AppMetrics.gapCompact : AppMetrics.gapWide
 
     hoverEnabled: true
     focusPolicy: Qt.StrongFocus
@@ -80,30 +94,14 @@ Button
                 anchors.bottom: parent.bottom
                 spacing: AppMetrics.gapTight
 
-                RowLayout
+                DesktopLabel
                 {
                     Layout.fillWidth: true
-                    spacing: AppMetrics.gapSmall
-
-                    Rectangle
-                    {
-                        visible: root.dotColour.a > 0
-                        Layout.alignment: Qt.AlignVCenter
-                        Layout.preferredWidth: AppMetrics.masteryDotSize
-                        Layout.preferredHeight: AppMetrics.masteryDotSize
-                        radius: width / 2
-                        color: root.dotColour
-                    }
-
-                    DesktopLabel
-                    {
-                        Layout.fillWidth: true
-                        text: root.text
-                        font.pixelSize: AppMetrics.fontTitle
-                        font.weight: Font.Bold
-                        color: root.contentColour
-                        elide: Text.ElideRight
-                    }
+                    text: root.text
+                    font.pixelSize: AppMetrics.fontTitle
+                    font.weight: Font.Bold
+                    color: root.contentColour
+                    elide: Text.ElideRight
                 }
 
                 DesktopLabel
@@ -198,23 +196,26 @@ Button
             }
         }
 
-        RowLayout
+        Item
         {
             anchors.fill: parent
             visible: root.compact
-            spacing: AppMetrics.gapSmall
 
             DesktopIcon
             {
-                Layout.alignment: Qt.AlignVCenter
+                id: compactIcon
+
+                anchors.left: parent.left
+                anchors.top: parent.top
                 name: root.locked ? "lock" : root.iconName
                 color: root.contentColour
             }
 
             DesktopLabel
             {
-                Layout.fillWidth: true
-                Layout.alignment: Qt.AlignVCenter
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.bottom: parent.bottom
                 text: root.text
                 font.pixelSize: AppMetrics.fontLabel
                 font.weight: Font.DemiBold
@@ -224,7 +225,8 @@ Button
 
             DesktopLabel
             {
-                Layout.alignment: Qt.AlignVCenter
+                anchors.right: parent.right
+                anchors.verticalCenter: compactIcon.verticalCenter
                 visible: !root.revealed && !root.completed && root.count.length > 0
                 text: root.count
                 font.pixelSize: AppMetrics.fontSmall
@@ -236,7 +238,8 @@ Button
 
             DesktopIcon
             {
-                Layout.alignment: Qt.AlignVCenter
+                anchors.right: parent.right
+                anchors.verticalCenter: compactIcon.verticalCenter
                 visible: root.revealed || root.completed
                 name: root.revealed ? "arrow_right" : "check"
                 color: root.contentColour
@@ -252,6 +255,13 @@ Button
 
         color:
         {
+            if (root.toned)
+            {
+                const veil = root.down ? AppTheme.alphaStrong : (root.hovered ? AppTheme.alphaSoft : 0)
+
+                return Qt.tint(root.tone, AppTheme.faded(AppTheme.colourPanel, veil))
+            }
+
             if (root.primary)
             {
                 if (root.blocked)
@@ -272,7 +282,7 @@ Button
             return root.down ? AppTheme.colourFaint : (root.hovered ? AppTheme.colourSunken : AppTheme.colourPanel)
         }
 
-        border.width: root.locked ? 0 : AppMetrics.borderWidth
+        border.width: root.locked || root.toned ? 0 : AppMetrics.borderWidth
         border.color: root.revealed ? AppTheme.colourOutline : AppTheme.colourBorder
 
         Behavior on color { ColorAnimation { duration: AppMetrics.motionFast } }
@@ -302,14 +312,22 @@ Button
             width: Math.min(parent.width * AppMetrics.sessionTileBandWidth,
                             band.innerHeight * (1 - AppMetrics.sessionTileBandTop) * AppMetrics.sessionTileBandSlope)
             height: band.width / AppMetrics.sessionTileBandSlope
-            visible: !root.blocked
+            visible: !root.blocked || root.toned
 
             preferredRendererType: Shape.CurveRenderer
 
             ShapePath
             {
                 strokeWidth: -1
-                fillColor: plate.color.hslLightness > 0.5 ? AppTheme.colourTileWedge : AppTheme.colourCoverStripe
+                fillColor:
+                {
+                    if (root.toned)
+                    {
+                        return root.deep
+                    }
+
+                    return plate.color.hslLightness > 0.5 ? AppTheme.colourTileWedge : AppTheme.colourCoverStripe
+                }
 
                 startX: 0
                 startY: band.height

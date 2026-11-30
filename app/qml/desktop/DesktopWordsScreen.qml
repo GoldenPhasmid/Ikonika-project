@@ -8,6 +8,8 @@ Item
 
     required property DictionaryController entryDictionary
     required property DictionaryController dictionary
+    required property DictionaryController translationLookup
+    required property DictionaryController contextLookup
     required property WordListController wordList
 
     required property var store
@@ -16,7 +18,7 @@ Item
     property int selectedIndex: -1
     property string pendingPartOfSpeech: ""
 
-    signal addWordRequested(string word, string translation, string partOfSpeech, string meaningGist)
+    signal addWordRequested(string word, string translation, string partOfSpeech, string meaningGist, string hint)
     signal deckOpenRequested(int deckId, string word, string partOfSpeech)
     signal editWordRequested(string cardId, string word, string translation, int gender,
                              string partOfSpeech, int box)
@@ -75,6 +77,8 @@ Item
     {
         root.dictionary.language = language
         root.entryDictionary.language = language
+        root.translationLookup.language = language
+        root.contextLookup.language = language
     }
 
     function searchTerm(term, language)
@@ -165,6 +169,30 @@ Item
 
         entry.open(root.rowWord(row), "", record, root.term)
     }
+
+    function translateWord(word, sentence, wordRect)
+    {
+        const bounds = translationPopup.mapFromItem(null, wordRect)
+
+        translationPopup.geometry = { left: bounds.x, top: bounds.y, bottom: bounds.y + bounds.height,
+                                      endY: bounds.y + bounds.height / 2, width: bounds.width }
+        translationPopup.sentence = sentence
+        translationPopup.text = word
+        translationPopup.show()
+    }
+
+    function closeTranslation()
+    {
+        if (translationPopup.dismiss())
+        {
+            phrasePane.clearSelection()
+        }
+    }
+
+    onVisibleChanged: root.closeTranslation()
+    onWidthChanged: root.closeTranslation()
+    onHeightChanged: root.closeTranslation()
+    onTermChanged: root.closeTranslation()
 
     Connections
     {
@@ -280,7 +308,7 @@ Item
             {
                 objectName: "words_search_listen"
 
-                visible: root.searching && root.speechText.length > 0
+                visible: root.searching && !root.phraseTranslated && root.speechText.length > 0
                 focusPolicy: Qt.NoFocus
                 iconColour: AppTheme.colourMuted
                 text: root.dictionary.nativeSearch ? qsTr("Listen to the translation") : qsTr("Listen")
@@ -292,7 +320,7 @@ Item
             {
                 objectName: "words_search_copy"
 
-                visible: root.searching && root.dictionary.machineTranslation.length > 0 && !root.dictionary.translating
+                visible: root.searching && !root.phraseTranslated && root.dictionary.machineTranslation.length > 0 && !root.dictionary.translating
                 focusPolicy: Qt.NoFocus
                 iconName: "copy"
                 iconColour: AppTheme.colourMuted
@@ -342,12 +370,12 @@ Item
 
         DesktopMachineTranslation
         {
-            visible: AppMachineTranslation.enabled && root.searching
+            visible: AppMachineTranslation.enabled && root.searching && !root.phraseTranslated
                 && (root.dictionary.results.length === 0 || root.dictionary.formTerm.length > 0)
             lookup: root.dictionary
             term: searchField.term
 
-            onAddRequested: function(word, translation) { root.addWordRequested(word, translation, "", "") }
+            onAddRequested: function(word, translation) { root.addWordRequested(word, translation, "", "", "") }
         }
 
         DesktopWordList
@@ -388,6 +416,7 @@ Item
 
         controller: root.entryDictionary
 
+        visible: !root.phraseTranslated
         anchors.left: listPane.right
         anchors.right: parent.right
         anchors.top: parent.top
@@ -396,12 +425,88 @@ Item
         stageCount: root.store.stageCount
         emptyText: ""
 
-        onAddWordRequested: function(word, translation, partOfSpeech, meaningGist) { root.addWordRequested(word, translation, partOfSpeech, meaningGist) }
+        onAddWordRequested: function(word, translation, partOfSpeech, meaningGist) { root.addWordRequested(word, translation, partOfSpeech, meaningGist, "") }
         onWordClicked: function(word) { root.showWord(word, "") }
         onDeckOpenRequested: function(deckId, word, partOfSpeech) { root.deckOpenRequested(deckId, word, partOfSpeech) }
         onEditWordRequested: function(cardId, word, translation, gender, partOfSpeech, box)
         {
             root.editWordRequested(cardId, word, translation, gender, partOfSpeech, box)
         }
+    }
+
+    DesktopPhrasePane
+    {
+        id: phrasePane
+
+        objectName: "words_phrase"
+
+        anchors.left: listPane.right
+        anchors.right: parent.right
+        anchors.top: parent.top
+        anchors.bottom: parent.bottom
+        visible: root.phraseTranslated
+
+        contextLookup: root.contextLookup
+        foreignText: root.dictionary.nativeSearch ? root.dictionary.machineTranslation : searchField.term
+        translationText: root.dictionary.nativeSearch ? searchField.term : root.dictionary.machineTranslation
+        foreignCode: root.dictionary.targetLanguageCode
+        nativeCode: root.dictionary.nativeLanguageCode
+        foreignPending: root.dictionary.nativeSearch && root.dictionary.translating
+        translationPending: !root.dictionary.nativeSearch && root.dictionary.translating
+
+        onWordPicked: function(word, sentence, wordRect) { root.translateWord(word, sentence, wordRect) }
+        onSpeakRequested: root.dictionary.speak(phrasePane.foreignText)
+        onScrolled: root.closeTranslation()
+    }
+
+    DesktopReaderTranslation
+    {
+        id: translationPopup
+
+        anchors.fill: parent
+        contextLookup: root.contextLookup
+        lookup: root.translationLookup
+        maxStage: root.store.stageCount
+        showTrigger: false
+
+        onAddWordRequested: function(word, translation, partOfSpeech, hint)
+        {
+            root.closeTranslation()
+            root.addWordRequested(word, translation, partOfSpeech, "", hint)
+        }
+        onDictionaryRequested: function(word)
+        {
+            root.closeTranslation()
+            root.showWord(word, "")
+        }
+    }
+
+    MouseArea
+    {
+        anchors.fill: parent
+        enabled: translationPopup.open
+        acceptedButtons: Qt.LeftButton | Qt.RightButton
+
+        onPressed: function(mouse)
+        {
+            mouse.accepted = false
+
+            if (translationPopup.containsPopup(Qt.point(mouse.x, mouse.y)))
+            {
+                return
+            }
+
+            console.info("Words: press outside the translation popup closes it")
+            root.closeTranslation()
+        }
+    }
+
+    Shortcut
+    {
+        sequence: "Escape"
+        enabled: root.visible && translationPopup.open
+        context: Qt.WindowShortcut
+
+        onActivated: root.closeTranslation()
     }
 }

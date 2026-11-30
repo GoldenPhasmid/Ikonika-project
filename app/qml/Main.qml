@@ -932,6 +932,7 @@ Page
             tenseDialog.origin = window.sessionOrigin
             tenseDialog.trainingId = trainingId
             tenseDialog.tenses = tenses
+            tenseDialog.groups = window.daily.verbGroups()
             tenseDialog.open()
 
             return
@@ -1434,6 +1435,8 @@ Page
 
                     dictionary: window.controllers.dictionary("words")
                     entryDictionary: window.controllers.dictionary("wordEntry")
+                    translationLookup: window.controllers.dictionary("wordsTranslation")
+                    contextLookup: window.controllers.dictionary("wordsContext")
 
                     wordList: window.controllers.wordList
 
@@ -1443,7 +1446,7 @@ Page
 
                     store: window.store
 
-                    onAddWordRequested: function(word, translation, partOfSpeech, meaningGist) { window.addWord(word, translation, partOfSpeech, meaningGist) }
+                    onAddWordRequested: function(word, translation, partOfSpeech, meaningGist, hint) { window.addWord(word, translation, partOfSpeech, meaningGist, hint) }
 
                     onDeckOpenRequested: function(deckId, word, partOfSpeech)
                     {
@@ -1650,7 +1653,17 @@ Page
 
         store: window.store
 
-        onClosed: if (window.focusMode) sessionScreen.focusExercise()
+        onClosed:
+        {
+            if (window.focusMode)
+            {
+                sessionScreen.focusExercise()
+            }
+            else if (window.readingBook)
+            {
+                readerScreen.focusReading()
+            }
+        }
         onDictionaryRequested: function(word, partOfSpeech) { window.openDictionary(word, partOfSpeech) }
 
         onAdded:
@@ -1690,6 +1703,31 @@ Page
         {
             window.startFrom(tenseDialog.origin, tenseDialog.background, tenseDialog.background,
                              function() { window.startTenseTraining(tenseDialog.trainingId, tense) })
+        }
+
+        function refresh()
+        {
+            const tenses = window.daily.formsTenses(tenseDialog.trainingId)
+
+            if (tenses.length > 0)
+            {
+                tenseDialog.tenses = tenses
+            }
+        }
+
+        onGroupToggled: function(group, selected)
+        {
+            window.daily.setVerbGroupSelected(group, selected)
+            tenseDialog.groups = window.daily.verbGroups()
+            tenseDialog.refresh()
+        }
+
+        Connections
+        {
+            target: window.daily
+            enabled: tenseDialog.visible
+
+            function onFormsCountsChanged() { tenseDialog.refresh() }
         }
     }
 

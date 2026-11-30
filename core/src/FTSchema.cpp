@@ -451,7 +451,7 @@ int ReadSchemaVersion(FTDatabase& Target)
 
 bool MigrateDeviceSchema(FTDatabase& Target)
 {
-    constexpr int CurrentDeviceSchemaVersion{1};
+    constexpr int CurrentDeviceSchemaVersion{2};
     const FTQueryTimer Timer("MigrateDeviceSchema");
 
     return Target.IsOpen() && Target.Execute(DeviceReaderDocumentsDefinition)
@@ -476,10 +476,15 @@ bool MigrateDeviceSchema(FTDatabase& Target)
             || Target.Execute("ALTER TABLE ReaderDocuments ADD COLUMN CloudTitle TEXT NOT NULL DEFAULT ''"))
         && Target.Execute(ReaderDocumentDetailsDefinition)
         && Target.Execute(YoutubeVideosDefinition)
-        && (ReadSchemaVersion(Target) >= CurrentDeviceSchemaVersion
+        && (ReadSchemaVersion(Target) >= 1
             || (Target.Execute("UPDATE ReaderDocuments SET MetadataRead = 0 "
                                "WHERE Deleted = 0 AND Format = 'PDF' AND FilePath LIKE 'content://%' "
                                "AND lower(FilePath) NOT LIKE '%.pdf' AND MetadataRead = 1")
+                && SetSchemaVersion(Target, 1)))
+        && (ReadSchemaVersion(Target) >= CurrentDeviceSchemaVersion
+            || (Target.Execute("DELETE FROM ReaderDocumentDetails "
+                               "WHERE DocumentId IN (SELECT Id FROM ReaderDocuments WHERE Format = 'PDF')")
+                && Target.Execute("UPDATE ReaderDocumentDetails SET Language = ''")
                 && SetSchemaVersion(Target, CurrentDeviceSchemaVersion)));
 }
 
@@ -1027,6 +1032,20 @@ bool MigrateSchema(FTDatabase& Target)
         }
 
         Reached = 40;
+    }
+
+    if (Reached < 41)
+    {
+        if (TableExists(Target, "DailyStats") && !ColumnExists(Target, "DailyStats", "CompletedSessions")
+            && (!Target.Execute("ALTER TABLE DailyStats ADD COLUMN CompletedSessions INTEGER NOT NULL DEFAULT 0")
+                || !Target.Execute("UPDATE DailyStats SET CompletedSessions = (LearnedCount > 0) + (ReviewedCount > 0)")))
+        {
+            Target.Rollback();
+
+            return false;
+        }
+
+        Reached = 41;
     }
 
     if (Reached != CurrentSchemaVersion)

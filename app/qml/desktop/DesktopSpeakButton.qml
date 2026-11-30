@@ -20,7 +20,17 @@ DesktopIconButton
     active: root.playing
     opacity: root.enabled ? pulse.level : AppTheme.opacityDisabled
 
-    onClicked: root.speak()
+    onClicked:
+    {
+        if (root.playing)
+        {
+            AppSpeech.stopSpeech()
+
+            return
+        }
+
+        root.speak()
+    }
 
     Connections
     {

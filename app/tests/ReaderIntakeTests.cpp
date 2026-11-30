@@ -3,6 +3,7 @@
 
 #include <QCoreApplication>
 #include <QElapsedTimer>
+#include <chrono>
 #include <future>
 
 #include <catch2/catch_test_macros.hpp>
@@ -25,7 +26,7 @@ TEST_CASE("Reader intake retains a desktop book until consumed", "[reader-intake
 TEST_CASE("Second launch forwards a Unicode book path to the running instance", "[reader-intake]")
 {
     AppSingleInstance Primary;
-    REQUIRE(Primary.TryAcquire());
+    REQUIRE(Primary.TryAcquire({}, true));
     QString Received;
     QObject::connect(&Primary, &AppSingleInstance::bookRequested,
                      [&Received](const QString& Path) { Received = Path; });
@@ -34,7 +35,7 @@ TEST_CASE("Second launch forwards a Unicode book path to the running instance", 
     auto Launch = std::async(std::launch::async, [Path]()
     {
         AppSingleInstance Secondary;
-        return Secondary.TryAcquire(Path);
+        return Secondary.TryAcquire(Path, true);
     });
     QElapsedTimer Timer;
     Timer.start();
@@ -44,4 +45,41 @@ TEST_CASE("Second launch forwards a Unicode book path to the running instance", 
     }
     REQUIRE(Received == Path);
     REQUIRE_FALSE(Launch.get());
+}
+
+TEST_CASE("Second launch shows the running window only when it was not started minimised", "[reader-intake]")
+{
+    AppSingleInstance Primary;
+    REQUIRE(Primary.TryAcquire({}, true));
+    int Activations{0};
+    QObject::connect(&Primary, &AppSingleInstance::activationRequested, [&Activations]() { ++Activations; });
+
+    const auto LaunchSecond = [&Activations](bool bShowWindow, int ExpectedActivations)
+    {
+        auto Launch = std::async(std::launch::async, [bShowWindow]()
+        {
+            AppSingleInstance Secondary;
+            return Secondary.TryAcquire({}, bShowWindow);
+        });
+
+        while (Launch.wait_for(std::chrono::milliseconds{0}) != std::future_status::ready)
+        {
+            QCoreApplication::processEvents();
+        }
+
+        QElapsedTimer Timer;
+        Timer.start();
+        while (Activations < ExpectedActivations && Timer.elapsed() < 500)
+        {
+            QCoreApplication::processEvents();
+        }
+
+        REQUIRE_FALSE(Launch.get());
+    };
+
+    LaunchSecond(false, 1);
+    REQUIRE(Activations == 0);
+
+    LaunchSecond(true, 1);
+    REQUIRE(Activations == 1);
 }

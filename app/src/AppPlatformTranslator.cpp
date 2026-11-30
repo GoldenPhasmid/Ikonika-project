@@ -398,13 +398,4 @@ namespace AppTranslator
     {
         return 0.0;
     }
-
-    QString GetAttribution()
-    {
-#if defined(Q_OS_ANDROID)
-        return QCoreApplication::translate("AppTranslator", "Translated by Google");
-#else
-        return QString();
-#endif
-    }
 }

@@ -388,9 +388,4 @@ namespace AppTranslator
         return static_cast<double>(Downloader.GetReceivedBytes())
             / static_cast<double>(Downloader.GetTotalBytes());
     }
-
-    QString GetAttribution()
-    {
-        return {};
-    }
 }

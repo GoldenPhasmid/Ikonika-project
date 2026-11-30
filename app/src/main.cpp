@@ -528,6 +528,12 @@ int main(int ArgumentCount, char* Arguments[])
         return -1;
     }
 
+    bool bStartHidden = Application.arguments().contains(QStringLiteral("--minimised"));
+
+#if defined(Q_OS_WIN)
+    bStartHidden = bStartHidden || AppStartupTask::WasLaunchedAtSignIn();
+#endif
+
 #if defined(IKONIKA_DESKTOP)
     AppSingleInstance SingleInstance;
     QString BookPath;
@@ -541,7 +547,7 @@ int main(int ArgumentCount, char* Arguments[])
         }
     }
 
-    if (!AppPaths::IsHeadless() && !SingleInstance.TryAcquire(BookPath))
+    if (!AppPaths::IsHeadless() && !SingleInstance.TryAcquire(BookPath, !bStartHidden))
     {
         return 0;
     }
@@ -768,12 +774,6 @@ int main(int ArgumentCount, char* Arguments[])
     AppLocalization::Get().ApplySavedLanguage();
 
     AppStartup::Mark("localisation");
-
-    bool bStartHidden = Application.arguments().contains(QStringLiteral("--minimised"));
-
-#if defined(Q_OS_WIN)
-    bStartHidden = bStartHidden || AppStartupTask::WasLaunchedAtSignIn();
-#endif
 
     bStartHidden = bStartHidden && Reminder.ShouldHideOnClose();
 

@@ -1,5 +1,6 @@
 #include <catch2/catch_test_macros.hpp>
 
+#include "AppWorkspaceMerger.h"
 #include "DailySessionController.h"
 #include "TestAppDatabase.h"
 
@@ -7,6 +8,7 @@
 
 #include <QDate>
 #include <QDateTime>
+#include <QTemporaryDir>
 #include <QTime>
 #include <QVariantMap>
 
@@ -24,6 +26,57 @@ TEST_CASE("Today's learned count keeps words beyond the daily goal", "[daily]")
 
     CHECK(Controller.property("learnedToday").toInt() == LearnedCount);
     CHECK(Controller.GetWordsLeftForGoal() == 0);
+}
+
+TEST_CASE("Today's completed session count updates after merging another device", "[daily][merge]")
+{
+    FAppDatabaseGuard DatabaseGuard;
+    AppDatabase& Local = AppDatabase::Get();
+    FTCardRepository& LocalCards = Local.GetCardRepository();
+    LocalCards.SetActiveLanguages("fr", "en");
+
+    auto Remote = FTDatabase::OpenInMemory();
+    REQUIRE(Remote.has_value());
+    REQUIRE(MigrateSchema(*Remote));
+    FTCardRepository RemoteCards{*Remote};
+    RemoteCards.SetActiveLanguages("fr", "en");
+
+    const FTDayNumber Today{GetTodayDayNumber()};
+    DailySessionController Controller;
+    QTemporaryDir Folder;
+    REQUIRE(Folder.isValid());
+    FTSettings Settings{Folder.filePath("settings.ini")};
+    AppWorkspaceMerger Merger{Settings};
+    REQUIRE(RemoteCards.RecordDailyProgress(Today - 1, 0, 8, 15, true));
+    REQUIRE(RemoteCards.RecordDailyProgress(Today, 0, 10, 15));
+    REQUIRE(Merger.Merge(Local.GetConnection(), *Remote).bSuccess);
+    Controller.refresh();
+    CHECK(Controller.GetReviewedToday() == 10);
+    CHECK(Controller.property("completedSessionsToday").toInt() == 0);
+
+    REQUIRE(RemoteCards.RecordDailyProgress(Today, 0, 0, 15, true));
+    REQUIRE(Merger.Merge(Local.GetConnection(), *Remote).bSuccess);
+    Controller.refresh();
+    CHECK(Controller.property("completedSessionsToday").toInt() == 1);
+
+    LocalCards.SetActiveLanguages("es", "en");
+    REQUIRE(LocalCards.RecordDailyProgress(Today, 15, 0, 15, true));
+    REQUIRE(Merger.Merge(Local.GetConnection(), *Remote).bSuccess);
+    Controller.refresh();
+    CHECK(Controller.property("completedSessionsToday").toInt() == 2);
+
+    auto Legacy = FTDatabase::OpenInMemory();
+    REQUIRE(Legacy.has_value());
+    REQUIRE(MigrateSchema(*Legacy));
+    FTCardRepository LegacyCards{*Legacy};
+    LegacyCards.SetActiveLanguages("fr", "en");
+    REQUIRE(LegacyCards.RecordDailyProgress(Today, 0, 12, 15));
+    REQUIRE(Legacy->Execute("ALTER TABLE DailyStats DROP COLUMN CompletedSessions"));
+    REQUIRE(Legacy->Execute("PRAGMA user_version = 40"));
+    REQUIRE_FALSE(PrepareIncomingDatabase(*Legacy).has_value());
+    REQUIRE(Merger.Merge(Local.GetConnection(), *Legacy).bSuccess);
+    Controller.refresh();
+    CHECK(Controller.property("completedSessionsToday").toInt() == 3);
 }
 
 #ifdef QT_DEBUG

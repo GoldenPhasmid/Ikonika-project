@@ -47,6 +47,7 @@ class DailySessionController : public QObject
 
     Q_PROPERTY(int learnedToday READ GetLearnedToday NOTIFY countsChanged)
     Q_PROPERTY(int reviewedToday READ GetReviewedToday NOTIFY countsChanged)
+    Q_PROPERTY(int completedSessionsToday READ GetCompletedSessionsToday NOTIFY countsChanged)
 
     /** What the rail shows beside Today: new words and repetition together. */
     Q_PROPERTY(int totalCount READ GetTotalCount NOTIFY countsChanged)
@@ -103,6 +104,10 @@ public:
 
     Q_INVOKABLE QStringList collectTenseCards(const QString& TrainingId, const QString& Tense) const;
 
+    Q_INVOKABLE QVariantList verbGroups() const;
+
+    Q_INVOKABLE void setVerbGroupSelected(const QString& Group, bool bSelected);
+
     int GetDueCount() const;
     QDate GetLearningDate() const;
     int GetWeekday() const;
@@ -111,6 +116,7 @@ public:
     int GetWordsLeftForGoal() const;
     int GetLearnedToday() const;
     int GetReviewedToday() const;
+    int GetCompletedSessionsToday() const;
     int GetTotalCount() const;
     int GetPoolCount() const;
     int GetTrainingWordCount() const;
@@ -125,6 +131,7 @@ signals:
 
 private:
     void DropStaleFormsCache() const;
+    QVariantList LoadTenseEntries(const QString& TrainingId) const;
     void FinishFormsCount(const std::string& Id, int Count, const std::optional<QVariantList>& Tenses,
                           quint64 Serial);
 
@@ -139,6 +146,7 @@ private:
     int PoolCount = 0;
     int LearnedToday = 0;
     int ReviewedToday = 0;
+    int CompletedSessionsToday = 0;
 
     QVariantList ReviewTimeline;
     QVariantList Ladder;

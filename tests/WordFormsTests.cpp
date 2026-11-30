@@ -1781,16 +1781,42 @@ TEST_CASE("An Italian verb is irregular when its stem or endings leave the model
     CHECK(IsIrregularVerb("it", Vedere));
 }
 
-TEST_CASE("A French verb is irregular when it is not of the first or second group", "[conjugation][irregular]")
+TEST_CASE("A French verb is irregular when its forms leave the -er, -ir or -re model", "[conjugation][irregular]")
 {
     CHECK_FALSE(IsIrregularVerb("fr", MakeAimer()));
-    CHECK_FALSE(IsIrregularVerb("fr", MakeVerb("payer", {"paie", "paies", "paie", "payons", "payez", "paient"})));
     CHECK_FALSE(IsIrregularVerb("fr", MakeVerb("finir", {"finis", "finis", "finit", "finissons", "finissez", "finissent"})));
+    CHECK_FALSE(IsIrregularVerb("fr", MakeVerb("rendre", {"rends", "rends", "rend", "rendons", "rendez", "rendent"})));
 
     CHECK(IsIrregularVerb("fr", MakeVouloir()));
     CHECK(IsIrregularVerb("fr", MakeVerb("partir", {"pars", "pars", "part", "partons", "partez", "partent"})));
     CHECK(IsIrregularVerb("fr", MakeVerb("aller", {"vais", "vas", "va", "allons", "allez", "vont"})));
-    CHECK(IsIrregularVerb("fr", MakeVerb("rendre", {"rends", "rends", "rend", "rendons", "rendez", "rendent"})));
+    CHECK(IsIrregularVerb("fr", MakeVerb("ouvrir", {"ouvre", "ouvres", "ouvre", "ouvrons", "ouvrez", "ouvrent"})));
+    CHECK(IsIrregularVerb("fr", MakeVerb("mettre", {"mets", "mets", "met", "mettons", "mettez", "mettent"})));
+    CHECK(IsIrregularVerb("fr", MakeVerb("dire", {"dis", "dis", "dit", "disons", "dites", "disent"})));
+}
+
+TEST_CASE("A French -er verb with a spelling change stays regular", "[conjugation][irregular]")
+{
+    FTDictionaryEntry Appeler = MakeVerb("appeler", {"appelle", "appelles", "appelle", "appelons", "appelez", "appellent"});
+    AddTense(Appeler, TenseFuture, {"appellerai", "appelleras", "appellera", "appellerons", "appellerez", "appelleront"});
+    CHECK_FALSE(IsIrregularVerb("fr", Appeler));
+
+    FTDictionaryEntry Manger = MakeVerb("manger", {"mange", "manges", "mange", "mangeons", "mangez", "mangent"});
+    AddTense(Manger, TenseImperfect, {"mangeais", "mangeais", "mangeait", "mangions", "mangiez", "mangeaient"});
+    CHECK_FALSE(IsIrregularVerb("fr", Manger));
+
+    FTDictionaryEntry Payer = MakeVerb("payer", {"paie", "paies", "paie", "payons", "payez", "paient"});
+    AddTense(Payer, TenseFuture, {"paierai", "paieras", "paiera", "paierons", "paierez", "paieront"});
+    CHECK_FALSE(IsIrregularVerb("fr", Payer));
+
+    CHECK_FALSE(IsIrregularVerb("fr", MakeVerb("commencer", {"commence", "commences", "commence", "commençons", "commencez", "commencent"})));
+    CHECK_FALSE(IsIrregularVerb("fr", MakeVerb("jeter", {"jette", "jettes", "jette", "jetons", "jetez", "jettent"})));
+    CHECK_FALSE(IsIrregularVerb("fr", MakeVerb("acheter", {"achète", "achètes", "achète", "achetons", "achetez", "achètent"})));
+    CHECK_FALSE(IsIrregularVerb("fr", MakeVerb("préférer", {"préfère", "préfères", "préfère", "préférons", "préférez", "préfèrent"})));
+
+    FTDictionaryEntry Envoyer = MakeVerb("envoyer", {"envoie", "envoies", "envoie", "envoyons", "envoyez", "envoient"});
+    AddTense(Envoyer, TenseFuture, {"enverrai", "enverras", "enverra", "enverrons", "enverrez", "enverront"});
+    CHECK(IsIrregularVerb("fr", Envoyer));
 }
 
 TEST_CASE("A Spanish verb is irregular when its stem or endings leave the model", "[conjugation][irregular]")
@@ -2123,8 +2149,9 @@ TEST_CASE("Verb colours classify conjugation groups across languages", "[conjuga
 {
     CHECK(GetVerbGroup("fr", MakeAimer()) == "first");
     CHECK(GetVerbGroup("fr", MakeVerb("finir", {"finis", "finis", "finit", "finissons", "finissez", "finissent"})) == "second");
-    CHECK(GetVerbGroup("fr", MakeVouloir()) == "third");
-    CHECK(GetVerbGroup("fr", MakeVerb("aller", {"vais", "vas", "va", "allons", "allez", "vont"})) == "third");
+    CHECK(GetVerbGroup("fr", MakeVerb("rendre", {"rends", "rends", "rend", "rendons", "rendez", "rendent"})) == "third");
+    CHECK(GetVerbGroup("fr", MakeVouloir()) == "irregular");
+    CHECK(GetVerbGroup("fr", MakeVerb("aller", {"vais", "vas", "va", "allons", "allez", "vont"})) == "irregular");
     CHECK(GetVerbGroup("es", MakeVerb("amar", {"amo", "amas", "ama", "amamos", "amáis", "aman"})) == "first");
     CHECK(GetVerbGroup("es", MakeVerb("comer", {"como", "comes", "come", "comemos", "coméis", "comen"})) == "second");
     CHECK(GetVerbGroup("es", MakeVerb("vivir", {"vivo", "vives", "vive", "vivimos", "vivís", "viven"})) == "third");

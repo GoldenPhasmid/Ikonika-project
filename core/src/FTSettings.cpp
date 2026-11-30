@@ -45,6 +45,7 @@ namespace
     constexpr const char* LegacyQuestionSideKey = "exercises/questionSide";
     constexpr const char* ShowArticleKey = "exercises/showArticle";
     constexpr const char* OptionalPronounKey = "forms/optionalPronounByLanguage";
+    constexpr const char* ExcludedVerbGroupsKey = "forms/excludedVerbGroupsByLanguage";
     constexpr const char* LegacySpeedMatchVoiceKey = "exercises/speedMatchVoicePrompt";
     constexpr const char* LegacyChoiceVoiceKey = "exercises/choiceVoicePrompt";
     constexpr const char* LegacySentenceTypingKey = "sessions/sentenceTyping";
@@ -1001,6 +1002,48 @@ void FTSettings::SetOptionalPronoun(bool bValue)
     Write(QLatin1String(OptionalPronounKey) + QLatin1Char('/') + QString::fromStdString(Language), bValue);
 }
 
+std::vector<std::string> FTSettings::GetExcludedVerbGroups() const
+{
+    const std::string& Language = LanguageRules.TargetLanguage;
+
+    const auto Cached = FormsRules.ExcludedVerbGroups.find(Language);
+
+    if (Cached != FormsRules.ExcludedVerbGroups.end())
+    {
+        return Cached->second;
+    }
+
+    const QSettings Settings(OpenStore());
+    const QString LanguageKey = QLatin1String(ExcludedVerbGroupsKey) + QLatin1Char('/') + QString::fromStdString(Language);
+
+    std::vector<std::string> Groups;
+
+    for (const QString& Group : Settings.value(LanguageKey).toStringList())
+    {
+        Groups.push_back(Group.toStdString());
+    }
+
+    FormsRules.ExcludedVerbGroups[Language] = Groups;
+
+    return Groups;
+}
+
+void FTSettings::SetExcludedVerbGroups(const std::vector<std::string>& Groups)
+{
+    const std::string& Language = LanguageRules.TargetLanguage;
+
+    FormsRules.ExcludedVerbGroups[Language] = Groups;
+
+    QStringList Stored;
+
+    for (const std::string& Group : Groups)
+    {
+        Stored.append(QString::fromStdString(Group));
+    }
+
+    Write(QLatin1String(ExcludedVerbGroupsKey) + QLatin1Char('/') + QString::fromStdString(Language), Stored);
+}
+
 const FTLanguageRules& FTSettings::GetLanguageRules() const
 {
     return LanguageRules;
@@ -1129,6 +1172,7 @@ void FTSettings::ReloadFromDisk()
     SpeechRules = ReadSpeechRules(Settings);
     ExerciseDisplayRules = ReadExerciseDisplayRules(Settings);
     FormsRules.OptionalPronounLearned.clear();
+    FormsRules.ExcludedVerbGroups.clear();
 
     RepetitionRules.ReviewWordCount =
         Settings.value(

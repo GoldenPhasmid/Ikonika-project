@@ -474,7 +474,8 @@ void IntensiveLearningController::ApplyOutcomes()
     else
     {
         CardRepository.PromoteCards(Promoted);
-        CardRepository.RecordDailyProgress(Today, PromotedCount, 0, FTSettings::Get().GetIntensiveLearningRules().GetDailyGoal());
+        CardRepository.RecordDailyProgress(Today, PromotedCount, 0,
+                                           FTSettings::Get().GetIntensiveLearningRules().GetDailyGoal(), true);
 
         qCInfo(LogSession) << "Intensive learning session completed on" << Title << "-" << PromotedCount
                            << "cards promoted to box 1";

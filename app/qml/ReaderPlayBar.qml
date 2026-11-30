@@ -6,6 +6,7 @@ Rectangle
     id: root
 
     required property ReaderReadAloud readAloud
+    property bool keyboard: false
 
     signal playRequested()
 
@@ -15,6 +16,9 @@ Rectangle
     color: AppTheme.colourCard
     border.width: AppMetrics.borderWidth
     border.color: AppTheme.colourBorder
+
+    Accessible.role: Accessible.ToolBar
+    Accessible.name: qsTr("Read aloud")
 
     MouseArea
     {
@@ -28,23 +32,34 @@ Rectangle
         anchors.centerIn: parent
         spacing: AppMetrics.gapSmall
 
-        MobileIconButton
+        DesktopIconButton
         {
             objectName: "reader_read_aloud_previous"
 
+            focusPolicy: Qt.NoFocus
             iconName: "skip_back"
-            text: qsTr("Previous")
+            shortcutKey: root.keyboard ? "←" : ""
+            text: root.keyboard ? qsTr("Previous sentence (Ctrl+Left)") : qsTr("Previous")
 
             onClicked: root.readAloud.previous()
         }
 
-        MobileIconButton
+        DesktopIconButton
         {
             objectName: "reader_read_aloud_play"
 
+            focusPolicy: Qt.NoFocus
             iconName: root.readAloud.playing ? "pause" : "play"
             iconColour: AppTheme.colourAccent
-            text: root.readAloud.playing ? qsTr("Pause") : qsTr("Play")
+            text:
+            {
+                if (root.readAloud.playing)
+                {
+                    return root.keyboard ? qsTr("Pause (Space)") : qsTr("Pause")
+                }
+
+                return root.keyboard ? qsTr("Play (Space)") : qsTr("Play")
+            }
 
             onClicked:
             {
@@ -59,29 +74,33 @@ Rectangle
             }
         }
 
-        MobileIconButton
+        DesktopIconButton
         {
             objectName: "reader_read_aloud_next"
 
+            focusPolicy: Qt.NoFocus
             iconName: "skip_forward"
-            text: qsTr("Next")
+            shortcutKey: root.keyboard ? "→" : ""
+            text: root.keyboard ? qsTr("Next sentence (Ctrl+Right)") : qsTr("Next")
 
             onClicked: root.readAloud.next()
         }
 
-        Text
+        DesktopButton
         {
             objectName: "reader_read_aloud_speed"
 
             Layout.preferredWidth: speedMetrics.advanceWidth + AppMetrics.gapSmall * 2
             Layout.fillHeight: true
+            leftPadding: 0
+            rightPadding: 0
+            focusPolicy: Qt.NoFocus
+            tone: "ghost"
+            textWeight: Font.Medium
             text: qsTr("%1%").arg(Math.round(root.readAloud.speed * 100))
-            color: AppTheme.colourText
-            font.pixelSize: AppMetrics.fontBody
-            font.weight: Font.Medium
-            font.family: AppMetrics.fontFamily
-            horizontalAlignment: Text.AlignHCenter
-            verticalAlignment: Text.AlignVCenter
+            Accessible.description: qsTr("Reading speed")
+
+            onClicked: root.readAloud.stepSpeed()
 
             TextMetrics
             {
@@ -92,21 +111,15 @@ Rectangle
                 font.family: AppMetrics.fontFamily
                 text: "150%"
             }
-
-            MouseArea
-            {
-                anchors.fill: parent
-
-                onClicked: root.readAloud.stepSpeed()
-            }
         }
 
-        MobileIconButton
+        DesktopIconButton
         {
             objectName: "reader_read_aloud_close"
 
+            focusPolicy: Qt.NoFocus
             iconName: "close"
-            text: qsTr("Stop reading aloud")
+            text: root.keyboard ? qsTr("Close") : qsTr("Stop reading aloud")
 
             onClicked: root.readAloud.stop()
         }

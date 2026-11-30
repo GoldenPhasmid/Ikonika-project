@@ -98,8 +98,6 @@ public:
     /** Where read aloud last started a sentence, so the next Play can continue there. */
     bool SetReadAloudPlace(const std::string& Id, int64_t Paragraph, int64_t Character);
 
-    bool SetFilePath(const std::string& Id, const std::string& FilePath);
-
     bool SetTitle(const std::string& Id, const std::string& Title);
 
     bool RenameDocument(const std::string& Id, const std::string& Title);

@@ -7,7 +7,7 @@ DesktopTextField
 
     readonly property string term: (root.text + root.preeditText).trim()
 
-    leftPadding: AppMetrics.gapCompact + AppMetrics.iconSize + AppMetrics.gapSmall
+    leftPadding: AppMetrics.gapCompact + AppMetrics.iconSizeSmall + AppMetrics.gapSmall
     rightPadding: clearButton.visible ? clearButton.width + AppMetrics.gapTight : AppMetrics.gapCompact
 
     Keys.onEscapePressed: function(event)
@@ -27,6 +27,9 @@ DesktopTextField
         anchors.left: parent.left
         anchors.leftMargin: AppMetrics.gapCompact
         anchors.verticalCenter: parent.verticalCenter
+
+        width: AppMetrics.iconSizeSmall
+        height: AppMetrics.iconSizeSmall
 
         name: "search"
         color: AppTheme.colourMuted

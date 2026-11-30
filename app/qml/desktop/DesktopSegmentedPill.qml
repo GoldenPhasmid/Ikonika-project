@@ -8,6 +8,7 @@ Rectangle
     property var options: []
     property int currentIndex: 0
     property string accessibleName: ""
+    property bool compact: false
 
     signal chosen(int index)
 
@@ -26,7 +27,7 @@ Rectangle
             }
         }
 
-        return Widest + AppMetrics.gapMedium * 2
+        return Widest + (root.compact ? AppMetrics.gapSmall : AppMetrics.gapMedium) * 2
     }
 
     implicitWidth: root.segmentWidth * segments.count + AppMetrics.gapTight * 2
@@ -93,6 +94,7 @@ Rectangle
                     id: segmentLabel
 
                     text: segment.modelData
+                    elide: Text.ElideRight
                     horizontalAlignment: Text.AlignHCenter
                     verticalAlignment: Text.AlignVCenter
                     font.pixelSize: AppMetrics.fontSmall

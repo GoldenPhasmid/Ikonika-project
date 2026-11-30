@@ -23,7 +23,7 @@ public:
     void paint(QPainter* Painter) override;
     Q_INVOKABLE qint64 playbackTime() const { return PlaybackClock.elapsed(); }
     Q_INVOKABLE QVariantMap syncDay(int WakeLearningDay, bool bGoalComplete);
-    Q_INVOKABLE void recordSessionCompleted();
+    Q_INVOKABLE void queueSessionReaction();
     Q_INVOKABLE void consumeSessionReaction();
 
 signals:

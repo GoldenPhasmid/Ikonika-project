@@ -19,7 +19,7 @@ public:
     AppSingleInstance& operator=(const AppSingleInstance&) = delete;
 
     /** Claims the single-instance server */
-    bool TryAcquire(const QString& BookPath = {});
+    bool TryAcquire(const QString& BookPath, bool bShowWindow);
 
 signals:
     /** A second launch asked to be shown. */

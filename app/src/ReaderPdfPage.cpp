@@ -1,5 +1,7 @@
 #include "ReaderPdfPage.h"
 
+#include "ReaderWords.h"
+
 #include "core/FTLog.h"
 #include "core/FTSentenceSplitter.h"
 #include "core/FTSettings.h"
@@ -55,13 +57,6 @@ namespace
 
     /** How far either side of the page being read a whole-page picture is worth keeping. */
     constexpr int CacheReach = 2;
-
-    bool IsWordCharacter(QChar Character)
-    {
-        return Character.isLetter() || Character.isDigit()
-            || Character == QLatin1Char('\'') || Character == QChar(0x2019)
-            || Character == QLatin1Char('-');
-    }
 }
 
 ReaderPdfPage::ReaderPdfPage(QQuickItem* Parent)
@@ -799,7 +794,7 @@ QVariantMap ReaderPdfPage::selectWordAt(QPointF ItemPoint)
     const QString Text = Around.text();
     const int Index = Clicked - Around.startIndex();
 
-    if (Index < 0 || Index >= Text.length() || !IsWordCharacter(Text.at(Index)))
+    if (Index < 0 || Index >= Text.length() || !IsReaderWordCharacter(Text.at(Index)))
     {
         qCDebug(LogApp) << "Reader: index" << Index << "is not on a word in" << Text;
 
@@ -809,12 +804,12 @@ QVariantMap ReaderPdfPage::selectWordAt(QPointF ItemPoint)
     int First = Index;
     int Last = Index;
 
-    while (First > 0 && IsWordCharacter(Text.at(First - 1)))
+    while (First > 0 && IsReaderWordCharacter(Text.at(First - 1)))
     {
         --First;
     }
 
-    while (Last + 1 < Text.length() && IsWordCharacter(Text.at(Last + 1)))
+    while (Last + 1 < Text.length() && IsReaderWordCharacter(Text.at(Last + 1)))
     {
         ++Last;
     }
@@ -858,6 +853,27 @@ QVariantMap ReaderPdfPage::selectionBetween(QPointF FromItem, QPointF ToItem)
     }
 
     return ToSelectionMap(Selection);
+}
+
+QVariantMap ReaderPdfPage::wholeWords(int Start, int Length)
+{
+    QVariantMap Empty;
+    Empty[QStringLiteral("text")] = QString();
+    Empty[QStringLiteral("rectangles")] = QVariantList();
+
+    QPdfDocument* const TextLayer = Document ? Document->TextDocument() : nullptr;
+
+    if (!TextLayer || Length <= 0)
+    {
+        return Empty;
+    }
+
+    const QPdfSelection PageText = TextLayer->getAllText(Page);
+    const int Offset = PageText.startIndex();
+    const auto [First, End] = GrowToReaderWords(PageText.text(), Start - Offset, Start - Offset + Length);
+    const QPdfSelection Words = TextLayer->getSelectionAtIndex(Page, Offset + First, End - First);
+
+    return Words.isValid() ? ToSelectionMap(Words) : Empty;
 }
 
 QVariantList ReaderPdfPage::textRectangles(int Start, int Length)

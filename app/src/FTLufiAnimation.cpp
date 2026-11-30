@@ -1,7 +1,6 @@
 #include "FTLufiAnimation.h"
 
 #include "AnimationSource.h"
-#include "AppMetrics.h"
 #include "core/FTLog.h"
 #include "core/FTSchema.h"
 #include "core/FTSettings.h"
@@ -17,7 +16,6 @@ static constexpr auto LufiDayKey = "lufi/day";
 static constexpr auto LearningDayKey = "learningDay";
 static constexpr auto WakeSeenKey = "wakeSeen";
 static constexpr auto GoalReachedKey = "goalReached";
-static constexpr auto SessionsKey = "sessions";
 static constexpr auto ReactionPendingKey = "reactionPending";
 
 static QVariantMap LoadLufiDay(const QSettings& Settings)
@@ -44,14 +42,9 @@ FTLufiAnimation::FTLufiAnimation(QQuickItem* Parent)
         emit ClipsChanged();
     });
 
-#if defined(IKONIKA_DESKTOP)
-    const QString BundleFolder{IsMobileLayoutEnabled() ? QStringLiteral(":/lufi/mobile") : QStringLiteral(":/lufi/desktop")};
-#else
-    const QString BundleFolder{QStringLiteral(":/lufi/mobile")};
-#endif
-    Watcher.setFuture(QtConcurrent::run([BundleFolder]
+    Watcher.setFuture(QtConcurrent::run([]
     {
-        AnimationSource Source{BundleFolder};
+        AnimationSource Source{QStringLiteral(":/lufi")};
         if (!Source.Reload())
         {
             return FTPreparedAnimation{};
@@ -169,15 +162,12 @@ QVariantMap FTLufiAnimation::syncDay(int WakeLearningDay, bool bGoalComplete)
     return Progress;
 }
 
-void FTLufiAnimation::recordSessionCompleted()
+void FTLufiAnimation::queueSessionReaction()
 {
     auto Settings = FTSettings::Get().OpenStore();
     auto Progress = LoadLufiDay(Settings);
-    const int Sessions{Progress.value(SessionsKey).toInt() + 1};
-    Progress.insert(SessionsKey, Sessions);
     Progress.insert(ReactionPendingKey, !Progress.value(GoalReachedKey).toBool());
     Settings.setValue(LufiDayKey, Progress);
-    qCInfo(LogApp) << "Lufi recorded a completed session. Eye progression" << Sessions;
 }
 
 void FTLufiAnimation::consumeSessionReaction()

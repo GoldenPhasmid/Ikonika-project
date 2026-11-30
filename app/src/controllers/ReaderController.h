@@ -131,8 +131,6 @@ public:
     /** Removes one document from the library. The file itself is untouched. */
     Q_INVOKABLE void removeDocument(const QString& Id);
 
-    Q_INVOKABLE void locateDocument(const QString& Id);
-
     Q_INVOKABLE void showOnDevice(const QString& Id);
 
     Q_INVOKABLE void savePosition(int Position);

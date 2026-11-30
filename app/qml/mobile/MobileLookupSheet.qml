@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import "../ReaderTranslationMatches.js" as Matches
 
 MobileBottomSheet
 {
@@ -17,11 +18,18 @@ MobileBottomSheet
     readonly property DictionaryController dictionary: root.lookup
     readonly property bool hasFormTranslation: AppMachineTranslation.enabled
         && root.dictionary.results.length > 0 && root.dictionary.formTerm.length > 0
+    readonly property bool singleWord: root.term.length > 0 && root.term.indexOf(" ") < 0
 
     property string sourceSentence: ""
+    property bool readAloudOffered: false
 
-    signal addWordRequested(string word, string translation, string partOfSpeech, string hint)
+    readonly property var match: Matches.findMatches(root.lookup.results)[0] ?? null
+    readonly property int words: Matches.wordCount(root.term)
+
+    signal addWordRequested(string word, string translation, string partOfSpeech, string hint, bool customAdd)
+    signal knownMarkChanged()
     signal entryOpened(string headword, string partOfSpeech, string hint)
+    signal readAloudRequested()
 
     function openFor(word, focusField, sentence)
     {
@@ -42,6 +50,25 @@ MobileBottomSheet
         root.pending = false
         lookupField.focus = false
         root.shown = false
+    }
+
+    function addShownWord()
+    {
+        const match = root.match
+        const typed = root.term
+
+        root.close()
+
+        if (match !== null)
+        {
+            root.addWordRequested(match.word, (match.translation || "").split(", ")[0] || "", match.partOfSpeech || "",
+                                  root.sourceSentence, false)
+
+            return
+        }
+
+        root.addWordRequested(typed, root.lookup.machineTranslation, root.words > 1 ? "phrase" : "",
+                              root.sourceSentence.trim() === typed ? "" : root.sourceSentence, true)
     }
 
     function reveal()
@@ -92,7 +119,7 @@ MobileBottomSheet
             onAddRequested: function(word, translation)
             {
                 root.close()
-                root.addWordRequested(word, translation, "", root.sourceSentence)
+                root.addWordRequested(word, translation, "", root.sourceSentence, true)
             }
         }
     }
@@ -115,6 +142,66 @@ MobileBottomSheet
             }
         }
     }
+
+    ReaderKnownMark
+    {
+        id: knownMark
+
+        lookup: root.lookup
+        offered: root.readerMode && root.shown
+        match: root.match
+        plainWord: root.readerMode && root.shown && root.match === null && root.singleWord
+                   ? root.term.toLowerCase() : ""
+
+        onMarkChanged: root.knownMarkChanged()
+    }
+
+    footer: [
+        MobileWideButton
+        {
+            objectName: "lookup_add_own"
+
+            Layout.fillWidth: true
+            visible: !root.readerMode && root.term.length > 0
+            filled: false
+            label: qsTr("Add custom word")
+
+            onClicked:
+            {
+                const typed = root.term
+                console.info("Learner adds", typed, "as a custom word from the lookup sheet")
+                root.close()
+                root.addWordRequested(typed, "", "", root.sourceSentence, true)
+            }
+        },
+
+        MobileReaderLookupActions
+        {
+            Layout.fillWidth: true
+            Layout.preferredHeight: AppMetrics.buttonHeightLarge
+            large: true
+            visible: root.readerMode && root.term.length > 0 && !root.lookup.translating
+
+            match: root.match
+            brief: root.words > 0 && root.words <= AppMetrics.readerLookupWordLimit
+            translated: root.lookup.machineTranslation.length > 0
+            readAloudOffered: root.readAloudOffered
+            knowable: knownMark.knowable
+            known: knownMark.known
+
+            onListenRequested: root.lookup.speak(root.match !== null ? root.match.word : root.term)
+            onReadAloudRequested: root.readAloudRequested()
+            onCopyRequested: root.lookup.copyToClipboard(root.lookup.machineTranslation)
+            onDictionaryRequested:
+            {
+                const word = root.match.word
+                root.close()
+                root.entryOpened(word, "", root.sourceSentence)
+            }
+            onAddRequested: root.addShownWord()
+            onKnownToggled: knownMark.toggle()
+        }
+    ]
 
     MobileSearchField
     {
@@ -184,7 +271,7 @@ MobileBottomSheet
             {
                 const row = root.lookup.results[index]
                 root.close()
-                root.addWordRequested(row.word, row.translation.split(", ")[0] || "", row.partOfSpeech, root.sourceSentence)
+                root.addWordRequested(row.word, row.translation.split(", ")[0] || "", row.partOfSpeech, root.sourceSentence, false)
             }
         }
 
@@ -210,21 +297,6 @@ MobileBottomSheet
                     active: AppMachineTranslation.enabled && root.lookup.results.length === 0 && root.term.length > 0
                     visible: active
                     sourceComponent: machineTranslationResult
-                }
-
-                MobileWideButton
-                {
-                    Layout.fillWidth: true
-                    visible: root.lookup.results.length === 0 && root.term.length > 0 && !root.lookup.translating && root.lookup.machineTranslation.length === 0
-
-                    label: qsTr("Add as a word")
-
-                    onClicked:
-                    {
-                        const typed = root.term
-                        root.close()
-                        root.addWordRequested(typed, "", "", root.sourceSentence)
-                    }
                 }
             }
         }

@@ -18,6 +18,17 @@ inline constexpr const char* FormsTrainingAgreement = "forms";
 
 inline constexpr const char* FormsTensePresent = "present";
 
+inline constexpr const char* VerbGroupFirst = "first";
+inline constexpr const char* VerbGroupSecond = "second";
+inline constexpr const char* VerbGroupThird = "third";
+inline constexpr const char* VerbGroupIrregular = "irregular";
+
+struct FTVerbGroup
+{
+    std::string Name;
+    std::string Ending;
+};
+
 struct FTWordForm
 {
     std::string Subject;
@@ -56,6 +67,17 @@ std::string GetFormsKind(const std::string& CardId);
 std::string GetFormsCardIdPrefix(const std::string& Kind);
 
 std::vector<std::string> ListFormsTenses(const std::string& TargetLanguage);
+
+struct FTFormsTenseInfo
+{
+    std::string Name;
+    std::string Label;
+    int Mood = 0;
+    int Tense = 0;
+    bool bCompound = false;
+};
+
+std::vector<FTFormsTenseInfo> ListFormsTenseInfos(const std::string& TargetLanguage);
 std::vector<FTDictionaryForm> ListConjugationForms(const FTDictionaryEntry& Entry,
                                                  const std::string& TargetLanguage);
 
@@ -108,6 +130,8 @@ std::vector<std::string> ListAcceptedForms(const FTCard& Item);
 std::string GetOptionalFormsPronoun(const std::string& TargetLanguage);
 
 bool IsOptionalForm(const FTCard& Item);
+
+std::vector<FTVerbGroup> ListVerbGroups(const std::string& TargetLanguage);
 
 std::string GetVerbGroup(const std::string& TargetLanguage, const FTDictionaryEntry& Entry);
 

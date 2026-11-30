@@ -50,6 +50,7 @@ public:
 
 protected:
     void SpeakNow(const FSpeechRequest& Request) override;
+    void StopSpeaking() override;
 
 private:
     struct FNarrationRequest

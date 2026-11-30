@@ -20,6 +20,8 @@ Button
     property bool alignHintRight: false
     property bool onCover: false
     property bool hairlineOutline: false
+    property int textWeight: Font.DemiBold
+    property string shortText: ""
 
     readonly property color inkColour: root.onCover ? AppTheme.colourCoverInk : AppTheme.colourText
     readonly property color paperColour: root.onCover ? AppTheme.colourCoverPaper : AppTheme.colourPanel
@@ -102,8 +104,20 @@ Button
         readonly property real inlineHintWidth: !root.alignHintRight && root.showsHint
                                                 ? hint.implicitWidth + contentRow.spacing : 0
 
+        readonly property real labelRoom: buttonContent.width - 2 * buttonContent.hintSpace
+                                          - (leadingIcon.visible ? leadingIcon.implicitWidth + contentRow.spacing : 0)
+                                          - (trailingIcon.visible ? trailingIcon.implicitWidth + contentRow.spacing : 0)
+
         implicitWidth: contentRow.implicitWidth + inlineHintWidth + 2 * hintSpace
         implicitHeight: Math.max(contentRow.implicitHeight, root.showsHint ? hint.implicitHeight : 0)
+
+        TextMetrics
+        {
+            id: fullTextMetrics
+
+            font: label.font
+            text: root.text
+        }
 
         RowLayout
         {
@@ -130,11 +144,11 @@ Button
                 id: label
 
                 visible: root.showsText
-                text: root.text
+                text: root.shortText.length > 0 && fullTextMetrics.advanceWidth > buttonContent.labelRoom ? root.shortText : root.text
                 elide: root.alignHintRight ? Text.ElideRight : Text.ElideNone
                 Layout.minimumWidth: root.alignHintRight ? 0 : implicitWidth
                 font.pixelSize: root.large ? AppMetrics.fontLabel : AppMetrics.fontBody
-                font.weight: Font.DemiBold
+                font.weight: root.textWeight
                 color: root.contentColour
                 Layout.alignment: Qt.AlignVCenter
             }

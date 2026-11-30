@@ -142,7 +142,7 @@ dictionary does not hold goes to machine translation.
 2. Without the model, the same place shows "Translate phrases offline" and an install button with
    the download size: 229 MB on desktop, 43 MB on Android. The row shows progress, then translates
    the current search when the download finishes.
-3. An ML Kit result carries Google's attribution line under it.
+3. No result shows Google's attribution line, ML Kit's included.
 
 In a book on desktop, selecting two or more words shows a translate button in the margin, beside the
 last line of the selection. Clicking it opens a box under the selected text with its translation, a

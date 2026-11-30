@@ -430,7 +430,7 @@ Item
                 readonly property real sideRoom: 8
                 readonly property real riseOffset: band.catRise * band.catHeight
                 readonly property real pictureWidth: Math.round(band.catHeight * 535 / 675)
-                readonly property real fallbackScale: pictureWidth / 508.6
+                readonly property real mobileCameraScale: 1.7 / 3.3
 
                 x: content.x + band.x + band.width - pictureWidth - 10 - sideRoom
                 y: content.y + band.y + band.height - height
@@ -439,17 +439,6 @@ Item
                 visible: riseOffset < band.catHeight
                 clip: true
                 z: 1
-
-                Image
-                {
-                    x: cat.sideRoom - 83.7 * cat.fallbackScale
-                    y: cat.headroom + cat.riseOffset + 21.9 * cat.fallbackScale
-                    width: 676 * cat.fallbackScale
-                    height: 1214 * cat.fallbackScale
-                    visible: !animation.ready
-                    source: "qrc:/images/LufiExcited.svg"
-                    sourceSize: Qt.size(width, height)
-                }
 
                 Lufi
                 {
@@ -464,8 +453,10 @@ Item
                     training: root.intensive ? root.intensive.controller : null
                     review: root.repetition ? root.repetition.controller : null
                     tapEnabled: false
-                    crop: Qt.rect(-cat.sideRoom / cat.pictureWidth, -(cat.headroom + cat.riseOffset) / cat.band.catHeight,
-                                  cat.width / cat.pictureWidth, cat.height / cat.band.catHeight)
+                    crop: Qt.rect((1 - cat.mobileCameraScale) / 2 - cat.mobileCameraScale * cat.sideRoom / cat.pictureWidth,
+                                  -cat.mobileCameraScale * (cat.headroom + cat.riseOffset) / cat.band.catHeight,
+                                  cat.mobileCameraScale * cat.width / cat.pictureWidth,
+                                  cat.mobileCameraScale * cat.height / cat.band.catHeight)
                 }
 
                 MouseArea

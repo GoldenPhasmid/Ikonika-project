@@ -51,6 +51,7 @@ Item
         clip: true
         spacing: AppMetrics.gapCompact
         bottomMargin: root.bottomInset
+        reuseItems: true
 
         property var openRow: null
 
@@ -65,6 +66,8 @@ Item
 
             width: list.width
             coordinator: list
+
+            ListView.onPooled: cardDelegate.resetSwipe()
 
             word: cardDelegate.modelData.displayWord || cardDelegate.modelData.word
             translation: cardDelegate.modelData.translation

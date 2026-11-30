@@ -8,6 +8,7 @@ ColumnLayout
     property var source: AppMachineTranslation
     property alias buttonName: button.objectName
     property alias tone: button.tone
+    property alias large: button.large
 
     readonly property real fullWidth: button.fullWidth
 

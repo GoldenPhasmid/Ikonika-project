@@ -58,6 +58,26 @@ TestCase
         fuzzyCompare(view.currentSheet.y + 225 * view.currentSheet.renderScale - viewport.contentY, view.topChrome, 0.1)
     }
 
+    function test_selectionGeometryFollowsTheScroll()
+    {
+        const view = createTemporaryObject(readerComponent, test)
+        tryCompare(view, "initialPageApplied", true)
+        wait(0)
+        const viewport = viewportOf(view)
+        const sheet = view.currentSheet
+        compare(view.selectionGeometry(), null)
+
+        view.scrollRestorePending = false
+        viewport.contentY = 100
+        sheet.selectionScale = sheet.renderScale
+        sheet.selectionRectangles = [Qt.rect(10, 200, 30, 12)]
+
+        const geometry = view.selectionGeometry()
+        fuzzyCompare(geometry.left, sheet.x + 10 - viewport.contentX, 0.1)
+        fuzzyCompare(geometry.top, sheet.y + 200 - viewport.contentY, 0.1)
+        fuzzyCompare(geometry.width, 30, 0.1)
+    }
+
     function test_scrollCrossesPagesWithoutMovingTheVisiblePage()
     {
         const view = createTemporaryObject(readerComponent, test)

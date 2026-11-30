@@ -1,5 +1,6 @@
 #include <catch2/catch_test_macros.hpp>
 
+#include "AppSpeech.h"
 #include "AppWorkspace.h"
 
 #include "core/FTCard.h"
@@ -10,6 +11,7 @@
 
 #include <QDir>
 #include <QFile>
+#include <QScopeGuard>
 #include <QTemporaryDir>
 
 namespace
@@ -239,6 +241,24 @@ TEST_CASE("Changing a synced setting records it in the workspace database", "[wo
     const std::optional<FSettingRow> Row = ReadSettingRow(*Workspace, "intensiveLearning/trainingWordCount");
     REQUIRE(Row.has_value());
     CHECK(ParseSettingValue(Row->Value.toStdString()).toInt() == 15);
+    CHECK(Row->LastUpdatedDate > 0);
+}
+
+TEST_CASE("Changing a speech setting records it in the workspace database, so a sync keeps it",
+          "[workspace][sync][appspeech]")
+{
+    QTemporaryDir Root;
+    const std::unique_ptr<AppWorkspace> Workspace{AppWorkspace::Open(MakeFolder(Root, "alice"))};
+    REQUIRE(Workspace != nullptr);
+
+    FTSettings::SetActive(&Workspace->GetSettings());
+    const auto ResetSettings{qScopeGuard([] { FTSettings::SetActive(nullptr); })};
+
+    AppSpeech::Get().SetSentenceSpeed(0.9f);
+
+    const std::optional<FSettingRow> Row = ReadSettingRow(*Workspace, IKONIKA_AUDIO_GROUP "sentenceSpeed");
+    REQUIRE(Row.has_value());
+    CHECK(ParseSettingValue(Row->Value.toStdString()).toFloat() == 0.9f);
     CHECK(Row->LastUpdatedDate > 0);
 }
 

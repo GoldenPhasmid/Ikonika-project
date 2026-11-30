@@ -33,7 +33,7 @@ Window
     readonly property string speechText: root.reverse ? ""
         : (root.input.selectedText.trim() || (mainResult.entry ? mainResult.entry.headword : root.text))
 
-    readonly property real fixedHeight: header.height + inputBlock.implicitHeight + AppMetrics.borderWidth * 2
+    readonly property real fixedHeight: header.height + inputBlock.implicitHeight + footer.implicitHeight + AppMetrics.borderWidth * 2
     readonly property real fittedHeight: root.fixedHeight + mainResult.implicitHeight + AppMetrics.gapMedium * 2
     readonly property real targetHeight: mainResult.translationShown
         ? Math.max(root.baseHeight, Math.min(root.service.availableHeight(root), root.fittedHeight))
@@ -65,7 +65,18 @@ Window
         root.input.cursorPosition = root.input.length
         root.refresh()
         focusGrace.restart()
-        root.service.present(root)
+
+        if (root.visible && root.pinned)
+        {
+            root.service.releaseAnchor()
+            root.raise()
+            root.requestActivate()
+        }
+        else
+        {
+            root.service.present(root)
+        }
+
         root.input.forceActiveFocus()
     }
 
@@ -119,7 +130,7 @@ Window
         const picked = root.input.selectedText.trim()
         const words = root.wordCount(picked)
 
-        if (words === 0 || words > AppMetrics.readerLookupWordLimit || picked === root.pickedWord)
+        if (words === 0 || words > AppMetrics.readerLookupWordLimit || picked === root.pickedWord || picked === root.text)
         {
             return
         }
@@ -186,6 +197,14 @@ Window
             return
         }
 
+        root.lookUpRequested(text)
+    }
+
+    function searchInApp(text)
+    {
+        console.info("Quick Add opened every dictionary result in Words")
+
+        root.closeLookup(false)
         root.lookUpRequested(text)
     }
 
@@ -280,10 +299,34 @@ Window
         }
     }
 
+    Binding
+    {
+        target: root.lookup
+        property: "language"
+        value: root.service.language
+    }
+
+    Binding
+    {
+        target: root.wordLookup
+        property: "language"
+        value: root.service.language
+    }
+
     Shortcut
     {
         sequence: "Ctrl+Space"
         onActivated: root.speak()
+    }
+
+    Shortcut
+    {
+        sequence: "Ctrl+P"
+        onActivated:
+        {
+            root.pinned = !root.pinned
+            console.info("Quick Add", root.pinned ? "pinned" : "unpinned", "by shortcut")
+        }
     }
 
     Connections
@@ -391,7 +434,11 @@ Window
                 {
                     anchors.fill: parent
 
-                    onPressed: root.startSystemMove()
+                    onPressed:
+                    {
+                        root.service.releaseAnchor()
+                        root.startSystemMove()
+                    }
                 }
 
                 RowLayout
@@ -401,30 +448,17 @@ Window
                     anchors.rightMargin: AppMetrics.gapSmall
                     spacing: AppMetrics.gapTight
 
-                    DesktopIconButton
-                    {
-                        objectName: "quick_add_app"
-
-                        focusPolicy: Qt.NoFocus
-                        imageSource: "qrc:/icons/AppIcon.png"
-                        hoveredImageSource: "qrc:/icons/AppIconHover.png"
-                        text: qsTr("Open in Ikonika")
-
-                        onClicked: root.openInApp()
-                    }
-
-                    DesktopButton
+                    DesktopFlagButton
                     {
                         id: languageButton
 
                         objectName: "quick_add_language"
 
                         focusPolicy: Qt.NoFocus
-                        text: root.lookup.targetLanguageCode
-                        trailingIconName: "chevron_down"
+                        code: root.lookup.targetLanguageCode
 
-                        Accessible.name: root.store.targetLanguageName
-                        Accessible.description: qsTr("Switch the language you learn")
+                        Accessible.name: root.lookup.targetLanguageCode
+                        Accessible.description: qsTr("Switch the Quick Add language")
 
                         onClicked: languageSwitch.visible ? languageSwitch.close() : languageSwitch.open()
 
@@ -434,6 +468,10 @@ Window
 
                             store: root.store
                             installedOnly: true
+                            heading: qsTr("Look up in")
+                            switchesActive: false
+                            selectedCode: root.service.language || root.store.targetLanguageCode
+                            onChosen: function(code) { root.service.language = code }
                             y: languageButton.height + AppMetrics.gapTight
                             width: AppMetrics.settingsControlWidth
                         }
@@ -453,13 +491,14 @@ Window
 
                     DesktopLabel
                     {
+                        Layout.leftMargin: AppMetrics.gapTight
                         visible: root.store.nativeLanguageCodes.length < 2
                         text: root.lookup.nativeLanguageCode
                         font.weight: Font.DemiBold
-                        color: AppTheme.colourSubtle
+                        color: AppTheme.colourMuted
                     }
 
-                    DesktopButton
+                    DesktopFlagButton
                     {
                         id: nativeButton
 
@@ -467,8 +506,7 @@ Window
 
                         visible: root.store.nativeLanguageCodes.length > 1
                         focusPolicy: Qt.NoFocus
-                        text: root.lookup.nativeLanguageCode
-                        trailingIconName: "chevron_down"
+                        code: root.lookup.nativeLanguageCode
 
                         Accessible.name: root.store.nativeLanguageName
                         Accessible.description: qsTr("Switch your language")
@@ -490,6 +528,18 @@ Window
                         Layout.fillWidth: true
                     }
 
+                    DesktopIconButton
+                    {
+                        objectName: "quick_add_app"
+
+                        focusPolicy: Qt.NoFocus
+                        iconName: "nav_words"
+                        iconColour: AppTheme.colourMuted
+                        text: qsTr("Open in Ikonika")
+
+                        onClicked: root.openInApp()
+                    }
+
                     DesktopSpeakButton
                     {
                         id: speakButton
@@ -506,43 +556,14 @@ Window
 
                     DesktopIconButton
                     {
-                        objectName: "quick_add_copy"
-
-                        visible: mainResult.translated
-                        focusPolicy: Qt.NoFocus
-                        iconName: "copy"
-                        iconColour: AppTheme.colourMuted
-                        text: qsTr("Copy translation")
-
-                        onClicked: root.lookup.copyToClipboard(root.lookup.machineTranslation)
-                    }
-
-                    DesktopButton
-                    {
-                        objectName: "quick_add_add"
-
-                        visible: root.target.addShown
-                        enabled: root.target.canAdd
-                        tone: "primary"
-                        focusPolicy: Qt.NoFocus
-                        iconName: "plus"
-                        text: qsTr("Add")
-
-                        Accessible.description: qsTr("Add to My Vocabulary (Enter)")
-
-                        onClicked: root.add()
-                    }
-
-                    DesktopIconButton
-                    {
                         objectName: "quick_add_pin"
 
-                        Layout.leftMargin: AppMetrics.gapSmall
                         focusPolicy: Qt.NoFocus
-                        iconName: "pin"
+                        iconName: root.pinned ? "pin_filled" : "pin"
+                        iconFilled: root.pinned
                         iconColour: AppTheme.colourMuted
                         active: root.pinned
-                        text: root.pinned ? qsTr("Unpin") : qsTr("Pin")
+                        text: root.pinned ? qsTr("Unpin (Ctrl+P)") : qsTr("Pin (Ctrl+P)")
 
                         Accessible.description: qsTr("Keep Quick Add open when you click outside it")
 
@@ -651,9 +672,11 @@ Window
                             store: root.store
                             term: root.text
                             reverse: root.reverse
+                            foreignDefinitions: root.service.foreignDefinitions
                             downloadTone: root.target.addShown ? "secondary" : "primary"
 
-                            onWordClicked: function(word) { root.openForeign(word) }
+                            onForeignDefinitionsChosen: function(foreign) { root.service.foreignDefinitions = foreign }
+                            onDictionaryRequested: root.searchInApp(root.text)
                         }
 
                         DesktopDivider
@@ -673,9 +696,11 @@ Window
                             lookup: root.wordLookup
                             store: root.store
                             term: root.pickedWord
+                            foreignDefinitions: root.service.foreignDefinitions
                             downloadTone: "secondary"
 
-                            onWordClicked: function(word) { root.openForeign(word) }
+                            onForeignDefinitionsChosen: function(foreign) { root.service.foreignDefinitions = foreign }
+                            onDictionaryRequested: root.searchInApp(root.pickedWord)
                             onImplicitHeightChanged: Qt.callLater(root.showWord)
                         }
 
@@ -726,6 +751,41 @@ Window
                     anchors.top: parent.top
                     anchors.bottom: parent.bottom
                     anchors.right: parent.right
+                }
+            }
+
+            Item
+            {
+                id: footer
+
+                Layout.fillWidth: true
+                implicitHeight: root.target.addShown ? addButton.implicitHeight + AppMetrics.gapCompact * 2 : 0
+                visible: root.target.addShown
+
+                DesktopButton
+                {
+                    id: addButton
+
+                    objectName: "quick_add_add"
+
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.verticalCenter: parent.verticalCenter
+                    anchors.leftMargin: AppMetrics.gapCompact
+                    anchors.rightMargin: AppMetrics.gapCompact
+                    enabled: root.target.canAdd
+                    tone: "primary"
+                    large: true
+                    alignHintRight: true
+                    focusPolicy: Qt.NoFocus
+                    iconName: "plus"
+                    keyHint: qsTr("Enter")
+                    text: root.target.canAdd ? qsTr("Add %1").arg(root.target.addLabel) : qsTr("Add")
+                    shortText: root.target.canAdd ? root.target.addShortLabel : ""
+
+                    Accessible.description: qsTr("Add to My Vocabulary (Enter)")
+
+                    onClicked: root.add()
                 }
             }
         }

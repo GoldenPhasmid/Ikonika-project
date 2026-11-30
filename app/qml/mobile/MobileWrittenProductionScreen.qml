@@ -355,7 +355,7 @@ Item
 
                     onClicked: root.controller.skip()
                 },
-                MobileFormsTable
+                FormsGrid
                 {
                     visible: root.revealed && root.controller.forms.length > 0
                     Layout.fillWidth: true

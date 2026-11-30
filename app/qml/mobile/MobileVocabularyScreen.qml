@@ -186,7 +186,9 @@ Item
         showBack: root.deckMode
         showSearch: true
         showOptions: root.deckMode
-        showTabBar: true
+        showTabBar: !root.deckMode
+
+        readonly property real bottomInset: showTabBar ? 0 : SafeArea.margins.bottom
 
         onTabSelected: function(key) { root.tabSelected(key) }
         onSearchRequested: root.searchRequested()
@@ -201,7 +203,7 @@ Item
             anchors.right: parent.right
             anchors.top: parent.top
             anchors.bottom: actionRow.visible ? actionRow.top : parent.bottom
-            anchors.bottomMargin: actionRow.visible ? AppMetrics.gapSmall : AppMetrics.contentPadding
+            anchors.bottomMargin: actionRow.visible ? AppMetrics.gapSmall : AppMetrics.contentPadding + shell.bottomInset
             anchors.margins: AppMetrics.contentPadding
             spacing: AppMetrics.gapWide
             enabled: !root.anySheetOpen
@@ -340,6 +342,7 @@ Item
             anchors.right: parent.right
             anchors.bottom: parent.bottom
             anchors.margins: AppMetrics.contentPadding
+            anchors.bottomMargin: AppMetrics.contentPadding + shell.bottomInset
             visible: !root.deckMode || root.userDeckId.length > 0
             enabled: !root.anySheetOpen
 

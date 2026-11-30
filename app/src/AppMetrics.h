@@ -166,6 +166,7 @@ class AppMetrics : public QObject
     Q_PROPERTY(int navItemHeight READ GetNavItemHeight CONSTANT)
     Q_PROPERTY(int iconSize READ GetIconSize CONSTANT)
     Q_PROPERTY(int iconSizeSmall READ GetIconSizeSmall CONSTANT)
+    Q_PROPERTY(int sheetActionIconSize READ GetSheetActionIconSize CONSTANT)
     Q_PROPERTY(int listRowHeight READ GetListRowHeight CONSTANT)
     Q_PROPERTY(int chipHeight READ GetChipHeight CONSTANT)
     Q_PROPERTY(int badgeHeight READ GetBadgeHeight CONSTANT)
@@ -487,6 +488,7 @@ public:
     int GetNavItemHeight() const;
     int GetIconSize() const;
     int GetIconSizeSmall() const;
+    int GetSheetActionIconSize() const;
     int GetListRowHeight() const;
     int GetChipHeight() const;
     int GetBadgeHeight() const;

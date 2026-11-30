@@ -226,7 +226,9 @@ public:
 
     std::vector<FTSearchHistoryEntry> LoadRecentSearches(int Limit) const;
 
-    bool RecordDailyProgress(FTDayNumber Day, int LearnedCount, int ReviewedCount, int DailyGoal);
+    bool RecordDailyProgress(FTDayNumber Day, int LearnedCount, int ReviewedCount, int DailyGoal,
+                             bool bSessionCompleted = false);
+    int CountCompletedSessions(FTDayNumber Day) const;
 
     std::vector<FTDailyStats> LoadDailyStats(FTDayNumber FirstDay, FTDayNumber LastDay) const;
 

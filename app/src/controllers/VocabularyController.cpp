@@ -58,7 +58,7 @@ void VocabularyController::ClearView()
 {
     Search.clear();
     FilterKeys.clear();
-    SortKey = DeckId > 0 || !UserDeckId.isEmpty() ? QStringLiteral("deck") : QStringLiteral("word");
+    SortKey = DeckId > 0 || !UserDeckId.isEmpty() ? QStringLiteral("deck") : QStringLiteral("lastupdated");
     bSortDescending = false;
 }
 

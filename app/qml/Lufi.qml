@@ -17,21 +17,26 @@ Item
     readonly property bool ready: root.currentClip !== null
     readonly property bool cropped: root.crop.width > 0 && root.crop.height > 0
     readonly property var currentClip: player.clips[root.clipId] ?? null
+    readonly property var interestedClips: ["interested-left", "interested"]
+    readonly property var meowClips: ["big-eyed-meow-left", "big-eyed-meow-right"]
+    readonly property var idleBreakClips: ["paw-lick", "hear-something", "hear-something-right",
+        ...root.interestedClips, "side-eye-left", "side-eye-right", ...root.meowClips]
+    readonly property var tapReactionClips: [...root.meowClips, ...root.interestedClips]
     readonly property bool awakeIdle: root.clipId === "idle" && !root.goalReached
-    readonly property bool playingIdleBreak: root.clipId === "interested" || root.clipId === "paw-lick"
+    readonly property bool playingIdleBreak: root.idleBreakClips.includes(root.clipId)
     readonly property int frameNumber: Math.min(Math.floor(root.playbackFrame), root.currentClip?.frames ?? 1)
     readonly property bool blinking: blinkHold.running || (root.playingIdleBreak
         && (root.currentClip?.blinkFrames.includes(root.frameNumber) ?? false))
-    readonly property bool reactionQueued: root.sessionReactionPending || root.idleBreak.length > 0
+    readonly property bool reactionQueued: root.sessionReactionPending || root.queuedReaction.length > 0
     readonly property var idleEyes: ["Eyes Normal", "Eyes Excited", "Eyes Happy"]
     readonly property int maximumBreathWait: 250
     property int learningDay: -1
-    property int completedSessions: 0
+    readonly property int completedSessions: root.daily.completedSessionsToday
     property bool goalReached: false
     property bool sessionReactionPending: false
     property bool nightEyes: false
     property bool finishingBreath: false
-    property string idleBreak: ""
+    property string queuedReaction: ""
     property string clipId: ""
     property real playbackFrame: 1
 
@@ -41,16 +46,15 @@ Item
         root.nightEyes = hour >= 20 || hour < 6
     }
 
-    function recordSessionCompleted()
+    function queueSessionReaction()
     {
-        player.recordSessionCompleted()
+        player.queueSessionReaction()
         Qt.callLater(root.syncProgress)
     }
 
     function syncProgress()
     {
         const progress = player.syncDay(-1, root.goalComplete)
-        root.completedSessions = progress.sessions ?? 0
         root.goalReached = progress.goalReached === true
         root.sessionReactionPending = progress.reactionPending === true
         if (root.learningDay !== progress.learningDay)
@@ -60,7 +64,7 @@ Item
             wakeDelay.stop()
             blinkHold.stop()
             root.clipId = ""
-            root.idleBreak = ""
+            root.queuedReaction = ""
         }
 
         if (!root.present || !player.clips.idle)
@@ -137,18 +141,25 @@ Item
         playback.stop()
     }
 
-    function queueIdleBreak(clip)
+    function pickClip(choices)
+    {
+        const available = choices.filter(clip => player.clips[clip])
+        return available[Math.floor(Math.random() * available.length)]
+    }
+
+    function queueReaction(clip)
     {
         if (root.present && root.awakeIdle && !root.reactionQueued)
         {
-            root.idleBreak = clip
+            root.queuedReaction = clip
             root.finishBreath()
         }
     }
 
     function reactToTap()
     {
-        root.queueIdleBreak(Math.random() < 0.5 ? "interested" : "paw-lick")
+        root.queueReaction(root.completedSessions === 0 && player.clips["angry-head-shake"]
+            ? "angry-head-shake" : root.pickClip(root.tapReactionClips))
     }
 
     function finishBreath()
@@ -187,14 +198,14 @@ Item
             return
         }
 
-        let next = root.idleBreak
+        let next = root.queuedReaction
         if (root.sessionReactionPending)
         {
             player.consumeSessionReaction()
             root.sessionReactionPending = false
-            next = "interested"
+            next = root.pickClip(root.interestedClips)
         }
-        root.idleBreak = ""
+        root.queuedReaction = ""
         root.playClip(next)
     }
 
@@ -227,14 +238,14 @@ Item
         function onSessionEnded()
         {
             if (!root.training.formsSession)
-                root.recordSessionCompleted()
+                root.queueSessionReaction()
         }
     }
 
     Connections
     {
         target: root.review
-        function onSessionEnded() { root.recordSessionCompleted() }
+        function onSessionEnded() { root.queueSessionReaction() }
     }
 
     TapHandler
@@ -356,7 +367,7 @@ Item
         onTriggered:
         {
             interval = root.randomDelay(18000, 35000)
-            root.queueIdleBreak("paw-lick")
+            root.queueReaction(root.pickClip(root.idleBreakClips))
         }
     }
 }

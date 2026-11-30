@@ -11,33 +11,142 @@ ColumnLayout
     required property var store
     property string term: ""
     property bool reverse: false
+    property bool foreignDefinitions: false
     property alias downloadTone: download.tone
 
     property bool searching: false
     property string pickedGist: ""
     property string meaningTranslation: ""
-    property string openGist: ""
+    property string selectedGist: ""
 
-    signal wordClicked(string word)
+    signal foreignDefinitionsChosen(bool foreign)
+    signal dictionaryRequested()
 
     readonly property var entry: !root.reverse && root.term.length > 0 && !!root.lookup.entry.headword ? root.lookup.entry : null
     readonly property var meanings: root.entry ? (root.entry.meanings || []) : []
     readonly property bool hasMeanings: root.meanings.length > 0
     readonly property var pickedTranslations: MeaningPicks.parts(root.meaningTranslation)
+    readonly property var pickedMeaning: root.meanings.find(Meaning => Meaning.gist === root.pickedGist) || null
+    readonly property string headword: root.entry ? (root.entry.displayHeadword || root.entry.headword) : ""
+    readonly property int headwordGender: root.pickedMeaning && root.pickedMeaning.gender >= 0
+        ? root.pickedMeaning.gender
+        : (root.entry ? root.entry.headwordGender : -1)
+    readonly property color headwordColour: root.entry
+        ? (AppTheme.verbGroupColours[root.entry.verbGroup || ""] ?? AppTheme.genderColours[root.headwordGender] ?? AppTheme.colourText)
+        : AppTheme.colourText
+    readonly property var orderedResults: root.lookup.results.filter(Row => Row.exact)
+        .concat(root.lookup.results.filter(Row => !Row.exact))
+    readonly property int resultLimit: 10
+    readonly property var listedResults:
+    {
+        const listed = root.orderedResults.slice(0, root.resultLimit)
+        const current = root.entry ? root.orderedResults.findIndex(Row => Row.word === root.entry.headword) : -1
 
-    readonly property int defaultOpenIndex: Math.max(0, root.meanings.findIndex(Meaning => Meaning.learnedStage < 0 && Meaning.translations.length > 0))
-    readonly property int pickedOpenIndex: root.meanings.findIndex(Meaning => Meaning.gist === root.openGist)
-    readonly property int openIndex: root.pickedOpenIndex >= 0 ? root.pickedOpenIndex : (root.hasMeanings ? root.defaultOpenIndex : -1)
+        if (current >= root.resultLimit)
+        {
+            listed[root.resultLimit - 1] = root.orderedResults[current]
+        }
+
+        return listed
+    }
+    readonly property int unlistedCount: root.orderedResults.length - root.listedResults.length
+    readonly property int resultIndex: root.entry ? root.listedResults.findIndex(Row => Row.word === root.entry.headword) : -1
+    readonly property real headwordSpace: root.width - AppMetrics.gapTight * 2
+    readonly property real moreSpace: moreProbe.implicitWidth + headwordRow.spacing
+    readonly property var shownIndices:
+    {
+        const rows = root.listedResults
+        const current = root.resultIndex
+        const widths = rows.map(Row => root.headwordWidth(Row))
+        const shown = []
+        let used = current >= 0 ? widths[current] : 0
+
+        for (let Index = 0; Index < rows.length; ++Index)
+        {
+            if (Index === current)
+            {
+                continue
+            }
+
+            const count = shown.length + (current >= 0 ? 1 : 0)
+            const next = used + (count > 0 ? headwordRow.spacing : 0) + widths[Index]
+            const hidden = rows.length - count - 1
+
+            if (next + (hidden > 0 ? root.moreSpace : 0) > root.headwordSpace)
+            {
+                break
+            }
+
+            used = next
+            shown.push(Index)
+        }
+
+        if (current >= 0)
+        {
+            shown.push(current)
+        }
+
+        return shown.sort((Left, Right) => Left - Right)
+    }
+    readonly property var headwordRows: root.resultIndex >= 0
+        ? root.shownIndices.map(Index => root.listedResults[Index]).filter(Row => Row !== undefined)
+        : (root.entry ? [{ word: root.entry.headword, partOfSpeech: root.entry.partOfSpeech }] : [])
+    readonly property var hiddenRows: root.resultIndex >= 0
+        ? root.listedResults.filter((Row, Index) => root.shownIndices.indexOf(Index) < 0)
+        : []
+    readonly property var headwordWidths:
+    {
+        const natural = root.headwordRows.map(Row => root.headwordWidth(Row))
+        const others = natural.reduce((Sum, Width) => Sum + Width, 0) + headwordRow.spacing * Math.max(0, natural.length - 1)
+        const room = root.headwordSpace - (root.hiddenRows.length > 0 ? root.moreSpace : 0)
+
+        return natural.map((Width, Index) => root.entry !== null && root.headwordRows[Index].word === root.entry.headword
+            ? Math.max(0, Math.min(Width, room - (others - Width)))
+            : Width)
+    }
+    readonly property int readingIndex: root.entry ? root.lookup.readings.findIndex(Reading => Reading.partOfSpeech === root.entry.partOfSpeech) : -1
+    readonly property string formText:
+    {
+        if (!root.entry || !root.entry.forms)
+        {
+            return ""
+        }
+
+        const forms = root.entry.forms
+        const row = (forms.matchedForms || [])[0]
+            || ((forms.matchedText || "").length > 0 ? { form: forms.matchedText, readings: forms.matchedReadings || [] } : null)
+
+        if (!row || row.form.toLowerCase() === root.entry.headword.toLowerCase())
+        {
+            return ""
+        }
+
+        const readings = row.readings || []
+
+        return readings.length > 0 ? qsTr("%1 · %2").arg(row.form).arg(readings[0]) : row.form
+    }
 
     readonly property bool translationShown: !root.reverse && root.term.length > 0 && !root.searching
                                              && root.lookup.results.length === 0
     readonly property bool translated: root.translationShown && !root.lookup.translating
                                        && root.lookup.machineTranslation.length > 0
     readonly property bool downloadShown: root.translationShown && !root.lookup.translating && !root.translated
-                                          && AppMachineTranslation.offered
-    readonly property bool phrase: root.wordCount(root.term) <= AppMetrics.readerLookupWordLimit
-    readonly property bool addShown: root.entry !== null || (root.translated && root.phrase)
-    readonly property bool canAdd: root.entry !== null ? root.meaningTranslation.length > 0 : root.translated && root.phrase
+                                          && root.lookup.machinePack.offered
+    readonly property bool addShown: root.entry !== null || root.translated
+    readonly property bool canAdd: root.entry !== null ? root.meaningTranslation.length > 0 : root.translated
+    readonly property string addLabel: !root.canAdd ? ""
+        : root.entry !== null ? qsTr("%1 — %2").arg(root.headword).arg(root.meaningTranslation)
+        : qsTr("%1 — %2").arg(root.term).arg(root.lookup.machineTranslation)
+
+    readonly property string addShortLabel: root.entry === null && root.wordCount(root.term) > 1 ? qsTr("Add sentence")
+                                                                                                 : qsTr("Add word")
+
+    function headwordWidth(row)
+    {
+        const label = root.entry !== null && row.word === root.entry.headword ? root.headword : (row.displayWord || row.word)
+
+        return Math.ceil(headwordMetrics.advanceWidth(label)) + AppMetrics.borderWidth
+    }
 
     function wordCount(text)
     {
@@ -65,7 +174,7 @@ ColumnLayout
     {
         root.pickedGist = ""
         root.meaningTranslation = ""
-        root.openGist = ""
+        root.selectedGist = ""
     }
 
     function pickDefault()
@@ -79,11 +188,11 @@ ColumnLayout
 
         if (root.hasMeanings)
         {
-            const first = root.meanings.findIndex(Meaning => Meaning.learnedStage < 0 && Meaning.translations.length > 0)
+            const first = root.meanings.find(Meaning => Meaning.learnedStage < 0 && Meaning.translations.length > 0)
 
-            if (first >= 0)
+            if (first)
             {
-                root.pickTranslation(root.meanings[first].gist, root.meanings[first].translations[0])
+                root.selectMeaning(first)
             }
 
             return
@@ -97,6 +206,13 @@ ColumnLayout
         }
     }
 
+    function selectMeaning(meaning)
+    {
+        root.selectedGist = meaning.gist
+        root.pickedGist = meaning.gist
+        root.meaningTranslation = meaning.translations.length > 0 ? meaning.translations[0] : ""
+    }
+
     function pickTranslation(gist, text)
     {
         const picks = MeaningPicks.toggle(root.pickedGist, root.meaningTranslation, gist, text)
@@ -105,12 +221,11 @@ ColumnLayout
         root.meaningTranslation = picks.text
     }
 
-    function translationRow(text)
+    function openHeadword(row)
     {
-        const wanted = text.trim().toLowerCase()
+        console.info("Quick Add opened another dictionary word")
 
-        return root.lookup.allTranslations.find(Translation => Translation.text.trim().toLowerCase() === wanted)
-            || ({ text: text, relative: 0, hasProbability: false, learnedStage: -1 })
+        root.lookup.openEntry(row.word, row.partOfSpeech, root.term)
     }
 
     function add(vocabulary, hint)
@@ -131,7 +246,7 @@ ColumnLayout
             return added
         }
 
-        const meaning = root.meanings.find(Meaning => Meaning.gist === root.pickedGist)
+        const meaning = root.pickedMeaning
         const gender = meaning ? meaning.gender : root.entry.headwordGender
         const headword = root.entry.headword
         const partOfSpeech = root.entry.partOfSpeech
@@ -148,7 +263,7 @@ ColumnLayout
         return true
     }
 
-    spacing: AppMetrics.gapCompact
+    spacing: AppMetrics.gapMedium
 
     Connections
     {
@@ -181,21 +296,40 @@ ColumnLayout
         function onEntryChanged() { Qt.callLater(root.pickDefault) }
     }
 
-    DesktopLabel
+    RowLayout
     {
-        objectName: "quick_add_translation"
-
         Layout.fillWidth: true
-        Layout.leftMargin: AppMetrics.gapCompact
-        Layout.rightMargin: AppMetrics.gapCompact
+        Layout.leftMargin: AppMetrics.gapTight
         visible: root.translationShown && !root.downloadShown
-        text: root.lookup.translating ? qsTr("Translating")
-            : root.translated ? root.lookup.machineTranslation
-            : qsTr("No translation")
-        color: root.translated ? AppTheme.colourText : AppTheme.colourMuted
-        font.pixelSize: AppMetrics.fontLead
-        wrapMode: Text.WordWrap
-        textFormat: Text.PlainText
+        spacing: AppMetrics.gapSmall
+
+        DesktopLabel
+        {
+            objectName: "quick_add_translation"
+
+            Layout.fillWidth: true
+            text: root.lookup.translating ? qsTr("Translating")
+                : root.translated ? root.lookup.machineTranslation
+                : qsTr("No translation")
+            color: root.translated ? AppTheme.colourText : AppTheme.colourMuted
+            font.pixelSize: AppMetrics.fontLead
+            wrapMode: Text.WordWrap
+            textFormat: Text.PlainText
+        }
+
+        DesktopIconButton
+        {
+            objectName: "quick_add_copy"
+
+            Layout.alignment: Qt.AlignTop
+            visible: root.translated
+            focusPolicy: Qt.NoFocus
+            iconName: "copy"
+            iconColour: AppTheme.colourMuted
+            text: qsTr("Copy translation")
+
+            onClicked: root.lookup.copyToClipboard(root.lookup.machineTranslation)
+        }
     }
 
     DesktopTranslationDownload
@@ -204,120 +338,297 @@ ColumnLayout
 
         Layout.fillWidth: true
         visible: root.downloadShown
+        source: root.lookup.machinePack
         buttonName: "quick_add_download"
     }
 
-    DesktopLabel
+    ColumnLayout
     {
         Layout.fillWidth: true
-        Layout.leftMargin: AppMetrics.gapCompact
-        Layout.rightMargin: AppMetrics.gapCompact
-        visible: root.translated && AppMachineTranslation.attribution.length > 0
-        text: AppMachineTranslation.attribution
-        font.pixelSize: AppMetrics.fontSmall
-        color: AppTheme.colourSubtle
-        elide: Text.ElideRight
-    }
+        Layout.leftMargin: AppMetrics.gapTight
+        Layout.rightMargin: AppMetrics.gapTight
+        visible: root.entry !== null
+        spacing: AppMetrics.gapSmall
 
-    DesktopSelect
-    {
-        objectName: "quick_add_candidates"
-
-        Layout.fillWidth: true
-        visible: root.entry !== null && root.lookup.results.length > 1
-        heading: qsTr("Dictionary word")
-        options: root.lookup.results.map(Row => Row.displayWord || Row.word)
-        descriptions: root.lookup.results.map(Row => Row.translation || "")
-        currentIndex: root.entry ? root.lookup.results.findIndex(Row => Row.word === root.entry.headword) : -1
-
-        onChosen: function(index)
+        RowLayout
         {
-            const row = root.lookup.results[index]
+            id: headwordRow
 
-            console.info("Quick Add opened another dictionary candidate")
-            root.lookup.openEntry(row.word, row.partOfSpeech, root.term)
-        }
-    }
+            objectName: "quick_add_headwords"
 
-    Item
-    {
-        Layout.fillWidth: true
-        Layout.leftMargin: AppMetrics.gapCompact
-        Layout.rightMargin: AppMetrics.gapCompact
-        implicitHeight: tabRow.implicitHeight
-        visible: root.entry !== null && root.lookup.readings.length > 1
+            Layout.fillWidth: true
+            Layout.topMargin: Math.max(0, Math.ceil((AppMetrics.chipHeight - headwordMetrics.height) / 2))
+            spacing: AppMetrics.gapWide
 
-        Accessible.role: Accessible.PageTabList
-        Accessible.name: qsTr("Parts of speech")
-
-        DesktopDivider
-        {
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.bottom: parent.bottom
-        }
-
-        Row
-        {
-            id: tabRow
-
-            spacing: AppMetrics.gapLarge
+            Accessible.role: Accessible.PageTabList
+            Accessible.name: qsTr("Dictionary words")
 
             Repeater
             {
-                model: root.entry !== null ? root.lookup.readings : []
+                model: root.headwordRows
 
-                delegate: DesktopTab
+                delegate: AbstractButton
                 {
+                    id: headwordTab
+
                     required property var modelData
+                    required property int index
 
-                    text: modelData.label
-                    selected: root.entry !== null && modelData.partOfSpeech === root.entry.partOfSpeech
-                    stage: modelData.stage
-                    completed: modelData.completed
+                    readonly property bool current: root.entry !== null && modelData.word === root.entry.headword
+                    readonly property bool several: root.headwordRows.length + root.hiddenRows.length > 1
 
-                    onClicked: root.lookup.openEntry(root.entry.headword, modelData.partOfSpeech, root.term)
+                    objectName: "quick_add_headword_" + modelData.word
+
+                    Layout.minimumWidth: 0
+                    Layout.preferredWidth: root.headwordWidths[index] ?? implicitWidth
+                    Layout.maximumWidth: Layout.preferredWidth
+                    Layout.alignment: Qt.AlignBottom
+                    implicitWidth: headwordLabel.implicitWidth
+                    implicitHeight: headwordLabel.implicitHeight + (headwordTab.several ? AppMetrics.gapSmall : 0)
+                    enabled: !headwordTab.current
+                    hoverEnabled: true
+                    focusPolicy: Qt.NoFocus
+
+                    Accessible.role: Accessible.PageTab
+                    Accessible.name: modelData.word
+                    Accessible.selected: headwordTab.current
+
+                    contentItem: DesktopLabel
+                    {
+                        id: headwordLabel
+
+                        text: headwordTab.current ? root.headword : (headwordTab.modelData.displayWord || headwordTab.modelData.word)
+                        font.pixelSize: AppMetrics.fontTitle
+                        font.weight: Font.DemiBold
+                        elide: Text.ElideRight
+                        verticalAlignment: Text.AlignTop
+                        color: headwordTab.current ? root.headwordColour
+                            : (headwordTab.hovered ? AppTheme.colourSubtle : AppTheme.colourMuted)
+
+                        Behavior on color { ColorAnimation { duration: AppMetrics.motionFast } }
+                    }
+
+                    background: Item
+                    {
+                        Rectangle
+                        {
+                            anchors.left: parent.left
+                            anchors.right: parent.right
+                            anchors.bottom: parent.bottom
+                            height: AppMetrics.tabIndicatorHeight
+                            radius: height / 2
+                            color: AppTheme.colourAccent
+                            visible: headwordTab.current && headwordTab.several
+                        }
+                    }
+
+                    onClicked: root.openHeadword(modelData)
+
+                    HoverHandler
+                    {
+                        enabled: !headwordTab.current
+                        cursorShape: Qt.PointingHandCursor
+                    }
                 }
+            }
+
+            Item
+            {
+                Layout.fillWidth: true
+            }
+
+            Item
+            {
+                id: moreAnchor
+
+                Layout.alignment: Qt.AlignTop
+                implicitWidth: moreButton.implicitWidth
+                implicitHeight: headwordMetrics.height
+                visible: root.hiddenRows.length > 0
+
+                FontMetrics
+                {
+                    id: headwordMetrics
+
+                    font.family: AppMetrics.fontFamily
+                    font.pixelSize: AppMetrics.fontTitle
+                    font.weight: Font.DemiBold
+                }
+
+                DesktopButton
+                {
+                    id: moreProbe
+
+                    visible: false
+                    implicitHeight: AppMetrics.chipHeight
+                    text: qsTr("+%1").arg(root.listedResults.length)
+                }
+
+                DesktopButton
+                {
+                    id: moreButton
+
+                    objectName: "quick_add_more_headwords"
+
+                    anchors.verticalCenter: parent.verticalCenter
+                    anchors.right: parent.right
+                    implicitHeight: AppMetrics.chipHeight
+                    focusPolicy: Qt.NoFocus
+                    text: qsTr("+%1").arg(root.hiddenRows.length)
+
+                    Accessible.name: qsTr("%n more dictionary words", "", root.hiddenRows.length)
+
+                    onClicked: moreMenu.visible ? moreMenu.close() : moreMenu.open()
+                }
+
+                DesktopPopover
+                {
+                    id: moreMenu
+
+                    y: moreButton.y + moreButton.height + AppMetrics.gapTight
+
+                    Repeater
+                    {
+                        model: root.hiddenRows
+
+                        delegate: DesktopPopoverRow
+                        {
+                            required property var modelData
+
+                            objectName: "quick_add_more_" + modelData.word
+
+                            text: modelData.displayWord || modelData.word
+                            description: modelData.translation || ""
+
+                            onClicked:
+                            {
+                                moreMenu.close()
+                                root.openHeadword(modelData)
+                            }
+                        }
+                    }
+
+                    DesktopPopoverRow
+                    {
+                        objectName: "quick_add_more_dictionary"
+
+                        visible: root.unlistedCount > 0
+                        iconName: "nav_words"
+                        text: qsTr("All %n in the dictionary", "", root.orderedResults.length)
+
+                        onClicked:
+                        {
+                            moreMenu.close()
+                            root.dictionaryRequested()
+                        }
+                    }
+                }
+            }
+        }
+
+        RowLayout
+        {
+            Layout.fillWidth: true
+            spacing: AppMetrics.gapCompact
+
+            DesktopSegmentedPill
+            {
+                objectName: "quick_add_parts"
+
+                Layout.fillWidth: true
+                Layout.minimumWidth: options.length * AppMetrics.buttonHeight
+                Layout.maximumWidth: implicitWidth
+                visible: root.lookup.readings.length > 1
+                compact: true
+                accessibleName: qsTr("Parts of speech")
+                options: root.lookup.readings.map(Reading => Reading.label)
+                currentIndex: root.readingIndex
+
+                onChosen: function(index)
+                {
+                    console.info("Quick Add opened another part of speech")
+                    root.lookup.openEntry(root.entry.headword, root.lookup.readings[index].partOfSpeech, root.term)
+                }
+            }
+
+            DesktopLabel
+            {
+                visible: root.lookup.readings.length === 1
+                text: root.lookup.readings.length === 1 ? root.lookup.readings[0].label : ""
+                font.pixelSize: AppMetrics.fontSmall
+                color: AppTheme.colourMuted
+            }
+
+            Item
+            {
+                Layout.fillWidth: true
+            }
+
+            DesktopSegmentedPill
+            {
+                objectName: "quick_add_definition_language"
+
+                visible: root.hasMeanings
+                compact: true
+                accessibleName: qsTr("Definition language")
+                options: [root.lookup.nativeLanguageCode, root.lookup.targetLanguageCode]
+                currentIndex: root.foreignDefinitions ? 1 : 0
+
+                onChosen: function(index) { root.foreignDefinitionsChosen(index === 1) }
+            }
+        }
+
+        DesktopLabel
+        {
+            objectName: "quick_add_form"
+
+            Layout.fillWidth: true
+            visible: text.length > 0
+            text: root.formText
+            font.pixelSize: AppMetrics.fontSmall
+            color: AppTheme.colourMuted
+            elide: Text.ElideRight
+        }
+    }
+
+    ColumnLayout
+    {
+        Layout.fillWidth: true
+        visible: root.hasMeanings
+        spacing: 0
+
+        Repeater
+        {
+            model: root.meanings
+
+            delegate: DesktopQuickAddMeaning
+            {
+                required property var modelData
+                required property int index
+
+                objectName: "quick_add_meaning_" + index
+
+                Layout.fillWidth: true
+                meaning: modelData
+                translations: modelData.translations
+                picked: root.pickedGist === modelData.gist ? root.pickedTranslations : []
+                selected: root.selectedGist === modelData.gist
+                foreignDefinitions: root.foreignDefinitions
+                divided: index > 0 && !selected && root.meanings[index - 1].gist !== root.selectedGist
+
+                onSelectRequested: root.selectMeaning(modelData)
+                onTranslationPicked: function(text) { root.pickTranslation(modelData.gist, text) }
             }
         }
     }
 
-    Repeater
+    Flow
     {
-        model: root.meanings
-
-        delegate: DesktopTriageMeaning
-        {
-            required property var modelData
-            required property int index
-
-            objectName: "quick_add_meaning_" + index
-
-            Layout.fillWidth: true
-            meaning: modelData
-            stageCount: root.store.stageCount
-            chipColumns: 2
-            translations: modelData.translations.map(Text => root.translationRow(Text))
-            picked: root.pickedGist === modelData.gist ? root.pickedTranslations : []
-            expanded: index === root.openIndex
-
-            onExpandRequested: root.openGist = modelData.gist
-            onTranslationPicked: function(text) { root.pickTranslation(modelData.gist, text) }
-            onWordClicked: function(word) { root.wordClicked(word) }
-        }
-    }
-
-    Grid
-    {
-        id: optionGrid
-
-        readonly property real cellWidth: (width - columnSpacing * (columns - 1)) / columns
+        id: optionFlow
 
         Layout.fillWidth: true
         visible: root.entry !== null && !root.hasMeanings
-        columns: 2
-        columnSpacing: AppMetrics.gapSmall
-        rowSpacing: AppMetrics.gapSmall
+        spacing: AppMetrics.gapSmall
 
         Repeater
         {
@@ -327,11 +638,12 @@ ColumnLayout
             {
                 required property var modelData
 
-                width: optionGrid.cellWidth
+                width: Math.min(implicitWidth, optionFlow.width)
                 implicitHeight: AppMetrics.buttonHeight
+                leftPadding: AppMetrics.gapCompact
+                rightPadding: AppMetrics.gapCompact
                 text: modelData.text
-                relative: modelData.relative
-                hasProbability: modelData.hasProbability
+                hasProbability: false
                 learnedStage: modelData.learnedStage
                 inUse: root.pickedTranslations.indexOf(modelData.text.trim().toLowerCase()) >= 0
                 accentInUse: true

@@ -1,0 +1,1800 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ikonika Quick Add</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root,
+:root[data-theme="dark"]
+{
+    --text: #f2f0e9;
+    --muted: #9c9a8f;
+    --subtle: #c2c0b6;
+    --accent: #5b9cf8;
+    --panel: #262624;
+    --faint: #30302e;
+    --sunken: #2b2b29;
+    --outline: #8a887e;
+    --border: #3a3937;
+    --correct: #4caf7d;
+    --masculine: #74afdc;
+    --feminine: #e8919f;
+    --page: #1d1d1b;
+    --shadow: rgba(0, 0, 0, 0.55);
+    color-scheme: dark;
+}
+
+:root[data-theme="light"]
+{
+    --text: #2e2a25;
+    --muted: #75716a;
+    --subtle: #57534b;
+    --accent: #3d63b0;
+    --panel: #efede5;
+    --faint: #e4e1d7;
+    --sunken: #e9e6dd;
+    --outline: #857f72;
+    --border: #cbc6b8;
+    --correct: #3b7a53;
+    --masculine: #2a6593;
+    --feminine: #ad4860;
+    --page: #dcd8cc;
+    --shadow: rgba(60, 50, 30, 0.28);
+    color-scheme: light;
+}
+
+:root
+{
+    --font: "Inter", "Segoe UI", sans-serif;
+    --font-micro: 11px;
+    --font-small: 13px;
+    --font-body: 14px;
+    --font-label: 15px;
+    --font-lead: 20px;
+    --radius-small: 6px;
+    --radius-medium: 8px;
+    --radius-large: 12px;
+    --motion: 160ms cubic-bezier(.2, .7, .2, 1);
+}
+
+*
+{
+    box-sizing: border-box;
+}
+
+body
+{
+    margin: 0;
+    min-height: 100vh;
+    background: var(--page);
+    color: var(--text);
+    font-family: var(--font);
+    padding: 28px 16px 56px;
+}
+
+.wrap
+{
+    max-width: 1000px;
+    margin: 0 auto;
+    display: grid;
+    gap: 22px;
+}
+
+.controls
+{
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 22px;
+    align-items: center;
+}
+
+.control-label
+{
+    font: 600 var(--font-micro) var(--font);
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-right: 8px;
+}
+
+.segment
+{
+    display: inline-flex;
+    flex-wrap: wrap;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-medium);
+    overflow: hidden;
+    background: var(--panel);
+}
+
+.segment button
+{
+    font: 500 var(--font-small) var(--font);
+    color: var(--muted);
+    background: none;
+    border: 0;
+    padding: 8px 13px;
+    cursor: pointer;
+}
+
+.segment button + button
+{
+    border-left: 1px solid var(--border);
+}
+
+.segment button[aria-pressed="true"]
+{
+    color: var(--text);
+    background: var(--faint);
+}
+
+.stage
+{
+    display: grid;
+    grid-template-columns: minmax(0, 520px) minmax(0, 1fr);
+    gap: 40px;
+    align-items: start;
+}
+
+@media (max-width: 860px)
+{
+    .stage
+    {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+/* Quick Add window */
+
+.window
+{
+    width: 100%;
+    max-width: 520px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-large);
+    box-shadow: 0 28px 70px -24px var(--shadow);
+    display: flex;
+    flex-direction: column;
+}
+
+.header
+{
+    height: 52px;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    padding: 0 8px;
+    cursor: grab;
+}
+
+.app-icon
+{
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius-medium);
+    border: 0;
+    background: none;
+    padding: 4px;
+    margin-right: 4px;
+    cursor: pointer;
+}
+
+.app-icon img
+{
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
+    display: block;
+}
+
+.language
+{
+    position: relative;
+}
+
+.variant
+{
+    display: none;
+}
+
+.window[data-header="capsule"] [data-variant="capsule"],
+.window[data-header="flag"] [data-variant="flag"],
+.window[data-header="field"] [data-variant="field"]
+{
+    display: block;
+}
+
+.capsule
+{
+    display: inline-flex;
+    align-items: stretch;
+    height: 28px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+}
+
+.capsule-part
+{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 34px;
+    padding: 0 10px;
+    border: 0;
+    background: none;
+    color: var(--subtle);
+    font: 600 var(--font-small) var(--font);
+    letter-spacing: .03em;
+    cursor: pointer;
+    transition: background var(--motion), color var(--motion);
+}
+
+.capsule-part + .capsule-part
+{
+    border-left: 1px solid var(--border);
+}
+
+.capsule-part.swap-icon
+{
+    min-width: 30px;
+    padding: 0 7px;
+    color: var(--muted);
+}
+
+.capsule-part svg,
+.field-pair svg
+{
+    width: 13px;
+    height: 13px;
+}
+
+button.capsule-part:hover
+{
+    background: var(--faint);
+    color: var(--text);
+}
+
+.native-part
+{
+    color: var(--muted);
+    cursor: default;
+}
+
+.flag-pair
+{
+    display: flex;
+    align-items: center;
+    gap: 2px;
+}
+
+.flag-button
+{
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    height: 30px;
+    padding: 0 8px;
+    border: 0;
+    border-radius: var(--radius-small);
+    background: none;
+    color: var(--subtle);
+    font: 600 var(--font-small) var(--font);
+    letter-spacing: .03em;
+    cursor: pointer;
+    transition: background var(--motion), color var(--motion);
+}
+
+.flag
+{
+    width: 18px;
+    height: 13px;
+    border-radius: 2px;
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .18);
+    background: linear-gradient(90deg, #2b4ea2 33.3%, #f3f3f3 33.3% 66.6%, #d33a3a 66.6%);
+}
+
+.flag[data-code="ES"]
+{
+    background: linear-gradient(180deg, #c8102e 25%, #f1bf00 25% 75%, #c8102e 75%);
+}
+
+.native
+{
+    font: 600 var(--font-small) var(--font);
+    letter-spacing: .03em;
+    color: var(--muted);
+    padding: 0 6px;
+}
+
+.flag-button:hover,
+.field-pair:hover,
+.icon-button:hover
+{
+    background: var(--faint);
+    color: var(--text);
+}
+
+.query-wrap
+{
+    position: relative;
+    margin: 0 14px;
+}
+
+.field-language
+{
+    position: absolute;
+    right: 7px;
+    top: 7px;
+}
+
+.window[data-header="field"] .query
+{
+    padding-right: 96px;
+}
+
+.field-pair
+{
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 30px;
+    padding: 0 9px;
+    border: 0;
+    border-radius: var(--radius-small);
+    background: none;
+    color: var(--muted);
+    font: 600 var(--font-micro) var(--font);
+    letter-spacing: .05em;
+    cursor: pointer;
+    transition: background var(--motion), color var(--motion);
+}
+
+.menu.field-menu
+{
+    left: auto;
+    right: 0;
+    min-width: 220px;
+}
+
+.menu-heading
+{
+    padding: 8px 10px 4px;
+    font: 600 var(--font-micro) var(--font);
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+
+.menu-separator
+{
+    height: 1px;
+    margin: 4px 0;
+    background: var(--border);
+}
+
+.spacer
+{
+    flex: 1;
+}
+
+.icon-button
+{
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    border: 0;
+    border-radius: var(--radius-medium);
+    background: none;
+    color: var(--muted);
+    cursor: pointer;
+    transition: background var(--motion), color var(--motion);
+}
+
+.icon-button svg
+{
+    width: 18px;
+    height: 18px;
+}
+
+.icon-button.small
+{
+    width: 30px;
+    height: 30px;
+}
+
+.icon-button.small svg
+{
+    width: 15px;
+    height: 15px;
+}
+
+.icon-button.on
+{
+    color: var(--accent);
+}
+
+.menu
+{
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    z-index: 5;
+    min-width: 230px;
+    padding: 4px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-medium);
+    box-shadow: 0 16px 40px -12px var(--shadow);
+    display: none;
+}
+
+.menu.open
+{
+    display: grid;
+}
+
+.menu button
+{
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    padding: 8px 10px;
+    border: 0;
+    border-radius: var(--radius-small);
+    background: none;
+    color: var(--text);
+    font: 500 var(--font-body) var(--font);
+    text-align: left;
+    cursor: pointer;
+}
+
+.menu button:hover
+{
+    background: var(--sunken);
+}
+
+.menu button span
+{
+    color: var(--muted);
+    font-weight: 400;
+    font-size: var(--font-small);
+}
+
+.menu button svg
+{
+    width: 14px;
+    height: 14px;
+    margin-left: auto;
+    color: var(--accent);
+    align-self: center;
+}
+
+.query
+{
+    padding: 11px 14px;
+    border-radius: var(--radius-medium);
+    background: var(--sunken);
+    font-size: var(--font-label);
+    line-height: 1.45;
+    color: var(--text);
+    min-height: 44px;
+    outline: none;
+}
+
+.query .selected
+{
+    background: color-mix(in srgb, var(--accent) 34%, transparent);
+    border-radius: 3px;
+    padding: 1px 0;
+}
+
+.body
+{
+    padding: 18px 14px 6px;
+    display: grid;
+    gap: 14px;
+}
+
+.heading
+{
+    padding: 0 4px;
+    display: grid;
+    gap: 8px;
+}
+
+.headwords
+{
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 20px;
+}
+
+.headword
+{
+    font: 600 24px var(--font);
+    letter-spacing: -.01em;
+    color: var(--text);
+    background: none;
+    border: 0;
+    padding: 0;
+}
+
+.headwords.several .headword
+{
+    padding-bottom: 5px;
+    border-bottom: 2px solid transparent;
+    color: var(--muted);
+    cursor: pointer;
+    transition: color var(--motion), border-color var(--motion);
+}
+
+.headwords.several .headword:hover
+{
+    color: var(--subtle);
+}
+
+.headwords.several .headword.on
+{
+    border-bottom-color: var(--accent);
+    color: var(--text);
+    cursor: default;
+}
+
+.headword.on.masculine,
+.headwords:not(.several) .headword.masculine
+{
+    color: var(--masculine);
+}
+
+.headword.on.feminine,
+.headwords:not(.several) .headword.feminine
+{
+    color: var(--feminine);
+}
+
+.more-anchor
+{
+    position: relative;
+    align-self: center;
+}
+
+.more
+{
+    height: 26px;
+    padding: 0 8px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-small);
+    background: none;
+    color: var(--muted);
+    font: 500 var(--font-small) var(--font);
+    cursor: pointer;
+    transition: background var(--motion), color var(--motion);
+}
+
+.more:hover
+{
+    background: var(--faint);
+    color: var(--text);
+}
+
+.more-anchor .menu
+{
+    min-width: 260px;
+}
+
+.subline
+{
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 14px;
+    min-height: 26px;
+}
+
+.kind
+{
+    font-size: var(--font-small);
+    color: var(--muted);
+}
+
+.parts
+{
+    display: inline-flex;
+    gap: 4px;
+}
+
+.part
+{
+    height: 26px;
+    padding: 0 10px;
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    background: none;
+    color: var(--muted);
+    font: 500 var(--font-small) var(--font);
+    cursor: pointer;
+    transition: border-color var(--motion), color var(--motion), background var(--motion);
+}
+
+.part:hover
+{
+    color: var(--text);
+    border-color: var(--outline);
+}
+
+.part.on
+{
+    background: var(--faint);
+    border-color: var(--faint);
+    color: var(--text);
+    cursor: default;
+}
+
+.definition-switch
+{
+    margin-left: auto;
+    display: inline-flex;
+    padding: 2px;
+    border: 1px solid var(--border);
+    border-radius: 13px;
+}
+
+.definition-switch button
+{
+    height: 20px;
+    padding: 0 8px;
+    border: 0;
+    border-radius: 10px;
+    background: none;
+    color: var(--muted);
+    font: 600 var(--font-micro) var(--font);
+    letter-spacing: .04em;
+    cursor: pointer;
+    transition: background var(--motion), color var(--motion);
+}
+
+.definition-switch button:hover
+{
+    color: var(--text);
+}
+
+.definition-switch button.on
+{
+    background: var(--faint);
+    color: var(--text);
+    cursor: default;
+}
+
+.form
+{
+    font-size: var(--font-small);
+    color: var(--muted);
+}
+
+.form b
+{
+    font-weight: 500;
+    color: var(--subtle);
+}
+
+.meanings
+{
+    display: grid;
+}
+
+.meaning
+{
+    position: relative;
+    padding: 12px 14px 12px 16px;
+    border-radius: var(--radius-medium);
+    cursor: pointer;
+    transition: background var(--motion);
+}
+
+.meaning + .meaning::before
+{
+    content: "";
+    position: absolute;
+    left: 16px;
+    right: 14px;
+    top: 0;
+    height: 1px;
+    background: var(--border);
+}
+
+.meaning:hover
+{
+    background: var(--sunken);
+}
+
+.meaning.picked
+{
+    background: color-mix(in srgb, var(--accent) 10%, var(--panel));
+    cursor: default;
+}
+
+.meaning.picked::after
+{
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 10px;
+    bottom: 10px;
+    width: 3px;
+    border-radius: 2px;
+    background: var(--accent);
+}
+
+.meaning.picked::before,
+.meaning.picked + .meaning::before
+{
+    opacity: 0;
+}
+
+.meaning.learned
+{
+    cursor: default;
+}
+
+.meaning.learned:hover
+{
+    background: none;
+}
+
+.meaning.learned .translations,
+.meaning.learned .gloss
+{
+    opacity: .55;
+}
+
+.translations
+{
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+    font-size: var(--font-label);
+    color: var(--text);
+}
+
+.plain
+{
+    line-height: 1.5;
+}
+
+.chip
+{
+    height: 30px;
+    padding: 0 11px;
+    border-radius: var(--radius-small);
+    border: 1px solid var(--border);
+    background: none;
+    color: var(--subtle);
+    font: 500 var(--font-body) var(--font);
+    cursor: pointer;
+    transition: border-color var(--motion), color var(--motion), background var(--motion);
+}
+
+.chip:hover
+{
+    border-color: var(--outline);
+    color: var(--text);
+}
+
+.chip.on
+{
+    border-color: var(--accent);
+    color: var(--text);
+    background: color-mix(in srgb, var(--accent) 16%, transparent);
+}
+
+.gloss
+{
+    margin-top: 7px;
+    font-size: var(--font-small);
+    color: var(--muted);
+    line-height: 1.45;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.meaning.picked .gloss
+{
+    white-space: normal;
+}
+
+.status
+{
+    position: absolute;
+    right: 14px;
+    top: 13px;
+    font-size: var(--font-small);
+    color: var(--correct);
+    display: inline-flex;
+    gap: 5px;
+    align-items: center;
+}
+
+.status svg
+{
+    width: 14px;
+    height: 14px;
+}
+
+.meaning.learned .translations
+{
+    padding-right: 110px;
+}
+
+.translation
+{
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 0 4px;
+}
+
+.translation-text
+{
+    flex: 1;
+    font-size: var(--font-lead);
+    line-height: 1.35;
+}
+
+.translation .icon-button
+{
+    margin-top: -3px;
+}
+
+.divider
+{
+    height: 1px;
+    background: var(--border);
+    margin: 4px 4px 0;
+}
+
+.results
+{
+    display: grid;
+}
+
+.result
+{
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    padding: 11px 16px;
+    border-radius: var(--radius-medium);
+    border: 0;
+    background: none;
+    font: 400 var(--font-small) var(--font);
+    color: var(--muted);
+    text-align: left;
+    cursor: pointer;
+    position: relative;
+    transition: background var(--motion);
+}
+
+.result + .result::before
+{
+    content: "";
+    position: absolute;
+    left: 16px;
+    right: 14px;
+    top: 0;
+    height: 1px;
+    background: var(--border);
+}
+
+.result:hover
+{
+    background: var(--sunken);
+}
+
+.result b
+{
+    font: 600 var(--font-label) var(--font);
+    color: var(--text);
+    min-width: 120px;
+}
+
+.result b.masculine
+{
+    color: var(--masculine);
+}
+
+.result b.feminine
+{
+    color: var(--feminine);
+}
+
+.footer
+{
+    padding: 10px 14px 14px;
+}
+
+.footer[hidden]
+{
+    display: none;
+}
+
+.add
+{
+    width: 100%;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: var(--radius-medium);
+    background: var(--text);
+    color: var(--panel);
+    font: 400 var(--font-body) var(--font);
+    cursor: pointer;
+    transition: background var(--motion), transform 90ms ease;
+}
+
+.add:active
+{
+    transform: scale(.99);
+}
+
+.add svg
+{
+    width: 16px;
+    height: 16px;
+    flex: none;
+}
+
+.add strong
+{
+    font-weight: 600;
+    flex: none;
+}
+
+.add .target
+{
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    opacity: .78;
+}
+
+.add kbd
+{
+    margin-left: auto;
+    flex: none;
+    font: 500 var(--font-micro) var(--font);
+    padding: 3px 6px;
+    border-radius: 4px;
+    border: 1px solid color-mix(in srgb, var(--panel) 35%, transparent);
+    opacity: .7;
+}
+
+.add.done
+{
+    background: var(--correct);
+    color: #fff;
+}
+
+.add:disabled
+{
+    background: var(--faint);
+    color: var(--muted);
+    cursor: default;
+}
+
+/* Notes */
+
+.notes h1
+{
+    font-size: 22px;
+    font-weight: 600;
+    margin: 4px 0 6px;
+    letter-spacing: -.01em;
+}
+
+.notes > p
+{
+    color: var(--muted);
+    font-size: var(--font-body);
+    margin: 0 0 18px;
+    line-height: 1.5;
+}
+
+.notes ol
+{
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: note;
+    display: grid;
+    gap: 12px;
+}
+
+.notes li
+{
+    counter-increment: note;
+    display: grid;
+    grid-template-columns: 26px 1fr;
+    gap: 10px;
+    font-size: var(--font-body);
+    line-height: 1.5;
+    color: var(--subtle);
+}
+
+.notes li::before
+{
+    content: counter(note);
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font: 600 var(--font-micro) var(--font);
+    color: var(--muted);
+    border: 1px solid var(--border);
+}
+
+.notes li b
+{
+    color: var(--text);
+    font-weight: 600;
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+    <div class="controls">
+        <div><span class="control-label">State</span>
+            <span class="segment" id="states">
+                <button data-state="word" aria-pressed="true">Word</button>
+                <button data-state="headwords" aria-pressed="false">Two headwords</button>
+                <button data-state="parts" aria-pressed="false">Parts of speech</button>
+                <button data-state="sentence" aria-pressed="false">Sentence</button>
+                <button data-state="phrase" aria-pressed="false">Not in dictionary</button>
+                <button data-state="native" aria-pressed="false">Native search</button>
+            </span>
+        </div>
+        <div><span class="control-label">Languages</span>
+            <span class="segment" id="variants">
+                <button data-variant="capsule" aria-pressed="true">Capsule</button>
+                <button data-variant="flag" aria-pressed="false">Flag</button>
+                <button data-variant="field" aria-pressed="false">In the field</button>
+            </span>
+        </div>
+        <div><span class="control-label">Theme</span>
+            <span class="segment" id="themes">
+                <button data-theme="dark" aria-pressed="true">Dark</button>
+                <button data-theme="light" aria-pressed="false">Light</button>
+            </span>
+        </div>
+    </div>
+
+    <div class="stage">
+        <section class="window" id="window" data-header="capsule" aria-label="Ikonika Quick Add">
+            <div class="header">
+                <button class="app-icon" title="Open in Ikonika"><img src="../../app/icons/AppIcon.png" alt=""></button>
+                <div class="language variant" data-variant="capsule">
+                    <div class="capsule">
+                        <button class="capsule-part" data-action="language" title="Switch the language you learn"><span class="lang-code">FR</span></button>
+                        <button class="capsule-part swap-icon" data-action="swap" title="Swap languages"></button>
+                        <span class="capsule-part native-part">EN</span>
+                    </div>
+                    <div class="menu language-menu"></div>
+                </div>
+
+                <div class="language variant" data-variant="flag">
+                    <div class="flag-pair">
+                        <button class="flag-button" data-action="language" title="Switch the language you learn"><span class="flag"></span><span class="lang-code">FR</span></button>
+                        <button class="icon-button small swap-icon" data-action="swap" title="Swap languages"></button>
+                        <span class="native">EN</span>
+                    </div>
+                    <div class="menu language-menu"></div>
+                </div>
+
+                <div class="spacer"></div>
+                <button class="icon-button" title="Listen (Ctrl+Space)">
+                    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8v4h3l4 3.5v-11l-4 3.5z"/><path d="M13.5 7.5a3.5 3.5 0 0 1 0 5M15.5 5.5a6.4 6.4 0 0 1 0 9"/></svg>
+                </button>
+                <button class="icon-button" id="pin" title="Pin">
+                    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h6M8 3v5l-2.5 3.5h9L12 8V3M10 11.5V17"/></svg>
+                </button>
+                <button class="icon-button" title="Close">
+                    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M5 5l10 10M15 5 5 15"/></svg>
+                </button>
+            </div>
+
+            <div class="query-wrap">
+                <div class="query" id="query" contenteditable="true" spellcheck="false"></div>
+                <div class="language field-language variant" data-variant="field">
+                    <button class="field-pair" data-action="language" title="Languages"><span class="lang-code">FR</span><span class="swap-icon"></span>EN</button>
+                    <div class="menu language-menu field-menu"></div>
+                </div>
+            </div>
+            <div class="body" id="body"></div>
+            <div class="footer" id="footer"><button class="add" id="add"></button></div>
+        </section>
+
+        <aside class="notes">
+            <h1>Quick Add, trimmed</h1>
+            <p>The window answers one question: which translation goes in. Everything you read leads down to the Add button.</p>
+            <ol>
+                <li><span>The language pair has one text size and no chevron. <b>Capsule</b> joins FR, the arrow and EN into one pill. <b>Flag</b> lets the flag mark the menu. <b>In the field</b> folds the language and the direction into one menu.</span></li>
+                <li><span><b>Add</b> moves under the result and names the card it creates, so the label confirms the pick.</span></li>
+                <li><span>Up to three search results stand side by side as the title, exact and form matches first, and a click switches. The rest sit in a <b>+N</b> menu with their translations.</span></li>
+                <li><span>A word picked from the menu takes the third tab, so the title never grows past three.</span></li>
+                <li><span>Parts of speech are tabs under the title. A word with one part of speech shows it as plain text. A noun takes its article and gender colour.</span></li>
+                <li><span>An inflected form says what it is, so you see why the word matched.</span></li>
+                <li><span>A small <b>EN · FR</b> switch picks the definition language and stays as you leave it.</span></li>
+                <li><span>A meaning shows its translations and one gloss line. Chips have one selected state, and the likeliest translation is picked already.</span></li>
+                <li><span>Meanings are rows with dividers. Only the chosen meaning gets the accent, and a learned one says <b>In vocabulary</b>.</span></li>
+                <li><span>Native search lists words in the language you learn. A click opens that word in the normal direction.</span></li>
+            </ol>
+        </aside>
+    </div>
+</div>
+
+<script>
+const Icons =
+{
+    plus: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8 3v10M3 8h10"/></svg>',
+    check: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3.5 8.5 3 3 6-7"/></svg>',
+    copy: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="7" y="7" width="9" height="9" rx="2"/><path d="M13 4.5H6A1.5 1.5 0 0 0 4.5 6v7"/></svg>',
+    right: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9.5 4.5 13 8l-3.5 3.5"/></svg>',
+    left: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13 8H3M6.5 4.5 3 8l3.5 3.5"/></svg>'
+};
+
+const Entries =
+{
+    sincere:
+    {
+        headword: 'sincère',
+        readings:
+        [
+            { kind: 'adjective', meanings:
+            [
+                { gloss: 'Genuinely expressing what one feels, without pretence or simulation.', translations: ['sincere', 'genuine', 'undisguised', 'unfeigned'] },
+                { gloss: 'Saying what one thinks and not hiding the truth.', translations: ['honest', 'candid', 'frank', 'open-hearted'], learned: true },
+                { gloss: 'Felt deeply and held without doubt, as a belief or a wish.', translations: ['heartfelt', 'earnest', 'deep'] }
+            ] }
+        ]
+    },
+    sincerement:
+    {
+        headword: 'sincèrement',
+        readings: [ { kind: 'adverb', meanings: [ { gloss: 'In an honest and genuine way.', translations: ['sincerely', 'honestly', 'truly'] } ] } ]
+    },
+    sincerite:
+    {
+        headword: 'sincérité',
+        readings: [ { kind: 'noun, feminine', article: 'la ', gender: 'feminine', meanings: [ { gloss: 'The quality of being honest and genuine.', translations: ['sincerity', 'honesty', 'candour'] } ] } ]
+    },
+    etre:
+    {
+        headword: 'être',
+        readings:
+        [
+            { kind: 'verb', meanings:
+            [
+                { gloss: 'To exist, or to have a quality or a state.', translations: ['to be', 'to exist'] },
+                { gloss: 'To be located somewhere.', translations: ['to be', 'to stand', 'to lie'] }
+            ] },
+            { kind: 'noun', label: 'noun, masculine', article: 'l’', gender: 'masculine', meanings:
+            [
+                { gloss: 'A living creature, or a person.', translations: ['being', 'creature'] },
+                { gloss: 'The inner nature of a person.', translations: ['self', 'soul'] }
+            ] }
+        ]
+    },
+    suivre:
+    {
+        headword: 'suivre',
+        readings:
+        [
+            { kind: 'verb', meanings:
+            [
+                { gloss: 'To go or come after someone or something.', translations: ['to follow', 'to come after'] },
+                { gloss: 'To take part in a course or keep up with something.', translations: ['to take', 'to attend', 'to keep up with'] }
+            ] }
+        ]
+    },
+    mal:
+    {
+        headword: 'mal',
+        readings:
+        [
+            { kind: 'noun', label: 'noun, masculine', article: 'le ', gender: 'masculine', meanings:
+            [
+                { gloss: 'What is morally wrong.', translations: ['evil', 'wrong', 'harm'] },
+                { gloss: 'Physical suffering in a part of the body.', translations: ['pain', 'ache', 'hurt'] },
+                { gloss: 'Effort and difficulty spent on something.', translations: ['trouble', 'difficulty'] }
+            ] },
+            { kind: 'adverb', meanings: [ { gloss: 'In a poor or incorrect way.', translations: ['badly', 'poorly', 'wrong'] } ] },
+            { kind: 'adjective', meanings: [ { gloss: 'Morally wrong or improper.', translations: ['wrong', 'bad'] } ] }
+        ]
+    },
+    excuse:
+    {
+        headword: 'excuse',
+        hint: 'apology, excuse',
+        readings:
+        [
+            { kind: 'noun, feminine', article: 'l’', gender: 'feminine', meanings:
+            [
+                { gloss: 'An expression of regret for a fault or an offence.', translations: ['apology', 'regrets'] },
+                { gloss: 'A reason given to justify a fault or to avoid a duty.', translations: ['excuse', 'pretext', 'justification'] }
+            ] }
+        ]
+    },
+    pardon:
+    {
+        headword: 'pardon',
+        hint: 'forgiveness, pardon',
+        readings:
+        [
+            { kind: 'noun, masculine', article: 'le ', gender: 'masculine', meanings:
+            [
+                { gloss: 'The act of forgiving a fault.', translations: ['forgiveness', 'pardon'] }
+            ] }
+        ]
+    },
+    regret:
+    {
+        headword: 'regret',
+        hint: 'regret, sorrow',
+        readings:
+        [
+            { kind: 'noun, masculine', article: 'le ', gender: 'masculine', meanings:
+            [
+                { gloss: 'Sadness about something done or lost.', translations: ['regret', 'sorrow'] }
+            ] }
+        ]
+    }
+};
+
+function Simple(Headword, Kind, Article, Gender, Hint, Gloss)
+{
+    return { headword: Headword, hint: Hint, readings: [ { kind: Kind, article: Article, gender: Gender, meanings: [ { gloss: Gloss, translations: Hint.split(', ') } ] } ] };
+}
+
+Entries.suisse = Simple('suisse', 'adjective', '', '', 'Swiss', 'Coming from Switzerland.');
+Entries.SuisseCountry = Simple('Suisse', 'noun, feminine', 'la ', 'feminine', 'Switzerland', 'A country in central Europe.');
+Entries.couteau = Simple('couteau suisse', 'noun, masculine', 'le ', 'masculine', 'Swiss army knife', 'A folding knife with many tools.');
+Entries.garde = Simple('garde suisse', 'noun, masculine', 'le ', 'masculine', 'Swiss guard', 'A soldier who guards the Pope.');
+Entries.enceinte = Simple('je suis enceinte', 'phrase', '', '', 'I am pregnant', 'Said by a woman expecting a child.');
+Entries.francais = Simple('je suis français', 'phrase', '', '', 'I am French', 'Said by a man of French nationality.');
+Entries.francaise = Simple('je suis française', 'phrase', '', '', 'I am French', 'Said by a woman of French nationality.');
+Entries.etre.hint = 'to be, being';
+Entries.suivre.hint = 'to follow';
+
+const TabLimit = 3;
+
+const ForeignDefinitions =
+{
+    'Genuinely expressing what one feels, without pretence or simulation.': 'Qui exprime ce qu’on ressent vraiment, sans feinte ni simulation.',
+    'Saying what one thinks and not hiding the truth.': 'Qui dit ce qu’il pense sans cacher la vérité.',
+    'Felt deeply and held without doubt, as a belief or a wish.': 'Ressenti profondément et sans aucun doute, comme une croyance ou un vœu.',
+    'In an honest and genuine way.': 'D’une manière honnête et franche.',
+    'The quality of being honest and genuine.': 'Qualité de ce qui est sincère et franc.',
+    'To exist, or to have a quality or a state.': 'Exister, ou avoir une qualité ou un état.',
+    'To be located somewhere.': 'Se trouver dans un lieu.',
+    'A living creature, or a person.': 'Ce qui vit, créature ou personne.',
+    'The inner nature of a person.': 'La nature profonde d’une personne.',
+    'To go or come after someone or something.': 'Aller ou venir après quelqu’un ou quelque chose.',
+    'To take part in a course or keep up with something.': 'Prendre part à un cours, ou se tenir au courant de quelque chose.',
+    'What is morally wrong.': 'Ce qui est contraire au bien moral.',
+    'Physical suffering in a part of the body.': 'Souffrance physique dans une partie du corps.',
+    'Effort and difficulty spent on something.': 'Peine et difficulté pour faire quelque chose.',
+    'In a poor or incorrect way.': 'D’une manière mauvaise ou incorrecte.',
+    'Morally wrong or improper.': 'Contraire à la morale ou aux convenances.',
+    'An expression of regret for a fault or an offence.': 'Parole qui exprime le regret d’une faute ou d’une offense.',
+    'A reason given to justify a fault or to avoid a duty.': 'Raison donnée pour justifier une faute ou éviter un devoir.'
+};
+
+let DefinitionLanguage = 'native';
+
+const States =
+{
+    word: { query: 'sincere', candidates: [ { key: 'sincere' }, { key: 'sincerement' }, { key: 'sincerite' } ] },
+    headwords:
+    {
+        query: 'suis',
+        candidates:
+        [
+            { key: 'etre', form: '<b>je suis</b> · present' },
+            { key: 'suivre', form: '<b>je suis, tu suis</b> · present' },
+            { key: 'suisse' },
+            { key: 'SuisseCountry' },
+            { key: 'couteau' },
+            { key: 'garde' },
+            { key: 'enceinte' },
+            { key: 'francais' },
+            { key: 'francaise' }
+        ]
+    },
+    parts: { query: 'mal', candidates: [ { key: 'mal' } ] },
+    sentence:
+    {
+        query: 'Ses <span class="selected">excuses</span> étaient sincères et réfléchies.',
+        translation: 'His apologies were genuine and thoughtful.',
+        candidates: [ { key: 'excuse', form: '<b>excuses</b> · plural' } ]
+    },
+    phrase: { query: 'avoir le cafard', translation: 'to feel down' },
+    native: { query: 'apology', native: true, results: ['excuse', 'pardon', 'regret'] }
+};
+
+let Data = null;
+let Current = null;
+let ForwardState = 'word';
+let CandidateIndex = 0;
+let ReadingIndex = 0;
+let PickedIndex = -1;
+let Picks = [];
+let AddedTimer = 0;
+
+const QueryElement = document.getElementById('query');
+const BodyElement = document.getElementById('body');
+const FooterElement = document.getElementById('footer');
+const AddElement = document.getElementById('add');
+const WindowElement = document.getElementById('window');
+const Languages = [ { code: 'FR', name: 'French' }, { code: 'ES', name: 'Spanish' } ];
+let LanguageCode = 'FR';
+
+function MenuRow(Attribute, Value, Label, Checked)
+{
+    return '<button ' + Attribute + '="' + Value + '">' + Escape(Label) + (Checked ? Icons.check : '') + '</button>';
+}
+
+function RenderLanguages()
+{
+    const Arrow = Current && Current.native ? Icons.left : Icons.right;
+    const LanguageRows = Languages.map(Language => MenuRow('data-code', Language.code, Language.name, Language.code === LanguageCode)).join('');
+
+    document.querySelectorAll('.swap-icon').forEach(Element => Element.innerHTML = Arrow);
+    document.querySelectorAll('.lang-code').forEach(Element => Element.textContent = LanguageCode);
+    document.querySelectorAll('.flag').forEach(Element => Element.dataset.code = LanguageCode);
+    document.querySelectorAll('.language-menu:not(.field-menu)').forEach(Element => Element.innerHTML = LanguageRows);
+
+    const Forward = !(Current && Current.native);
+
+    document.querySelectorAll('.field-menu').forEach(Element => Element.innerHTML =
+        '<div class="menu-heading">I am learning</div>' + LanguageRows
+        + '<div class="menu-separator"></div><div class="menu-heading">Search in</div>'
+        + MenuRow('data-direction', 'forward', LanguageCode + ' → EN', Forward)
+        + MenuRow('data-direction', 'native', 'EN → ' + LanguageCode, !Forward));
+}
+
+function CloseMenus(Except)
+{
+    document.querySelectorAll('.menu.open').forEach(Menu =>
+    {
+        if (Menu !== Except)
+        {
+            Menu.classList.remove('open');
+        }
+    });
+}
+
+function Escape(Text)
+{
+    return Text.replace(/[&<>"]/g, Character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[Character]);
+}
+
+function CurrentEntry()
+{
+    return Current.candidates ? Data[Current.candidates[CandidateIndex].key] : null;
+}
+
+function CurrentReading()
+{
+    const Entry = CurrentEntry();
+
+    return Entry ? Entry.readings[ReadingIndex] : null;
+}
+
+function DisplayWord(Entry, Reading)
+{
+    return (Reading && Reading.article ? Reading.article : '') + Entry.headword;
+}
+
+function PickFirstFree()
+{
+    const Reading = CurrentReading();
+
+    PickedIndex = Reading ? Reading.meanings.findIndex(Meaning => !Meaning.learned) : -1;
+    Picks = PickedIndex >= 0 ? [Reading.meanings[PickedIndex].translations[0]] : [];
+}
+
+function OpenEntry(Index, Reading)
+{
+    CandidateIndex = Index;
+    ReadingIndex = Reading;
+    PickFirstFree();
+    Render();
+}
+
+function Load(Name)
+{
+    Data = JSON.parse(JSON.stringify(Entries));
+    Current = JSON.parse(JSON.stringify(States[Name]));
+
+    if (!Current.native)
+    {
+        ForwardState = Name;
+    }
+
+    QueryElement.innerHTML = Current.query;
+    RenderLanguages();
+    document.querySelectorAll('#states button').forEach(Button => Button.setAttribute('aria-pressed', String(Button.dataset.state === Name)));
+    OpenEntry(0, 0);
+}
+
+function TranslationBlock()
+{
+    return '<div class="translation"><div class="translation-text">' + Escape(Current.translation) + '</div>'
+        + '<button class="icon-button small" title="Copy translation">' + Icons.copy + '</button></div>';
+}
+
+function HeadingBlock()
+{
+    const Several = Current.candidates.length > 1;
+    const Entry = CurrentEntry();
+    const Reading = CurrentReading();
+
+    const Shown = Current.candidates.map((Candidate, Index) => Index).slice(0, TabLimit);
+
+    if (CandidateIndex >= TabLimit)
+    {
+        Shown[TabLimit - 1] = CandidateIndex;
+    }
+
+    const Hidden = Current.candidates.map((Candidate, Index) => Index).filter(Index => !Shown.includes(Index));
+
+    const More = Hidden.length === 0 ? ''
+        : '<span class="more-anchor"><button class="more" id="more" title="More dictionary words">+' + Hidden.length + '</button><div class="menu" id="more-menu">'
+            + Hidden.map(Index =>
+            {
+                const Each = Data[Current.candidates[Index].key];
+
+                return '<button data-candidate="' + Index + '">' + Escape(Each.headword) + '<span>' + Escape(Each.hint || '') + '</span></button>';
+            }).join('')
+            + '</div></span>';
+
+    const Tabs = Shown.map(Index =>
+    {
+        const Candidate = Current.candidates[Index];
+        const Each = Data[Candidate.key];
+        const Selected = Index === CandidateIndex;
+        const Text = Selected ? DisplayWord(Each, Reading) : Each.headword;
+        const Gender = Selected && Reading.gender ? ' ' + Reading.gender : '';
+
+        return '<button class="headword' + (Selected ? ' on' : '') + Gender + '" data-candidate="' + Index + '">' + Escape(Text) + '</button>';
+    }).join('');
+
+    let Parts = '';
+
+    if (Entry.readings.length > 1)
+    {
+        Parts = '<span class="parts">' + Entry.readings.map((Each, Index) =>
+            '<button class="part' + (Index === ReadingIndex ? ' on' : '') + '" data-reading="' + Index + '">' + Escape(Each.kind) + '</button>').join('') + '</span>';
+    }
+    else
+    {
+        Parts = '<span class="kind">' + Escape(Reading.label || Reading.kind) + '</span>';
+    }
+
+    const Form = Current.candidates[CandidateIndex].form;
+    const Foreign = LanguageCode;
+    const Switch = '<span class="definition-switch" role="group" title="Definition language">'
+        + '<button data-definition="native"' + (DefinitionLanguage === 'native' ? ' class="on"' : '') + '>EN</button>'
+        + '<button data-definition="foreign"' + (DefinitionLanguage === 'foreign' ? ' class="on"' : '') + '>' + Escape(Foreign) + '</button></span>';
+
+    return '<div class="heading"><div class="headwords' + (Several ? ' several' : '') + '">' + Tabs + More + '</div>'
+        + '<div class="subline">' + Parts + (Form ? '<span class="form">' + Form + '</span>' : '') + Switch + '</div></div>';
+}
+
+function MeaningRow(Meaning, Index)
+{
+    const Picked = Index === PickedIndex;
+    const Classes = ['meaning', Picked ? 'picked' : '', Meaning.learned ? 'learned' : ''].join(' ');
+    let Translations = '';
+
+    if (Picked)
+    {
+        Translations = Meaning.translations.map(Text =>
+            '<button class="chip' + (Picks.includes(Text) ? ' on' : '') + '" data-chip="' + Escape(Text) + '">' + Escape(Text) + '</button>').join('');
+    }
+    else
+    {
+        Translations = '<span class="plain">' + Meaning.translations.map(Escape).join(', ') + '</span>';
+    }
+
+    const Status = Meaning.learned ? '<span class="status">' + Icons.check + 'In vocabulary</span>' : '';
+
+    return '<div class="' + Classes + '" data-index="' + Index + '">' + Status
+        + '<div class="translations">' + Translations + '</div>'
+        + '<div class="gloss">' + Escape(DefinitionLanguage === 'foreign' ? (ForeignDefinitions[Meaning.gloss] || Meaning.gloss) : Meaning.gloss) + '</div></div>';
+}
+
+function NativeResults()
+{
+    return '<div class="results">' + Current.results.map(Key =>
+    {
+        const Entry = Data[Key];
+        const Reading = Entry.readings[0];
+
+        return '<button class="result" data-result="' + Key + '"><b class="' + (Reading.gender || '') + '">' + Escape(DisplayWord(Entry, Reading)) + '</b>'
+            + Escape(Entry.hint) + '</button>';
+    }).join('') + '</div>';
+}
+
+function Render()
+{
+    let Html = '';
+
+    if (Current.native)
+    {
+        BodyElement.innerHTML = NativeResults();
+        FooterElement.hidden = true;
+
+        return;
+    }
+
+    FooterElement.hidden = false;
+
+    if (Current.translation)
+    {
+        Html += TranslationBlock();
+    }
+
+    if (Current.translation && Current.candidates)
+    {
+        Html += '<div class="divider"></div>';
+    }
+
+    if (Current.candidates)
+    {
+        Html += HeadingBlock();
+        Html += '<div class="meanings">' + CurrentReading().meanings.map(MeaningRow).join('') + '</div>';
+    }
+
+    BodyElement.innerHTML = Html;
+    RenderAdd();
+}
+
+function AddTarget()
+{
+    if (!Current.candidates)
+    {
+        return Current.query + ' — ' + Current.translation;
+    }
+
+    if (PickedIndex < 0 || Picks.length === 0)
+    {
+        return '';
+    }
+
+    return DisplayWord(CurrentEntry(), CurrentReading()) + ' — ' + Picks.join(', ');
+}
+
+function RenderAdd()
+{
+    clearTimeout(AddedTimer);
+    AddElement.classList.remove('done');
+
+    const Target = AddTarget();
+    const Reading = CurrentReading();
+
+    if (Reading && Reading.meanings.every(Meaning => Meaning.learned))
+    {
+        AddElement.disabled = true;
+        AddElement.innerHTML = Icons.check + '<strong>Every meaning is in your vocabulary</strong>';
+
+        return;
+    }
+
+    AddElement.disabled = Target.length === 0;
+    AddElement.innerHTML = Icons.plus + '<strong>Add</strong>'
+        + '<span class="target">' + Escape(Target || 'pick a translation') + '</span><kbd>Enter</kbd>';
+}
+
+function Add()
+{
+    if (AddElement.disabled || Current.native)
+    {
+        return;
+    }
+
+    const Target = AddTarget();
+    const Reading = CurrentReading();
+
+    if (Reading && PickedIndex >= 0)
+    {
+        Reading.meanings[PickedIndex].learned = true;
+        PickFirstFree();
+        Render();
+    }
+
+    AddElement.classList.add('done');
+    AddElement.disabled = false;
+    AddElement.innerHTML = Icons.check + '<strong>Added</strong><span class="target">' + Escape(Target) + '</span>';
+    AddedTimer = setTimeout(RenderAdd, 1400);
+}
+
+BodyElement.addEventListener('click', Event =>
+{
+    const Result = Event.target.closest('[data-result]');
+
+    if (Result)
+    {
+        const Key = Result.dataset.result;
+
+        Current = { query: Data[Key].headword, candidates: [ { key: Key } ] };
+        QueryElement.textContent = Current.query;
+        RenderLanguages();
+        OpenEntry(0, 0);
+
+        return;
+    }
+
+    if (Event.target.closest('#more'))
+    {
+        document.getElementById('more-menu').classList.toggle('open');
+
+        return;
+    }
+
+    const Candidate = Event.target.closest('[data-candidate]');
+
+    if (Candidate)
+    {
+        const Index = Number(Candidate.dataset.candidate);
+
+        if (Index !== CandidateIndex)
+        {
+            OpenEntry(Index, 0);
+        }
+
+        return;
+    }
+
+    const Definition = Event.target.closest('[data-definition]');
+
+    if (Definition)
+    {
+        DefinitionLanguage = Definition.dataset.definition;
+        Render();
+
+        return;
+    }
+
+    const Part = Event.target.closest('[data-reading]');
+
+    if (Part)
+    {
+        OpenEntry(CandidateIndex, Number(Part.dataset.reading));
+
+        return;
+    }
+
+    const Chip = Event.target.closest('[data-chip]');
+
+    if (Chip)
+    {
+        const Text = Chip.dataset.chip;
+
+        Picks = Picks.includes(Text) ? Picks.filter(Pick => Pick !== Text) : Picks.concat(Text);
+        Render();
+
+        return;
+    }
+
+    const Row = Event.target.closest('.meaning');
+
+    if (!Row || Row.classList.contains('learned') || Row.classList.contains('picked'))
+    {
+        return;
+    }
+
+    PickedIndex = Number(Row.dataset.index);
+    Picks = [CurrentReading().meanings[PickedIndex].translations[0]];
+    Render();
+});
+
+document.addEventListener('click', Event =>
+{
+    const Trigger = Event.target.closest('[data-action="language"]');
+
+    if (Trigger)
+    {
+        const Menu = Trigger.closest('.language').querySelector('.language-menu');
+
+        CloseMenus(Menu);
+        Menu.classList.toggle('open');
+
+        return;
+    }
+
+    if (Event.target.closest('[data-action="swap"]'))
+    {
+        CloseMenus(null);
+        Load(Current.native ? ForwardState : 'native');
+
+        return;
+    }
+
+    const Code = Event.target.closest('[data-code]');
+
+    if (Code)
+    {
+        LanguageCode = Code.dataset.code;
+        CloseMenus(null);
+        RenderLanguages();
+        Render();
+
+        return;
+    }
+
+    const Direction = Event.target.closest('[data-direction]');
+
+    if (Direction)
+    {
+        CloseMenus(null);
+
+        if ((Direction.dataset.direction === 'native') !== !!Current.native)
+        {
+            Load(Current.native ? ForwardState : 'native');
+        }
+
+        return;
+    }
+
+    if (!Event.target.closest('.more-anchor') && !Event.target.closest('.language'))
+    {
+        CloseMenus(null);
+    }
+});
+
+document.querySelectorAll('#variants button').forEach(Button => Button.addEventListener('click', () =>
+{
+    document.querySelectorAll('#variants button').forEach(Other => Other.setAttribute('aria-pressed', String(Other === Button)));
+    WindowElement.dataset.header = Button.dataset.variant;
+    CloseMenus(null);
+}));
+
+AddElement.addEventListener('click', Add);
+
+QueryElement.addEventListener('keydown', Event =>
+{
+    if (Event.key === 'Enter')
+    {
+        Event.preventDefault();
+        Add();
+    }
+});
+
+document.getElementById('pin').addEventListener('click', Event => Event.currentTarget.classList.toggle('on'));
+
+document.querySelectorAll('#states button').forEach(Button => Button.addEventListener('click', () => Load(Button.dataset.state)));
+
+document.querySelectorAll('#themes button').forEach(Button => Button.addEventListener('click', () =>
+{
+    document.querySelectorAll('#themes button').forEach(Other => Other.setAttribute('aria-pressed', String(Other === Button)));
+    document.documentElement.dataset.theme = Button.dataset.theme;
+}));
+
+Load('word');
+</script>
+</body>
+</html>

@@ -71,8 +71,7 @@ float AppSpeech::GetSentenceSpeed() const
 
 void AppSpeech::SetSentenceSpeed(float Value)
 {
-    QSettings Settings(FTSettings::Get().OpenStore());
-    Settings.setValue(SentenceSpeedKey, std::clamp(Value, MinimumSpeechSpeed, MaximumSpeechSpeed));
+    FTSettings::Get().Write(SentenceSpeedKey, std::clamp(Value, MinimumSpeechSpeed, MaximumSpeechSpeed));
 
     emit sentenceSpeedChanged();
 }
@@ -191,6 +190,15 @@ void AppSpeech::releaseSpeech()
     {
         emit speechReleased();
     }
+}
+
+void AppSpeech::stopSpeech()
+{
+    PendingRequest.reset();
+
+    qCInfo(LogSpeech) << "Learner stopped the speech";
+
+    StopSpeaking();
 }
 
 bool AppSpeech::IsSpeechHeld() const

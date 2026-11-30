@@ -74,6 +74,4 @@ namespace AppTranslator
     qint64 GetDownloadBytes(const std::string& TargetLanguage, const std::string& NativeLanguage);
 
     double GetDownloadProgress(const std::string& TargetLanguage, const std::string& NativeLanguage);
-
-    QString GetAttribution();
 }

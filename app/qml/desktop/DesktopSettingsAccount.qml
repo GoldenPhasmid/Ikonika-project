@@ -168,6 +168,7 @@ ColumnLayout
 
             DesktopButton
             {
+                Layout.preferredWidth: AppMetrics.settingsControlWidth
                 tone: "dangerOutline"
                 text: qsTr("Uninstall")
 
@@ -185,6 +186,7 @@ ColumnLayout
 
             DesktopButton
             {
+                Layout.preferredWidth: AppMetrics.settingsControlWidth
                 tone: "dangerOutline"
                 text: qsTr("Delete")
 

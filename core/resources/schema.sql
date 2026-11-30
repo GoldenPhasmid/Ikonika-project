@@ -141,6 +141,7 @@ CREATE TABLE DailyStats
     GoalCount       INTEGER NOT NULL DEFAULT 0,
 
     LastUpdatedDate INTEGER NOT NULL,
+    CompletedSessions INTEGER NOT NULL DEFAULT 0,
     PRIMARY KEY (Day, TargetLanguage, NativeLanguage, DeviceId)
 );
 

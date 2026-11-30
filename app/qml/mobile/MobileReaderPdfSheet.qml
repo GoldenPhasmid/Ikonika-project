@@ -121,10 +121,6 @@ ReaderPdfPage
         exclusiveSignals: TapHandler.SingleTap | TapHandler.DoubleTap
         longPressThreshold: 0.4
 
-        property bool selecting: false
-        property point anchorPoint
-        readonly property point livePoint: point.position
-
         onSingleTapped: function(eventPoint)
         {
             const position = root.mapFromItem(null, eventPoint.scenePosition)
@@ -168,23 +164,32 @@ ReaderPdfPage
 
         onLongPressed:
         {
-            tapHandler.selecting = true
-            tapHandler.anchorPoint = tapHandler.point.position
+            selectionTracker.selecting = true
+            selectionTracker.anchorPoint = selectionTracker.point.position
             root.viewport.interactive = false
 
-            const found = root.selectWordAt(tapHandler.anchorPoint)
+            const found = root.selectWordAt(selectionTracker.anchorPoint)
             root.view.clearSelection()
             root.showSelection(found)
         }
+    }
+
+    PointHandler
+    {
+        id: selectionTracker
+
+        property bool selecting: false
+        property point anchorPoint
+        readonly property point livePoint: selectionTracker.point.position
 
         onLivePointChanged:
         {
-            if (!tapHandler.selecting)
+            if (!selectionTracker.selecting)
             {
                 return
             }
 
-            const found = root.selectionBetween(tapHandler.anchorPoint, tapHandler.livePoint)
+            const found = root.selectionBetween(selectionTracker.anchorPoint, selectionTracker.livePoint)
 
             if (found.text.length === 0)
             {
@@ -195,14 +200,14 @@ ReaderPdfPage
             root.showSelection(found)
         }
 
-        onPressedChanged:
+        onActiveChanged:
         {
-            if (tapHandler.pressed || !tapHandler.selecting)
+            if (selectionTracker.active || !selectionTracker.selecting)
             {
                 return
             }
 
-            tapHandler.selecting = false
+            selectionTracker.selecting = false
             root.viewport.interactive = true
 
             if (root.selectionText.length > 0)

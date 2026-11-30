@@ -68,7 +68,7 @@ Item
                 }
             ]
 
-            secondaryContent: MobileFormsTable
+            secondaryContent: FormsGrid
             {
                 Layout.fillWidth: true
                 forms: root.controller.forms

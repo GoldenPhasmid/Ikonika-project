@@ -1795,8 +1795,8 @@ std::optional<FTBookMetadata> ReadBookMetadata(const std::string& FilePath)
 
 namespace
 {
-    constexpr qsizetype SampleBytes = 32 * 1024;
-    constexpr int SampleSpineEntries = 12;
+    constexpr int SampleWindows = 8;
+    constexpr qsizetype SampleWindowSize = 4 * 1024;
     constexpr int64_t MinSampleEntryBytes = 2048;
     constexpr double TxtBytesPerWord = 6.0;
     constexpr double Fb2BytesPerWord = 7.0;
@@ -1865,16 +1865,42 @@ namespace
         return Text;
     }
 
-    qsizetype MiddleSampleStart(qsizetype Size)
+    qsizetype SampleWindowStart(qsizetype Size, double Position)
     {
-        return std::max<qsizetype>(0, Size / 2 - SampleBytes / 2);
+        return std::clamp<qsizetype>(static_cast<qsizetype>(Position * Size) - SampleWindowSize / 2, 0,
+                                     std::max<qsizetype>(0, Size - SampleWindowSize));
+    }
+
+    double SampleWindowPosition(int Window)
+    {
+        return (Window + 0.5) / SampleWindows;
+    }
+
+    void AppendSpreadWindows(const QString& Text, FTBookSample& Sample, const QRegularExpression* Markup = nullptr)
+    {
+        const auto AppendWindow = [&Sample, Markup](QString Window)
+        {
+            AppendLines(Markup != nullptr ? Window.replace(*Markup, QStringLiteral(" ")) : Window, Sample);
+        };
+
+        if (Text.size() <= SampleWindows * SampleWindowSize)
+        {
+            AppendWindow(Text);
+
+            return;
+        }
+
+        for (int Window = 0; Window < SampleWindows; ++Window)
+        {
+            AppendWindow(Text.mid(SampleWindowStart(Text.size(), SampleWindowPosition(Window)), SampleWindowSize));
+        }
     }
 
     std::optional<FTBookSample> SampleTxt(const QByteArray& Bytes)
     {
         FTBookSample Sample;
         Sample.EstimatedWords = static_cast<int64_t>(Bytes.size() / TxtBytesPerWord);
-        AppendLines(QString::fromUtf8(Bytes.mid(MiddleSampleStart(Bytes.size()), SampleBytes)), Sample);
+        AppendSpreadWindows(QString::fromUtf8(Bytes), Sample);
 
         return Sample;
     }
@@ -1891,7 +1917,7 @@ namespace
 
         FTBookSample Sample;
         Sample.EstimatedWords = static_cast<int64_t>(Body.size() / Fb2BytesPerWord);
-        AppendLines(Body.mid(MiddleSampleStart(Body.size()), SampleBytes).replace(Tags, QStringLiteral(" ")), Sample);
+        AppendSpreadWindows(Body, Sample, &Tags);
 
         return Sample;
     }
@@ -1951,30 +1977,55 @@ namespace
         });
         const int64_t MinimumSize = bHasTextEntries ? MinSampleEntryBytes : 0;
 
-        qsizetype SampledBytes = 0;
-        int ReadEntries = 0;
+        std::vector<std::pair<QString, int64_t>> TextEntries;
+        int64_t TextBytes = 0;
 
-        for (size_t Offset = 0; Offset < Entries.size() && SampledBytes < SampleBytes && ReadEntries < SampleSpineEntries;
-             ++Offset)
+        for (const auto& [Entry, Size] : Entries)
         {
-            const auto& [Entry, Size] = Entries[(Entries.size() / 2 + Offset) % Entries.size()];
+            if (Size >= MinimumSize)
+            {
+                TextEntries.emplace_back(Entry, Size);
+                TextBytes += Size;
+            }
+        }
 
-            if (Size < MinimumSize)
+        QString CachedEntry;
+        QString CachedText;
+        size_t EntryIndex = 0;
+        int64_t EntryStart = 0;
+        qsizetype TakenStart = -1;
+
+        for (int Window = 0; Window < SampleWindows && !TextEntries.empty(); ++Window)
+        {
+            const int64_t Target = static_cast<int64_t>(SampleWindowPosition(Window) * TextBytes);
+
+            while (EntryIndex + 1 < TextEntries.size() && EntryStart + TextEntries[EntryIndex].second <= Target)
+            {
+                EntryStart += TextEntries[EntryIndex].second;
+                ++EntryIndex;
+            }
+
+            const auto& [Entry, Size] = TextEntries[EntryIndex];
+
+            if (Entry != CachedEntry)
+            {
+                const std::optional<QByteArray> Content = ReadZipEntry(Zip, Entry);
+
+                CachedEntry = Entry;
+                CachedText = Content.has_value() ? ReadPlainText(*Content) : QString{};
+                TakenStart = -1;
+            }
+
+            const double Position = Size > 0 ? double(Target - EntryStart) / double(Size) : 0.0;
+            const qsizetype Start = SampleWindowStart(CachedText.size(), Position);
+
+            if (Start == TakenStart)
             {
                 continue;
             }
 
-            const std::optional<QByteArray> Content = ReadZipEntry(Zip, Entry);
-            ++ReadEntries;
-
-            if (!Content.has_value())
-            {
-                continue;
-            }
-
-            const QString Text = ReadPlainText(*Content);
-            SampledBytes += Text.size();
-            AppendLines(Text, Sample);
+            TakenStart = Start;
+            AppendLines(CachedText.mid(Start, SampleWindowSize), Sample);
         }
 
         mz_zip_reader_end(&Zip);

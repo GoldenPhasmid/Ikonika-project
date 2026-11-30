@@ -9,6 +9,7 @@
 #include <algorithm>
 #include <array>
 #include <cstddef>
+#include <span>
 #include <string_view>
 #include <unordered_map>
 #include <utility>
@@ -98,6 +99,37 @@ struct FTFormsTense
     int Mood = MoodIndicative;
 };
 
+struct FTVerbModelTense
+{
+    int Tense = 0;
+    std::array<std::string_view, VerbCellCount> Endings;
+};
+
+struct FTVerbModel
+{
+    std::string_view InfinitiveEnding;
+    std::array<FTVerbModelTense, 3> Tenses;
+    std::array<std::pair<std::string_view, std::string_view>, 5> SpellingChanges;
+};
+
+static constexpr std::array<FTVerbModel, 3> FrenchVerbModels{{
+    {"er",
+     {{{TensePresent, {"e", "es", "e", "ons", "ez", "ent"}},
+       {TenseImperfect, {"ais", "ais", "ait", "ions", "iez", "aient"}},
+       {TenseFuture, {"erai", "eras", "era", "erons", "erez", "eront"}}}},
+     {{{"ll", "l"}, {"tt", "t"}, {"y", "i"}, {"gea", "ga"}, {"geo", "go"}}}},
+    {"ir",
+     {{{TensePresent, {"is", "is", "it", "issons", "issez", "issent"}},
+       {TenseImperfect, {"issais", "issais", "issait", "issions", "issiez", "issaient"}},
+       {TenseFuture, {"irai", "iras", "ira", "irons", "irez", "iront"}}}},
+     {}},
+    {"re",
+     {{{TensePresent, {"s", "s", "", "ons", "ez", "ent"}},
+       {TenseImperfect, {"ais", "ais", "ait", "ions", "iez", "aient"}},
+       {TenseFuture, {"rai", "ras", "ra", "rons", "rez", "ront"}}}},
+     {}}
+}};
+
 struct FTFormsLanguage
 {
     std::string_view Language;
@@ -116,10 +148,7 @@ struct FTFormsLanguage
     std::string_view PluralSuffixAfterConsonant;
     std::string_view UnchangedPluralEndings;
     bool bHasOneGenderAdjectives = false;
-    std::string_view FirstGroupEnding;
-    std::string_view FirstGroupException;
-    std::string_view SecondGroupEnding;
-    std::string_view SecondGroupMarker;
+    std::span<const FTVerbModel> VerbModels;
     std::array<std::string_view, VerbCellCount> SubjectWords;
     std::string_view WordsBetweenSubjectAndVerb;
     bool bOmitsSubject = false;
@@ -179,10 +208,7 @@ static constexpr std::array<FTFormsLanguage, 5> FormsLanguages{{
         "",
         "sxz",
         false,
-        "er",
-        "aller",
-        "ir",
-        "issons",
+        FrenchVerbModels,
         {"je j", "tu", "il elle on", "nous", "vous", "ils elles"},
         "ne n me m te t se s le la l les lui leur y en nous vous",
         false,
@@ -217,10 +243,7 @@ static constexpr std::array<FTFormsLanguage, 5> FormsLanguages{{
         "es",
         "",
         true,
-        "",
-        "",
-        "",
-        "",
+        {},
         {"yo", "tú", "él ella usted", "nosotros nosotras", "vosotros vosotras", "ellos ellas ustedes"},
         "no me te se lo la le nos os los las les",
         true,
@@ -255,10 +278,7 @@ static constexpr std::array<FTFormsLanguage, 5> FormsLanguages{{
         "es",
         "",
         true,
-        "",
-        "",
-        "",
-        "",
+        {},
         {"eu", "tu", "ele ela você", "nós", "vós", "eles elas vocês"},
         "não me te se o a lhe nos vos os as lhes",
         true,
@@ -297,10 +317,7 @@ static constexpr std::array<FTFormsLanguage, 5> FormsLanguages{{
         "",
         "",
         false,
-        "",
-        "",
-        "",
-        "",
+        {},
         {"io", "tu", "lui lei", "noi", "voi", "loro"},
         "non mi m ti t si s ci c vi v lo la l li le gli ne me te se ce ve",
         true,
@@ -904,32 +921,62 @@ static bool DeviatesFromRegularModel(const FTFormsLanguage& Language, const FTDi
     return false;
 }
 
-static bool BelongsToThirdGroup(const FTFormsLanguage& Language, const FTDictionaryEntry& Entry)
+static std::string MakeModelSpelling(const FTVerbModel& Model, const std::string& Word)
 {
-    const std::string Headword = FoldAccents(Entry.Headword);
+    std::string Spelling = FoldAccents(Word);
 
-    if (EndsWith(Headword, Language.FirstGroupEnding))
+    for (const auto& [From, To] : Model.SpellingChanges)
     {
-        return Headword == Language.FirstGroupException;
+        if (!From.empty())
+        {
+            ReplaceAll(Spelling, From, To);
+        }
     }
 
-    if (!EndsWith(Headword, Language.SecondGroupEnding))
+    return Spelling;
+}
+
+static bool FollowsVerbModel(const FTVerbModel& Model, const FTDictionaryEntry& Entry)
+{
+    const std::string Stem = DropLastLetters(Entry.Headword, static_cast<int>(Model.InfinitiveEnding.size()));
+
+    for (const FTVerbModelTense& Tense : Model.Tenses)
     {
-        return true;
+        for (size_t CellIndex = 0; CellIndex < Tense.Endings.size(); ++CellIndex)
+        {
+            FTDictionaryForm Wanted;
+            Wanted.Mood = MoodIndicative;
+            Wanted.Tense = Tense.Tense;
+            Wanted.Person = static_cast<int>(CellIndex % PersonsPerNumber) + 1;
+            Wanted.Number = static_cast<int>(CellIndex / PersonsPerNumber) + FormSingular;
+
+            const std::vector<std::string> Spellings = CollectSpellings(Entry.Forms, Wanted);
+            const std::string Expected = MakeModelSpelling(Model, Stem + std::string(Tense.Endings[CellIndex]));
+
+            const bool bMatches = std::any_of(Spellings.begin(), Spellings.end(),
+                [&Model, &Expected](const std::string& Spelling)
+            {
+                return MakeModelSpelling(Model, Spelling) == Expected;
+            });
+
+            if (!Spellings.empty() && !bMatches)
+            {
+                return false;
+            }
+        }
     }
 
-    FTDictionaryForm Wanted;
-    Wanted.Mood = MoodIndicative;
-    Wanted.Tense = TensePresent;
-    Wanted.Person = 1;
-    Wanted.Number = FormPlural;
+    return true;
+}
 
-    const std::vector<std::string> Spellings = CollectSpellings(Entry.Forms, Wanted);
+static bool FollowsVerbModels(const FTFormsLanguage& Language, const FTDictionaryEntry& Entry)
+{
+    const std::string Folded = FoldAccents(Entry.Headword);
 
-    return std::none_of(Spellings.begin(), Spellings.end(), [&Language](const std::string& Spelling)
-    {
-        return EndsWith(FoldAccents(Spelling), Language.SecondGroupMarker);
-    });
+    const auto Model = std::find_if(Language.VerbModels.begin(), Language.VerbModels.end(),
+        [&Folded](const FTVerbModel& Candidate) { return EndsWith(Folded, Candidate.InfinitiveEnding); });
+
+    return Model != Language.VerbModels.end() && FollowsVerbModel(*Model, Entry);
 }
 
 static std::optional<FTFormsTable> FindAdjectiveForms(const FTFormsLanguage& Language, const FTDictionaryEntry& Entry)
@@ -1309,6 +1356,29 @@ std::vector<std::string> ListFormsTenses(const std::string& TargetLanguage)
         if (!Tense.Name.empty())
         {
             Result.emplace_back(Tense.Name);
+        }
+    }
+
+    return Result;
+}
+
+std::vector<FTFormsTenseInfo> ListFormsTenseInfos(const std::string& TargetLanguage)
+{
+    std::vector<FTFormsTenseInfo> Result;
+
+    const FTFormsLanguage* Language = FindLanguage(TargetLanguage);
+
+    if (Language == nullptr)
+    {
+        return Result;
+    }
+
+    for (const FTFormsTense& Tense : Language->Tenses)
+    {
+        if (!Tense.Name.empty())
+        {
+            Result.push_back({std::string(Tense.Name), std::string(Tense.Label), Tense.Mood, Tense.Tense,
+                              Tense.bCompound});
         }
     }
 
@@ -1853,35 +1923,59 @@ bool IsIrregularVerb(const std::string& TargetLanguage, const FTDictionaryEntry&
         return false;
     }
 
-    return Language->FirstGroupEnding.empty() ? DeviatesFromRegularModel(*Language, Entry)
-                                              : BelongsToThirdGroup(*Language, Entry);
+    return Language->VerbModels.empty() ? DeviatesFromRegularModel(*Language, Entry)
+                                        : !FollowsVerbModels(*Language, Entry);
+}
+
+std::vector<FTVerbGroup> ListVerbGroups(const std::string& TargetLanguage)
+{
+    std::array<std::string_view, 3> Endings{};
+
+    if (TargetLanguage == "fr")
+    {
+        Endings = {"er", "ir", "re"};
+    }
+    else if (TargetLanguage == "it")
+    {
+        Endings = {"are", "ere", "ire"};
+    }
+    else if (TargetLanguage == "es" || TargetLanguage == "pt")
+    {
+        Endings = {"ar", "er", "ir"};
+    }
+    else
+    {
+        return {};
+    }
+
+    return {{VerbGroupFirst, std::string(Endings[0])}, {VerbGroupSecond, std::string(Endings[1])},
+            {VerbGroupThird, std::string(Endings[2])}, {VerbGroupIrregular, {}}};
 }
 
 std::string GetVerbGroup(const std::string& TargetLanguage, const FTDictionaryEntry& Entry)
 {
-    if (Entry.PartOfSpeech != FormsKindVerb || Entry.Forms.empty() || FindLanguage(TargetLanguage) == nullptr)
+    const std::vector<FTVerbGroup> Groups = ListVerbGroups(TargetLanguage);
+
+    if (Entry.PartOfSpeech != FormsKindVerb || Entry.Forms.empty() || Groups.empty())
     {
         return {};
     }
 
     if (IsIrregularVerb(TargetLanguage, Entry))
     {
-        return TargetLanguage == "fr" ? "third" : "irregular";
+        return VerbGroupIrregular;
     }
 
     const std::string Headword = FoldAccents(Entry.Headword);
-    if (TargetLanguage == "fr")
+
+    for (const FTVerbGroup& Group : Groups)
     {
-        return EndsWith(Headword, "er") ? "first" : "second";
+        if (!Group.Ending.empty() && EndsWith(Headword, Group.Ending))
+        {
+            return Group.Name;
+        }
     }
-    if (TargetLanguage == "it")
-    {
-        return EndsWith(Headword, "are") ? "first" : EndsWith(Headword, "ere") ? "second" : "third";
-    }
-    if (TargetLanguage == "es" || TargetLanguage == "pt")
-    {
-        return EndsWith(Headword, "ar") ? "first" : EndsWith(Headword, "er") ? "second" : "third";
-    }
+
     return {};
 }
 

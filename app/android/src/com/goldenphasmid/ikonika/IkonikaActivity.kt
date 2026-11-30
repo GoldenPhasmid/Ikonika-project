@@ -1,13 +1,17 @@
 package com.goldenphasmid.ikonika
 
 import android.content.Intent
+import android.content.pm.ActivityInfo
 import android.os.Bundle
 import android.os.SystemClock
+import android.system.Os
+import android.util.Log
 import android.view.KeyEvent
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import org.qtproject.qt.android.bindings.QtActivity
 
 private const val MinimumSplashDurationMs = 500L
+private const val TabletShortestSideDp = 600
 
 class IkonikaActivity : QtActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -15,7 +19,14 @@ class IkonikaActivity : QtActivity() {
 
         SplashGate.Attach(this)
 
+        Os.setenv("QT_ANDROID_DISABLE_ACCESSIBILITY", "1", true)
+
         super.onCreate(savedInstanceState)
+
+        if (resources.configuration.smallestScreenWidthDp < TabletShortestSideDp) {
+            requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
+            Log.i("Ikonika", "phone screen of ${resources.configuration.smallestScreenWidthDp} dp, locked to portrait")
+        }
 
         val startElapsed = SystemClock.elapsedRealtime()
 

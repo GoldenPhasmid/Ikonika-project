@@ -38,12 +38,27 @@ Popup
             Layout.bottomMargin: AppMetrics.gapSmall
         }
 
-        ColumnLayout
+        Flickable
         {
-            id: rowColumn
+            id: rowFlick
 
             Layout.fillWidth: true
-            spacing: 0
+            Layout.fillHeight: true
+            implicitHeight: rowColumn.implicitHeight
+            contentHeight: rowColumn.implicitHeight
+            boundsBehavior: Flickable.StopAtBounds
+            interactive: contentHeight > height
+            clip: interactive
+
+            ScrollBar.vertical: DesktopScrollBar {}
+
+            ColumnLayout
+            {
+                id: rowColumn
+
+                width: rowFlick.width
+                spacing: 0
+            }
         }
     }
 

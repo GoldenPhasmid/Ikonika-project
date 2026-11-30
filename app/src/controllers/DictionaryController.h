@@ -58,6 +58,7 @@ public:
     Q_INVOKABLE QString sentenceAt(const QString& Text, int Position) const;
     Q_INVOKABLE bool markKnown(const QString& Word, const QString& PartOfSpeech);
     Q_INVOKABLE bool unmarkKnown(const QString& Word, const QString& PartOfSpeech);
+    Q_INVOKABLE bool isMarkedKnown(const QString& Word, const QString& PartOfSpeech) const;
 
     QVariantList GetResults() const;
     QString GetQuery() const;

@@ -15,6 +15,8 @@ def main():
         destination = Path(temporary) / "desktop"
         destination.mkdir()
         shutil.copy2(root / "app/qml/ReadAloudPlace.js", temporary)
+        shutil.copy2(root / "app/qml/ReaderPdfSelection.js", temporary)
+        shutil.copy2(root / "app/qml/WordRange.js", temporary)
         shutil.copytree(root / "app/tests/qml/reader", destination, dirs_exist_ok=True)
         for source in (root / "app/qml/mobile").glob("MobileReaderPdf*.qml"):
             shutil.copy2(source, destination)
@@ -22,7 +24,8 @@ def main():
                      "DesktopReaderPdfSheet.qml", "DesktopReaderAutoscroll.qml",
                      "DesktopReaderTransition.qml"):
             shutil.copy2(root / "app/qml/desktop" / name, destination)
-        for name in ("MobileReaderFrame.qml", "MobileReaderPageNumber.qml", "MobileTextField.qml"):
+        for name in ("MobileReaderFrame.qml", "MobileReaderPageNumber.qml", "MobileTextField.qml",
+                     "MobileKeyboardTap.qml", "MobileKeyboardRelease.qml"):
             source = root / "app/qml/mobile" / name
             if source.exists():
                 shutil.copy2(source, destination)

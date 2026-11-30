@@ -2055,28 +2055,29 @@ std::vector<FTSearchHistoryEntry> FTCardRepository::LoadRecentSearches(int Limit
 }
 
 bool FTCardRepository::RecordDailyProgress(FTDayNumber Day, int LearnedCount, int ReviewedCount,
-                                           int DailyGoal)
+                                           int DailyGoal, bool bSessionCompleted)
 {
     const FTQueryTimer Timer("FTCardRepository::RecordDailyProgress");
 
     const int Learned = std::max(LearnedCount, 0);
     const int Reviewed = std::max(ReviewedCount, 0);
 
-    if (Learned == 0 && Reviewed == 0)
+    if (Learned == 0 && Reviewed == 0 && !bSessionCompleted)
     {
         return false;
     }
 
     FTStatement Upsert = Target.Prepare(
         "INSERT INTO DailyStats (Day, TargetLanguage, NativeLanguage, DeviceId, LearnedCount, "
-        "                        ReviewedCount, DueCount, GoalCount, LastUpdatedDate) "
-        "VALUES (?1, ?90, ?91, ?7, ?2, ?3, ?5, ?6, ?4) "
+        "                        ReviewedCount, DueCount, GoalCount, LastUpdatedDate, CompletedSessions) "
+        "VALUES (?1, ?90, ?91, ?7, ?2, ?3, ?5, ?6, ?4, ?8) "
         "ON CONFLICT (Day, TargetLanguage, NativeLanguage, DeviceId) DO UPDATE SET "
         "    LearnedCount = LearnedCount + ?2, "
         "    ReviewedCount = ReviewedCount + ?3, "
         "    DueCount = ?5, "
         "    GoalCount = ?6, "
-        "    LastUpdatedDate = ?4");
+        "    CompletedSessions = CompletedSessions + ?8, "
+        "    LastUpdatedDate = MAX(LastUpdatedDate + 1, ?4)");
 
     if (!Upsert.IsValid())
     {
@@ -2090,9 +2091,25 @@ bool FTCardRepository::RecordDailyProgress(FTDayNumber Day, int LearnedCount, in
     Upsert.BindInt(5, CountDueCards(Day));
     Upsert.BindInt(6, std::max(DailyGoal, 0));
     Upsert.BindText(7, ReadLocalDeviceId(Target));
+    Upsert.BindInt(8, bSessionCompleted ? 1 : 0);
     Pair.Bind(Upsert);
 
     return Upsert.Run();
+}
+
+int FTCardRepository::CountCompletedSessions(FTDayNumber Day) const
+{
+    const FTQueryTimer Timer("FTCardRepository::CountCompletedSessions");
+    FTStatement Query = Target.Prepare("SELECT SUM(CompletedSessions) FROM DailyStats WHERE Day = ?1");
+
+    if (!Query.IsValid())
+    {
+        return 0;
+    }
+
+    Query.BindInt(1, static_cast<int>(Day));
+
+    return Query.Step() ? Query.GetInt(0) : 0;
 }
 
 std::vector<FTDailyStats> FTCardRepository::LoadDailyStats(FTDayNumber FirstDay,

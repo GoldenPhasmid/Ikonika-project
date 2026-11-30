@@ -8,6 +8,9 @@ ColumnLayout
 
     required property var lookup
     required property string term
+    property alias downloadTone: download.tone
+
+    readonly property real downloadWidth: download.fullWidth
 
     signal addRequested(string word, string translation)
 
@@ -94,44 +97,16 @@ ColumnLayout
         }
     }
 
-    MobileWideButton
+    DesktopTranslationDownload
     {
-        objectName: "machine_translation_download"
+        id: download
+
+        source: root.lookup.machinePack
+        buttonName: "machine_translation_download"
+        large: true
+        tone: "secondary"
 
         Layout.fillWidth: true
-        visible: root.lookup.formTerm.length === 0 && root.lookup.machinePack.offered && !root.lookup.machinePack.downloading
-
-        label: root.lookup.machinePack.bytes > 0
-            ? qsTr("Download · %1 MB").arg(Math.round(root.lookup.machinePack.bytes / (1024 * 1024)))
-            : qsTr("Download")
-
-        onClicked: root.lookup.machinePack.download()
-    }
-
-    ColumnLayout
-    {
-        Layout.fillWidth: true
-        visible: root.lookup.formTerm.length === 0 && root.lookup.machinePack.offered && root.lookup.machinePack.downloading
-        spacing: AppMetrics.gapSmall
-
-        Text
-        {
-            Layout.fillWidth: true
-            text: qsTr("Downloading...")
-            color: AppTheme.colourMuted
-            font.pixelSize: AppMetrics.fontBody
-            font.family: AppMetrics.fontFamily
-            horizontalAlignment: Text.AlignHCenter
-        }
-
-        ProgressBar
-        {
-            Layout.fillWidth: true
-            Accessible.name: qsTr("Downloading translation")
-            value: root.lookup.machinePack.progress
-            indeterminate: value <= 0
-            palette.dark: AppTheme.colourText
-            palette.midlight: AppTheme.colourFaint
-        }
+        visible: root.lookup.formTerm.length === 0 && root.lookup.machinePack.offered
     }
 }

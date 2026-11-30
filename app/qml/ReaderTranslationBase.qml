@@ -13,6 +13,8 @@ Item
     property int maxStage: 1
     property bool readAloudOffered: false
     property bool knownOffered: false
+    property real contentWidth: root.width
+    property real wordWidth: 0
 
     property bool open: false
     property bool searching: false
@@ -36,15 +38,20 @@ Item
     readonly property var shownMatches: Matches.rankMatches(root.matches, root.contextLookup.machineTranslation)
     readonly property var match: root.shownMatches.length > 0 ? root.shownMatches[0] : null
     readonly property bool cardShown: root.match !== null
-    readonly property bool knowable: root.knownOffered && root.match !== null && (root.match.stage ?? -1) < 0
-                                     && !root.match.completed
-    readonly property bool known: root.match !== null && !!root.match.known
+    readonly property string plainWord: root.open && !root.searching && root.match === null && root.words === 1
+                                        ? root.text.trim().toLowerCase() : ""
+    readonly property bool knowable: knownMark.knowable
+    readonly property bool known: knownMark.known
     readonly property bool translated: !root.lookup.translating && root.lookup.machineTranslation.length > 0
     readonly property bool downloadShown: !root.cardShown && !root.lookup.translating && !root.translated
                                           && root.lookup.machinePack.offered
     readonly property bool actionsShown: !root.downloadShown && !root.lookup.translating
                                          && (root.cardShown || root.translated || root.brief)
     readonly property bool onScreen: root.geometry !== null && root.geometry.endY >= 0 && root.geometry.endY <= root.height
+
+    readonly property real popupWidth: Math.min(root.width - AppMetrics.gapMedium * 2,
+        Math.max(root.brief ? root.wordWidth : root.contentWidth * AppMetrics.readerTranslationWidthShare,
+                 root.brief || !root.geometry ? 0 : root.geometry.width))
 
     function openFor(term, sourceSentence)
     {
@@ -98,18 +105,7 @@ Item
 
     function toggleKnown()
     {
-        if (!root.knowable)
-        {
-            return
-        }
-
-        const changed = root.known ? root.lookup.unmarkKnown(root.match.word, root.match.partOfSpeech)
-                                   : root.lookup.markKnown(root.match.word, root.match.partOfSpeech)
-
-        if (changed)
-        {
-            root.knownMarkChanged()
-        }
+        knownMark.toggle()
     }
 
     function addWord()
@@ -157,6 +153,18 @@ Item
         root.contextLookup.translate("")
     }
     onGeometryChanged: if (root.geometry === null) root.open = false
+
+    ReaderKnownMark
+    {
+        id: knownMark
+
+        lookup: root.lookup
+        match: root.match
+        plainWord: root.plainWord
+        offered: root.knownOffered
+
+        onMarkChanged: root.knownMarkChanged()
+    }
 
     Connections
     {

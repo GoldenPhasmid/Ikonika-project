@@ -116,6 +116,7 @@ struct FTExerciseDisplayRules
 struct FTFormsRules
 {
     std::map<std::string, bool> OptionalPronounLearned;
+    std::map<std::string, std::vector<std::string>> ExcludedVerbGroups;
 };
 
 struct FTReminderRules
@@ -252,6 +253,9 @@ public:
     bool IsOptionalPronounLearned() const;
     void SetOptionalPronoun(bool bValue);
 
+    std::vector<std::string> GetExcludedVerbGroups() const;
+    void SetExcludedVerbGroups(const std::vector<std::string>& Groups);
+
     void SetReminderEnabled(bool bValue);
 
     /** Whether the desktop app starts with the user's sign-in. */
@@ -283,10 +287,10 @@ public:
     void ReloadFromDisk();
 
     QSettings OpenStore() const;
+    void Write(const QString& Key, const QVariant& Value);
 
 private:
     FTSettings();
-    void Write(const QString& Key, const QVariant& Value);
 
     QString FilePath;
     ChangeListener OnChange;

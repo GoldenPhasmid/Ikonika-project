@@ -4,13 +4,41 @@ This is the handoff guide for agents maintaining the Lufi animation workflow. Th
 
 The demo is the test bed for authoring and checking individual clips. Today embeds a package for its camera and uses the learner's Daily Goal to drive Lufi's animation.
 
+## Animation rules
+
+### Working files and publication
+
+- Read `AGENTS.md` before starting animation work.
+- Start a new clip in a temporary copy of `Lufi_Animation_Main.blend`, or use the working file the animator names. Keep editable working `.blend` files in `animation/sources/`.
+- Keep animation work scoped to the requested clips and artwork. Treat edits to app code, the renderer, and export tools as separate tasks. Commit animation work only when explicitly asked.
+- Update the main Blender file and publish to the demo only when explicitly asked for each. Include only the clips approved for that update. Paw Boop stays in the working file until approved for promotion.
+- Check timeline markers, keyframes, and Grease Pencil drawings before choosing a free frame range in the main file. For a revision, overwrite only the named clip's range. Verify the other ranges still evaluate the same, including any curves that cross a clip boundary.
+- Use the main Blender file as the source for the demo's approved clips. The demo plays the exported `lufi-shared.zip`. Export the approved ranges and reload the demo to see Blender changes. Use a separate asset folder for trial exports.
+
+### Motion and artwork
+
+- Keep the back legs and paws planted in the same ground position throughout each clip, including between keys. Keep the other planted paws steady during a front-paw action.
+- Rotate the head sprite and its attached artwork using the head control at the pivot under the chin. Keep the collar and torso steady during head-only motion. Use head and chin motion for yawns. Limit the chin drop so the white area above the pink mouth stays hidden.
+- Keep the approved cameras and framing fixed unless the animator requests a camera change. Check the motion in the desktop and mobile framing, including ear clearance and the tail silhouette used as the width limit for head tilts.
+- Make every eye variant follow the head, including day, night, Closed, and One-eye peek. Keep the authored expressions and blinks. For a glance, animate every applicable pupil inside its own mask. Keep highlights separate and stationary relative to the head. Preserve the layer order from front to back of highlight, pupil, and the eye with its eyelid mask. Keep the approved eye proportions and check for stray iris color at the lid edges.
+- Keep sprites connected through the whole motion. Use Paw Lick as the reference for a full foreleg silhouette and a continuous outline on the exposed arm. Let the torso cover the shoulder join. Check for doubled outlines, white seams, and paw clipping on the lift and return. Use uniform paw scaling when a size adjustment is requested.
+- Use whole-frame keys at the clip's intended frame rate. Lufi's approved clips use 24 fps. Count both endpoints when matching another clip's length. Follow the requested timing and spacing for actions, including any delayed ear follow-through or rebound.
+- Match the first and last poses of a loop. Match each transition to the rest poses of the clips it connects. Use the approved transition's final pose as the starting point when creating the next idle.
+- Match Idle Sleep's breathing timing to Idle. Let the two sleep letters rise from above the ears and keep them hidden on the first and last frames.
+- Label opposite variants with `_L` and `_R` based on the visible head tilt or glance. Preserve the timing and rest pose while reversing the directional head, ear, and eye motion.
+
+### Review
+
+- Scrub changed frames and play the whole clip in Blender, including the loop or transition boundaries. Inspect reported overlap issues frame by frame. Check planted paws, camera clearance, rest poses, and every applicable eye variant. When a shared sprite changes, check the existing clips that use it.
+- After an approved demo export, verify that the clip labels and durations match the Blender ranges, all eye variants work, and the existing clips still play as before. Capture or share screenshots only when asked.
+
 ## Animator workflow
 
 1. Pull the repository, including the binary ZIPs. Open Blender 5.3 or later; 5.3 is the tested version.
 2. In Blender Preferences, Extensions, use **Install from Disk** to install `animation/tools/ikonika-lufi-export.zip`. Enable **Ikonika Lufi Export**. This is a one-time installation; reinstall when the extension UI changes.
-3. Open or create the animation under `animation/sources`. Keep the Lufi character parts compatible with the existing character. Save the file before the first export.
+3. Open the working animation under `animation/sources`. Keep the Lufi character parts compatible with the existing character. Save the editable file before the first export.
 4. Open the 3D View sidebar, **Ikonika**, **Ikonika Animation**. Choose the active camera, source frame range, FPS, and Clip ID. Use `Camera_Desktop` and the intended desktop output dimensions for existing Lufi clips. Set render resolution percentage to 100.
-5. Click **Export to Ikonika Demo**. Wait for the verified-export success report. Click **Open Demo** in the same Blender panel, open `animation/demo/preview.cmd`, or press **Reload** in an already running demo. Select the new clip and review it.
+5. Once the animator asks for a demo update, click **Export to Ikonika Demo**. Wait for the verified-export success report. Click **Open Demo** in the same Blender panel, open `animation/demo/preview.cmd`, or press **Reload** in an already running demo. Select the new clip and review it.
 
 The Animation folder is found from a saved source under `animation/sources`. If the source lives elsewhere, choose the folder containing `demo/ikonika-demo-windows.zip` and `shared`. A blank Clip ID is derived from the Blender filename, with a leading `Lufi_` removed. Set an explicit ID to avoid accidentally replacing a different clip. Exporting an existing ID replaces that clip; another ID adds a clip.
 
@@ -27,7 +55,7 @@ The installed extension uses the current checkout's `scripts/anim-export/pipelin
 | `animation/shared/character.json` | Shared vector geometry, static properties, and deformation bases | Yes |
 | `animation/shared/<clip>.json` | Clip tracks, timing, depth, visibility, or a held-pose reference | Yes |
 | `animation/lufi-shared.zip` | Published, compressed character and clip package | Yes |
-| `animation/lufi-mobile.zip` | The same clips projected through `Camera_Mobile` for mobile Today | Yes |
+| `animation/lufi-mobile.zip` | Legacy mobile export from earlier builds | Yes |
 | `app/qml/Lufi.qml` | Today clip player and Daily Goal behavior shared by desktop and mobile | Yes |
 | `animation/demo/` | Demo source, build/preview launchers, license notices | Yes |
 | `animation/demo/ikonika-demo-windows.zip` | Ready-built Windows executable and deployed runtime dependencies | Yes |
@@ -37,7 +65,7 @@ The installed extension uses the current checkout's `scripts/anim-export/pipelin
 
 `animation/.gitignore` ignores `local/` and `.blend1` backups. Do not put maintained entry points into the ignored working directory. The old `local/animation`, `design/lufi-lottie-trial`, and temporary `preview-verifier.cmd` are obsolete.
 
-Commit editable sources and both final shared JSON changes and their ZIP. The demo executable does not change when adding animations. Update its runtime ZIP only after changing demo C++/QML or its runtime dependencies. Update the extension ZIP when changing its packaged code. Keep unrelated app changes out of these commits.
+When asked to commit a published animation, include the editable source, final shared JSON changes, and their ZIP. Update the runtime ZIP only for changes to demo C++/QML or its runtime dependencies. Update the extension ZIP when changing its packaged code. Keep unrelated app changes out of these commits.
 
 ## Run and reload the demo
 
@@ -66,7 +94,7 @@ Launch the preview on a Ghost hidden desktop. Do not use foreground Windows auto
 1. Discover Ghost tools and create or reuse desktop `lufi`.
 2. Launch `cmd /d /c D:\Projects\FrenchTrainer\animation\demo\preview.cmd` with `ghost_desktop_launch`. The repository path in this example is not a required installation path; use the actual checkout.
 3. Enumerate windows and select the newly launched `Lufi — Animation Demo` instance by PID and handle. The launch PID can belong to the command shell.
-4. Use `ghost_desktop_press` and the relevant input tools to select clips and frames. Inspect `ghost_desktop_capture` output. After exporting while the demo runs, press `R` and confirm that the new clip appears without a process restart.
+4. Use `ghost_desktop_press` and the relevant input tools to select clips and frames. Use `ghost_desktop_capture` if screenshots were requested. After exporting while the demo runs, press `R` and confirm that the new clip appears without a process restart.
 
 The launcher extracts the demo on its first run. The demo decodes the compact animation data at startup and Reload. Persistent failures appear in the console or the demo's asset-error label.
 
@@ -137,17 +165,17 @@ The demo reads the ZIP on startup and Reload, then decodes the shared paths, bas
 
 The demo and Today share the renderer. It draws body parts, outlines, and eyes in frame depth order, drawing each visible layer once. Today maps elapsed time to poses at the clip's authored frame rate and rasterizes at the displayed size. Today prepares the embedded bundle on a worker and reuses the renderer across clip switches. The export verifier uses the standard Lottie composition assembled by `FTSharedAnimation`.
 
-Desktop builds embed both camera bundles so the desktop and mobile layouts each use their own framing, including when launched with `-mobile`. Mobile builds embed the mobile camera bundle.
+All builds embed `lufi-shared.zip`. Mobile Today, including desktop launched with `-mobile`, maps its viewport into that bundle using the framing of `Camera_Mobile`. The two orthographic cameras face the same direction and share a top edge. The mobile viewport covers the centered top 17/33 of the desktop view in each dimension.
 
 Mobile Today places one player over whichever study card is expanded. The card's bottom edge clips Lufi's lower body. The viewport extends above the card so the head can rise past its top. Tapping Lufi queues an idle break. The rest of the card starts the study session. Playback pauses when Today is hidden, the app leaves the foreground, or Lufi scrolls out of view.
 
 On Android and Windows, Lufi rasterizes each frame as one job in Qt's GUI thread pool. The resulting image supplies the whole viewport, including transparent pixels.
 
-Lufi stays asleep for two seconds when Today first becomes visible each learning day, then wakes. Today records the wake when playback starts. Completing the Daily Goal takes priority over other reactions and keeps Lufi asleep for the rest of that learning day, including after a restart. Today saves the wake and sleep state and completed session count in workspace settings.
+Lufi stays asleep for two seconds when Today first becomes visible each learning day, then wakes. Today records the wake when playback starts. Completing the Daily Goal takes priority over other reactions and keeps Lufi asleep for the rest of that learning day, including after a restart. Today saves the wake and sleep state in workspace settings.
 
-Awake idle uses Normal eyes until a Review or vocabulary Learn session is completed, Excited after one, and Happy after two or more. Blinks run independently of breathing. A completed session queues Interested for the next visit to Today. An awake idle tap picks Interested or Paw Lick, and Paw Lick can also play during a longer idle. A queued reaction waits for the neutral end of the idle cycle. The player can shorten the remaining breath to 250 ms and lets any active blink finish.
+Awake idle uses Normal eyes until a Review or vocabulary Learn session is completed, Excited after one, and Happy after two or more. Today reads the learning day's session count from daily stats across devices and refreshes it after sync. Blinks run independently of breathing. A session completed on this device queues Interested Left or Right for the next visit to Today. At any awake progress level, longer idles pick from Paw Lick, Hear Something, Interested, Side Eye, and Big-Eyed Meow, including both directions. An awake tap plays Angry Head Shake at zero completed sessions. After the first session, taps pick a left or right Big-Eyed Meow or Interested clip. A queued reaction waits for the neutral end of the idle cycle. The player can shorten the remaining breath to 250 ms and lets any active blink finish.
 
-Interested and Paw Lick use the same progress eyes as awake idle and keep their authored closed-eye frames. Wake and sleep clips keep their authored expressions. Between 20:00 and 06:00 local time, the renderer substitutes the matching Night eyes, using the original layer for expressions such as Closed and One-eye peek.
+Idle breaks use the same progress eyes as awake idle and keep their authored closed-eye frames. This also applies when a tap plays an idle-break clip. Angry Head Shake, wake, and sleep clips keep their authored expressions. Between 20:00 and 06:00 local time, the renderer substitutes the matching Night eyes, using the original layer for expressions such as Closed and One-eye peek.
 
 The compatibility Lottie composition expands the compact assets into per-frame geometry. Inspect `build-shared.log` for the compact package's entry sizes.
 
@@ -184,8 +212,6 @@ animation\demo\build.cmd
 
 Full export reads the selected source's camera and timeline unless `--camera`, `--start`, or `--end` overrides them. `--skip-export` requires that clip's saved intermediate settings and is only for changes after scene sampling. Do not use it after editing Blender. The default source is the baseline paw-lick; another file gets its own clip identity and working directory.
 
-For a mobile bundle export, use a separate `--assets` directory and `--camera Camera_Mobile` with the same source scene and timeline marker ranges. Start with `paw-lick` and pass `--rigid-layout animation/shared/character.json` so parts that deform in later clips stay deformable. Export the other five clips there, then copy the resulting `lufi-shared.zip` to `animation/lufi-mobile.zip`.
-
 For command-line inspection or assembly without a UI:
 
 ```bat
@@ -197,7 +223,7 @@ The executable also accepts `--eyes "Eyes Normal"` and `--assets <folder>`. `--i
 
 ## Verification and troubleshooting
 
-The shared verifier checks all frames of the selected export, comparing vertices and tangents against `preserved.json` with a 0.04-pixel tolerance. It verifies depth ordering, visible part counts, and authored eyes. The Blender verifier additionally compares protected head/ear geometry, selected other landmarks, and foreleg samples/caps. Neither is a raster comparison; Ghost visual review remains required.
+The shared verifier checks all frames of the selected export, comparing vertices and tangents against `preserved.json` with a 0.04-pixel tolerance. It verifies depth ordering, visible part counts, and authored eyes. The Blender verifier additionally compares protected head/ear geometry, selected other landmarks, and foreleg samples/caps. Review playback as well as geometry when checking an approved export.
 
 `verify_portable.py` is an integration check run with Blender's `--background --python` options. It invokes the packaged extension operator in a disposable checkout with spaces in its path, exports a 20-frame clip starting at source frame 10 with fractional FPS, removes developer tools from `PATH`, disables dependency networking, and checks the preserved scene, old/new clip availability, and unchanged executable hash. Its output stays under `animation/local/portable-check`. The sample clip is test data, not a shipped animation.
 
@@ -213,4 +239,4 @@ The shared verifier checks all frames of the selected export, comparing vertices
 | Persistent blank demo | Asset-error label, package validity, runtime/module deployment |
 | Seams, detached paw, stray caps, incorrect overlaps | Compare exact Blender frame and both intermediate/reference compositions; preserve the rendering decisions above |
 
-Before reporting completion, inspect the scoped diff, commit maintained code and final artifacts, and report actual verification. Keep captured images, intermediate JSONs, temporary scene copies, extracted runtime, and build output ignored.
+Before reporting completion, inspect the scoped diff and report what was verified. Keep captured images, intermediate JSONs, exporter scene copies, extracted runtime, and build output ignored.

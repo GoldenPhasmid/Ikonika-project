@@ -101,7 +101,8 @@ Item
     property point pdfPendingScroll: Qt.point(0, 0)
 
     readonly property int positionCount: root.reader.isPdf ? pdfView.pageCount : textView.count
-    readonly property int positionIndex: root.reader.isPdf ? pdfView.pageIndex : textView.topParagraph
+    readonly property int positionIndex: root.reader.isPdf ? pdfView.pageIndex
+                                       : textView.atYEnd && textView.count > 0 ? textView.count - 1 : textView.topParagraph
 
     onPositionCountChanged:
     {
@@ -186,7 +187,8 @@ Item
                                       : qsTr("Remove \"%1\" from the library?").arg(document.title),
                               inCloud ? qsTr("The book stays in the cloud, and you can download it again.")
                                       : document.free ? qsTr("You can download it again from Free books.")
-                                                      : qsTr("The file stays where it is on your computer."),
+                                      : document.exists ? qsTr("The file stays where it is on your computer.")
+                                                        : qsTr("The file was not found."),
                               qsTr("Remove"),
                               function() { root.reader.removeDocument(document.id) })
     }
@@ -209,7 +211,7 @@ Item
 
         if (!root.reader.loading)
         {
-            root.reader.savePosition(textView.topParagraph)
+            root.reader.savePosition(root.positionIndex)
         }
     }
 
@@ -633,6 +635,11 @@ Item
         if (root.visible)
         {
             root.reader.vocabulary.refresh()
+
+            if (root.readable)
+            {
+                root.focusReading()
+            }
 
             return
         }
@@ -1161,7 +1168,7 @@ Item
 
                                     if (!modelData.exists)
                                     {
-                                        root.reader.locateDocument(modelData.id)
+                                        root.confirmRemove(modelData)
 
                                         return
                                     }
@@ -1486,7 +1493,7 @@ Item
                     geometry: root.reader.isPdf ? pdfView.selectionGeometry() : textView.selectionGeometry()
                     readAloudOffered: root.reader.readAloud.available
                                       && (root.reader.isPdf ? pdfView.narrated && pdfView.pickedPlace !== null : textView.pickedPlace !== null)
-                    knownOffered: !root.reader.isPdf
+                    knownOffered: true
 
                     onAddWordRequested: function(word, translation, partOfSpeech, hint)
                     {
@@ -1526,7 +1533,7 @@ Item
                     }
                 }
 
-                DesktopReaderPlayBar
+                ReaderPlayBar
                 {
                     id: playBar
 
@@ -1537,6 +1544,7 @@ Item
                     opacity: pageTransition.chromeShown
 
                     readAloud: root.reader.readAloud
+                    keyboard: true
 
                     onPlayRequested: root.playReadAloud()
                 }

@@ -113,6 +113,10 @@ public:
 
     Q_INVOKABLE void holdSpeech();
     Q_INVOKABLE void releaseSpeech();
+
+    /** Cuts off the word or sentence the last Speak started. Read aloud is not touched. */
+    Q_INVOKABLE void stopSpeech();
+
     bool IsSpeechHeld() const;
 
     void SilenceSpeech();
@@ -148,6 +152,7 @@ protected:
     static constexpr const char* SentenceSpeedKey = IKONIKA_AUDIO_GROUP "sentenceSpeed";
 
     virtual void SpeakNow(const FSpeechRequest& Request) { Q_UNUSED(Request); }
+    virtual void StopSpeaking() {}
 
 private:
     void SpeakPending();

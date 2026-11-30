@@ -73,27 +73,29 @@ ItemDelegate
             color: AppTheme.colourSubtle
         }
 
-        Item
+        Loader
         {
-            visible: root.learning
-            implicitWidth: AppMetrics.progressRingSize
-            implicitHeight: AppMetrics.progressRingSize
+            active: root.learning
+            visible: active
 
-            DesktopProgressRing
+            sourceComponent: DesktopProgressRing
             {
-                anchors.centerIn: parent
-                visible: root.learning
                 stage: root.stage
                 stageCount: root.maxStage
                 completed: root.completed
             }
         }
 
-        DesktopLevelBadge
+        Loader
         {
-            visible: root.cefrLevel.length > 0
-            label: root.cefrLevel
-            fill: AppTheme.cefrColours[label] || AppTheme.colourBorder
+            active: root.cefrLevel.length > 0
+            visible: active
+
+            sourceComponent: DesktopLevelBadge
+            {
+                label: root.cefrLevel
+                fill: AppTheme.cefrColours[label] || AppTheme.colourBorder
+            }
         }
     }
 

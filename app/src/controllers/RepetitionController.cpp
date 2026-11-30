@@ -194,6 +194,12 @@ void RepetitionController::continueToFollowUp()
         bFollowUpPending = false;
         ForgottenInQuickPass.clear();
 
+        if (AppDatabase::Get().IsReady())
+        {
+            AppDatabase::Get().GetCardRepository().RecordDailyProgress(
+                GetTodayDayNumber(), 0, 0, FTSettings::Get().GetIntensiveLearningRules().GetDailyGoal(), true);
+        }
+
         emit stateChanged();
         emit sessionEnded();
 
@@ -543,33 +549,31 @@ void RepetitionController::ApplyOutcomes()
     const FTDayNumber Today = GetTodayDayNumber();
     const int Moved = Schedule.ReportSessionOutcomes(Outcomes, Today);
 
+    if (bQuickPass)
+    {
+        std::unordered_set<std::string> Carried;
+        ForgottenInQuickPass = std::move(Forgotten);
+        bFollowUpPending = !LoadFollowUpCards(ForgottenInQuickPass, Carried).empty();
+    }
+
     CardRepository.RecordDailyProgress(Today, 0, static_cast<int>(Outcomes.size()),
-                              FTSettings::Get().GetIntensiveLearningRules().GetDailyGoal());
+                                       FTSettings::Get().GetIntensiveLearningRules().GetDailyGoal(), !bFollowUpPending);
 
     qCInfo(LogSession) << (bQuickPass ? "Quick pass" : "Repetition") << "completed -" << Outcomes.size()
-                       << "cards answered," << Moved << "moved," << Forgotten.size() << "forgotten";
+                       << "cards answered," << Moved << "moved," << ForgottenInQuickPass.size() << "forgotten";
 
     AppSessionCheckpoints::Clear(CheckpointKind, "");
     AppState::Get().RepetitionCheckpoint.clear();
 
     if (bQuickPass)
     {
-        std::unordered_set<std::string> Carried;
-
-        ForgottenInQuickPass = Forgotten;
-        bFollowUpPending = !LoadFollowUpCards(ForgottenInQuickPass, Carried).empty();
-
         qCInfo(LogSession) << "Quick pass complete -" << (bFollowUpPending ? "a review follows on Continue" : "nothing else to review today");
-
-        if (!bFollowUpPending)
-        {
-            emit sessionEnded();
-        }
-
-        return;
     }
 
-    emit sessionEnded();
+    if (!bFollowUpPending)
+    {
+        emit sessionEnded();
+    }
 }
 
 void RepetitionController::SaveCheckpoint() const

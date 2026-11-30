@@ -288,6 +288,7 @@ FocusScope
                 clip: true
                 model: root.controller ? root.controller.addedWords : []
                 boundsBehavior: Flickable.StopAtBounds
+                reuseItems: true
 
                 Accessible.role: Accessible.List
                 Accessible.name: qsTr("Added words")

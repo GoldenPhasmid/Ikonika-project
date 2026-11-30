@@ -120,8 +120,18 @@ A verb is irregular by the textbook definition of its language, read from the di
 
 | Language | Irregular verb |
 | --- | --- |
-| French | A verb of the third group: not an "-er" verb other than "aller", and not an "-ir" verb whose "nous" form ends in "-issons". Spelling changes inside the first group, "payer", "appeler", "manger", do not make a verb irregular. |
+| French | A verb whose forms leave the model of its "-er", "-ir" or "-re" conjugation in the présent, imparfait or futur. The models are aimer, finir and rendre. "Partir", "ouvrir", "mettre" and "aller" leave their model. |
 | Spanish, Portuguese | A verb whose stem or endings leave the model of its "-ar", "-er" or "-ir" conjugation in any simple tense: a changing stem, "pensar, pienso", a new consonant, "tener, tengo", a different root, "ser", "ir". |
+
+A French "-er" verb that only changes its spelling stays regular: a doubled consonant, "appeler, appelle",
+an accent, "acheter, achète", "préférer, préfère", an "e" or "ç" that keeps a soft sound, "manger,
+mangeons", "commencer, commençons", and "y" becoming "i", "payer, paie". "Envoyer" is irregular,
+because its future is "enverrai". These changes apply to "-er" verbs only, so "mettre, met" leaves
+the "-re" model.
+
+The Dictionary names the classes by group: "-er" is the first group, "-ir" the second, "-re" the
+third, and every other verb is irregular. This differs from the French textbook, where the third
+group holds every irregular verb.
 
 Spanish and Portuguese verbs that only change their spelling to keep a sound stay regular:
 "buscar, busqué", "llegar, llegué", "coger, cojo", "leer, leyó", "ficar, fiquei". A verb with only an
@@ -143,6 +153,12 @@ Opening Conjugations shows a sheet listing the tenses, unless a cached session r
 takes new studied verbs. A later tense opens for a verb once its present is learned, and its row
 shows how many verbs are ready. A later-tense session takes the verbs already waiting in that tense
 first, then ready verbs.
+
+A row of chips above the tenses names the verb groups: one per infinitive ending, "-er", "-ir" and
+"-re" in French, and Irregular. All start selected. A deselected group leaves every tense row's
+count and every session, waiting verbs included. A tense row is dimmed when the selected groups
+hold fewer verbs than a session needs. The last selected group cannot be deselected. The choice is
+kept per language. The Today button ignores it, so the sheet can always be opened to change it.
 
 | Tense (French) | Opens from | Source of the forms |
 | --- | --- | --- |
@@ -193,6 +209,17 @@ the setting on or off changes no stored data.
 | First person singular | The one furthest from the infinitive: "paie" for "payer". |
 | Every other person | The one closest to the first person's. |
 | A tie | The alphabetically first. |
+
+## Dictionary
+
+The Dictionary conjugation table lists the same tenses as the training, under the same names, in the
+same order. A compound tense is left out, because the dictionary stores simple tenses only. Moods the
+training does not teach, such as the subjunctive, the conditional and the imperative, are left out
+too. A language with no training tenses, English, keeps its full list.
+
+On the phone one button names the shown tense and opens the training's tense sheet. On desktop the
+tenses stay a row of chips. The phone lays the forms out two to a cell row, the pronoun above the
+form, the same way as the training table.
 
 ## Session
 

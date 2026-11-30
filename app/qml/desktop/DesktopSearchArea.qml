@@ -67,6 +67,9 @@ FocusScope
         anchors.leftMargin: AppMetrics.gapCompact
         y: (root.rowHeight - height) / 2
 
+        width: AppMetrics.iconSizeSmall
+        height: AppMetrics.iconSizeSmall
+
         name: "search"
         color: AppTheme.colourMuted
     }
@@ -76,7 +79,7 @@ FocusScope
         id: flick
 
         anchors.fill: parent
-        anchors.leftMargin: AppMetrics.gapCompact + AppMetrics.iconSize + AppMetrics.gapSmall
+        anchors.leftMargin: AppMetrics.gapCompact + AppMetrics.iconSizeSmall + AppMetrics.gapSmall
         anchors.rightMargin: clearButton.visible ? clearButton.width + AppMetrics.gapTight : AppMetrics.gapCompact
 
         clip: true

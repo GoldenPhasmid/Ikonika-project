@@ -87,6 +87,8 @@ public:
     /** The text between two points, with the rectangles covering it, in this item's coordinates. */
     Q_INVOKABLE QVariantMap selectionBetween(QPointF FromItem, QPointF ToItem);
 
+    Q_INVOKABLE QVariantMap wholeWords(int Start, int Length);
+
     Q_INVOKABLE QVariantList textRectangles(int Start, int Length);
 
     Q_INVOKABLE void requestOutline();

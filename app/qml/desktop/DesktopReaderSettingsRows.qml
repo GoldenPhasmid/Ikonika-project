@@ -90,6 +90,7 @@ ColumnLayout
             owner: root
 
             Layout.fillWidth: false
+            Layout.preferredWidth: AppMetrics.settingsControlWidth
         }
     }
 
@@ -122,6 +123,7 @@ ColumnLayout
         FontSelect
         {
             Layout.fillWidth: false
+            Layout.preferredWidth: AppMetrics.settingsControlWidth
         }
     }
 

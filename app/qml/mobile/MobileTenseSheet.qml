@@ -8,11 +8,18 @@ MobileBottomSheet
     heading: qsTr("Tense")
 
     property var tenses: []
+    property var groups: []
 
     signal chosen(string tense)
+    signal groupToggled(string group, bool selected)
 
     function describe(tense)
     {
+        if (tense.description !== undefined)
+        {
+            return tense.description
+        }
+
         if (!tense.enabled && tense.fromTriage)
         {
             return qsTr("%1 of %2 verbs studied").arg(tense.count).arg(tense.wanted)
@@ -34,6 +41,17 @@ MobileBottomSheet
 
     MobileOptionListPanel
     {
+        MobileFilterChipRow
+        {
+            visible: root.groups.length > 0
+            title: qsTr("Verb groups")
+            fillWidth: true
+            showCounts: false
+            options: root.groups
+
+            onChosen: function(option) { root.groupToggled(option.key, !option.selected) }
+        }
+
         Repeater
         {
             model: root.tenses

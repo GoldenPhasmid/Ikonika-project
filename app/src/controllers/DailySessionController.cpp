@@ -124,6 +124,7 @@ void DailySessionController::refresh()
     PoolCount = 0;
     LearnedToday = 0;
     ReviewedToday = 0;
+    CompletedSessionsToday = 0;
     ReviewTimeline.clear();
     RecentProgress.clear();
     Ladder.clear();
@@ -134,6 +135,7 @@ void DailySessionController::refresh()
 
         DueCount = FTScheduleManager(CardRepository).CountDueCardsForToday(Today);
         PoolCount = CardRepository.CountUnlearnedCards();
+        CompletedSessionsToday = CardRepository.CountCompletedSessions(Today);
 
         const std::vector<FTDailyStats> TodayStats = CardRepository.LoadDailyStats(Today, Today);
 
@@ -296,10 +298,61 @@ namespace
             Entry[QStringLiteral("fromTriage")] = bFromTriage;
             Entry[QStringLiteral("enabled")] = Count >= Wanted;
 
+            QVariantMap GroupCounts;
+
+            for (const auto& [Group, GroupCount] : Offer.GroupCounts)
+            {
+                GroupCounts[QString::fromStdString(Group)] = GroupCount;
+            }
+
+            Entry[QStringLiteral("groupCounts")] = GroupCounts;
+
             Result.append(Entry);
         }
 
         return Result;
+    }
+
+    QVariantList ExcludeVerbGroups(QVariantList Entries)
+    {
+        const std::vector<std::string> Excluded = FTSettings::Get().GetExcludedVerbGroups();
+
+        if (Excluded.empty())
+        {
+            return Entries;
+        }
+
+        for (QVariant& Value : Entries)
+        {
+            QVariantMap Entry = Value.toMap();
+            const QVariantMap GroupCounts = Entry.value(QStringLiteral("groupCounts")).toMap();
+
+            int Count = Entry.value(QStringLiteral("count")).toInt();
+
+            for (const std::string& Group : Excluded)
+            {
+                Count -= GroupCounts.value(QString::fromStdString(Group)).toInt();
+            }
+
+            Count = std::max(Count, 0);
+
+            Entry[QStringLiteral("count")] = Count;
+            Entry[QStringLiteral("enabled")] = Count >= Entry.value(QStringLiteral("wanted")).toInt();
+
+            Value = Entry;
+        }
+
+        return Entries;
+    }
+
+    std::vector<FTCard> DropExcludedVerbs(std::vector<FTCard> Cards)
+    {
+        Cards.erase(std::remove_if(Cards.begin(), Cards.end(), [](const FTCard& Card)
+        {
+            return AppCards::IsVerbGroupExcluded(Card);
+        }), Cards.end());
+
+        return Cards;
     }
 }
 
@@ -422,7 +475,7 @@ void DailySessionController::WaitForFormsCounts()
 
 bool DailySessionController::canStartFormsTraining(const QString& TrainingId) const
 {
-    const QVariantList Tenses = formsTenses(TrainingId);
+    const QVariantList Tenses = LoadTenseEntries(TrainingId);
 
     if (Tenses.isEmpty())
     {
@@ -447,12 +500,19 @@ QStringList DailySessionController::collectFormsCards(const QString& TrainingId)
     const std::string Training = GetFormsTraining(TrainingId.toStdString());
     const int Wanted = formsTrainingSize(TrainingId);
 
-    for (const FTCardHandle& Card : TakeFormsSession(Training, AppCards::LoadWaitingFormsCards(AppDatabase::Get().GetCardRepository(), Training)))
+    std::vector<FTCardHandle> Waiting = AppCards::LoadWaitingFormsCards(AppDatabase::Get().GetCardRepository(), Training);
+
+    Waiting.erase(std::remove_if(Waiting.begin(), Waiting.end(), [](const FTCardHandle& Card)
+    {
+        return AppCards::IsVerbGroupExcluded(*Card);
+    }), Waiting.end());
+
+    for (const FTCardHandle& Card : TakeFormsSession(Training, Waiting))
     {
         Result.append(QString::fromStdString(Card->Id));
     }
 
-    std::vector<FTCard> Candidates = AppCards::ListFormsCandidates(Training);
+    std::vector<FTCard> Candidates = DropExcludedVerbs(AppCards::ListFormsCandidates(Training));
 
     if (Result.size() + static_cast<int>(Candidates.size()) < Wanted)
     {
@@ -485,6 +545,11 @@ QStringList DailySessionController::collectFormsCards(const QString& TrainingId)
 }
 
 QVariantList DailySessionController::formsTenses(const QString& TrainingId) const
+{
+    return ExcludeVerbGroups(LoadTenseEntries(TrainingId));
+}
+
+QVariantList DailySessionController::LoadTenseEntries(const QString& TrainingId) const
 {
     QVariantList Result;
 
@@ -522,24 +587,41 @@ QStringList DailySessionController::collectTenseCards(const QString& TrainingId,
 
     const int Wanted = formsTrainingSize(TrainingId);
 
+    FTCardRepository& CardRepository = AppDatabase::Get().GetCardRepository();
+
     for (const FTenseOffer& Offer : AppCards::ListTenseOffers())
     {
-        const bool bFull = static_cast<int>(Offer.WaitingCardIds.size() + Offer.ReadyCards.size()) >= Wanted;
-
-        if (Offer.Tense != Tense.toStdString() || !bFull)
+        if (Offer.Tense != Tense.toStdString())
         {
             continue;
         }
 
+        std::vector<std::string> Waiting;
+
         for (const std::string& CardId : Offer.WaitingCardIds)
+        {
+            const std::optional<FTCardHandle> Card = CardRepository.LoadFormsCard(CardId);
+
+            if (!Card.has_value() || !AppCards::IsVerbGroupExcluded(**Card))
+            {
+                Waiting.push_back(CardId);
+            }
+        }
+
+        std::vector<FTCard> Ready = DropExcludedVerbs(Offer.ReadyCards);
+
+        if (static_cast<int>(Waiting.size() + Ready.size()) < Wanted)
+        {
+            continue;
+        }
+
+        for (const std::string& CardId : Waiting)
         {
             if (Result.size() < Wanted)
             {
                 Result.append(QString::fromStdString(CardId));
             }
         }
-
-        std::vector<FTCard> Ready = Offer.ReadyCards;
 
         AppCards::PrioritizeIrregularVerbs(Ready);
 
@@ -558,7 +640,7 @@ QStringList DailySessionController::collectTenseCards(const QString& TrainingId,
             continue;
         }
 
-        if (!AppDatabase::Get().GetCardRepository().AddFormsCards(Created))
+        if (!CardRepository.AddFormsCards(Created))
         {
             qCWarning(LogApp) << "Could not add" << Tense << "forms cards";
 
@@ -572,6 +654,62 @@ QStringList DailySessionController::collectTenseCards(const QString& TrainingId,
     }
 
     return Result;
+}
+
+QVariantList DailySessionController::verbGroups() const
+{
+    QVariantList Result;
+
+    const std::vector<std::string> Excluded = FTSettings::Get().GetExcludedVerbGroups();
+
+    for (const FTVerbGroup& Group : ListVerbGroups(FTSettings::Get().GetLanguageRules().TargetLanguage))
+    {
+        QVariantMap Entry;
+        Entry[QStringLiteral("key")] = QString::fromStdString(Group.Name);
+        Entry[QStringLiteral("label")] = Group.Ending.empty() ? tr("Irregular")
+                                                              : QStringLiteral("-") + QString::fromStdString(Group.Ending);
+        Entry[QStringLiteral("selected")] = std::find(Excluded.begin(), Excluded.end(), Group.Name) == Excluded.end();
+
+        Result.append(Entry);
+    }
+
+    return Result;
+}
+
+void DailySessionController::setVerbGroupSelected(const QString& Group, bool bSelected)
+{
+    const std::string Name = Group.toStdString();
+    const std::vector<FTVerbGroup> Groups = ListVerbGroups(FTSettings::Get().GetLanguageRules().TargetLanguage);
+
+    std::vector<std::string> Excluded = FTSettings::Get().GetExcludedVerbGroups();
+    const auto Found = std::find(Excluded.begin(), Excluded.end(), Name);
+
+    if (bSelected == (Found == Excluded.end()))
+    {
+        return;
+    }
+
+    if (bSelected)
+    {
+        Excluded.erase(Found);
+    }
+    else if (Excluded.size() + 1 >= Groups.size())
+    {
+        qCInfo(LogSession) << "Verb group" << Group << "stays selected: it is the last one";
+
+        return;
+    }
+    else
+    {
+        Excluded.push_back(Name);
+    }
+
+    FTSettings::Get().SetExcludedVerbGroups(Excluded);
+
+    qCInfo(LogSession) << "Verb group" << Group << (bSelected ? "selected" : "deselected")
+                       << "for conjugation training";
+
+    emit formsCountsChanged();
 }
 
 int DailySessionController::GetDueCount() const
@@ -612,6 +750,11 @@ int DailySessionController::GetLearnedToday() const
 int DailySessionController::GetReviewedToday() const
 {
     return ReviewedToday;
+}
+
+int DailySessionController::GetCompletedSessionsToday() const
+{
+    return CompletedSessionsToday;
 }
 
 int DailySessionController::GetTrainingWordCount() const

@@ -32,6 +32,7 @@ Rectangle
     property bool showResetAction: false
 
     property var coordinator: null
+    property bool instantSwipe: false
 
     signal clicked()
     signal voicePlayRequested()
@@ -51,6 +52,13 @@ Rectangle
         {
             root.coordinator.openRow = null
         }
+    }
+
+    function resetSwipe()
+    {
+        root.instantSwipe = true
+        root.close()
+        root.instantSwipe = false
     }
 
     readonly property bool learning: root.stage >= 0 || root.completed
@@ -85,13 +93,24 @@ Rectangle
         width: -front.x
         clip: true
 
-        Row
+        Loader
         {
-            id: actionsRow
-
             anchors.right: parent.right
             height: parent.height
             width: root.actionsWidth
+
+            active: front.x < 0 || dragHandler.active
+            sourceComponent: actionsComponent
+        }
+    }
+
+    Component
+    {
+        id: actionsComponent
+
+        Row
+        {
+            id: actionsRow
 
             MobileWordCardAction
             {
@@ -211,7 +230,7 @@ Rectangle
 
         Behavior on x
         {
-            enabled: !dragHandler.active
+            enabled: !dragHandler.active && !root.instantSwipe
             NumberAnimation { duration: AppMetrics.motionBase; easing.type: AppMetrics.motionEasing }
         }
 
@@ -300,18 +319,28 @@ Rectangle
                 color: AppTheme.colourSubtle
             }
 
-            MobileProgressRing
+            Loader
             {
-                visible: root.showProgress && root.learning
-                stage: root.stage
-                stageCount: root.maxStage
-                completed: root.completed
+                active: root.showProgress && root.learning
+                visible: active
+
+                sourceComponent: MobileProgressRing
+                {
+                    stage: root.stage
+                    stageCount: root.maxStage
+                    completed: root.completed
+                }
             }
 
-            MobileCefrBadge
+            Loader
             {
-                visible: root.showCefr && root.cefrLevel.length > 0
-                level: root.cefrLevel
+                active: root.showCefr && root.cefrLevel.length > 0
+                visible: active
+
+                sourceComponent: MobileCefrBadge
+                {
+                    level: root.cefrLevel
+                }
             }
         }
 

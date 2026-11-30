@@ -240,14 +240,15 @@ namespace
         Details.Description = Document.metaData(QPdfDocument::MetaDataField::Subject).toString().simplified().toStdString();
         Details.PageCount = Document.pageCount();
 
-        const int FirstSamplePage{std::max(0, Document.pageCount() / 2 - LanguageSamplePages / 2)};
-        const int EndSamplePage{std::min(Document.pageCount(), FirstSamplePage + LanguageSamplePages)};
+        const int SamplePages{std::min(Document.pageCount(), LanguageSamplePages)};
 
         std::vector<std::string> Pages;
-        Pages.reserve(EndSamplePage - FirstSamplePage);
+        Pages.reserve(SamplePages);
 
-        for (int Page = FirstSamplePage; Page < EndSamplePage; ++Page)
+        for (int Sample = 0; Sample < SamplePages; ++Sample)
         {
+            const int Page{static_cast<int>((Sample + 0.5) * Document.pageCount() / SamplePages)};
+
             Pages.push_back(Document.getAllText(Page).text().toStdString());
         }
 
@@ -271,7 +272,7 @@ namespace
 
         if (Details.Language == UndeterminedLanguage && !Metadata->Language.empty())
         {
-            Details.Language = Metadata->Language;
+            Details.Language = NormalizeLanguageTag(Metadata->Language);
         }
 
         Details.Description = Metadata->Description;
@@ -1944,46 +1945,6 @@ void ReaderController::removeDocument(const QString& Id)
     refresh();
 }
 
-void ReaderController::locateDocument(const QString& Id)
-{
-#if defined(Q_OS_ANDROID)
-    Q_UNUSED(Id);
-#else
-    if (!AppDatabase::Get().IsReady())
-    {
-        return;
-    }
-
-    const std::optional<FTReaderDocumentRow> Row{AppDatabase::Get().GetReaderLibrary().FindDocument(Id.toStdString())};
-
-    if (!Row.has_value())
-    {
-        return;
-    }
-
-    const QString Extension{QString::fromStdString(Row->Format)};
-    const QString Path = QFileDialog::getOpenFileName(
-        nullptr, tr("Find %1").arg(QString::fromStdString(Row->Title)), QString(),
-        tr("Books (*.%1);;All files (*.*)").arg(Extension));
-
-    if (Path.isEmpty())
-    {
-        return;
-    }
-
-    if (!AppDatabase::Get().GetReaderLibrary().SetFilePath(Row->Id, Path.toStdString()))
-    {
-        qCWarning(LogApp) << "Reader: could not point" << QString::fromStdString(Row->Title) << "at" << Path;
-
-        return;
-    }
-
-    qCInfo(LogApp) << "Reader: located" << QString::fromStdString(Row->Title) << "at" << Path;
-
-    refresh();
-#endif
-}
-
 void ReaderController::UploadImported(const QString& Id, const QString& FilePath, bool bTitleSettled)
 {
     if (!AppReaderSettings::Get().IsUploadingImportedBooks() || !IsCloudAvailable())
@@ -2183,7 +2144,8 @@ void ReaderController::StartReflowLoad(quint64 Generation, const QString& FilePa
                                                             ? AppDatabase::Get().GetReaderLibrary().FindDetails(CurrentId.toStdString())
                                                             : std::nullopt};
     const bool bNeedsDetails{AppDatabase::Get().IsReady()
-                             && (!Stored.has_value() || Stored->Language.empty() || Stored->WordCount == 0)};
+                             && (!Stored.has_value() || Stored->Language.empty() || Stored->WordCount == 0
+                                 || NormalizeLanguageTag(Stored->Language) != Stored->Language)};
 
     QThreadPool::globalInstance()->start([Guard, Generation, FilePath, Format, bRecordTitle, bNeedsDetails,
                                           PipelineTimer]()

@@ -385,10 +385,16 @@ void AppIosSpeech::SpeakNow(const FSpeechRequest& Request)
     Native->Speak(Request.Text, Request.LanguageCode, Speed * Request.RateScale, GetPlatformVoiceId(Request.LanguageCode));
 }
 
+void AppIosSpeech::StopSpeaking()
+{
+    Native->Stop();
+
+    ReportSpeaking(false);
+}
+
 void AppIosSpeech::SetSpeed(float Value)
 {
-    QSettings Settings(FTSettings::Get().OpenStore());
-    Settings.setValue(SpeedKey, Value);
+    FTSettings::Get().Write(SpeedKey, Value);
 
     Speed = std::clamp(Value, MinimumSpeechSpeed, MaximumSpeechSpeed);
 }

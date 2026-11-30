@@ -23,6 +23,16 @@ TestCase
         }
     }
 
+    Component
+    {
+        id: playingReadAloud
+
+        ReaderReadAloud
+        {
+            playing: true
+        }
+    }
+
     function viewportOf(item)
     {
         for (const child of item.children)
@@ -45,6 +55,24 @@ TestCase
         view.scrollRestorePending = false
 
         return view
+    }
+
+    function test_dragPicksWholeWordsAndTranslatesOnlyWhileReadingAloud()
+    {
+        const view = openReader()
+        const picked = []
+        let translations = 0
+        view.wordPicked.connect(function(word) { picked.push(word) })
+        view.translationWanted.connect(function() { ++translations })
+
+        mouseDrag(view.currentSheet, 250, 100, 120, 0, Qt.LeftButton)
+        compare(picked.join(), "a whole phrase")
+        compare(translations, 0)
+
+        view.readAloud = createTemporaryObject(playingReadAloud, test)
+        mouseDrag(view.currentSheet, 250, 130, 120, 0, Qt.LeftButton)
+        compare(picked.length, 2)
+        compare(translations, 1)
     }
 
     function test_clickOnPdfLinkJumpsToItsDestination()

@@ -483,32 +483,6 @@ bool FTReaderRepository::SetMetadata(const std::string& Id, const std::string& A
     return true;
 }
 
-bool FTReaderRepository::SetFilePath(const std::string& Id, const std::string& FilePath)
-{
-    const FTQueryTimer Timer("FTReaderRepository::SetFilePath");
-
-    if (FilePath.empty())
-    {
-        LastError = "empty file path";
-
-        return false;
-    }
-
-    FTStatement Update = Target.Prepare(
-        "UPDATE ReaderDocuments SET FilePath = ?1 WHERE Id = ?2");
-    Update.BindText(1, FilePath);
-    Update.BindText(2, Id);
-
-    if (!Update.Run())
-    {
-        LastError = Target.GetLastError();
-
-        return false;
-    }
-
-    return true;
-}
-
 std::string FTReaderRepository::GetLastError() const
 {
     return LastError;

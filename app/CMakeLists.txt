@@ -43,6 +43,7 @@ set(IKONIKA_READER_SOURCES
     src/ReaderPdfDocument.h
     src/ReaderPdfPage.cpp
     src/ReaderPdfPage.h
+    src/ReaderWords.h
     src/ReaderPdfNarration.cpp
     src/ReaderPdfNarration.h
     src/ReaderTextHitTest.cpp
@@ -444,6 +445,7 @@ set(IKONIKA_MOBILE_QML_FILES
     qml/mobile/MobileExampleBlock.qml
     qml/mobile/MobileWordExplainSheet.qml
     qml/mobile/MobileLookupSheet.qml
+    qml/mobile/MobileReaderLookupActions.qml
     qml/mobile/MobileReaderTranslation.qml
     qml/mobile/MobileMachineTranslation.qml
     qml/mobile/MobileWordListScreen.qml
@@ -479,7 +481,7 @@ set(IKONIKA_MOBILE_QML_FILES
     qml/mobile/MobileLanguageSheet.qml
     qml/mobile/MobileTriageScreen.qml
     qml/mobile/MobileFormsStudyScreen.qml
-    qml/mobile/MobileFormsTable.qml
+    qml/FormsGrid.qml
     qml/mobile/MobileReaderScreen.qml
     qml/mobile/MobileReaderBook.qml
     qml/mobile/MobileDeck.qml
@@ -503,7 +505,6 @@ set(IKONIKA_MOBILE_QML_FILES
     qml/mobile/MobileReaderPdfView.qml
     qml/mobile/MobileReaderPdfSheet.qml
     qml/mobile/MobileReaderFrame.qml
-    qml/mobile/MobileReaderPlayBar.qml
     qml/mobile/MobileReaderVoiceNotice.qml
     qml/mobile/MobileReaderPageNumber.qml
 )
@@ -524,8 +525,12 @@ set(IKONIKA_QML_FILES
     qml/DefaultBookCover.qml
     qml/ReaderTones.js
     qml/ReaderScrubber.qml
+    qml/ReaderKnownMark.qml
+    qml/ReaderPdfSelection.js
+    qml/ReaderPlayBar.qml
     qml/ReaderTranslationBase.qml
     qml/ReaderTranslationMatches.js
+    qml/WordRange.js
     qml/TileDrag.qml
     qml/TileDragHandler.qml
     qml/Greeting.js
@@ -570,6 +575,7 @@ set(IKONIKA_QML_FILES
     qml/desktop/DesktopMenu.qml
     qml/desktop/DesktopMenuItem.qml
     qml/desktop/DesktopPage.qml
+    qml/desktop/DesktopPhrasePane.qml
     qml/desktop/DesktopPopover.qml
     qml/desktop/DesktopPopoverRow.qml
     qml/desktop/DesktopProgressBar.qml
@@ -577,6 +583,8 @@ set(IKONIKA_QML_FILES
     qml/desktop/DesktopPromptLabel.qml
     qml/desktop/DesktopPaneGrip.qml
     qml/desktop/DesktopMachineTranslation.qml
+    qml/desktop/DesktopReaderTranslation.qml
+    qml/desktop/DesktopTranslationDownload.qml
     qml/desktop/DesktopScrollBar.qml
     qml/desktop/DesktopSearchArea.qml
     qml/desktop/DesktopSearchField.qml
@@ -676,7 +684,6 @@ set(IKONIKA_DESKTOP_QML_FILES
     qml/desktop/DesktopPlayButton.qml
     qml/desktop/DesktopPracticeDialog.qml
     qml/desktop/DesktopReaderBar.qml
-    qml/desktop/DesktopReaderPlayBar.qml
     qml/desktop/DesktopReaderVoiceNotice.qml
     qml/desktop/DesktopReaderBookTile.qml
     qml/desktop/DesktopReaderLibraryPane.qml
@@ -688,16 +695,16 @@ set(IKONIKA_DESKTOP_QML_FILES
     qml/desktop/DesktopReaderContentsPane.qml
     qml/desktop/DesktopLookupPane.qml
     qml/desktop/DesktopQuickLookup.qml
-    qml/desktop/DesktopTranslationDownload.qml
     qml/desktop/DesktopResizeFrame.qml
     qml/desktop/DesktopQuickAddResult.qml
+    qml/desktop/DesktopQuickAddMeaning.qml
+    qml/desktop/DesktopFlagButton.qml
     qml/desktop/DesktopReaderAutoscroll.qml
     qml/desktop/DesktopReaderPdfSheet.qml
     qml/desktop/DesktopReaderPdfView.qml
     qml/desktop/DesktopReaderScreen.qml
     qml/desktop/DesktopReaderSettingsRows.qml
     qml/desktop/DesktopReaderTextView.qml
-    qml/desktop/DesktopReaderTranslation.qml
     qml/desktop/DesktopRevealDetails.qml
     qml/desktop/DesktopRevealWell.qml
     qml/desktop/DesktopReviewExercise.qml
@@ -761,15 +768,11 @@ target_sources(IkonikaApp PRIVATE
     ${CMAKE_SOURCE_DIR}/animation/demo/SharedAnimation.h
 )
 target_include_directories(IkonikaApp PRIVATE "${CMAKE_SOURCE_DIR}/animation/demo")
-set(IKONIKA_MOBILE_LUFI_BUNDLE "${CMAKE_SOURCE_DIR}/animation/lufi-mobile.zip")
-set_source_files_properties("${IKONIKA_MOBILE_LUFI_BUNDLE}" PROPERTIES QT_RESOURCE_ALIAS lufi-shared.zip)
-qt_add_resources(IkonikaApp lufi_mobile PREFIX "/lufi/mobile" FILES "${IKONIKA_MOBILE_LUFI_BUNDLE}")
-
-if (IKONIKA_DESKTOP)
-    set(IKONIKA_DESKTOP_LUFI_BUNDLE "${CMAKE_SOURCE_DIR}/animation/lufi-shared.zip")
-    set_source_files_properties("${IKONIKA_DESKTOP_LUFI_BUNDLE}" PROPERTIES QT_RESOURCE_ALIAS lufi-shared.zip)
-    qt_add_resources(IkonikaApp lufi_desktop PREFIX "/lufi/desktop" FILES "${IKONIKA_DESKTOP_LUFI_BUNDLE}")
-endif()
+qt_add_resources(IkonikaApp lufi
+    PREFIX "/lufi"
+    BASE "${CMAKE_SOURCE_DIR}/animation"
+    FILES "${CMAKE_SOURCE_DIR}/animation/lufi-shared.zip"
+)
 
 # NO_LINT drops the four qmllint projects Qt would otherwise generate per module. qmllint is still
 # runnable by hand; nothing here ran it, so the targets were solution clutter.
@@ -822,13 +825,7 @@ qt_add_resources(IkonikaApp "placement"
 qt_add_resources(IkonikaApp "icons"
     PREFIX "/icons"
     BASE icons
-    FILES icons/AppIcon.png icons/AppIconHover.png
-)
-
-qt_add_resources(IkonikaApp "images"
-    PREFIX "/images"
-    BASE images
-    FILES images/LufiExcited.svg
+    FILES icons/AppIcon.png
 )
 
 qt_add_shaders(IkonikaApp "shaders"

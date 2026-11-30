@@ -199,10 +199,19 @@ void AppPlatformSpeech::SpeakNow(const FSpeechRequest& Request)
     });
 }
 
+void AppPlatformSpeech::StopSpeaking()
+{
+    QThreadPool::globalInstance()->start([]()
+    {
+        PlatformStop();
+    });
+
+    ReportSpeaking(false);
+}
+
 void AppPlatformSpeech::SetSpeed(float Value)
 {
-    QSettings Settings(FTSettings::Get().OpenStore());
-    Settings.setValue(SpeedKey, Value);
+    FTSettings::Get().Write(SpeedKey, Value);
 
     Speed = std::clamp(Value, MinimumSpeechSpeed, MaximumSpeechSpeed);
 

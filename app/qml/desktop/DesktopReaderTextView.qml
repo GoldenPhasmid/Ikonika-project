@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls.Basic
 import "../ReadAloudPlace.js" as ReadAloudPlace
+import "../WordRange.js" as Words
 
 ListView
 {
@@ -189,34 +190,6 @@ ListView
     onContentYChanged: root.updateReadingAway()
     onHeightChanged: root.updateReadingAway()
     onFollowingReadAloudChanged: root.updateReadingAway()
-
-    function isWordCharacter(character)
-    {
-        return character.toLowerCase() !== character.toUpperCase() || /[0-9'’\-]/.test(character)
-    }
-
-    function wordRange(text, index)
-    {
-        if (index < 0 || index >= text.length || !root.isWordCharacter(text.charAt(index)))
-        {
-            return null
-        }
-
-        let start = index
-        let end = index + 1
-
-        while (start > 0 && root.isWordCharacter(text.charAt(start - 1)))
-        {
-            --start
-        }
-
-        while (end < text.length && root.isWordCharacter(text.charAt(end)))
-        {
-            ++end
-        }
-
-        return { start: start, end: end }
-    }
 
     function escapeHtml(text)
     {
@@ -625,7 +598,7 @@ ListView
                         {
                             const place = paragraph.display.substring(paragraphText.selectionStart, paragraphText.selectionEnd).trim().length > 0
                                 ? paragraphText.selectionStart
-                                : (root.wordRange(paragraph.display, hitTest.characterAt(pointer.releasedAt.x, pointer.releasedAt.y)) || { start: -1 }).start
+                                : (Words.wordRange(paragraph.display, hitTest.characterAt(pointer.releasedAt.x, pointer.releasedAt.y)) || { start: -1 }).start
 
                             if (place >= 0)
                             {
@@ -643,8 +616,8 @@ ListView
 
                         root.pickedPlace = { paragraph: paragraph.index, character: paragraphText.selectionStart }
 
-                        const first = root.wordRange(paragraph.display, paragraphText.selectionStart)
-                        const last = root.wordRange(paragraph.display, paragraphText.selectionEnd - 1)
+                        const first = Words.wordRange(paragraph.display, paragraphText.selectionStart)
+                        const last = Words.wordRange(paragraph.display, paragraphText.selectionEnd - 1)
                         let start = first !== null ? first.start : paragraphText.selectionStart
                         let end = last !== null ? last.end : paragraphText.selectionEnd
 
@@ -669,7 +642,7 @@ ListView
                         return
                     }
 
-                    const range = root.wordRange(paragraph.display,
+                    const range = Words.wordRange(paragraph.display,
                                                  hitTest.characterAt(pointer.releasedAt.x, pointer.releasedAt.y))
 
                     if (range === null)
@@ -703,7 +676,7 @@ ListView
 
                 onTapped: function(eventPoint)
                 {
-                    const range = root.wordRange(paragraph.display,
+                    const range = Words.wordRange(paragraph.display,
                                                  hitTest.characterAt(eventPoint.position.x, eventPoint.position.y))
 
                     if (range === null)
@@ -725,7 +698,7 @@ ListView
 
                 onLongPressed:
                 {
-                    const range = root.wordRange(paragraph.display,
+                    const range = Words.wordRange(paragraph.display,
                                                  hitTest.characterAt(touchTracker.point.position.x, touchTracker.point.position.y))
 
                     if (range === null)
@@ -761,7 +734,7 @@ ListView
                     }
 
                     const index = hitTest.positionNear(touchTracker.livePoint.x, touchTracker.livePoint.y)
-                    const range = root.wordRange(paragraph.display, index) || { start: index, end: index }
+                    const range = Words.wordRange(paragraph.display, index) || { start: index, end: index }
 
                     paragraphText.select(Math.min(root.touchAnchorStart, range.start), Math.max(root.touchAnchorEnd, range.end))
                 }

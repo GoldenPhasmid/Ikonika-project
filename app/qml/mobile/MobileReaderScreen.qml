@@ -3,6 +3,7 @@ import QtQuick.Layouts
 import "../ReaderTones.js" as Tones
 import "../ReaderShelf.js" as Shelf
 import "../ReadAloudPlace.js" as ReadAloudPlace
+import "../WordRange.js" as Words
 
 Item
 {
@@ -37,12 +38,14 @@ Item
     required property int stageCount
 
     signal tabSelected(string key)
-    signal addWordRequested(string word, string translation, string partOfSpeech, string hint)
+    signal addWordRequested(string word, string translation, string partOfSpeech, string hint, bool customAdd)
     signal entryOpened(string headword, string partOfSpeech, string hint)
 
     readonly property bool reading: root.reader.reading
 
     readonly property bool popupLookup: AppMetrics.tabletScreen
+    readonly property bool readAloudFromLookup: root.reader.readAloud.available && root.lookupPlace !== null
+                                                && (!root.reader.isPdf || pdfView.narrated)
     readonly property bool lookupOpen: lookupSheet.shown || translationPopup.open
     property bool outlineOpen: false
     property bool settingsOpen: false
@@ -95,7 +98,8 @@ Item
     readonly property bool chromeVisible: !root.reader.fullScreen
 
     readonly property int positionCount: root.reader.isPdf ? pdfView.pageCount : readingList.count
-    readonly property int positionIndex: root.reader.isPdf ? pdfView.pageIndex : root.topParagraph
+    readonly property int positionIndex: root.reader.isPdf ? pdfView.pageIndex
+                                       : readingList.atYEnd && readingList.count > 0 ? readingList.count - 1 : root.topParagraph
     readonly property int loadedPositionCount: root.reading && !root.cannotRead && !root.reader.loading
         && (!root.reader.isPdf || pdfView.ready) ? root.positionCount : 0
 
@@ -335,7 +339,7 @@ Item
     {
         root.lookupPlace = place || null
 
-        const asPopup = root.popupLookup && !root.reader.isPdf && !focusField && root.lookupPlace !== null
+        const asPopup = root.popupLookup && !focusField && root.lookupPlace !== null
 
         console.info("Reader lookup opens as", asPopup ? "popup" : "sheet")
 
@@ -540,7 +544,7 @@ Item
 
         if (!root.reader.loading)
         {
-            root.reader.savePosition(root.topParagraph)
+            root.reader.savePosition(root.positionIndex)
         }
     }
 
@@ -574,34 +578,6 @@ Item
 
         root.reader.closeDocument()
         root.reader.refresh()
-    }
-
-    function isWordCharacter(character)
-    {
-        return character.toLowerCase() !== character.toUpperCase() || /[0-9'’\-]/.test(character)
-    }
-
-    function wordRange(text, index)
-    {
-        if (index < 0 || index >= text.length || !root.isWordCharacter(text.charAt(index)))
-        {
-            return null
-        }
-
-        let start = index
-        let end = index + 1
-
-        while (start > 0 && root.isWordCharacter(text.charAt(start - 1)))
-        {
-            --start
-        }
-
-        while (end < text.length && root.isWordCharacter(text.charAt(end)))
-        {
-            ++end
-        }
-
-        return { start: start, end: end }
     }
 
     function escapeHtml(text)
@@ -1114,7 +1090,7 @@ Item
                             editable: root.reader.isPdf
                             text: root.reader.isPdf
                                 ? (pdfView.pageIndex + 1) + " / " + Math.max(pdfView.pageCount, 1)
-                                : qsTr("%1%").arg(root.percentOf(root.topParagraph))
+                                : qsTr("%1%").arg(root.percentOf(root.positionIndex))
 
                             onPageRequested: function(page) { pdfView.goToPage(page) }
                         }
@@ -1243,7 +1219,12 @@ Item
                         }
                         onDoubleTapped: root.closeLookup()
                         onReadAloudRequested: function(place) { root.readFromPlace(place) }
-                        onBlankTapped: root.toggleChrome()
+                        onBlankTapped:
+                        {
+                            root.toggleChrome()
+                            pdfView.clearSelection()
+                        }
+                        onScrollStarted: translationPopup.dismiss()
                         onCurrentPageChanged: function(page)
                         {
                             root.pdfPendingPage = page
@@ -1668,7 +1649,7 @@ Item
 
                                     function wordRangeAt(position)
                                     {
-                                        return root.wordRange(paragraph.display, hitTest.characterAt(position.x, position.y))
+                                        return Words.wordRange(paragraph.display, hitTest.characterAt(position.x, position.y))
                                     }
 
                                     onSingleTapped: function(eventPoint)
@@ -1735,7 +1716,7 @@ Item
 
                                         const index = hitTest.positionNear(
                                             selectionTracker.livePoint.x, selectionTracker.livePoint.y)
-                                        const range = root.wordRange(paragraph.display, index)
+                                        const range = Words.wordRange(paragraph.display, index)
                                             || { start: index, end: index }
 
                                         paragraphText.select(
@@ -1772,15 +1753,18 @@ Item
                     {
                         id: translationPopup
 
-                        anchors.fill: readingList
+                        anchors.fill: parent
                         z: 40
-                        visible: !root.reader.isPdf
 
                         contextLookup: root.contextDictionary
                         lookup: root.translationDictionary
                         maxStage: root.stageCount
-                        geometry: readingList.selectionGeometry()
-                        readAloudOffered: !root.reader.isPdf && root.reader.readAloud.available && root.lookupPlace !== null
+                        topCover: readingList.readAloudTop
+                        bottomCover: readingList.readAloudBottom
+                        geometry: root.reader.isPdf ? pdfView.selectionGeometry() : readingList.selectionGeometry()
+                        contentWidth: root.reader.isPdf ? Math.min(pageArea.width, pdfView.fitPoints * pdfView.renderScale)
+                                                        : readingList.width - root.reader.textMargin * 2
+                        readAloudOffered: root.readAloudFromLookup
                         knownOffered: true
 
                         onKnownMarkChanged: root.reader.vocabulary.refresh()
@@ -1788,7 +1772,7 @@ Item
                         onAddWordRequested: function(word, translation, partOfSpeech, hint)
                         {
                             translationPopup.dismiss()
-                            root.addWordRequested(word, translation, partOfSpeech, hint)
+                            root.addWordRequested(word, translation, partOfSpeech, hint, false)
                         }
 
                         onDictionaryRequested: function(word)
@@ -1802,7 +1786,7 @@ Item
                 }
             }
 
-            MobileReaderPlayBar
+            ReaderPlayBar
             {
                 id: playBar
 
@@ -1950,11 +1934,16 @@ Item
 
         anchors.fill: parent
         readerMode: true
+        readAloudOffered: root.readAloudFromLookup
 
-        onAddWordRequested: function(word, translation, partOfSpeech, hint)
+        onReadAloudRequested: root.readFromPlace(root.lookupPlace)
+
+        onAddWordRequested: function(word, translation, partOfSpeech, hint, customAdd)
         {
-            root.addWordRequested(word, translation, partOfSpeech, hint)
+            root.addWordRequested(word, translation, partOfSpeech, hint, customAdd)
         }
+
+        onKnownMarkChanged: root.reader.vocabulary.refresh()
 
         onEntryOpened: function(headword, partOfSpeech, hint) { root.entryOpened(headword, partOfSpeech, hint) }
     }

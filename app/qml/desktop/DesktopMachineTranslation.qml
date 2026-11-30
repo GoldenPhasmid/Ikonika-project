@@ -57,97 +57,79 @@ ColumnLayout
         }
     }
 
-    Rectangle
+    Button
     {
         id: entry
 
         objectName: "machine_translation"
 
+        readonly property real textHeight: Math.max(56, translationText.implicitHeight + topPadding + bottomPadding)
+
         Layout.fillWidth: true
         Layout.fillHeight: true
         Layout.minimumHeight: 56
-        Layout.preferredHeight: translationText.implicitHeight + AppMetrics.gapMedium * 2
+        Layout.maximumHeight: entry.textHeight
+        implicitHeight: entry.textHeight
+        padding: AppMetrics.gapMedium
         visible: (root.lookup.translating || root.translated) && root.lookup.formTerm.length === 0
-        radius: AppMetrics.radiusMedium
-        color: AppTheme.colourPanel
-        border.width: AppMetrics.borderWidth
-        border.color: AppTheme.colourBorder
-        clip: true
+        enabled: root.translated && !root.lookup.translating
+        hoverEnabled: true
+        focusPolicy: Qt.StrongFocus
+        text: root.term
 
-        Accessible.name: qsTr("Translation")
+        Accessible.name: qsTr("Add %1").arg(root.term)
         Accessible.description: root.lookup.machineTranslation
 
-        Flickable
+        onClicked: root.addRequested(root.term, root.lookup.machineTranslation)
+
+        background: Rectangle
+        {
+            radius: AppMetrics.radiusMedium
+            color: entry.down || entry.hovered ? AppTheme.colourFaint : AppTheme.colourPanel
+            border.width: AppMetrics.borderWidth
+            border.color: entry.visualFocus ? AppTheme.colourAccent : AppTheme.colourBorder
+        }
+
+        contentItem: Flickable
         {
             id: scroller
 
-            anchors.fill: parent
-            anchors.margins: AppMetrics.gapMedium
             contentWidth: width
             contentHeight: translationText.implicitHeight
+            interactive: scroller.contentHeight > scroller.height
             boundsBehavior: Flickable.StopAtBounds
             clip: true
 
             ScrollBar.vertical: DesktopScrollBar {}
 
-            TextEdit
+            Text
             {
                 id: translationText
 
-                width: scroller.width - AppMetrics.gapMedium
-                readOnly: true
-                selectByMouse: true
-                persistentSelection: true
+                width: scroller.width
                 text: root.lookup.machineTranslation.length > 0 ? root.lookup.machineTranslation : qsTr("Translating...")
                 color: root.lookup.translating ? AppTheme.colourMuted : AppTheme.colourText
-                selectionColor: AppTheme.colourAccent
                 font.pixelSize: AppMetrics.fontLead
                 font.family: AppMetrics.fontFamily
-                wrapMode: TextEdit.Wrap
-                textFormat: TextEdit.PlainText
+                wrapMode: Text.WordWrap
+                textFormat: Text.PlainText
+
+                TapHandler
+                {
+                    enabled: entry.enabled && scroller.interactive
+
+                    onTapped: entry.clicked()
+                }
             }
         }
     }
 
-    DesktopButton
+    DesktopTranslationDownload
     {
-        objectName: "machine_translation_add"
+        source: root.lookup.machinePack
+        buttonName: "machine_translation_download"
 
-        visible: entry.visible && root.translated && !root.lookup.translating
-        iconName: "plus"
-        text: qsTr("Add")
-
-        Accessible.description: qsTr("Add %1").arg(root.term)
-
-        onClicked: root.addRequested(root.term, root.lookup.machineTranslation)
-    }
-
-    DesktopButton
-    {
-        objectName: "machine_translation_download"
-
-        Layout.maximumWidth: root.width
-        visible: root.lookup.formTerm.length === 0 && root.lookup.machinePack.offered && !root.lookup.machinePack.downloading
-        tone: "primary"
-        text: root.lookup.machinePack.bytes > 0
-            ? qsTr("Download translation · %1 MB").arg(Math.round(root.lookup.machinePack.bytes / (1024 * 1024)))
-            : qsTr("Download translation")
-
-        onClicked: root.lookup.machinePack.download()
-    }
-
-    DesktopProgressBar
-    {
         Layout.fillWidth: true
-        visible: root.lookup.formTerm.length === 0 && root.lookup.machinePack.offered && root.lookup.machinePack.downloading
-        fill: AppTheme.colourAccent
-        progress: root.lookup.machinePack.progress
-    }
-
-    DesktopLabel
-    {
-        visible: root.lookup.formTerm.length === 0 && root.lookup.machinePack.offered && root.lookup.machinePack.downloading
-        text: qsTr("Downloading translation, %1%").arg(Math.round(root.lookup.machinePack.progress * 100))
-        color: AppTheme.colourMuted
+        visible: root.lookup.formTerm.length === 0 && root.lookup.machinePack.offered
     }
 }

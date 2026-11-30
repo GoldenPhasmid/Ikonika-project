@@ -15,6 +15,7 @@ Item
     property string partOfSpeech: ""
     property bool showAdd: true
     property bool pinWordActions: false
+    property bool mobileForms: false
     property string emptyText: ""
     property int stageCount: 1
 
@@ -24,6 +25,7 @@ Item
     signal editWordRequested(string cardId, string word, string translation, int gender,
                              string partOfSpeech, int box)
     signal wordClicked(string word)
+    signal tensePickRequested()
     signal deckOpenRequested(int deckId, string word, string partOfSpeech)
 
     readonly property var entry: root.controller.entry.headword ? root.controller.entry : null
@@ -41,6 +43,13 @@ Item
             ? [{ form: root.entry.forms.matchedText, query: "", readings: root.entry.forms.matchedReadings || [],
                  cues: [], imperative: false }]
         : []
+    readonly property var tenseChoices: conjugation.tenseChoices
+
+    function chooseTense(key)
+    {
+        conjugation.chosenKey = key
+    }
+
     readonly property color formTint: AppTheme.verbGroupColours[root.entry ? root.entry.verbGroup : ""]
         ?? AppTheme.colourAccent
 
@@ -617,6 +626,7 @@ Item
         DesktopDictionaryForms
         {
             id: conjugation
+            mobileLayout: root.mobileForms
             conjugationUrl: root.entry ? root.entry.conjugationUrl || "" : ""
             synonymsUrl: root.entry && root.entry.forms.language && root.entry.headword
                 ? "https://synonyms.reverso.net/synonyme/" + encodeURIComponent(root.entry.forms.language)
@@ -625,6 +635,7 @@ Item
             forms: root.entry ? root.entry.forms : ({ kind: "none" })
 
             onFormSpeakRequested: function(form) { root.controller.speak(form) }
+            onTensePickRequested: root.tensePickRequested()
         }
 
         ColumnLayout

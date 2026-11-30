@@ -1,6 +1,7 @@
 add_executable(AppTests
     ReaderIntakeTests.cpp
     MachineTranslationPairTests.cpp
+    ReaderWordsTests.cpp
     TextIntakeTests.cpp
     "${CMAKE_SOURCE_DIR}/app/src/AppTextIntake.cpp"
     "${CMAKE_SOURCE_DIR}/app/src/AppReaderIntake.cpp"

@@ -148,8 +148,3 @@ QString AppMachineTranslation::GetPairLabel() const
         .arg(QString::fromStdString(Target).toUpper(),
              QString::fromStdString(Native).toUpper());
 }
-
-QString AppMachineTranslation::GetAttribution() const
-{
-    return AppTranslator::GetAttribution();
-}

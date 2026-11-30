@@ -568,14 +568,28 @@ namespace
             Nonfinite.append(Row);
         }
 
-        QVariantList Moods;
+        const std::vector<FTFormsTenseInfo> TrainedTenses = ListFormsTenseInfos(TargetLanguage);
+
+        struct FDisplayedTense
+        {
+            int Order = 0;
+            int Mood = 0;
+            QVariantMap Row;
+        };
+
+        std::vector<FDisplayedTense> Displayed;
 
         for (const auto& [Mood, TenseCells] : CellsByMoodTense)
         {
-            QVariantList Tenses;
-
             for (const auto& [Tense, Cells] : TenseCells)
             {
+                const auto Trained = std::find_if(TrainedTenses.begin(), TrainedTenses.end(),
+                    [Mood = Mood, Tense = Tense](const FTFormsTenseInfo& Info)
+                    {
+                        return !Info.bCompound && Info.Mood == Mood && Info.Tense == Tense;
+                    });
+                const bool bDisplayed = TrainedTenses.empty() || Trained != TrainedTenses.end();
+
                 QVariantList CellTexts;
                 QVariantList MarkedTexts;
                 QVariantList MatchesByCell;
@@ -615,7 +629,7 @@ namespace
                     }
                     MatchedReadings << Description + (Subjects.isEmpty() ? QString{} : " · " + Subjects.join(" / "));
                 }
-                if (bTenseMatched && MatchedKey.isEmpty())
+                if (bTenseMatched && MatchedKey.isEmpty() && bDisplayed)
                 {
                     MatchedKey = QString::number(Mood) + "-" + QString::number(Tense);
                 }
@@ -626,14 +640,53 @@ namespace
                 TenseRow[QStringLiteral("tense")] = Tense;
                 TenseRow[QStringLiteral("cells")] = CellTexts;
                 TenseRow[QStringLiteral("marked")] = MarkedTexts;
-                Tenses.append(TenseRow);
+
+                if (bDisplayed)
+                {
+                    TenseRow[QStringLiteral("label")] = TrainedTenses.empty()
+                        ? QString{} : QString::fromStdString(Trained->Label);
+                    Displayed.push_back({TrainedTenses.empty() ? static_cast<int>(Displayed.size())
+                                                               : static_cast<int>(Trained - TrainedTenses.begin()),
+                                         Mood, TenseRow});
+                }
+            }
+        }
+
+        std::stable_sort(Displayed.begin(), Displayed.end(), [](const FDisplayedTense& Left, const FDisplayedTense& Right)
+        {
+            return Left.Order < Right.Order;
+        });
+
+        QVariantList Moods;
+        QVariantList MoodTenses;
+        int ListedMood = -1;
+
+        const auto CloseMood = [&Moods, &MoodTenses, &ListedMood]()
+        {
+            if (MoodTenses.isEmpty())
+            {
+                return;
             }
 
             QVariantMap MoodRow;
-            MoodRow[QStringLiteral("mood")] = Mood;
-            MoodRow[QStringLiteral("tenses")] = Tenses;
+            MoodRow[QStringLiteral("mood")] = ListedMood;
+            MoodRow[QStringLiteral("tenses")] = MoodTenses;
             Moods.append(MoodRow);
+            MoodTenses.clear();
+        };
+
+        for (const FDisplayedTense& Shown : Displayed)
+        {
+            if (Shown.Mood != ListedMood)
+            {
+                CloseMood();
+                ListedMood = Shown.Mood;
+            }
+
+            MoodTenses.append(Shown.Row);
         }
+
+        CloseMood();
 
         QVariantList PrincipalParts;
 
@@ -983,8 +1036,7 @@ namespace
                 {"irregular", QObject::tr("Irregular")}};
             const QString VerbEnding = VerbLanguage == "it" ? Headword.right(3).toLower() : Ending;
             Result[QStringLiteral("verbGroupLabel")] = GroupNames.value(Group)
-                + (Group.isEmpty() || Group == "irregular" || (VerbLanguage == "fr" && Group == "third")
-                    ? QString{} : " · -" + VerbEnding);
+                + (Group.isEmpty() || Group == "irregular" ? QString{} : " · -" + VerbEnding);
             const QMap<QString, QString> Languages{{"fr", "french"}, {"es", "spanish"}, {"pt", "portuguese"},
                                                   {"en", "english"}, {"de", "german"}, {"it", "italian"}};
             const QString LanguageName = Languages.value(QString::fromStdString(VerbLanguage));
@@ -1635,8 +1687,8 @@ DictionaryController::DictionaryController(QObject* Parent)
 void DictionaryController::RefreshMachinePack()
 {
     const std::string Target{MakeLookupLanguage(LookupLanguage).TargetLanguage};
-    const AppLanguageDictionary& Dictionary{AppDictionary::Get(Target)};
-    const std::string Translation{Dictionary.IsOpen() ? Dictionary.GetTranslationLanguage() : std::string()};
+    AppLanguageDictionary& Dictionary{AppDictionary::Get(Target)};
+    const std::string Translation{Dictionary.IsReady() ? Dictionary.GetTranslationLanguage() : std::string()};
 
     MachinePack->SetPair(Target, Translation.empty() ? FTSettings::Get().GetLanguageRules().NativeLanguage
                                                      : Translation);
@@ -1934,6 +1986,16 @@ bool DictionaryController::markKnown(const QString& Word, const QString& PartOfS
 bool DictionaryController::unmarkKnown(const QString& Word, const QString& PartOfSpeech)
 {
     return ChangeKnown(Word, PartOfSpeech, false);
+}
+
+bool DictionaryController::isMarkedKnown(const QString& Word, const QString& PartOfSpeech) const
+{
+    if (!AppDatabase::Get().IsReady())
+    {
+        return false;
+    }
+
+    return MakeLookupLanguage(LookupLanguage).GetCards().IsWordTriaged(Word.toStdString(), PartOfSpeech.toStdString(), std::nullopt);
 }
 
 bool DictionaryController::ChangeKnown(const QString& Word, const QString& PartOfSpeech, bool bKnown)

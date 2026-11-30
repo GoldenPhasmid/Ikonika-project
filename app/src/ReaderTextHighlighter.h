@@ -59,6 +59,7 @@ protected:
 
 private:
     QColor ShadeForStage(int Stage) const;
+    static QColor LayerColour(const QColor& Below, const QColor& Above);
 
 private:
     QPointer<QQuickTextDocument> TextDocument;

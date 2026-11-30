@@ -1506,6 +1506,117 @@ TEST_CASE("Only the conjugation training offers tenses", "[conjugation][tenses]"
     CHECK(Session.formsTenses("").isEmpty());
 }
 
+struct FVerbGroupsGuard
+{
+    ~FVerbGroupsGuard()
+    {
+        FTSettings::Get().SetExcludedVerbGroups({});
+    }
+};
+
+TEST_CASE("The verb groups are the language's endings and the irregular verbs", "[conjugation][tenses]")
+{
+    FFormsTestBed Bed;
+    FVerbGroupsGuard GroupsGuard;
+
+    DailySessionController Session;
+
+    const QVariantList Groups = Session.verbGroups();
+
+    REQUIRE(Groups.size() == 4);
+
+    QStringList Labels;
+
+    for (const QVariant& Group : Groups)
+    {
+        Labels.append(Group.toMap().value("label").toString());
+        CHECK(Group.toMap().value("selected").toBool());
+    }
+
+    CHECK(Labels == QStringList{"-er", "-ir", "-re", "Irregular"});
+
+    for (const QString& Group : {QString("first"), QString("second"), QString("third"), QString("irregular")})
+    {
+        Session.setVerbGroupSelected(Group, false);
+    }
+
+    CHECK(FTSettings::Get().GetExcludedVerbGroups() == std::vector<std::string>{"first", "second", "third"});
+    CHECK(Session.verbGroups()[3].toMap().value("selected").toBool());
+}
+
+TEST_CASE("A deselected verb group leaves the tense counts and the session", "[conjugation][tenses]")
+{
+    FFormsTestBed Bed;
+    FVerbGroupsGuard GroupsGuard;
+
+    for (const std::string& Verb : {"aimer", "parler", "donner", "finir", "choisir", "rendre"})
+    {
+        StudyWord(Verb, "translation", "verb");
+    }
+
+    for (const std::string& Verb : {"vouloir", "dire", "prendre", "faire"})
+    {
+        StudyWord(Verb, "translation", "verb");
+    }
+
+    DailySessionController Session;
+
+    const QString Conjugation = GetTrainingId(FormsTrainingConjugation);
+
+    CHECK(FindTenseEntry(Session.formsTenses(Conjugation), "present").value("count").toInt() == 10);
+
+    Session.setVerbGroupSelected("irregular", false);
+
+    const QVariantMap Present = FindTenseEntry(Session.formsTenses(Conjugation), "present");
+    CHECK(Present.value("count").toInt() == 6);
+    CHECK(Present.value("enabled").toBool());
+
+    Session.setVerbGroupSelected("first", false);
+    Session.setVerbGroupSelected("second", false);
+
+    CHECK(FindTenseEntry(Session.formsTenses(Conjugation), "present").value("count").toInt() == 1);
+    CHECK_FALSE(FindTenseEntry(Session.formsTenses(Conjugation), "present").value("enabled").toBool());
+    CHECK(Session.canStartFormsTraining(Conjugation));
+    CHECK(Session.collectFormsCards(Conjugation).isEmpty());
+
+    Session.setVerbGroupSelected("first", true);
+
+    const QStringList Cards = Session.collectFormsCards(Conjugation);
+    REQUIRE(Cards.size() == 4);
+
+    for (const QString& CardId : Cards)
+    {
+        CHECK((CardId.contains("-aimer-") || CardId.contains("-parler-") || CardId.contains("-donner-")
+               || CardId.contains("-rendre-")));
+    }
+}
+
+TEST_CASE("A deselected verb group leaves a later tense", "[conjugation][tenses]")
+{
+    FFormsTestBed Bed;
+    FVerbGroupsGuard GroupsGuard;
+
+    const FSeededForms Seeded = SeedVerbs({"aimer", "parler", "donner", "finir", "vouloir", "dire"});
+    MarkLearned(Seeded.CardIds);
+
+    DailySessionController Session;
+
+    CHECK(FindTenseEntry(Session.formsTenses(Seeded.TrainingId), "imperfect").value("count").toInt() == 6);
+
+    Session.setVerbGroupSelected("first", false);
+
+    CHECK(FindTenseEntry(Session.formsTenses(Seeded.TrainingId), "imperfect").value("count").toInt() == 3);
+    CHECK(Session.collectTenseCards(Seeded.TrainingId, "imperfect").isEmpty());
+
+    Session.setVerbGroupSelected("first", true);
+    Session.setVerbGroupSelected("irregular", false);
+
+    const QStringList Cards = Session.collectTenseCards(Seeded.TrainingId, "imperfect");
+    REQUIRE(Cards.size() == 4);
+    CHECK_FALSE(Cards.contains("conjugation-fr-vouloir-imperfect"));
+    CHECK_FALSE(Cards.contains("conjugation-fr-dire-imperfect"));
+}
+
 TEST_CASE("Picking a tense creates its cards from the trained verbs, once, four at most", "[conjugation][tenses]")
 {
     FFormsTestBed Bed;

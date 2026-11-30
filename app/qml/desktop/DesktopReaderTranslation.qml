@@ -7,10 +7,11 @@ ReaderTranslationBase
     id: root
 
     property bool darkPaper: false
-    property real contentWidth: root.width
     property bool selecting: false
     property bool showTrigger: true
     property bool pending: false
+
+    wordWidth: AppMetrics.popoverWidth
 
     readonly property bool available: root.brief || root.lookup.machinePack.installed || root.lookup.machinePack.offered
 
@@ -70,17 +71,13 @@ ReaderTranslationBase
 
         readonly property real below: root.geometry ? root.geometry.bottom + AppMetrics.gapSmall : 0
         readonly property real above: root.geometry ? root.geometry.top - AppMetrics.gapSmall - box.height : 0
-        readonly property real minimumWidth: root.brief ? AppMetrics.popoverWidth
-                                                        : root.contentWidth * AppMetrics.readerTranslationWidthShare
         readonly property real iconInset: (AppMetrics.iconSize - AppMetrics.iconTapSize) / 2
         readonly property real cardInset: AppMetrics.gapTight - AppMetrics.gapMedium
         readonly property bool bare: root.downloadShown && !root.lookup.machinePack.downloading
         readonly property real padding: box.bare ? 0 : AppMetrics.gapMedium
 
         visible: root.open && root.onScreen && !root.searching
-        width: box.bare ? download.fullWidth
-                        : Math.min(root.width - AppMetrics.gapMedium * 2,
-                                   Math.max(box.minimumWidth, root.brief || !root.geometry ? 0 : root.geometry.width))
+        width: box.bare ? download.fullWidth : root.popupWidth
         height: content.implicitHeight + box.padding * 2
         x: Math.max(AppMetrics.gapMedium, Math.min(root.width - box.width - AppMetrics.gapMedium, root.geometry ? root.geometry.left : 0))
         y: box.below + box.height <= root.height - AppMetrics.gapMedium || box.above < AppMetrics.gapMedium ? box.below : box.above
@@ -281,21 +278,6 @@ ReaderTranslationBase
                     text: root.known ? qsTr("Known. Click to undo") : qsTr("I know this word")
 
                     onClicked: root.toggleKnown()
-                }
-
-                Item
-                {
-                    Layout.fillWidth: true
-                }
-
-                DesktopLabel
-                {
-                    Layout.rightMargin: -box.iconInset
-                    visible: root.translated && !root.cardShown && AppMachineTranslation.attribution.length > 0
-                    text: AppMachineTranslation.attribution
-                    font.pixelSize: AppMetrics.fontSmall
-                    color: AppTheme.colourSubtle
-                    elide: Text.ElideRight
                 }
             }
         }

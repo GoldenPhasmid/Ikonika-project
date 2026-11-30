@@ -42,6 +42,11 @@ Item
         return { text: "a phrase", rectangles: [Qt.rect(first.x, first.y, 50, 10)] }
     }
 
+    function wholeWords(start, length)
+    {
+        return { text: "a whole phrase", rectangles: [Qt.rect(0, 0, 80, 10)] }
+    }
+
     function requestOutline()
     {
         outlineReady([])

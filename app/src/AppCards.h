@@ -10,6 +10,7 @@
 #include <QVariantList>
 #include <QVariantMap>
 
+#include <map>
 #include <optional>
 #include <string>
 #include <vector>
@@ -34,6 +35,7 @@ struct FTenseOffer
     std::string Label;
     std::vector<std::string> WaitingCardIds;
     std::vector<FTCard> ReadyCards;
+    std::map<std::string, int> GroupCounts;
 };
 
 /**
@@ -100,6 +102,8 @@ namespace AppCards
     int CountFormsWords(const std::string& Training, const FFormsCountSources& Sources);
 
     void PrioritizeIrregularVerbs(std::vector<FTCard>& Cards);
+
+    bool IsVerbGroupExcluded(const FTCard& Card);
 
     QString GetVerbGroup(const std::string& Headword, const std::string& PartOfSpeech);
     QString GetVerbGroup(const FTCard& Card);

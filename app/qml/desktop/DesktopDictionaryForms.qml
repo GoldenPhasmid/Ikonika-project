@@ -10,8 +10,10 @@ ColumnLayout
     property string chosenKey: ""
     property string conjugationUrl: ""
     property string synonymsUrl: ""
+    property bool mobileLayout: false
 
     signal formSpeakRequested(string form)
+    signal tensePickRequested()
 
     onFormsChanged: root.chosenKey = root.forms.matchedKey || ""
 
@@ -37,13 +39,32 @@ ColumnLayout
     readonly property bool principal: root.principalParts.length > 0
     readonly property var cues: root.forms.cues || []
 
+    readonly property string longestTenseName:
+    {
+        const labels = []
+
+        for (const mood of root.forms.moods || [])
+        {
+            for (const tense of mood.tenses || [])
+            {
+                if (tense.label)
+                {
+                    labels.push(tense.label)
+                }
+            }
+        }
+
+        return labels.length > 0 ? labels.reduce((longest, label) => label.length > longest.length ? label : longest, "")
+                                 : TenseNames.longest(root.forms.language)
+    }
+
     readonly property int tenseColumns: root.width >=
         (tenseLabelMetrics.advanceWidth + AppMetrics.gapCompact * 2) * 4 + AppMetrics.gapSmall * 3 ? 4 : 2
 
     TextMetrics
     {
         id: tenseLabelMetrics
-        text: TenseNames.longest(root.forms.language)
+        text: root.longestTenseName
         font.family: AppMetrics.fontFamily
         font.pixelSize: AppMetrics.fontSmall
         font.weight: Font.Medium
@@ -66,9 +87,11 @@ ColumnLayout
         {
             for (const tense of mood.tenses)
             {
-                listed.push({ key: mood.mood + "-" + tense.tense, label: root.nameOf(mood.mood, tense.tense),
+                const name = tense.label || root.nameOf(mood.mood, tense.tense)
+
+                listed.push({ key: mood.mood + "-" + tense.tense, label: name,
                               marked: tense.marked, matches: tense.matches || [], matched: !!tense.matched,
-                              description: root.nameOf(mood.mood, tense.tense), row: Math.floor(place / root.tenseColumns),
+                              description: name, row: Math.floor(place / root.tenseColumns),
                               column: place % root.tenseColumns })
                 ++place
             }
@@ -81,6 +104,11 @@ ColumnLayout
 
         return listed
     }
+
+    readonly property var tenseChoices: root.tenses.map(tense => ({
+        key: tense.key, label: tense.label, enabled: true, count: 0, wanted: 0, fromTriage: false,
+        description: tense.matched ? qsTr("Contains the searched form") : ""
+    }))
 
     readonly property var shownTense: root.tenses.find(Tense => Tense.key === root.chosenKey) || root.tenses[0] || null
 
@@ -217,11 +245,23 @@ ColumnLayout
         }
     }
 
+    DesktopButton
+    {
+        objectName: "dictionary_tense_picker"
+        Layout.fillWidth: true
+        Layout.bottomMargin: AppMetrics.gapTight
+        visible: root.mobileLayout && !root.principal && root.tenses.length > 1
+        text: root.shownTense ? root.shownTense.label : ""
+        trailingIconName: "chevron_down"
+        Accessible.name: qsTr("Tense")
+        onClicked: root.tensePickRequested()
+    }
+
     GridLayout
     {
         Layout.fillWidth: true
         Layout.bottomMargin: AppMetrics.gapTight
-        visible: !root.principal && root.tenses.length > 1
+        visible: !root.mobileLayout && !root.principal && root.tenses.length > 1
         columns: root.tenseColumns
         rowSpacing: AppMetrics.gapSmall
         columnSpacing: AppMetrics.gapSmall
@@ -257,8 +297,20 @@ ColumnLayout
     DesktopFormsGrid
     {
         Layout.fillWidth: true
-        forms: root.rows
+        visible: !root.mobileLayout
+        forms: root.mobileLayout ? [] : root.rows
         titles: root.principal ? root.principalParts.map(part => part.label) : [qsTr("Singular"), qsTr("Plural")]
+        speakable: true
+
+        onFormClicked: function(form) { root.formSpeakRequested(form.replace(/<[^>]+>/g, "").trim()) }
+    }
+
+    FormsGrid
+    {
+        Layout.fillWidth: true
+        visible: root.mobileLayout
+        forms: root.mobileLayout ? root.rows : []
+        titles: root.principal ? root.principalParts.map(part => part.label) : []
         speakable: true
 
         onFormClicked: function(form) { root.formSpeakRequested(form.replace(/<[^>]+>/g, "").trim()) }

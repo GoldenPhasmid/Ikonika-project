@@ -35,19 +35,27 @@ AppSingleInstance::~AppSingleInstance()
     }
 }
 
-bool AppSingleInstance::TryAcquire(const QString& BookPath)
+bool AppSingleInstance::TryAcquire(const QString& BookPath, bool bShowWindow)
 {
     QLocalSocket Probe;
     Probe.connectToServer(ServerName());
 
     if (Probe.waitForConnected(200))
     {
-        Probe.write(QJsonDocument(QJsonObject{{QStringLiteral("path"), BookPath}}).toJson(QJsonDocument::Compact) + '\n');
+        const QJsonObject Request{{QStringLiteral("path"), BookPath}, {QStringLiteral("show"), bShowWindow}};
+        Probe.write(QJsonDocument(Request).toJson(QJsonDocument::Compact) + '\n');
         Probe.waitForBytesWritten(200);
         Probe.waitForReadyRead(200);
         Probe.disconnectFromServer();
 
-        qCInfo(LogApp) << "another instance is already running, asked it to show its window";
+        if (bShowWindow)
+        {
+            qCInfo(LogApp) << "another instance is already running, asked it to show its window";
+        }
+        else
+        {
+            qCInfo(LogApp) << "another instance is already running, leaving its window hidden for a minimised launch";
+        }
 
         return false;
     }
@@ -83,12 +91,17 @@ void AppSingleInstance::OnNewConnection()
                 return;
             }
 
-            const QString Path{QJsonDocument::fromJson(*Payload).object().value(QStringLiteral("path")).toString()};
+            const QJsonObject Request{QJsonDocument::fromJson(*Payload).object()};
+            const QString Path{Request.value(QStringLiteral("path")).toString()};
             if (!Path.isEmpty())
             {
                 emit bookRequested(Path);
             }
-            emit activationRequested();
+
+            if (Request.value(QStringLiteral("show")).toBool(true))
+            {
+                emit activationRequested();
+            }
             Socket->write("ok");
             Socket->flush();
             Socket->disconnect(this);

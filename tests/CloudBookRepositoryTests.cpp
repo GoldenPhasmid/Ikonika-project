@@ -167,7 +167,7 @@ TEST_CASE("A cloud book keeps its length, and a place without one leaves it alon
     CHECK(Test.Repository->FindBook(Id)->PositionCount == 130);
 }
 
-TEST_CASE("A library document keeps its length and can be pointed at a moved file", "[reader][cloud]")
+TEST_CASE("A library document keeps its length", "[reader][cloud]")
 {
     std::optional<FTDatabase> Opened = FTDatabase::OpenInMemory();
     REQUIRE(Opened.has_value());
@@ -177,12 +177,9 @@ TEST_CASE("A library document keeps its length and can be pointed at a moved fil
 
     const std::string Id = Library.AddDocument("C:/old/book.pdf", "Book", "pdf").value();
     REQUIRE(Library.SetPositionCount(Id, 88));
-    REQUIRE(Library.SetFilePath(Id, "D:/new/book.pdf"));
-    CHECK_FALSE(Library.SetFilePath(Id, ""));
 
     const std::optional<FTReaderDocumentRow> Row = Library.FindDocument(Id);
 
     REQUIRE(Row.has_value());
     CHECK(Row->PositionCount == 88);
-    CHECK(Row->FilePath == "D:/new/book.pdf");
 }

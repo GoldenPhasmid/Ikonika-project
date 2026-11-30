@@ -53,6 +53,27 @@ ReaderPdfPage
         root.selectionSentence = found.sentence || ""
     }
 
+    function pickSelection()
+    {
+        if (root.selectionText.trim().length === 0)
+        {
+            return false
+        }
+
+        root.showSelection(root.wholeWords(root.view.pickedPlace.index, root.selectionText.length))
+
+        const picked = root.selectionText.trim()
+
+        if (picked.length === 0)
+        {
+            return false
+        }
+
+        root.view.wordPicked(picked, root.selectionSentence)
+
+        return true
+    }
+
     function followLinkAt(position)
     {
         const link = root.internalLinkAt(position)
@@ -126,11 +147,11 @@ ReaderPdfPage
                 return
             }
 
-            const picked = root.selectionText.trim()
+            const wasReading = root.view.readAloud !== null && root.view.readAloud.playing
 
-            if (picked.length > 0)
+            if (root.pickSelection() && wasReading)
             {
-                root.view.wordPicked(picked, root.selectionSentence)
+                root.view.translationWanted()
             }
         }
 
@@ -256,13 +277,7 @@ ReaderPdfPage
             touchTap.selecting = false
             root.viewport.interactive = true
             root.view.selecting = false
-
-            const picked = root.selectionText.trim()
-
-            if (picked.length > 0)
-            {
-                root.view.wordPicked(picked, root.selectionSentence)
-            }
+            root.pickSelection()
         }
     }
 

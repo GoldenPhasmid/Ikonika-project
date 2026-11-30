@@ -559,6 +559,11 @@ int AppMetrics::GetIconSize() const
     return IsMobileLayout() ? 20 : 16;
 }
 
+int AppMetrics::GetSheetActionIconSize() const
+{
+    return 24;
+}
+
 int AppMetrics::GetIconSizeSmall() const
 {
     return 14;
@@ -606,12 +611,12 @@ int AppMetrics::GetTextAreaHeight() const
 
 int AppMetrics::GetQuickAddWidth() const
 {
-    return IsMobileLayout() ? 0 : 520;
+    return IsMobileLayout() ? 0 : 420;
 }
 
 int AppMetrics::GetQuickAddHeight() const
 {
-    return IsMobileLayout() ? 0 : 600;
+    return IsMobileLayout() ? 0 : 480;
 }
 
 int AppMetrics::GetQuickAddMinimumWidth() const

@@ -169,16 +169,14 @@ void AppSpeechService::ApplyPreferredVoices()
 
 void AppSpeechService::SetPreferredVoiceName(const QString& LanguageCode, const QString& Name)
 {
-    QSettings Stored(FTSettings::Get().OpenStore());
+    FTSettings::Get().Write(PreferredVoiceKey(LanguageCode), Name);
 
     if (Name.isEmpty())
     {
-        Stored.remove(PreferredVoiceKey(LanguageCode));
         qCInfo(LogSpeech) << "preferred voice for" << LanguageCode << "cleared, the default voice speaks it";
     }
     else
     {
-        Stored.setValue(PreferredVoiceKey(LanguageCode), Name);
         qCInfo(LogSpeech) << "preferred voice for" << LanguageCode << "set to" << Name;
     }
 
@@ -290,6 +288,15 @@ void AppSpeechService::SpeakNow(const FSpeechRequest& Request)
 
                 return;
             }
+
+            if (Generation != PendingGeneration.loadRelaxed())
+            {
+                const QMutexLocker StateLock(&StateMutex);
+
+                Service.Stop();
+
+                return;
+            }
         }
 
         ReportSpeaking(true);
@@ -306,15 +313,33 @@ void AppSpeechService::SpeakNow(const FSpeechRequest& Request)
     });
 }
 
+void AppSpeechService::StopSpeaking()
+{
+    ++PendingGeneration;
+
+    {
+        const QMutexLocker StateLock(&StateMutex);
+
+        Service.Stop();
+    }
+
+    ReportSpeaking(false);
+}
+
 void AppSpeechService::SetActiveVoice(int Index)
 {
     ChangeOnWorker([this, Index]()
     {
         Service.SetActiveVoice(Index);
 
-        QSettings Stored(FTSettings::Get().OpenStore());
-        Stored.setValue(VoiceNameKey, QString::fromStdString(Service.GetVoiceInfo(Service.GetActiveVoice()).Name));
-        Stored.setValue(SpeakerKey, Service.GetSpeakerId());
+        const QString Name{QString::fromStdString(Service.GetVoiceInfo(Service.GetActiveVoice()).Name)};
+        const int Speaker{Service.GetSpeakerId()};
+
+        QMetaObject::invokeMethod(this, [Name, Speaker]()
+        {
+            FTSettings::Get().Write(VoiceNameKey, Name);
+            FTSettings::Get().Write(SpeakerKey, Speaker);
+        }, Qt::QueuedConnection);
     });
 }
 
@@ -350,8 +375,7 @@ int AppSpeechService::FindVoiceByName(const QString& Name) const
 
 void AppSpeechService::SetSpeed(float Value)
 {
-    QSettings Settings(FTSettings::Get().OpenStore());
-    Settings.setValue(SpeedKey, Value);
+    FTSettings::Get().Write(SpeedKey, Value);
 
     RequestedSpeed = std::clamp(Value, MinimumSpeechSpeed, MaximumSpeechSpeed);
 
@@ -367,8 +391,7 @@ void AppSpeechService::SetSentenceSpeed(float Value)
 
 void AppSpeechService::SetSpeakerId(int Value)
 {
-    QSettings Settings(FTSettings::Get().OpenStore());
-    Settings.setValue(SpeakerKey, Value);
+    FTSettings::Get().Write(SpeakerKey, Value);
 
     ChangeOnWorker([this, Value]() { Service.SetSpeakerId(Value); });
 }

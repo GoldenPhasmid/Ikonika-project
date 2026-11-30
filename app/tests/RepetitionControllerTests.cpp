@@ -917,6 +917,8 @@ TEST_CASE("Review opens with a quick pass over cards from box 4 and up", "[repet
 
     FAppDatabaseGuard DatabaseGuard;
     FAppSpeechGuard SpeechGuard;
+    FTCardRepository& Cards = AppDatabase::Get().GetCardRepository();
+    Cards.SetActiveLanguages("fr", "en");
 
     const std::string Known = SeedCardDueToday(4);
     const std::string Forgotten = SeedCardDueToday(5);
@@ -939,6 +941,7 @@ TEST_CASE("Review opens with a quick pass over cards from box 4 and up", "[repet
     CHECK(Controller.IsQuickPass());
     CHECK(Controller.HasFollowUp());
     CHECK(Controller.GetCardCount() == 2);
+    CHECK(Cards.CountCompletedSessions(GetTodayDayNumber()) == 0);
 
     Controller.continueToFollowUp();
 
@@ -970,6 +973,7 @@ TEST_CASE("Review opens with a quick pass over cards from box 4 and up", "[repet
     CompleteMasteryLoopStage(Controller);
     CompleteSpeedMatchStage(Controller);
     REQUIRE(Controller.IsFinished());
+    CHECK(Cards.CountCompletedSessions(GetTodayDayNumber()) == 1);
 
     const std::optional<FTCardHandle> Demoted = AppDatabase::Get().GetCardRepository().LoadCard(Forgotten);
     REQUIRE(Demoted.has_value());

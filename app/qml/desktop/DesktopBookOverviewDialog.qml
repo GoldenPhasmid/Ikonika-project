@@ -817,6 +817,7 @@ Popup
                             cellHeight: AppMetrics.listRowHeight
                             clip: true
                             boundsBehavior: Flickable.StopAtBounds
+                            reuseItems: true
                             visible: root.words.length > 0
 
                             ScrollBar.vertical: DesktopScrollBar {}

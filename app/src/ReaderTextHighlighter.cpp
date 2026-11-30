@@ -193,24 +193,56 @@ void ReaderTextHighlighter::highlightBlock(const QString& Text)
     for (const FTVocabularyMark& Mark : Vocabulary->Find(Text))
     {
         const int MarkStart{static_cast<int>(Mark.Start)};
-        const bool bInSentence{bHasSentence && MarkStart >= SentenceFrom && MarkStart < SentenceTo};
+        const int MarkEnd{MarkStart + static_cast<int>(Mark.Length)};
 
         QTextCharFormat Format;
 
         if (Mark.bKnown)
         {
             Format.setUnderlineStyle(QTextCharFormat::SingleUnderline);
-
-            if (bInSentence)
-            {
-                Format.setBackground(SentenceColour);
-            }
         }
         else
         {
             Format.setBackground(ShadeForStage(Mark.Stage));
         }
 
-        setFormat(MarkStart, static_cast<int>(Mark.Length), Format);
+        setFormat(MarkStart, MarkEnd - MarkStart, Format);
+
+        if (!bHasSentence)
+        {
+            continue;
+        }
+
+        const int OverlapStart{std::max(MarkStart, SentenceFrom)};
+        const int OverlapEnd{std::min(MarkEnd, SentenceTo)};
+
+        if (OverlapEnd <= OverlapStart)
+        {
+            continue;
+        }
+
+        Format.setBackground(Mark.bKnown ? SentenceColour : LayerColour(ShadeForStage(Mark.Stage), SentenceColour));
+
+        setFormat(OverlapStart, OverlapEnd - OverlapStart, Format);
     }
+}
+
+QColor ReaderTextHighlighter::LayerColour(const QColor& Below, const QColor& Above)
+{
+    const float AboveAlpha{Above.alphaF()};
+    const float BelowAlpha{Below.alphaF() * (1.0f - AboveAlpha)};
+    const float Alpha{AboveAlpha + BelowAlpha};
+
+    if (Alpha <= 0.0f)
+    {
+        return QColor{Qt::transparent};
+    }
+
+    QColor Layered;
+    Layered.setRgbF((Above.redF() * AboveAlpha + Below.redF() * BelowAlpha) / Alpha,
+        (Above.greenF() * AboveAlpha + Below.greenF() * BelowAlpha) / Alpha,
+        (Above.blueF() * AboveAlpha + Below.blueF() * BelowAlpha) / Alpha,
+        Alpha);
+
+    return Layered;
 }

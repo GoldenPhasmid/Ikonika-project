@@ -9,6 +9,7 @@ Item
     readonly property alias word: entry.word
     readonly property alias partOfSpeech: entry.partOfSpeech
     property int stageCount: 1
+    property bool pickingTense: false
 
     signal done()
     signal addWordRequested(string word, string translation, string partOfSpeech, string meaningGist)
@@ -52,6 +53,7 @@ Item
             controller: root.controller
             stageCount: root.stageCount
             pinWordActions: root.height > root.width
+            mobileForms: true
 
             onAddWordRequested: function(word, translation, partOfSpeech, meaningGist)
             {
@@ -64,7 +66,28 @@ Item
             }
 
             onWordClicked: function(word) { root.open(word, "", "") }
+            onTensePickRequested: root.pickingTense = true
             onDeckOpenRequested: function(deckId, word, partOfSpeech) { root.deckOpenRequested(deckId, word, partOfSpeech) }
+        }
+    }
+
+    MobileSheetLoader
+    {
+        anchors.fill: parent
+        z: 70
+        open: root.pickingTense
+
+        sourceComponent: MobileTenseSheet
+        {
+            tenses: entry.tenseChoices
+
+            onDismissed: root.pickingTense = false
+
+            onChosen: function(tense)
+            {
+                root.pickingTense = false
+                entry.chooseTense(tense)
+            }
         }
     }
 }

@@ -1,4 +1,5 @@
 import QtQuick
+import "../ReaderPdfSelection.js" as PdfSelection
 
 Item
 {
@@ -22,6 +23,7 @@ Item
     signal doubleTapped()
     signal readAloudRequested(var place)
     signal blankTapped()
+    signal scrollStarted()
     signal currentPageChanged(int page)
     signal currentZoomChanged(real zoom)
     signal currentScrollChanged(point scroll)
@@ -163,6 +165,11 @@ Item
         {
             sheet.clearSelection()
         }
+    }
+
+    function selectionGeometry()
+    {
+        return PdfSelection.geometry(root.sheets, viewport)
     }
 
     function readingSpan()
@@ -398,15 +405,19 @@ Item
         for (let step = 0; step < 3; ++step)
         {
             const centre = viewport.contentY + viewport.height / 2
+            const limit = viewport.contentHeight - viewport.height
+            const atEnd = limit > 0 && viewport.contentY >= limit - 1
+            const nextIsLast = root.current + 2 === root.pageCount
 
-            if (root.nextSheet && root.nextSheet.inUse && centre >= root.nextSheet.y - root.gap / 2)
+            if (root.nextSheet && root.nextSheet.inUse
+                && (centre >= root.nextSheet.y - root.gap / 2 || (atEnd && nextIsLast)))
             {
                 root.shiftTo(root.current + 1)
 
                 continue
             }
 
-            if (root.previousSheet && root.previousSheet.inUse && centre < root.currentTop - root.gap / 2)
+            if (!atEnd && root.previousSheet && root.previousSheet.inUse && centre < root.currentTop - root.gap / 2)
             {
                 root.shiftTo(root.current - 1)
 
@@ -546,6 +557,7 @@ Item
         {
             root.scrollRestorePending = false
             root.leaveReadAloud()
+            root.scrollStarted()
         }
         onMovementEnded: root.reportScroll()
 

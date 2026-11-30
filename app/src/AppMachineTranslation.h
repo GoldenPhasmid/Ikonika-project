@@ -19,7 +19,6 @@ class AppMachineTranslation : public QObject
     Q_PROPERTY(qint64 bytes READ GetBytes NOTIFY changed)
     Q_PROPERTY(QString languageName READ GetLanguageName NOTIFY changed)
     Q_PROPERTY(QString pairLabel READ GetPairLabel NOTIFY changed)
-    Q_PROPERTY(QString attribution READ GetAttribution CONSTANT)
 
 public:
     static AppMachineTranslation& Get();
@@ -41,7 +40,6 @@ public:
     qint64 GetBytes() const;
     QString GetLanguageName() const;
     QString GetPairLabel() const;
-    QString GetAttribution() const;
 
 signals:
     void changed();

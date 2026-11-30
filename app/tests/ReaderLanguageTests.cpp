@@ -9,6 +9,7 @@
 #include "AppDatabase.h"
 #include "AppDictionary.h"
 #include "AppLocalization.h"
+#include "AppMachineTranslation.h"
 #include "AppReaderSettings.h"
 #include "ReaderBookLanguage.h"
 #include "ReaderVocabulary.h"
@@ -303,6 +304,21 @@ TEST_CASE("A word added from a dictionary in another translation language keeps 
     CHECK(AppDictionary::Get("es").GetTranslationLanguage() == "en");
     CHECK(HasWord(AppDatabase::Get().GetCardRepository("es", "en").LoadCards(), "perro"));
     CHECK_FALSE(HasWord(AppDatabase::Get().GetCardRepository("es", "uk").LoadCards(), "perro"));
+}
+
+TEST_CASE("A lookup translates into its dictionary's language before the first search", "[readerlanguage]")
+{
+    FLearningFrenchGuard Guard;
+    FUkrainianSpeakerGuard Speaker;
+
+    DictionaryController Controller;
+    Controller.SetLanguage(QStringLiteral("es"));
+
+    const AppMachineTranslation* Pack{qobject_cast<AppMachineTranslation*>(Controller.GetMachinePack())};
+
+    REQUIRE(Pack != nullptr);
+    CHECK(Pack->GetPair().first == "es");
+    CHECK(Pack->GetPair().second == "en");
 }
 
 TEST_CASE("A binding to the book language sees the stored language", "[readerlanguage]")

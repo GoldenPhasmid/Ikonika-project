@@ -779,6 +779,18 @@ namespace AppCards
         return Rows;
     }
 
+    std::string FindVerbGroup(const FFormsCountSources& Sources, FFormsCache& Cache, const std::string& Headword)
+    {
+        if (Sources.Dictionary == nullptr)
+        {
+            return {};
+        }
+
+        const std::optional<FTDictionaryEntry>& Entry = FindFormsEntry(*Sources.Dictionary, Cache, Headword, FormsKindVerb);
+
+        return Entry.has_value() ? GetVerbGroup(Sources.TargetLanguage, *Entry) : std::string();
+    }
+
     std::vector<FTenseOffer> ListTenseOffersWith(const FFormsCountSources& Sources, FFormsCache& Cache)
     {
         std::vector<FTenseOffer> Offers;
@@ -819,6 +831,7 @@ namespace AppCards
                     if (Offer.Tense == CardTense)
                     {
                         Offer.WaitingCardIds.push_back(Card->Id);
+                        ++Offer.GroupCounts[FindVerbGroup(Sources, Cache, Card->TargetWord)];
                     }
                 }
 
@@ -858,7 +871,26 @@ namespace AppCards
                 if (Next.has_value() && Stored.find(Next->Id) == Stored.end())
                 {
                     Offer.ReadyCards.push_back(std::move(*Next));
+                    ++Offer.GroupCounts[GetVerbGroup(TargetLanguage, *Verb)];
                 }
+            }
+        }
+
+        if (!bDictionaryReady)
+        {
+            return Offers;
+        }
+
+        for (FTenseOffer& Offer : Offers)
+        {
+            if (Offer.Tense != FormsTensePresent)
+            {
+                continue;
+            }
+
+            for (const FTCard& Candidate : ListFormsCandidatesWith(Sources, Cache, FormsTrainingConjugation))
+            {
+                ++Offer.GroupCounts[FindVerbGroup(Sources, Cache, Candidate.TargetWord)];
             }
         }
 
@@ -959,6 +991,20 @@ namespace AppCards
     QString GetVerbGroup(const FTCard& Card)
     {
         return GetVerbGroup(Card.TargetWord, Card.PartOfSpeech);
+    }
+
+    bool IsVerbGroupExcluded(const FTCard& Card)
+    {
+        const std::vector<std::string> Excluded = FTSettings::Get().GetExcludedVerbGroups();
+
+        if (Excluded.empty() || GetFormsKind(Card.Id) != FormsKindVerb)
+        {
+            return false;
+        }
+
+        const std::string Group = GetVerbGroup(Card.TargetWord, FormsKindVerb).toStdString();
+
+        return std::find(Excluded.begin(), Excluded.end(), Group) != Excluded.end();
     }
 
     void PrioritizeIrregularVerbs(std::vector<FTCard>& Cards)

@@ -44,7 +44,14 @@ function supportedBy(row, contextText)
     })
 }
 
+const shownMatchLimit = 4
+
 function rankMatches(rows, contextTranslation)
+{
+    return orderMatches(rows, contextTranslation).slice(0, shownMatchLimit)
+}
+
+function orderMatches(rows, contextTranslation)
 {
     const contextText = contextTranslation.toLowerCase()
 

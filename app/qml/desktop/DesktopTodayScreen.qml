@@ -398,20 +398,8 @@ Item
                     height: width / AppMetrics.todayCatAspect
                     y: board.height - height
 
-                    Image
-                    {
-                        anchors.fill: parent
-                        visible: !animation.ready
-                        source: "qrc:/images/LufiExcited.svg"
-                        sourceSize: Qt.size(width, height)
-                        fillMode: Image.PreserveAspectFit
-                        smooth: true
-                    }
-
                     Lufi
                     {
-                        id: animation
-
                         anchors.fill: parent
                         todayActive: root.lufiActive
                         goalComplete: root.ringGoal > 0 && root.ringDone >= root.ringGoal
@@ -565,7 +553,9 @@ Item
 
                         primary: true
                         iconName: "session_review"
-                        dotColour: AppTheme.colourAccent
+                        tone: AppTheme.colourReviewBand
+                        ink: AppTheme.colourReviewInk
+                        deep: AppTheme.colourReviewDeep
                         text: root.hasReviewSession ? qsTr("Continue") : qsTr("Review")
                         caption: root.reviewDone ? qsTr("Done for today") : ""
                         count: root.daily.dueCount.toString()
@@ -587,7 +577,9 @@ Item
 
                         primary: root.hasLearnSession || (root.reviewDone && !root.learnDone)
                         iconName: "session_learn"
-                        dotColour: AppTheme.colourCorrect
+                        tone: AppTheme.colourLearnBand
+                        ink: AppTheme.colourLearnInk
+                        deep: AppTheme.colourLearnDeep
                         text: root.hasLearnSession ? qsTr("Continue") : qsTr("Learn new words")
                         caption: !root.hasLearnGoal ? ""
                                  : root.learnDone ? qsTr("Goal reached")
@@ -604,9 +596,10 @@ Item
                 {
                     id: sessions
 
-                    readonly property int rows: 3 + root.formsTrainings.length
-                    readonly property real unit: (sessions.height - sessions.spacing * (sessions.rows - 1) - AppMetrics.gapSmall * 2)
-                                                 / (sessions.rows + 2)
+                    readonly property int tileCount: 2 + root.formsTrainings.length
+                    readonly property int gridRows: Math.ceil(sessions.tileCount / 2)
+                    readonly property real unit: (sessions.height - sessions.spacing * sessions.gridRows - AppMetrics.gapSmall)
+                                                 / (3 + sessions.gridRows * 2)
 
                     width: Math.min(AppMetrics.todaySessionsWidth, board.sideWidth)
                     x: board.rightLeft + board.sideWidth - width
@@ -634,76 +627,91 @@ Item
                         onBlockedClicked: root.messageRequested(DecksController.discoverBlockedReason)
                     }
 
-                    DesktopSessionTile
+                    GridLayout
                     {
-                        id: sentencesTile
+                        id: sessionGrid
 
-                        objectName: "today_sentences"
+                        readonly property real cellWidth: (sessionGrid.width - sessionGrid.columnSpacing) / 2
 
-                        Layout.preferredHeight: sessions.unit
-                        Layout.bottomMargin: root.formsTrainings.length > 0 ? 0 : AppMetrics.gapSmall
+                        Layout.fillWidth: true
+                        Layout.fillHeight: true
+                        columns: 2
+                        columnSpacing: AppMetrics.todaySessionGap
+                        rowSpacing: AppMetrics.todaySessionGap
 
-                        compact: true
-                        primary: !!root.sentences && root.sentences.savedExercises.length > 0
-                        iconName: "session_sentences"
-                        text: qsTr("Sentences")
-                        caption: root.sentencesCaption()
-                        count: root.sentencesCount()
-                        blocked: !root.sentencesReady
-
-                        onActivated: root.sentencesRequested()
-                        onBlockedClicked: root.messageRequested(root.sentences && !root.sentences.available
-                                                                ? qsTr("This dictionary has no sentences yet")
-                                                                : qsTr("Learn more words to unlock sentences"))
-                    }
-
-                    Repeater
-                    {
-                        id: formsTiles
-
-                        model: root.formsTrainingKeys
-
-                        delegate: DesktopSessionTile
+                        DesktopSessionTile
                         {
-                            required property string modelData
-                            required property int index
+                            id: sentencesTile
 
-                            readonly property var training: root.formsTrainings.find(Training => Training.key === modelData) || ({})
+                            objectName: "today_sentences"
 
-                            objectName: "today_" + modelData
-
-                            Layout.preferredHeight: sessions.unit
-                            Layout.bottomMargin: index === root.formsTrainings.length - 1 ? AppMetrics.gapSmall : 0
+                            Layout.preferredWidth: sessionGrid.cellWidth
+                            Layout.fillHeight: true
 
                             compact: true
-                            primary: !!training.resumable
-                            iconName: training.icon || ""
-                            text: training.label || ""
-                            caption: root.formsCaption(training)
-                            count: root.formsCount(training)
-                            blocked: !training.ready
+                            primary: !!root.sentences && root.sentences.savedExercises.length > 0
+                            iconName: "session_sentences"
+                            text: qsTr("Sentences")
+                            caption: root.sentencesCaption()
+                            count: root.sentencesCount()
+                            blocked: !root.sentencesReady
 
-                            onActivated: root.formsTrainingRequested(modelData)
-                            onBlockedClicked: root.messageRequested(training.blockedReason)
+                            onActivated: root.sentencesRequested()
+                            onBlockedClicked: root.messageRequested(root.sentences && !root.sentences.available
+                                                                    ? qsTr("This dictionary has no sentences yet")
+                                                                    : qsTr("Learn more words to unlock sentences"))
                         }
-                    }
 
-                    DesktopSessionTile
-                    {
-                        objectName: "today_practice"
+                        Repeater
+                        {
+                            id: formsTiles
 
-                        Layout.preferredHeight: sessions.unit
+                            model: root.formsTrainingKeys
 
-                        compact: true
-                        iconName: "exercise_flashcards"
-                        text: qsTr("Practice")
-                        caption: root.vocabularyTotal > 0 ? qsTr("%n words", "", root.vocabularyTotal)
-                                                          : qsTr("Learn some words")
-                        count: root.vocabularyTotal > 0 ? root.vocabularyTotal.toString() : ""
-                        blocked: root.vocabularyTotal === 0
+                            delegate: DesktopSessionTile
+                            {
+                                required property string modelData
+                                required property int index
 
-                        onActivated: root.practiceRequested()
-                        onBlockedClicked: root.messageRequested(qsTr("Learn some words to practise them"))
+                                readonly property var training: root.formsTrainings.find(Training => Training.key === modelData) || ({})
+
+                                objectName: "today_" + modelData
+
+                                Layout.preferredWidth: sessionGrid.cellWidth
+                                Layout.fillHeight: true
+
+                                compact: true
+                                primary: !!training.resumable
+                                iconName: training.icon || ""
+                                text: training.label || ""
+                                caption: root.formsCaption(training)
+                                count: root.formsCount(training)
+                                blocked: !training.ready
+
+                                onActivated: root.formsTrainingRequested(modelData)
+                                onBlockedClicked: root.messageRequested(training.blockedReason)
+                            }
+                        }
+
+                        DesktopSessionTile
+                        {
+                            objectName: "today_practice"
+
+                            Layout.columnSpan: sessions.tileCount % 2 === 0 ? 1 : 2
+                            Layout.preferredWidth: Layout.columnSpan === 2 ? sessionGrid.width : sessionGrid.cellWidth
+                            Layout.fillHeight: true
+
+                            compact: true
+                            iconName: "exercise_flashcards"
+                            text: qsTr("Practice")
+                            caption: root.vocabularyTotal > 0 ? qsTr("%n words", "", root.vocabularyTotal)
+                                                              : qsTr("Learn some words")
+                            count: root.vocabularyTotal > 0 ? root.vocabularyTotal.toString() : ""
+                            blocked: root.vocabularyTotal === 0
+
+                            onActivated: root.practiceRequested()
+                            onBlockedClicked: root.messageRequested(qsTr("Learn some words to practise them"))
+                        }
                     }
                 }
 

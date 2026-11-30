@@ -650,6 +650,7 @@ Page
 
     property string tenseSheetTraining: ""
     property var tenseSheetTenses: []
+    property var tenseSheetGroups: []
 
     function startFormsTraining(training)
     {
@@ -672,12 +673,31 @@ Page
         if (tenses.length > 1)
         {
             window.tenseSheetTenses = tenses
+            window.tenseSheetGroups = window.daily.verbGroups()
             window.tenseSheetTraining = trainingId
 
             return
         }
 
         window.startTenseTraining(trainingId, "present")
+    }
+
+    function refreshTenseSheet()
+    {
+        const tenses = window.daily.formsTenses(window.tenseSheetTraining)
+
+        if (tenses.length > 0)
+        {
+            window.tenseSheetTenses = tenses
+        }
+    }
+
+    Connections
+    {
+        target: window.daily
+        enabled: window.tenseSheetTraining.length > 0
+
+        function onFormsCountsChanged() { window.refreshTenseSheet() }
     }
 
     function startTenseTraining(trainingId, tense)
@@ -1089,12 +1109,14 @@ Page
 
                     dictionary: window.controllers.dictionary("words")
                     entryDictionary: window.controllers.dictionary("wordEntry")
+                    translationLookup: window.controllers.dictionary("wordsTranslation")
+                    contextLookup: window.controllers.dictionary("wordsContext")
                     wordList: window.controllers.wordList
                     store: window.store
 
-                    onAddWordRequested: function(word, translation, partOfSpeech, meaningGist)
+                    onAddWordRequested: function(word, translation, partOfSpeech, meaningGist, hint)
                     {
-                        dictionaryAddWordDialogMobile.openWith(word, translation, partOfSpeech, meaningGist)
+                        dictionaryAddWordDialogMobile.openWith(word, translation, partOfSpeech, meaningGist, hint)
                         window.pushScreen("dictionaryaddword")
                     }
 
@@ -1281,10 +1303,10 @@ Page
 
             anchors.fill: parent
 
-            onAddWordRequested: function(word, translation, partOfSpeech, hint)
+            onAddWordRequested: function(word, translation, partOfSpeech, hint, customAdd)
             {
                 dictionaryAddWordDialogMobile.openWith(word, translation, partOfSpeech, "", hint,
-                                                       window.controllers.reader.bookLanguage.code)
+                                                       window.controllers.reader.bookLanguage.code, customAdd)
                 window.pushScreen("dictionaryaddword")
             }
 
@@ -2684,8 +2706,16 @@ Page
         sourceComponent: MobileTenseSheet
         {
             tenses: window.tenseSheetTenses
+            groups: window.tenseSheetGroups
 
             onDismissed: window.tenseSheetTraining = ""
+
+            onGroupToggled: function(group, selected)
+            {
+                window.daily.setVerbGroupSelected(group, selected)
+                window.tenseSheetGroups = window.daily.verbGroups()
+                window.refreshTenseSheet()
+            }
 
             onChosen: function(tense)
             {
@@ -2772,9 +2802,9 @@ Page
 
         anchors.fill: parent
 
-        onAddWordRequested: function(word, translation, partOfSpeech, hint)
+        onAddWordRequested: function(word, translation, partOfSpeech, hint, customAdd)
         {
-            dictionaryAddWordDialogMobile.openWith(word, translation, partOfSpeech, "", hint)
+            dictionaryAddWordDialogMobile.openWith(word, translation, partOfSpeech, "", hint, "", customAdd)
             window.showScreen("dictionaryaddword")
         }
 
