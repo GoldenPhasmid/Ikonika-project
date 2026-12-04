@@ -77,10 +77,13 @@ should qualify for recommendations needs the captures framed or cropped to 9:16.
 
 ### iOS
 
-The iOS workflow has a `screenshots` input. It runs a `screenshots` job per device: it boots that
-simulator, sets the status bar to 9:41 with a full battery and installs the French dictionary. It
-then runs `.github/actions/simulator-walk.py shots`, which launches the app once per screen with a
-fresh copy of the seeded database. The job keeps `screenshots-iphone` and `screenshots-ipad` as
+The iOS workflow runs in the public `GoldenPhasmid/Ikonika-project`, since its macOS jobs skip a
+private repository. Copy the work into its `ios-dev` branch with `publish-snapshot.py`, commit it
+there, and start the workflow on `ios-dev` with `screenshots` ticked. It runs a `screenshots` job
+per device: it boots that simulator, sets the status bar to 9:41 with a full battery and installs
+the French dictionary. It then runs `.github/actions/simulator-walk.py shots`, which launches the app once per screen with a
+fresh copy of the seeded database, and saves each capture as PNG plus a JPEG copy without the
+alpha channel the App Store refuses. The job keeps `screenshots-iphone` and `screenshots-ipad` as
 artifacts, each image with its log. A screen whose log line never appears fails the job,
 and its image is still kept.
 
@@ -95,14 +98,16 @@ judge a pose, not as the listing image.
 The screens run on a real learning history, which must not sit in the public repository in the
 clear. `.github/actions/screenshot-backup.enc` holds it. `scripts/tools/pack-screenshot-backup.py
 pack` strips what no screen shows, then compresses and encrypts the rest with AES-256. It strips
-the sync journal, search history, cloud and favourite books, book cards, erasures, deleted cards
-and the reminder text. The repository secret `SCREENSHOT_DB_KEY` holds the passphrase. To use a
-newer backup, pack it under a new passphrase and replace both.
+search history, cloud and favourite books, book cards, erasures, deleted cards and the reminder
+text. It keeps the sync journal, which the Account recall rate reads. The `SCREENSHOT_DB_KEY`
+Actions secret of `Ikonika-project` holds the passphrase. To use a newer backup, pack it under a
+new passphrase and replace both.
 
 `scripts/tools/seed-screenshot-stats.py` turns the unpacked backup into the screenshot database. It
 rewrites the daily stats as an imperfect habit, with missed days, light days and a short recent
 streak. It marks cards past the learned stability as learned, and stages a finished review so the
-Vocabulary list opens on a spread of progress. It fills the history up to the day it runs, so seed
+Vocabulary list opens on a spread of progress. It turns the daily reminder off, or iOS and Android
+open on the notification permission prompt. It fills the history up to the day it runs, so seed
 on the day of the capture: a database seeded a day early breaks the streak and leaves today's cell
 reading "No study". The seeded database lives in `build/app-store/`, which git ignores.
 

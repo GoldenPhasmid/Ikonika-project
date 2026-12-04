@@ -166,6 +166,13 @@ Item
 
         if (!document.local)
         {
+            if (!root.reader.cloudAvailable)
+            {
+                toast.show(qsTr("Sign in with Google to download this book."))
+
+                return
+            }
+
             root.reader.downloadBook(document.cloudId)
 
             return

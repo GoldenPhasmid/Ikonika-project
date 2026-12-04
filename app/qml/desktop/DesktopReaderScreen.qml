@@ -148,6 +148,13 @@ Item
             return
         }
 
+        if (!root.reader.cloudAvailable)
+        {
+            root.messageRequested(qsTr("Sign in with Google to download this book."))
+
+            return
+        }
+
         root.reader.downloadBook(book.cloudId)
     }
 

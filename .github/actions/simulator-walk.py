@@ -33,7 +33,7 @@ STORE_SHOTS = [
     ("3-book", {"IKONIKA_STORE_SHOT_BOOK": "Les Malheurs de Sophie|poup|bois blanc"}, "Store shot: read-aloud paused", 3),
     ("4-word", {"IKONIKA_STORE_SHOT_WORD": "glace:noun"}, "Store shot: dictionary word", 4),
     ("5-sentence", {"IKONIKA_STORE_SHOT_SENTENCE": "compose:3:254301"}, "Store shot: sentence exercise", 3),
-    ("6-vocabulary", {"IKONIKA_STORE_SHOT_SCREEN": "vocabulary"}, "Store shot: screen", 3),
+    ("6-vocabulary", {"IKONIKA_STORE_SHOT_SCREEN": "vocabulary"}, "Store shot: screen", 10),
     ("7-library", {"IKONIKA_STORE_SHOT_SCREEN": "reader:free"}, "Store shot: reader section", 6),
     ("8-account", {"IKONIKA_STORE_SHOT_SCREEN": "settings:account"}, "Store shot: account scrolled", 3),
 ]
@@ -196,7 +196,10 @@ class Simulator:
         found = self.wait_for(log, [marker], 180)
         time.sleep(settle)
 
-        simctl("io", self.device, "screenshot", str(self.output / f"{name}.png"), check=False)
+        image = self.output / f"{name}.png"
+        simctl("io", self.device, "screenshot", str(image), check=False)
+        subprocess.run(["sips", "-s", "format", "jpeg", "-s", "formatOptions", "100", str(image),
+                        "--out", str(image.with_suffix(".jpg"))], capture_output=True)
         (self.output / f"{name}.log").write_text("\n".join(read_lines(log)), encoding="utf-8")
 
         if found is None:

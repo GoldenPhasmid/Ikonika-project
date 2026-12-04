@@ -1,9 +1,10 @@
 """Pack a trainer database backup for the store screenshot job, or unpack it there.
 
 The screenshots run on a real learning history, which must not sit in the public repository in the
-clear. pack strips what no screenshot shows (the sync journal, search history, cloud and favourite
-books, book cards, erasures, deleted cards and the reminder text), compresses the rest and encrypts
-it with AES-256 under the passphrase in SCREENSHOT_DB_KEY. unpack reverses that in CI, where the
+clear. pack strips what no screenshot shows: search history, cloud and favourite books, book cards,
+erasures, deleted cards and the reminder text. It keeps the sync journal, which the Account recall
+rate reads. It compresses the rest and encrypts it with AES-256 under the passphrase in
+SCREENSHOT_DB_KEY. unpack reverses that in CI, where the
 passphrase comes from the repository secret of the same name. seed-screenshot-stats.py then turns
 the unpacked backup into the screenshot database on the day of the capture.
 
@@ -23,7 +24,7 @@ import tempfile
 from pathlib import Path
 
 KeyVariable = "SCREENSHOT_DB_KEY"
-ClearedTables = ["Journal", "SearchHistory", "Erasures", "CloudBooks", "FavoriteBooks", "BookCollections",
+ClearedTables = ["SearchHistory", "Erasures", "CloudBooks", "FavoriteBooks", "BookCollections",
                  "BookCollectionMembers", "BookCards"]
 ClearedSettings = ["reminder/message"]
 OpenSslCandidates = ["/usr/local/opt/openssl@3/bin/openssl", "/opt/homebrew/opt/openssl@3/bin/openssl", "openssl"]

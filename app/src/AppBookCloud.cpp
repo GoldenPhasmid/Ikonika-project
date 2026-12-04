@@ -167,7 +167,14 @@ void AppBookCloud::Upload(const QString& DocumentId)
 
 void AppBookCloud::Download(const QString& CloudId)
 {
-    if (!IsAvailable() || Transfers.contains(CloudId))
+    if (!IsAvailable())
+    {
+        qCWarning(LogSync) << "Cannot download the book" << CloudId << ": no signed-in account is available";
+
+        return;
+    }
+
+    if (Transfers.contains(CloudId))
     {
         return;
     }
