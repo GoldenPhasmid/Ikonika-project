@@ -156,7 +156,11 @@ AppReminder::AppReminder(QObject* Parent)
 void AppReminder::Start()
 {
 #if defined(Q_OS_ANDROID)
-    if (IsEnabled() && !AndroidHasNotificationPermission())
+    if (IsEnabled() && AppPaths::IsHeadless())
+    {
+        qCInfo(LogApp) << "Reminder: headless launch, the notification permission is not asked";
+    }
+    else if (IsEnabled() && !AndroidHasNotificationPermission())
     {
         AndroidRequestNotificationPermission();
     }
@@ -169,7 +173,11 @@ void AppReminder::Start()
 #elif defined(Q_OS_IOS)
     AppIosNotifications::Install();
 
-    if (IsEnabled())
+    if (IsEnabled() && AppPaths::IsHeadless())
+    {
+        qCInfo(LogApp) << "Reminder: headless launch, the notification permission is not asked";
+    }
+    else if (IsEnabled())
     {
         AppIosNotifications::RequestPermission();
     }

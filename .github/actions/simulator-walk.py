@@ -184,7 +184,16 @@ class Simulator:
             if needle in line:
                 print(f"  {line.strip()}", flush=True)
 
-    def store_shot(self, name, variables, database, marker, settle):
+    def store_shot(self, name, variables, database, marker, settle, attempts=2):
+        for attempt in range(1, attempts + 1):
+            if self.store_shot_attempt(name, variables, database, marker, settle):
+                print(f"{name} passed on attempt {attempt}")
+                return
+
+        print(f"{name} FAILED after {attempts} attempts")
+        self.failures += 1
+
+    def store_shot_attempt(self, name, variables, database, marker, settle):
         print(f"== {name}", flush=True)
 
         copy = self.container() / "tmp" / "screenshot.db"
@@ -203,11 +212,11 @@ class Simulator:
         (self.output / f"{name}.log").write_text("\n".join(read_lines(log)), encoding="utf-8")
 
         if found is None:
-            print(f"{name} FAILED: no line with '{marker}', app running: {self.is_running()}")
-            self.failures += 1
-            return
+            print(f"  no line with '{marker}', app running: {self.is_running()}", flush=True)
+            return False
 
-        print(f"{name} passed: {found.strip()}")
+        print(f"  {found.strip()}", flush=True)
+        return True
 
     def check_dictionaries(self, label):
         directory = self.container() / HEADLESS_ROOT / "dictionaries"

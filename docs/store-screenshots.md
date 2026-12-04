@@ -106,8 +106,7 @@ new passphrase and replace both.
 `scripts/tools/seed-screenshot-stats.py` turns the unpacked backup into the screenshot database. It
 rewrites the daily stats as an imperfect habit, with missed days, light days and a short recent
 streak. It marks cards past the learned stability as learned, and stages a finished review so the
-Vocabulary list opens on a spread of progress. It turns the daily reminder off, or iOS and Android
-open on the notification permission prompt. It fills the history up to the day it runs, so seed
+Vocabulary list opens on a spread of progress. It fills the history up to the day it runs, so seed
 on the day of the capture: a database seeded a day early breaks the streak and leaves today's cell
 reading "No study". The seeded database lives in `build/app-store/`, which git ignores.
 

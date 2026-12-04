@@ -400,6 +400,12 @@ jobs:
           tar -xzf "$RUNNER_TEMP/IkonikaApp-simulator.tgz" -C "$RUNNER_TEMP/app"
           python3 "$GITHUB_WORKSPACE/.github/actions/simulator-walk.py" shots "$RUNNER_TEMP/app/IkonikaApp.app" "$RUNNER_TEMP/screenshot.db" "$OUTPUT_DIR"
 
+      - name: Collect crash reports
+        if: always()
+        run: |
+          mkdir -p "$OUTPUT_DIR"
+          cp "$HOME"/Library/Logs/DiagnosticReports/IkonikaApp* "$OUTPUT_DIR/" 2>/dev/null || true
+
       - name: Keep the screenshots
         if: always()
         uses: actions/upload-artifact@v4

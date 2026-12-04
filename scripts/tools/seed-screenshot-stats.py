@@ -12,8 +12,7 @@ missed; missing days are filled. Cards that reached the learned stability are ma
 their next review would: a schema migration put them back on the schedule, which leaves My
 Vocabulary showing none learned. A spread of cards, learned through barely started, is then marked
 changed last, as a review session just finished would leave them, so the top of My Vocabulary
-shows progress at every stage rather than the words added most recently. The daily reminder is
-turned off, or the app opens on the system's notification permission prompt.
+shows progress at every stage rather than the words added most recently.
 Every row is written under the database's own device id. The input file is never changed.
 
 Usage:
@@ -148,7 +147,6 @@ def Main():
             "UPDATE Cards SET LeitnerStage = 4, CompletedDate = ?, DueDate = NULL WHERE Id = ?",
             [(Last - Random.randint(0, 40), CardId) for CardId in Strong],
         )
-        Connection.execute("UPDATE SyncedSettings SET Value = 'false' WHERE Key = 'reminder/enabled'")
         Reviewed = []
         for Stage, Count in LastReviewed:
             StageCards = [Row[0] for Row in Connection.execute(
