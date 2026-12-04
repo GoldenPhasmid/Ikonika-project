@@ -2,7 +2,6 @@ import argparse
 import json
 import os
 import re
-import shutil
 import subprocess
 import sys
 import time
@@ -22,21 +21,6 @@ SHARED_BOOK = """<?xml version="1.0" encoding="utf-8"?>
 <body><section><p>Bonjour. Le chat dort sur la table. Il fait beau aujourd'hui.</p></section></body>
 </FictionBook>
 """
-STORE_SHOT_COMMON = {
-    "IKONIKA_STORE_SHOT_LUFI": "paw-boop:32:Happy",
-    "IKONIKA_STORE_SHOT_SWIPE": "0",
-    "IKONIKA_STORE_SHOT_CARD": "lit",
-}
-STORE_SHOTS = [
-    ("1-today", {}, "Lufi store shot: held", 4),
-    ("2-flip", {"IKONIKA_STORE_SHOT_PRACTICE": "flip"}, "Store shot: swipe held", 3),
-    ("3-book", {"IKONIKA_STORE_SHOT_BOOK": "Les Malheurs de Sophie|poup|bois blanc"}, "Store shot: read-aloud paused", 3),
-    ("4-word", {"IKONIKA_STORE_SHOT_WORD": "glace:noun"}, "Store shot: dictionary word", 4),
-    ("5-sentence", {"IKONIKA_STORE_SHOT_SENTENCE": "compose:3:254301"}, "Store shot: sentence exercise", 3),
-    ("6-vocabulary", {"IKONIKA_STORE_SHOT_SCREEN": "vocabulary"}, "Store shot: screen", 10),
-    ("7-library", {"IKONIKA_STORE_SHOT_SCREEN": "reader:free"}, "Store shot: reader section", 6),
-    ("8-account", {"IKONIKA_STORE_SHOT_SCREEN": "settings:account"}, "Store shot: account scrolled", 3),
-]
 FAILURE = re.compile(r"NAV FAIL|\| warnings [1-9]|\] critical |Package install failed")
 WARNING = re.compile(r"\] warning ")
 
@@ -50,25 +34,15 @@ def simctl(*arguments, check=True):
     return result.stdout.strip()
 
 
-def pick_device(pattern):
+def pick_iphone():
     devices = json.loads(simctl("list", "devices", "available", "--json"))["devices"]
-    names = []
 
     for runtime in sorted((name for name in devices if "iOS" in name), reverse=True):
         for device in devices[runtime]:
-            names.append(device["name"])
-
-            if re.search(pattern, device["name"]):
-                print(f"Simulator {device['name']} on {runtime.rsplit('.', 1)[-1]}", flush=True)
+            if device["name"].startswith("iPhone"):
                 return device["udid"]
 
-    sys.exit(f"No available simulator matches {pattern}; available: {', '.join(sorted(set(names)))}")
-
-
-def dress_status_bar(device):
-    simctl("status_bar", device, "override", "--time", "9:41", "--dataNetwork", "wifi", "--wifiMode", "active",
-           "--wifiBars", "3", "--cellularMode", "active", "--cellularBars", "4", "--batteryState", "discharging",
-           "--batteryLevel", "100", check=False)
+    sys.exit("No available iPhone simulator")
 
 
 def read_lines(path):
@@ -90,14 +64,6 @@ class Simulator:
 
     def container(self):
         return Path(simctl("get_app_container", self.device, BUNDLE_ID, "data"))
-
-    def restart(self):
-        # A stalled simulator stays stalled: the app launches but never draws, so a retry reboots it first.
-        print("  rebooting the simulator", flush=True)
-        simctl("shutdown", self.device, check=False)
-        simctl("boot", self.device, check=False)
-        simctl("bootstatus", self.device, "-b", check=False)
-        dress_status_bar(self.device)
 
     def is_running(self):
         return f"UIKitApplication:{BUNDLE_ID}" in simctl("spawn", self.device, "launchctl", "list", check=False)
@@ -198,43 +164,6 @@ class Simulator:
             if needle in line:
                 print(f"  {line.strip()}", flush=True)
 
-    def store_shot(self, name, variables, database, marker, settle, attempts=2):
-        for attempt in range(1, attempts + 1):
-            if attempt > 1:
-                self.restart()
-
-            if self.store_shot_attempt(name, variables, database, marker, settle):
-                print(f"{name} passed on attempt {attempt}")
-                return
-
-        print(f"{name} FAILED after {attempts} attempts")
-        self.failures += 1
-
-    def store_shot_attempt(self, name, variables, database, marker, settle):
-        print(f"== {name}", flush=True)
-
-        copy = self.container() / "tmp" / "screenshot.db"
-        copy.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(database, copy)
-
-        log = self.container() / HEADLESS_LOG
-        self.launch(["-headless", "-keep-dictionaries", f"-database-file={copy}"], {**STORE_SHOT_COMMON, **variables}, log)
-        found = self.wait_for(log, [marker], 180)
-        time.sleep(settle)
-
-        image = self.output / f"{name}.png"
-        simctl("io", self.device, "screenshot", str(image), check=False)
-        subprocess.run(["sips", "-s", "format", "jpeg", "-s", "formatOptions", "100", str(image),
-                        "--out", str(image.with_suffix(".jpg"))], capture_output=True)
-        (self.output / f"{name}.log").write_text("\n".join(read_lines(log)), encoding="utf-8")
-
-        if found is None:
-            print(f"  no line with '{marker}', app running: {self.is_running()}", flush=True)
-            return False
-
-        print(f"  {found.strip()}", flush=True)
-        return True
-
     def check_dictionaries(self, label):
         directory = self.container() / HEADLESS_ROOT / "dictionaries"
 
@@ -248,7 +177,8 @@ class Simulator:
 def boot(arguments):
     arguments.output.mkdir(parents=True, exist_ok=True)
 
-    device = pick_device(arguments.device)
+    device = pick_iphone()
+    print(f"Simulator {device}", flush=True)
     (arguments.output / "simulator-udid.txt").write_text(device, encoding="utf-8")
 
     simctl("boot", device, check=False)
@@ -292,54 +222,23 @@ def walk(arguments):
     sys.exit(1 if simulator.failures else 0)
 
 
-def shots(arguments):
-    device = (arguments.output / "simulator-udid.txt").read_text(encoding="utf-8").strip()
-
-    simctl("bootstatus", device, "-b")
-    dress_status_bar(device)
-    simctl("install", device, str(arguments.app))
-
-    simulator = Simulator(device, arguments.output)
-
-    simulator.phase("Dictionary install", ["-headless"], {"IKONIKA_INSTALL_PACKAGE": arguments.dictionary},
-                    HEADLESS_LOG, ["Package install finished", "Package install failed"], 900, strict=False)
-    time.sleep(10)
-
-    for name, variables, marker, settle in STORE_SHOTS:
-        simulator.store_shot(name, variables, arguments.database, marker, settle)
-
-    simctl("terminate", device, BUNDLE_ID, check=False)
-
-    sys.exit(1 if simulator.failures else 0)
-
-
 def main():
-    parser = argparse.ArgumentParser(description="Boots a simulator, then installs the app in it and either walks "
-                                                 "its screens or takes the store screenshots.")
+    parser = argparse.ArgumentParser(description="Boots an iPhone simulator, then installs the app in it, checks "
+                                                 "the first launch, installs a dictionary and runs the screen walks.")
     commands = parser.add_subparsers(dest="command", required=True)
 
-    boot_command = commands.add_parser("boot", help="Pick a simulator and start booting it")
+    boot_command = commands.add_parser("boot", help="Pick an iPhone simulator and start booting it")
     boot_command.add_argument("output", type=Path, help="Directory for screenshots and logs")
-    boot_command.add_argument("--device", default="^iPhone", help="Pattern the simulator's name must match")
 
     walk_command = commands.add_parser("walk", help="Install the app in the booted simulator and walk it")
     walk_command.add_argument("app", type=Path, help="Built IkonikaApp.app for the simulator")
     walk_command.add_argument("output", type=Path, help="Directory for screenshots and logs")
     walk_command.add_argument("--dictionary", default="dictionary-fr", help="Catalog package the walks learn with")
 
-    shots_command = commands.add_parser("shots", help="Install the app in the booted simulator and take the store "
-                                                       "screenshots on a seeded database")
-    shots_command.add_argument("app", type=Path, help="Built IkonikaApp.app for the simulator")
-    shots_command.add_argument("database", type=Path, help="Database made by seed-screenshot-stats.py")
-    shots_command.add_argument("output", type=Path, help="Directory for screenshots and logs")
-    shots_command.add_argument("--dictionary", default="dictionary-fr", help="Catalog package the screenshots use")
-
     arguments = parser.parse_args()
 
     if arguments.command == "boot":
         boot(arguments)
-    elif arguments.command == "shots":
-        shots(arguments)
     else:
         walk(arguments)
 

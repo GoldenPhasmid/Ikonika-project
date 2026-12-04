@@ -417,20 +417,6 @@ void SentenceTilesController::BuildTiles(const std::vector<std::string>& InDistr
         std::shuffle(TileOrder.begin(), TileOrder.end(), Generator);
     }
     while (bCanDiffer && std::is_sorted(TileOrder.begin(), TileOrder.end()));
-
-    const QStringList StoreShot = qEnvironmentVariable("IKONIKA_STORE_SHOT_SENTENCE").split(QLatin1Char(':'));
-    const int PlacedCount = StoreShot.size() > 1 ? std::min(StoreShot[1].toInt(), static_cast<int>(AnswerWordCount) - 1) : 0;
-
-    for (int Word = 0; Word < PlacedCount; ++Word)
-    {
-        const auto Tile = std::find(TileOrder.begin(), TileOrder.end(), Word);
-        Placed.push_back(static_cast<int>(Tile - TileOrder.begin()));
-    }
-
-    if (PlacedCount > 0)
-    {
-        qCInfo(LogSession) << "Store shot: placed the first" << PlacedCount << "of" << AnswerWordCount << "tiles";
-    }
 }
 
 QString SentenceTilesController::GetPrompt() const

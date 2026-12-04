@@ -103,25 +103,6 @@ bool ExerciseLauncherController::startExercise(const QString& Exercise, bool bRe
     std::mt19937 Generator{MakeRandomSeed()};
     std::shuffle(Cards.begin(), Cards.end(), Generator);
 
-    const std::string PinnedWord = qEnvironmentVariable("IKONIKA_STORE_SHOT_CARD").toStdString();
-    const auto Pinned = PinnedWord.empty() ? Cards.end()
-        : std::find_if(Cards.begin(), Cards.end(), [&PinnedWord](const FTCardHandle& Card)
-        {
-            return Card->TargetWord == PinnedWord;
-        });
-
-    const bool bPinned = Pinned != Cards.end();
-
-    if (bPinned)
-    {
-        std::iter_swap(Cards.begin(), Pinned);
-        qCInfo(LogApp) << "Store shot: practice" << Exercise << "opens on" << QString::fromStdString(PinnedWord);
-    }
-    else if (!PinnedWord.empty())
-    {
-        qCWarning(LogApp) << "Store shot: no practice card for" << QString::fromStdString(PinnedWord);
-    }
-
     const int DesiredCardCount = CardCount >= 0
         ? std::clamp(CardCount, 1, (int)Cards.size())
         : (int)Cards.size();
@@ -161,10 +142,6 @@ bool ExerciseLauncherController::startExercise(const QString& Exercise, bool bRe
     {
         Written->SetAskWord(!bReverse);
     }
-    else if (auto* Flip = qobject_cast<FlipRecallController*>(NewController); Flip && bPinned)
-    {
-        Flip->SetQuestionSideOverride([](const ExerciseControllerBase&) { return true; });
-    }
 
     const int DesiredRepetitionCount = RepetitionCount >= 0 ? RepetitionCount
         : FTSettings::Get().GetIntensiveLearningRules().CardsPerExercise;
@@ -174,18 +151,8 @@ bool ExerciseLauncherController::startExercise(const QString& Exercise, bool bRe
     Params.TargetLanguage = FTSettings::Get().GetLanguageRules().TargetLanguage;
     Params.NativeLanguage = FTSettings::Get().GetLanguageRules().NativeLanguage;
     Params.CardState = std::make_shared<FCardState>(Cards);
-    auto Selector = std::make_shared<FEachOnceSelector>(Params.CardState->GetCount(),
+    Params.Selector = std::make_shared<FEachOnceSelector>(Params.CardState->GetCount(),
         DesiredRepetitionCount > Params.CardState->GetCount());
-
-    if (bPinned)
-    {
-        std::vector<int32> Entries = Selector->GetEntries();
-        std::erase(Entries, 0);
-        Entries.push_back(0);
-        Selector->SetEntries(std::move(Entries));
-    }
-
-    Params.Selector = Selector;
     Params.FixedLength = DesiredRepetitionCount;
 
     if (!NewController->Start(Params))

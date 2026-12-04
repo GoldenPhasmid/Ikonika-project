@@ -70,38 +70,11 @@ Item
     property string lastReactionClip: ""
     property string clipId: ""
     property real playbackFrame: 1
-    readonly property var heldPose:
-    {
-        const parts = probe.environmentVariable("IKONIKA_STORE_SHOT_LUFI").split(":")
-        const frame = parseInt(parts[1])
-        if (parts[0].length === 0 || isNaN(frame))
-            return null
-        return { clip: parts[0], frame: frame, eyes: parts.length > 2 ? "Eyes " + parts[2] : "" }
-    }
 
     function refreshNightEyes()
     {
         const hour = new Date().getHours()
-        root.nightEyes = root.heldPose === null && (hour >= 22 || hour < 6)
-    }
-
-    function holdPose()
-    {
-        const clip = player.clips[root.heldPose.clip]
-        if (!clip)
-        {
-            console.warn("Lufi store shot: no clip named", root.heldPose.clip)
-            return false
-        }
-
-        playback.stop()
-        wakeDelay.stop()
-        blinkHold.stop()
-        root.clipId = root.heldPose.clip
-        root.playbackFrame = Math.max(1, Math.min(root.heldPose.frame, clip.frames))
-        root.nightEyes = false
-        console.info("Lufi store shot: held", root.clipId, "on frame", root.playbackFrame, "of", clip.frames)
-        return true
+        root.nightEyes = hour >= 22 || hour < 6
     }
 
     function queueSessionReaction()
@@ -112,9 +85,6 @@ Item
 
     function syncProgress()
     {
-        if (root.heldPose !== null && player.clips.idle && root.holdPose())
-            return
-
         const progress = player.syncDay(-1, root.goalComplete)
         const reviewComplete = root.daily.dueCount === 0 && root.daily.reviewedToday > 0
         const learnComplete = root.daily.dailyGoal > 0 && root.daily.wordsLeftForGoal === 0
@@ -331,11 +301,6 @@ Item
     onGoalCompleteChanged: Qt.callLater(root.syncProgress)
     Component.onCompleted: Qt.callLater(root.syncProgress)
 
-    UiProbe
-    {
-        id: probe
-    }
-
     activeFocusOnTab: root.canReact
     Accessible.name: qsTr("Lufi")
     Accessible.role: root.canReact ? Accessible.Button : Accessible.Graphic
@@ -398,8 +363,7 @@ Item
                            root.crop.width * clip.width, root.crop.height * clip.height)
         }
         clipName: root.clipId
-        selectedEyes: root.heldPose !== null && root.heldPose.eyes.length > 0 ? root.heldPose.eyes
-            : root.awakeIdle || root.playingAwakeReaction
+        selectedEyes: root.awakeIdle || root.playingAwakeReaction
             ? (root.blinking ? "Eyes Closed" : root.idleEyes[Math.min(root.completedSessions, root.idleEyes.length - 1)])
             : "Eyes Authored"
         nightEyes: root.nightEyes

@@ -632,40 +632,6 @@ Page
         screenWalk.start()
         navigationWalk.start()
 
-        if (snapshotProbe.environmentVariable("IKONIKA_STORE_SHOT_BOOK").length > 0)
-        {
-            window.resetTo("reader")
-        }
-
-        const storeShotWord = snapshotProbe.environmentVariable("IKONIKA_STORE_SHOT_WORD").split(":")
-
-        if (storeShotWord[0].length > 0)
-        {
-            console.info("Store shot: dictionary word", storeShotWord[0], storeShotWord[1] || "")
-            window.resetTo("dictionary")
-            window.openDictionaryWord(storeShotWord[0], storeShotWord[1] || "")
-        }
-
-        storeShotSentence.begin()
-
-        const storeShotScreen = snapshotProbe.environmentVariable("IKONIKA_STORE_SHOT_SCREEN")
-
-        if (storeShotScreen.length > 0)
-        {
-            console.info("Store shot: screen", storeShotScreen)
-            window.resetTo(storeShotScreen.split(":")[0])
-        }
-
-        const storeShotPractice = snapshotProbe.environmentVariable("IKONIKA_STORE_SHOT_PRACTICE")
-
-        if (storeShotPractice.length > 0)
-        {
-            console.info("Store shot: practice", storeShotPractice)
-            window.resetTo("today")
-            window.openPractice("")
-            window.startExercise(storeShotPractice)
-        }
-
         const snapshotDirectory = snapshotProbe.environmentVariable("IKONIKA_SNAPSHOT_DIR")
 
         if (snapshotDirectory.length > 0)
@@ -1855,43 +1821,6 @@ Page
         source: "mobile/MobileMainSentenceTraining.qml"
 
         onVisibleChanged: if (visible) active = true
-    }
-
-    Timer
-    {
-        id: storeShotSentence
-
-        readonly property string exercise: snapshotProbe.environmentVariable("IKONIKA_STORE_SHOT_SENTENCE").split(":")[0]
-        property int attempts: 0
-
-        interval: 500
-        repeat: true
-
-        function begin()
-        {
-            if (storeShotSentence.exercise.length > 0)
-            {
-                storeShotSentence.running = true
-            }
-        }
-
-        onTriggered:
-        {
-            storeShotSentence.attempts += 1
-
-            if (window.sentenceTraining.canStart && window.sentenceTraining.start(storeShotSentence.exercise))
-            {
-                console.info("Store shot: sentence exercise", storeShotSentence.exercise)
-                storeShotSentence.running = false
-                window.resetTo("sentences")
-                window.pushScreen("sentencesession")
-            }
-            else if (storeShotSentence.attempts >= 60)
-            {
-                console.warn("Store shot: sentence exercise", storeShotSentence.exercise, "never became ready")
-                storeShotSentence.running = false
-            }
-        }
     }
 
     Loader

@@ -151,36 +151,6 @@ Item
         pageRouter.screen = "category"
     }
 
-    Component.onCompleted:
-    {
-        const section = storeShotProbe.environmentVariable("IKONIKA_STORE_SHOT_SCREEN").split(":")[1] || ""
-
-        if (section.length > 0)
-        {
-            console.info("Store shot: settings category", section)
-            root.openCategory(section)
-            storeShotLanguages.running = section === "account"
-        }
-    }
-
-    UiProbe
-    {
-        id: storeShotProbe
-    }
-
-    Timer
-    {
-        id: storeShotLanguages
-
-        interval: 300
-
-        onTriggered:
-        {
-            categoryScroller.contentY = accountLanguages.y
-            console.info("Store shot: account scrolled to the languages at", accountLanguages.y)
-        }
-    }
-
     function openLanguage(code)
     {
         root.shownLanguageCode = code

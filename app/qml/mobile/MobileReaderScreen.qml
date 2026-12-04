@@ -85,12 +85,7 @@ Item
 
     onFreeAvailableChanged:
     {
-        if (root.freeAvailable && root.storeShotSection.length > 0)
-        {
-            console.info("Store shot: reader section", root.storeShotSection)
-            root.chooseSection(root.storeShotSection)
-        }
-        else if (!root.freeAvailable && root.section === "free")
+        if (!root.freeAvailable && root.section === "free")
         {
             root.section = "all"
         }
@@ -657,116 +652,6 @@ Item
         function onFreeBookFailed(message) { toast.show(message) }
     }
 
-    UiProbe
-    {
-        id: storeShotProbe
-    }
-
-    readonly property var storeShotBook:
-    {
-        const parts = storeShotProbe.environmentVariable("IKONIKA_STORE_SHOT_BOOK").split("|")
-        return parts.length === 3 ? { title: parts[0], chapter: parts[1], sentence: parts[2] } : null
-    }
-    property string storeShotStage: root.storeShotBook !== null ? "open" : "done"
-    property bool storeShotDownloading: false
-    property int storeShotParagraph: -1
-    property int storeShotCharacter: 0
-    readonly property string storeShotSection: storeShotProbe.environmentVariable("IKONIKA_STORE_SHOT_SCREEN").split(":")[1] || ""
-
-    function advanceStoreShot()
-    {
-        const shot = root.storeShotBook
-
-        if (root.storeShotStage === "open")
-        {
-            AppReaderSettings.highlightVocabulary = true
-            AppReaderSettings.highlightUnknownWords = true
-
-            const local = root.books.find(book => book.local && book.title === shot.title)
-            if (local)
-            {
-                console.info("Store shot: opening", shot.title)
-                root.reader.openDocument(local.id)
-                root.storeShotStage = "chapter"
-                return
-            }
-
-            const free = root.reader.freeBooks.find(book => book.title === shot.title)
-            if (free && !root.storeShotDownloading)
-            {
-                console.info("Store shot: downloading", shot.title)
-                root.storeShotDownloading = true
-                root.reader.downloadFreeBook(free.freeId)
-            }
-            return
-        }
-
-        if (root.storeShotStage === "chapter")
-        {
-            if (!root.reading || root.reader.loading || readingList.count === 0)
-                return
-
-            const chapter = root.reader.chapters.find(entry => entry.title.toLowerCase().indexOf(shot.chapter.toLowerCase()) >= 0)
-            if (!chapter)
-            {
-                console.warn("Store shot: no chapter named", shot.chapter, "in", shot.title)
-                root.storeShotStage = "done"
-                return
-            }
-
-            const paragraphs = root.reader.paragraphModel
-            for (let index = chapter.page; index < paragraphs.rowCount(); ++index)
-            {
-                const text = String(paragraphs.data(paragraphs.index(index, 0)))
-                const character = text.indexOf(shot.sentence)
-                if (character >= 0)
-                {
-                    root.storeShotParagraph = index
-                    root.storeShotCharacter = character
-                    break
-                }
-            }
-
-            if (root.storeShotParagraph < 0)
-            {
-                console.warn("Store shot: no sentence", shot.sentence, "after", chapter.title)
-                root.storeShotStage = "done"
-                return
-            }
-
-            root.goToPosition(Math.max(0, chapter.page - 1))
-            console.info("Store shot: chapter", chapter.title, "at paragraph", chapter.page,
-                         "sentence in paragraph", root.storeShotParagraph, "at", root.storeShotCharacter)
-            root.storeShotStage = "read"
-            return
-        }
-
-        if (root.storeShotStage === "read")
-        {
-            readingList.leaveReadAloud()
-            root.reader.readAloud.startAt(root.storeShotParagraph, root.storeShotCharacter)
-            root.storeShotStage = "pause"
-            return
-        }
-
-        if (root.storeShotStage === "pause" && root.reader.readAloud.playing)
-        {
-            root.reader.readAloud.pause()
-            root.storeShotStage = "done"
-            console.info("Store shot: read-aloud paused in paragraph", root.reader.readAloud.paragraph,
-                         "sentence", root.reader.readAloud.sentenceStart, root.reader.readAloud.sentenceEnd,
-                         "top", root.topParagraph)
-        }
-    }
-
-    Timer
-    {
-        interval: 500
-        repeat: true
-        running: root.storeShotStage !== "done"
-        onTriggered: root.advanceStoreShot()
-    }
-
     onVisibleChanged:
     {
         if (root.visible)
@@ -844,12 +729,6 @@ Item
         root.adoptShelf()
         root.refresh()
         root.restorePosition()
-
-        if (root.freeAvailable && root.storeShotSection.length > 0)
-        {
-            console.info("Store shot: reader section", root.storeShotSection)
-            root.chooseSection(root.storeShotSection)
-        }
     }
 
     MobileShell

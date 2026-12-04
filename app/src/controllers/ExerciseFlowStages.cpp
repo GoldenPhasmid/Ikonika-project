@@ -128,11 +128,6 @@ void FMasteryLoopStage::SetCardGroup(FCardGroup InCardGroup)
     CardGroup = std::move(InCardGroup);
 }
 
-void FMasteryLoopStage::SetFirstCard(std::string InCardId)
-{
-    FirstCardId = std::move(InCardId);
-}
-
 void FMasteryLoopStage::SetBatchGroups(std::vector<std::vector<int>> InBatchGroups)
 {
     BatchGroups = std::move(InBatchGroups);
@@ -364,18 +359,6 @@ std::shared_ptr<FUnmasteredSelector> FMasteryLoopStage::MakeBatchSelector() cons
         [this](int32 BatchIndex) { return IsBatchCardMastered(BatchIndex); });
 
     KeepLastGroupOffTheFront(*Selector);
-
-    const auto First = std::find_if(BatchCards.begin(), BatchCards.end(),
-        [this](const FTCardHandle& Card) { return !FirstCardId.empty() && Card->Id == FirstCardId; });
-
-    if (First != BatchCards.end() && MasteryCount.empty())
-    {
-        const int32 BatchIndex = static_cast<int32>(First - BatchCards.begin());
-        std::vector<int32> Entries = Selector->GetEntries();
-        std::erase(Entries, BatchIndex);
-        Entries.push_back(BatchIndex);
-        Selector->SetEntries(std::move(Entries));
-    }
 
     return Selector;
 }

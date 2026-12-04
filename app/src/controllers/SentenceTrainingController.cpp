@@ -49,13 +49,6 @@ namespace
 
     constexpr const char* CheckpointKind = "Sentences";
 
-    uint32_t StoreShotSentenceId()
-    {
-        const QStringList Parts = qEnvironmentVariable("IKONIKA_STORE_SHOT_SENTENCE").split(QLatin1Char(':'));
-
-        return Parts.size() > 2 ? Parts[2].toUInt() : 0;
-    }
-
     bool IsKnownExercise(const QString& Exercise)
     {
         return Exercise == TrainingExercise || Exercise == TilesExercise || Exercise == MeaningExercise
@@ -584,25 +577,6 @@ bool SentenceTrainingController::start(const QString& InExercise)
         return false;
     }
 
-    const uint32_t PinnedId = StoreShotSentenceId();
-    const bool bPinnedPicked = std::any_of(Picked.begin(), Picked.end(),
-        [PinnedId](const FTTreeSentence& Sentence) { return Sentence.Id == PinnedId; });
-
-    if (PinnedId != 0 && !bPinnedPicked)
-    {
-        std::vector<FTTreeSentence> Pinned = AppDictionary::GetActive().GetRepository().LoadTreeSentences({PinnedId});
-
-        if (Pinned.empty())
-        {
-            qCWarning(LogSession) << "Store shot: no sentence" << PinnedId << "in the dictionary";
-        }
-        else
-        {
-            qCInfo(LogSession) << "Store shot: sentence" << PinnedId << "replaces sentence" << Picked.back().Id;
-            Picked.back() = std::move(Pinned.front());
-        }
-    }
-
     SaveCheckpoint();
     ReleaseSession();
 
@@ -745,11 +719,6 @@ void SentenceTrainingController::AddStage(ExerciseControllerBase* Controller,
 
     auto Stage = std::make_unique<FMasteryLoopStage>(std::move(Candidates), std::vector<int>{0},
                                                      Params, 1);
-
-    if (const uint32_t PinnedId = StoreShotSentenceId(); PinnedId != 0)
-    {
-        Stage->SetFirstCard(MakeSentenceCardId(PinnedId));
-    }
 
     MasteryStages.push_back(Stage.get());
     Stages.push_back(std::move(Stage));
