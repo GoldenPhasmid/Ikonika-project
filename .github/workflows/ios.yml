@@ -389,10 +389,19 @@ jobs:
           echo "The simulator build did not finish in time"
           exit 1
 
-      - uses: actions/download-artifact@v4
-        with:
-          name: simulator-app
-          path: ${{ runner.temp }}
+      - name: Download the simulator app
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for ATTEMPT in 1 2 3; do
+            rm -f "$RUNNER_TEMP/IkonikaApp-simulator.tgz"
+            if gh run download "$GITHUB_RUN_ID" -R "$GITHUB_REPOSITORY" -n simulator-app -D "$RUNNER_TEMP"               && gzip -t "$RUNNER_TEMP/IkonikaApp-simulator.tgz"; then
+              exit 0
+            fi
+            echo "Download attempt $ATTEMPT gave an incomplete archive"
+            sleep 20
+          done
+          exit 1
 
       - name: Take the screenshots
         run: |

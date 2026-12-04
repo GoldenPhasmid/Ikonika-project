@@ -65,6 +65,12 @@ def pick_device(pattern):
     sys.exit(f"No available simulator matches {pattern}; available: {', '.join(sorted(set(names)))}")
 
 
+def dress_status_bar(device):
+    simctl("status_bar", device, "override", "--time", "9:41", "--dataNetwork", "wifi", "--wifiMode", "active",
+           "--wifiBars", "3", "--cellularMode", "active", "--cellularBars", "4", "--batteryState", "discharging",
+           "--batteryLevel", "100", check=False)
+
+
 def read_lines(path):
     if not path.exists():
         return []
@@ -84,6 +90,14 @@ class Simulator:
 
     def container(self):
         return Path(simctl("get_app_container", self.device, BUNDLE_ID, "data"))
+
+    def restart(self):
+        # A stalled simulator stays stalled: the app launches but never draws, so a retry reboots it first.
+        print("  rebooting the simulator", flush=True)
+        simctl("shutdown", self.device, check=False)
+        simctl("boot", self.device, check=False)
+        simctl("bootstatus", self.device, "-b", check=False)
+        dress_status_bar(self.device)
 
     def is_running(self):
         return f"UIKitApplication:{BUNDLE_ID}" in simctl("spawn", self.device, "launchctl", "list", check=False)
@@ -186,6 +200,9 @@ class Simulator:
 
     def store_shot(self, name, variables, database, marker, settle, attempts=2):
         for attempt in range(1, attempts + 1):
+            if attempt > 1:
+                self.restart()
+
             if self.store_shot_attempt(name, variables, database, marker, settle):
                 print(f"{name} passed on attempt {attempt}")
                 return
@@ -279,9 +296,7 @@ def shots(arguments):
     device = (arguments.output / "simulator-udid.txt").read_text(encoding="utf-8").strip()
 
     simctl("bootstatus", device, "-b")
-    simctl("status_bar", device, "override", "--time", "9:41", "--dataNetwork", "wifi", "--wifiMode", "active",
-           "--wifiBars", "3", "--cellularMode", "active", "--cellularBars", "4", "--batteryState", "charged",
-           "--batteryLevel", "100", check=False)
+    dress_status_bar(device)
     simctl("install", device, str(arguments.app))
 
     simulator = Simulator(device, arguments.output)

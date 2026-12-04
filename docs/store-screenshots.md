@@ -84,8 +84,9 @@ per device: it boots that simulator, sets the status bar to 9:41 with a full bat
 the French dictionary. It then runs `.github/actions/simulator-walk.py shots`, which launches the app once per screen with a
 fresh copy of the seeded database, and saves each capture as PNG plus a JPEG copy without the
 alpha channel the App Store refuses. The job keeps `screenshots-iphone` and `screenshots-ipad` as
-artifacts, each image with its log. A screen whose log line never appears fails the job,
-and its image is still kept.
+artifacts, each image with its log. A screen whose log line never appears gets one more try
+on a rebooted simulator, since a stalled simulator launches the app but never draws it. A screen
+that fails twice fails the job, and its image is still kept.
 
 ### Desktop preview
 
