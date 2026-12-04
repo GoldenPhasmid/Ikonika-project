@@ -6,17 +6,17 @@
     <message>
         <location filename="../src/AppBookCloud.cpp" line="132"/>
         <location filename="../src/AppBookCloud.cpp" line="148"/>
-        <source>Could not upload %1</source>
+        <source>Couldn&apos;t upload %1.</source>
         <translation>Не вдалося вивантажити %1</translation>
     </message>
     <message>
         <location filename="../src/AppBookCloud.cpp" line="230"/>
-        <source>Could not download %1</source>
+        <source>Couldn&apos;t download %1.</source>
         <translation>Не вдалося завантажити %1</translation>
     </message>
     <message>
         <location filename="../src/AppBookCloud.cpp" line="286"/>
-        <source>Could not delete %1 from the cloud</source>
+        <source>Couldn&apos;t delete %1 from the cloud.</source>
         <translation>Не вдалося видалити %1 з хмари</translation>
     </message>
 </context>
@@ -24,12 +24,12 @@
     <name>AppCatalog</name>
     <message>
         <location filename="../src/AppCatalog.cpp" line="154"/>
-        <source>The catalog address is not a valid URL.</source>
+        <source>The catalog link is invalid.</source>
         <translation>Адреса каталогу — недійсний URL.</translation>
     </message>
     <message>
         <location filename="../src/AppCatalog.cpp" line="196"/>
-        <source>The catalog could not be read.</source>
+        <source>Couldn&apos;t read the catalog.</source>
         <translation>Не вдалося прочитати каталог.</translation>
     </message>
     <message>
@@ -67,37 +67,37 @@
     <name>AppFileTransfer</name>
     <message>
         <location filename="../src/AppFileTransfer.cpp" line="51"/>
-        <source>Cannot create the download directory.</source>
+        <source>Couldn&apos;t create a folder for the download.</source>
         <translation>Не вдалося створити каталог для завантаження.</translation>
     </message>
     <message>
         <location filename="../src/AppFileTransfer.cpp" line="74"/>
-        <source>Cannot write to %1: %2</source>
+        <source>Couldn&apos;t save to %1. %2</source>
         <translation>Не вдалося записати в %1: %2</translation>
     </message>
     <message>
         <location filename="../src/AppFileTransfer.cpp" line="149"/>
-        <source>Cannot write to disk: %1</source>
+        <source>Couldn&apos;t save the download. %1</source>
         <translation>Не вдалося записати на диск: %1</translation>
     </message>
     <message>
         <location filename="../src/AppFileTransfer.cpp" line="187"/>
-        <source>The server sent the whole file instead of the part that was asked for.</source>
+        <source>The server doesn&apos;t support resuming this download.</source>
         <translation>Сервер надіслав увесь файл замість запитаної частини.</translation>
     </message>
     <message>
         <location filename="../src/AppFileTransfer.cpp" line="195"/>
-        <source>Download ended early: %1 of %2 bytes.</source>
+        <source>The download stopped at %1 of %2 bytes.</source>
         <translation>Завантаження завершилося передчасно: %1 із %2 байтів.</translation>
     </message>
     <message>
         <location filename="../src/AppFileTransfer.cpp" line="205"/>
-        <source>The download does not match its published checksum.</source>
+        <source>The downloaded file failed its integrity check. Try downloading it again.</source>
         <translation>Завантаження не збігається з опублікованою контрольною сумою.</translation>
     </message>
     <message>
         <location filename="../src/AppFileTransfer.cpp" line="215"/>
-        <source>Cannot move the download into place.</source>
+        <source>Couldn&apos;t put the downloaded file in its destination.</source>
         <translation>Не вдалося перемістити завантажений файл на місце.</translation>
     </message>
 </context>
@@ -105,12 +105,12 @@
     <name>AppFreeBooks</name>
     <message>
         <location filename="../src/AppFreeBooks.cpp" line="253"/>
-        <source>Could not add %1 to your books</source>
+        <source>Couldn&apos;t add %1 to your library.</source>
         <translation>Не вдалося додати «%1» до ваших книжок</translation>
     </message>
     <message>
         <location filename="../src/AppFreeBooks.cpp" line="337"/>
-        <source>Could not download %1</source>
+        <source>Couldn&apos;t download %1.</source>
         <translation>Не вдалося завантажити %1</translation>
     </message>
 </context>
@@ -118,17 +118,17 @@
     <name>AppGoogleAccount</name>
     <message>
         <location filename="../src/AppGoogleAccount.cpp" line="175"/>
-        <source>Google sign-in was not finished. Try again.</source>
+        <source>Sign-in didn&apos;t finish. Try again.</source>
         <translation>Вхід через Google не завершено. Спробуйте ще раз.</translation>
     </message>
     <message>
         <location filename="../src/AppGoogleAccount.cpp" line="202"/>
-        <source>Could not register the Android sign-in bridge.</source>
+        <source>Couldn&apos;t start Google sign-in on this device.</source>
         <translation>Не вдалося зареєструвати міст входу Android.</translation>
     </message>
     <message>
         <location filename="../src/AppGoogleAccount.cpp" line="303"/>
-        <source>Google did not say which account signed in. Try again.</source>
+        <source>Couldn&apos;t verify which Google account signed in. Try again.</source>
         <translation>Google не повідомив, який обліковий запис увійшов. Спробуйте ще раз.</translation>
     </message>
     <message>
@@ -136,48 +136,58 @@
         <location filename="../src/AppGoogleAccount.cpp" line="637"/>
         <location filename="../src/AppGoogleAccount.cpp" line="806"/>
         <location filename="../src/AppGoogleAccount.cpp" line="854"/>
-        <source>Google sign-in failed (%1).</source>
+        <source>Couldn&apos;t sign in with Google. %1</source>
         <translation>Не вдалося увійти через Google (%1).</translation>
     </message>
     <message>
         <location filename="../src/AppGoogleAccount.cpp" line="543"/>
-        <source>Sync is not configured. Add the Google client file.</source>
+        <source>Set up the Google client file to turn on sync.</source>
         <translation>Синхронізацію не налаштовано. Додайте файл клієнта Google.</translation>
     </message>
     <message>
         <location filename="../src/AppGoogleAccount.cpp" line="554"/>
-        <source>Could not listen for Google&apos;s answer on port %1.</source>
+        <source>Couldn&apos;t receive Google&apos;s sign-in response on port %1.</source>
         <translation>Не вдалося очікувати відповідь Google на порту %1.</translation>
     </message>
     <message>
+        <location filename="../src/AppGoogleAccount.cpp" line="635"/>
+        <source>Return to Ikonika</source>
+        <translation>Поверніться до Ikonika</translation>
+    </message>
+    <message>
+        <location filename="../src/AppGoogleAccount.cpp" line="636"/>
+        <source>You can close this tab now.</source>
+        <translation>Цю вкладку вже можна закрити.</translation>
+    </message>
+    <message>
         <location filename="../src/AppGoogleAccount.cpp" line="606"/>
-        <source>Google did not give Ikonika permission to store your data in Google Drive. Sign in again and tick every permission box.</source>
+        <source>Sign in again and allow Ikonika to access Google Drive.</source>
         <translation>Google не надав Ikonika дозволу зберігати ваші дані на Google Диску. Увійдіть знову й позначте всі дозволи.</translation>
     </message>
     <message>
         <location filename="../src/AppGoogleAccount.cpp" line="615"/>
         <location filename="../src/AppGoogleAccount.cpp" line="863"/>
-        <source>Google did not allow this device to stay signed in. Try again.</source>
+        <source>Google didn&apos;t let Ikonika keep you signed in. Try signing in again.</source>
         <translation>Google не дозволив цьому пристрою залишатися в обліковому записі. Спробуйте ще раз.</translation>
     </message>
     <message>
         <location filename="../src/AppGoogleAccount.cpp" line="693"/>
-        <source>No Google client file found. Expected google-oauth.json beside the application.</source>
+        <source>Google sign-in needs the google-oauth.json file next to Ikonika.</source>
         <translation>Файл клієнта Google не знайдено. Очікувався google-oauth.json поруч із застосунком.</translation>
     </message>
     <message>
         <location filename="../src/AppGoogleAccount.cpp" line="740"/>
-        <source>Sync is not configured in this build.</source>
+        <source>This version of Ikonika doesn&apos;t support sync.</source>
         <translation>Синхронізація не налаштована в цій збірці.</translation>
     </message>
     <message>
         <location filename="../src/AppGoogleAccount.cpp" line="813"/>
-        <source>Google sign-in answered for another request. Try again.</source>
+        <source>Couldn&apos;t verify the Google sign-in response. Try again.</source>
         <translation>Вхід через Google відповів на інший запит. Спробуйте ще раз.</translation>
     </message>
     <message>
         <location filename="../src/AppGoogleAccount.cpp" line="823"/>
-        <source>Could not open the Google sign-in page.</source>
+        <source>Couldn&apos;t open Google&apos;s sign-in page.</source>
         <translation>Не вдалося відкрити сторінку входу в Google.</translation>
     </message>
 </context>
@@ -198,7 +208,7 @@
     <name>AppOnboarding</name>
     <message>
         <location filename="../src/AppOnboarding.cpp" line="471"/>
-        <source>Needs a newer app version</source>
+        <source>Update Ikonika first</source>
         <translation>Потрібна новіша версія застосунку</translation>
     </message>
     <message>
@@ -216,54 +226,54 @@
     <name>AppPackageDownloader</name>
     <message>
         <location filename="../src/AppPackageDownloader.cpp" line="307"/>
-        <source>No package called %1 is published.</source>
+        <source>%1 isn&apos;t available to download.</source>
         <translation>Пакет «%1» не опубліковано.</translation>
     </message>
     <message>
         <location filename="../src/AppPackageDownloader.cpp" line="317"/>
         <location filename="../src/AppPackageDownloader.cpp" line="665"/>
-        <source>%1 was built for a dictionary layout this version cannot read.</source>
+        <source>Update Ikonika to install this version of %1.</source>
         <translation>Пакет %1 створено для структури словника, яку ця версія не може прочитати.</translation>
     </message>
     <message>
         <location filename="../src/AppPackageDownloader.cpp" line="329"/>
-        <source>%1 names a destination outside the download directory.</source>
+        <source>%1 can&apos;t be saved outside the download folder.</source>
         <translation>Пакет %1 вказує місце призначення поза каталогом завантажень.</translation>
     </message>
     <message>
         <location filename="../src/AppPackageDownloader.cpp" line="346"/>
-        <source>%1 needs %2 MB free and there is %3 MB.</source>
+        <source>%1 needs %2 MB of free space. You have %3 MB.</source>
         <translation>Пакету %1 потрібно %2 МБ вільного місця, а доступно %3 МБ.</translation>
     </message>
     <message>
         <location filename="../src/AppPackageDownloader.cpp" line="597"/>
-        <source>%1 is no longer published.</source>
+        <source>%1 is no longer available.</source>
         <translation>Пакет %1 більше не опубліковано.</translation>
     </message>
     <message>
         <location filename="../src/AppPackageDownloader.cpp" line="608"/>
-        <source>%1 downloaded but could not be unpacked.</source>
+        <source>%1 finished downloading, but couldn&apos;t be unpacked.</source>
         <translation>Пакет %1 завантажено, але його не вдалося розпакувати.</translation>
     </message>
     <message>
         <location filename="../src/AppPackageDownloader.cpp" line="628"/>
         <location filename="../src/AppPackageDownloader.cpp" line="637"/>
-        <source>%1 cannot be read.</source>
+        <source>Couldn&apos;t read %1.</source>
         <translation>Пакет %1 не вдається прочитати.</translation>
     </message>
     <message>
         <location filename="../src/AppPackageDownloader.cpp" line="649"/>
-        <source>Ikonika has not read the list of packages yet.</source>
+        <source>Load the download list first.</source>
         <translation>Ikonika ще не прочитала список пакетів.</translation>
     </message>
     <message>
         <location filename="../src/AppPackageDownloader.cpp" line="675"/>
-        <source>%1 could not be unpacked.</source>
+        <source>Couldn&apos;t unpack %1.</source>
         <translation>Пакет %1 не вдалося розпакувати.</translation>
     </message>
     <message>
         <location filename="../src/AppPackageDownloader.cpp" line="688"/>
-        <source>That file is not one of Ikonika&apos;s downloads.</source>
+        <source>Choose a file downloaded by Ikonika.</source>
         <translation>Цей файл не є завантаженням Ikonika.</translation>
     </message>
 </context>
@@ -290,37 +300,37 @@
     <message>
         <location filename="../src/AppReminder.cpp" line="347"/>
         <location filename="../src/AppReminder.cpp" line="392"/>
-        <source>Notifications are unavailable, so nothing can be shown.</source>
+        <source>Notifications are unavailable on this device.</source>
         <translation>Сповіщення недоступні, тому нічого не можна показати.</translation>
     </message>
     <message>
         <location filename="../src/AppReminder.cpp" line="399"/>
-        <source>Sent: &quot;%1&quot;. If nothing appeared, check the system notification settings.</source>
+        <source>Sent “%1”. If it doesn&apos;t appear, check your device&apos;s notification settings.</source>
         <translation>Надіслано: «%1». Якщо нічого не з’явилося, перевірте налаштування системних сповіщень.</translation>
     </message>
     <message>
         <location filename="../src/AppReminder.cpp" line="570"/>
-        <source>Your %1 is waiting.</source>
+        <source>Ready for your %1?</source>
         <translation>Ваше заняття «%1» чекає.</translation>
     </message>
     <message>
         <location filename="../src/AppReminder.cpp" line="352"/>
-        <source>The reminder is off.</source>
+        <source>Reminders are turned off.</source>
         <translation>Нагадування вимкнено.</translation>
     </message>
     <message>
         <location filename="../src/AppReminder.cpp" line="360"/>
-        <source>Too early: set for %1, it is %2.</source>
+        <source>Your reminder is set for %1. It&apos;s %2 now.</source>
         <translation>Ще рано: заплановано на %1, зараз %2.</translation>
     </message>
     <message>
         <location filename="../src/AppReminder.cpp" line="372"/>
-        <source>Nothing due and nothing waiting, so there is nothing to nag about.</source>
+        <source>You&apos;re all caught up, so there&apos;s nothing to remind you about.</source>
         <translation>Нічого повторювати й нічого вивчати, тож нагадувати нема про що.</translation>
     </message>
     <message>
         <location filename="../src/AppReminder.cpp" line="377"/>
-        <source>Today&apos;s goal is already met, so it would stay quiet.</source>
+        <source>You&apos;ve already reached today&apos;s goal, so no reminder is due.</source>
         <translation>Сьогоднішню ціль уже досягнуто, тому сповіщення не з’явиться.</translation>
     </message>
     <message>
@@ -343,22 +353,22 @@
     </message>
     <message>
         <location filename="../src/controllers/AppSyncController.cpp" line="417"/>
-        <source>A sync is running. Try again in a moment.</source>
+        <source>Wait for sync to finish, then try again.</source>
         <translation>Триває синхронізація. Спробуйте за мить.</translation>
     </message>
     <message>
         <location filename="../src/controllers/AppSyncController.cpp" line="247"/>
-        <source>Waiting for Google…</source>
+        <source>Waiting for Google</source>
         <translation>Очікуємо на Google…</translation>
     </message>
     <message>
         <location filename="../src/controllers/AppSyncController.cpp" line="218"/>
-        <source>Google did not give Ikonika permission to store your data in Google Drive. Sign in again and tick every permission box. Your progress stays on this device until you reconnect.</source>
+        <source>Your progress is saved on this device. Sign in again and allow Ikonika to access Google Drive to sync it.</source>
         <translation>Google не надав Ikonika дозволу зберігати ваші дані на Google Диску. Увійдіть знову й позначте всі дозволи. Ваш прогрес лишається на цьому пристрої, доки ви не підключитеся знову.</translation>
     </message>
     <message>
         <location filename="../src/controllers/AppSyncController.cpp" line="221"/>
-        <source>Google asked you to sign in again. Your progress stays on this device until you reconnect.</source>
+        <source>Your progress is saved on this device. Sign in to Google again to sync it.</source>
         <translation>Google просить увійти знову. Ваш прогрес лишається на цьому пристрої, доки ви не підключитеся знову.</translation>
     </message>
     <message>
@@ -368,17 +378,17 @@
     </message>
     <message>
         <location filename="../src/controllers/AppSyncController.cpp" line="257"/>
-        <source>Google Drive permission is missing. Sign in again to sync.</source>
+        <source>Sign in again and allow Google Drive access to resume syncing.</source>
         <translation>Бракує дозволу на Google Диск. Увійдіть знову, щоб синхронізувати.</translation>
     </message>
     <message>
         <location filename="../src/controllers/AppSyncController.cpp" line="262"/>
-        <source>Google asked you to sign in again. Sync is paused.</source>
+        <source>Sign in to Google again to resume syncing.</source>
         <translation>Google просить увійти знову. Синхронізацію призупинено.</translation>
     </message>
     <message>
         <location filename="../src/controllers/AppSyncController.cpp" line="272"/>
-        <source>Restoring your words…</source>
+        <source>Restoring your vocabulary</source>
         <translation>Відновлюємо ваші слова…</translation>
     </message>
     <message>
@@ -388,17 +398,17 @@
     </message>
     <message>
         <location filename="../src/controllers/AppSyncController.cpp" line="287"/>
-        <source>Your Google Drive is full. Free some space to sync.</source>
+        <source>Your Google Drive is full. Free up space to resume syncing.</source>
         <translation>Ваш Google Диск заповнений. Звільніть місце, щоб синхронізувати.</translation>
     </message>
     <message>
         <location filename="../src/controllers/AppSyncController.cpp" line="292"/>
-        <source>Your database requires a newer app version.</source>
+        <source>Update Ikonika to use this data.</source>
         <translation>Ваша база даних потребує новішої версії застосунку.</translation>
     </message>
     <message>
         <location filename="../src/controllers/AppSyncController.cpp" line="295"/>
-        <source>Not synced yet, will retry</source>
+        <source>Sync couldn&apos;t finish. We&apos;ll try again.</source>
         <translation>Ще не синхронізовано, спробуємо знову</translation>
     </message>
     <message>
@@ -408,27 +418,27 @@
     </message>
     <message>
         <location filename="../src/controllers/AppSyncController.cpp" line="381"/>
-        <source>The words could not be deleted.</source>
+        <source>Couldn&apos;t delete the selected words.</source>
         <translation>Не вдалося видалити слова.</translation>
     </message>
     <message>
         <location filename="../src/controllers/AppSyncController.cpp" line="394"/>
-        <source>The words were deleted.</source>
+        <source>Deleted the selected words.</source>
         <translation>Слова видалено.</translation>
     </message>
     <message>
         <location filename="../src/controllers/AppSyncController.cpp" line="421"/>
-        <source>That database comes from a newer Ikonika. Update the app first.</source>
+        <source>Update Ikonika to import this backup.</source>
         <translation>Ця база даних із новішої версії Ikonika. Спершу оновіть застосунок.</translation>
     </message>
     <message>
         <location filename="../src/controllers/AppSyncController.cpp" line="425"/>
-        <source>That file could not be imported.</source>
+        <source>Couldn&apos;t import this file.</source>
         <translation>Не вдалося імпортувати цей файл.</translation>
     </message>
     <message>
         <location filename="../src/controllers/AppSyncController.cpp" line="432"/>
-        <source>The database was merged into yours.</source>
+        <source>Your imported data was added to your current data.</source>
         <translation>Базу даних об’єднано з вашою.</translation>
     </message>
     <message>
@@ -436,34 +446,34 @@
         <location filename="../src/controllers/AppSyncController.cpp" line="452"/>
         <location filename="../src/controllers/AppSyncController.cpp" line="495"/>
         <location filename="../src/controllers/AppSyncController.cpp" line="507"/>
-        <source>Could not prepare the database for export.</source>
+        <source>Couldn&apos;t get your data ready to export.</source>
         <translation>Не вдалося підготувати базу даних до експорту.</translation>
     </message>
     <message>
         <location filename="../src/controllers/AppSyncController.cpp" line="470"/>
         <location filename="../src/controllers/AppSyncController.cpp" line="479"/>
-        <source>Could not write that file.</source>
+        <source>Couldn&apos;t save the file.</source>
         <translation>Не вдалося записати цей файл.</translation>
     </message>
     <message>
         <location filename="../src/controllers/AppSyncController.cpp" line="486"/>
-        <source>Your database was saved.</source>
+        <source>Your backup was saved.</source>
         <translation>Вашу базу даних збережено.</translation>
     </message>
     <message>
         <location filename="../src/controllers/AppSyncController.cpp" line="516"/>
-        <source>Share your Ikonika database</source>
+        <source>Share your Ikonika backup</source>
         <translation>Поділитися базою даних Ikonika</translation>
     </message>
     <message>
         <location filename="../src/controllers/AppSyncController.cpp" line="528"/>
         <location filename="../src/controllers/AppSyncController.cpp" line="539"/>
-        <source>Could not open the share sheet.</source>
+        <source>Couldn&apos;t open sharing options.</source>
         <translation>Не вдалося відкрити меню «Поділитися».</translation>
     </message>
     <message>
         <location filename="../src/controllers/AppSyncController.cpp" line="548"/>
-        <source>Sharing is not available on this device.</source>
+        <source>This device doesn&apos;t support sharing.</source>
         <translation>Функція «Поділитися» недоступна на цьому пристрої.</translation>
     </message>
 </context>
@@ -484,13 +494,13 @@
     <name>AppUpdater</name>
     <message>
         <location filename="../src/AppUpdater.cpp" line="244"/>
-        <source>No application build is published.</source>
+        <source>There&apos;s no Ikonika update to download.</source>
         <translation>Збірку застосунку не опубліковано.</translation>
     </message>
     <message>
         <location filename="../src/AppUpdater.cpp" line="307"/>
         <location filename="../src/AppUpdater.cpp" line="312"/>
-        <source>The installer could not be started.</source>
+        <source>Couldn&apos;t open the installer.</source>
         <translation>Не вдалося запустити інсталятор.</translation>
     </message>
 </context>
@@ -510,7 +520,7 @@
     </message>
     <message>
         <location filename="../qml/Decks.js" line="49"/>
-        <source>%1 words · all learned</source>
+        <source>All %1 words learned</source>
         <translation>Слів: %1 · усі вивчено</translation>
     </message>
 </context>
@@ -523,7 +533,7 @@
     </message>
     <message>
         <location filename="../src/controllers/DecksController.cpp" line="156"/>
-        <source>Needs a dictionary</source>
+        <source>Install a dictionary first</source>
         <translation>Потрібен словник</translation>
     </message>
 </context>
@@ -531,7 +541,7 @@
     <name>DesktopAccentBar</name>
     <message>
         <location filename="../qml/desktop/DesktopAccentBar.qml" line="41"/>
-        <source>Insert %1</source>
+        <source>Type %1</source>
         <translation>Вставити %1</translation>
     </message>
 </context>
@@ -549,13 +559,13 @@
     </message>
     <message>
         <location filename="../qml/desktop/DesktopAccountProfile.qml" line="48"/>
-        <source>Sync is not set up on this build</source>
+        <source>Sync is unavailable in this version</source>
         <translation>У цій збірці синхронізацію не налаштовано</translation>
     </message>
     <message>
         <location filename="../qml/desktop/DesktopAccountProfile.qml" line="127"/>
         <source>Reconnect</source>
-        <translation>Підключити знову</translation>
+        <translation>Увійти знову</translation>
     </message>
     <message>
         <location filename="../qml/desktop/DesktopAccountProfile.qml" line="135"/>
@@ -587,7 +597,7 @@
     <name>DesktopAppDownload</name>
     <message>
         <location filename="../qml/desktop/DesktopAppDownload.qml" line="14"/>
-        <source>Version %1 is ready to install</source>
+        <source>Version %1 is ready to install.</source>
         <translation>Версія %1 готова до встановлення</translation>
     </message>
     <message>
@@ -597,12 +607,12 @@
     </message>
     <message>
         <location filename="../qml/desktop/DesktopAppDownload.qml" line="24"/>
-        <source>Version %1 could not be downloaded</source>
+        <source>Couldn&apos;t download version %1.</source>
         <translation>Не вдалося завантажити версію %1</translation>
     </message>
     <message>
         <location filename="../qml/desktop/DesktopAppDownload.qml" line="27"/>
-        <source>Version %1 is available</source>
+        <source>Update available · %1</source>
         <translation>Доступна версія %1</translation>
     </message>
     <message>
@@ -645,7 +655,7 @@
     </message>
     <message>
         <location filename="../qml/desktop/DesktopAppUpdateCard.qml" line="23"/>
-        <source>Finish downloads first</source>
+        <source>Wait for downloads to finish</source>
         <translation>Спершу дочекайтеся завершення завантажень</translation>
     </message>
     <message>
@@ -663,7 +673,7 @@
     <name>DesktopBookCover</name>
     <message>
         <location filename="../qml/desktop/DesktopBookCover.qml" line="139"/>
-        <source>File not found</source>
+        <source>Book file is missing</source>
         <translation>Файл не знайдено</translation>
     </message>
 </context>
@@ -772,12 +782,12 @@
     </message>
     <message>
         <location filename="../qml/desktop/DesktopBookOverviewDialog.qml" line="532"/>
-        <source>Added words</source>
+        <source>Words you&apos;ve added</source>
         <translation>Додані слова</translation>
     </message>
     <message>
         <location filename="../qml/desktop/DesktopBookOverviewDialog.qml" line="533"/>
-        <source>Known vocabulary</source>
+        <source>Words you know</source>
         <translation>Відома лексика</translation>
     </message>
     <message>
@@ -797,7 +807,7 @@
     </message>
     <message>
         <location filename="../qml/desktop/DesktopBookOverviewDialog.qml" line="657"/>
-        <source>This book has no description.</source>
+        <source>No description available.</source>
         <translation>Ця книжка не має опису.</translation>
     </message>
     <message>
@@ -822,17 +832,17 @@
     </message>
     <message>
         <location filename="../qml/desktop/DesktopBookOverviewDialog.qml" line="802"/>
-        <source>This book has no table of contents.</source>
+        <source>No table of contents available.</source>
         <translation>Ця книжка не має змісту.</translation>
     </message>
     <message>
         <location filename="../qml/desktop/DesktopBookOverviewDialog.qml" line="844"/>
-        <source>Words you add while reading this book will appear here.</source>
+        <source>Words you add from this book will appear here.</source>
         <translation>Слова, які ви додасте під час читання цієї книжки, з’являться тут.</translation>
     </message>
     <message>
         <location filename="../qml/desktop/DesktopBookOverviewDialog.qml" line="890"/>
-        <source>New collection…</source>
+        <source>New collection</source>
         <translation>Нова колекція…</translation>
     </message>
 </context>
@@ -848,7 +858,7 @@
     <name>DesktopCardDetailsDialog</name>
     <message>
         <location filename="../qml/desktop/DesktopCardDetailsDialog.qml" line="17"/>
-        <source>Create card</source>
+        <source>New card</source>
         <translation>Створити картку</translation>
     </message>
     <message>
@@ -858,7 +868,7 @@
     </message>
     <message>
         <location filename="../qml/desktop/DesktopCardDetailsDialog.qml" line="91"/>
-        <source>Pronounce (Ctrl+Space)</source>
+        <source>Play pronunciation (Ctrl+Space)</source>
         <translation>Вимова (Ctrl+Пробіл)</translation>
     </message>
     <message>
@@ -868,7 +878,7 @@
     </message>
     <message>
         <location filename="../qml/desktop/DesktopCardDetailsDialog.qml" line="113"/>
-        <source>Open in the dictionary</source>
+        <source>Open in dictionary</source>
         <translation>Відкрити у словнику</translation>
     </message>
     <message>
@@ -921,12 +931,12 @@
     </message>
     <message>
         <location filename="../qml/desktop/DesktopCardForm.qml" line="69"/>
-        <source>Either (m/f)</source>
+        <source>Masculine or feminine</source>
         <translation>Будь-який (ч/ж)</translation>
     </message>
     <message>
         <location filename="../qml/desktop/DesktopCardForm.qml" line="70"/>
-        <source>None (no article)</source>
+        <source>No article</source>
         <translation>Немає (без артикля)</translation>
     </message>
     <message>
@@ -967,7 +977,7 @@
     <message>
         <location filename="../qml/desktop/DesktopCardForm.qml" line="467"/>
         <location filename="../qml/desktop/DesktopCardForm.qml" line="529"/>
-        <source>The card covers multiple meanings</source>
+        <source>This card covers more than one meaning</source>
         <translation>Картка охоплює кілька значень</translation>
     </message>
     <message>
@@ -1006,7 +1016,7 @@
     </message>
     <message>
         <location filename="../qml/desktop/DesktopCardPane.qml" line="43"/>
-        <source>Learning, stage %1 of %2</source>
+        <source>Learning · stage %1 of %2</source>
         <translation>Вивчається, етап %1 із %2</translation>
     </message>
     <message>
@@ -1067,17 +1077,17 @@
     <name>DesktopChoiceExercise</name>
     <message>
         <location filename="../qml/desktop/DesktopChoiceExercise.qml" line="17"/>
-        <source>Listen and pick</source>
+        <source>Listen and choose</source>
         <translation>Слухайте й обирайте</translation>
     </message>
     <message>
         <location filename="../qml/desktop/DesktopChoiceExercise.qml" line="18"/>
-        <source>Pick translation</source>
+        <source>Choose the translation</source>
         <translation>Оберіть переклад</translation>
     </message>
     <message>
         <location filename="../qml/desktop/DesktopChoiceExercise.qml" line="19"/>
-        <source>Pick the word</source>
+        <source>Choose the word</source>
         <translation>Оберіть слово</translation>
     </message>
     <message>
@@ -1092,7 +1102,7 @@
     </message>
     <message>
         <location filename="../qml/desktop/DesktopChoiceExercise.qml" line="241"/>
-        <source>Don&apos;t know</source>
+        <source>I don&apos;t know</source>
         <translation>Не знаю</translation>
     </message>
     <message>
@@ -1166,7 +1176,7 @@
     <name>DesktopContinueBook</name>
     <message>
         <location filename="../qml/desktop/DesktopContinueBook.qml" line="25"/>
-        <source>Continue %1, %2% read</source>
+        <source>Continue reading %1 (%2% read)</source>
         <translation>Продовжити «%1», прочитано %2%</translation>
     </message>
     <message>
@@ -1187,7 +1197,7 @@
     <name>DesktopDeckChip</name>
     <message>
         <location filename="../qml/desktop/DesktopDeckChip.qml" line="20"/>
-        <source>Open deck %1</source>
+        <source>Open %1 deck</source>
         <translation>Відкрити колоду «%1»</translation>
     </message>
 </context>
@@ -1205,7 +1215,7 @@
     </message>
     <message>
         <location filename="../qml/desktop/DesktopDeckTile.qml" line="59"/>
-        <source>%1 of %2 learned, %3 learning</source>
+        <source>%1 of %2 learned · %3 in progress</source>
         <translation>Вивчено %1 із %2, вивчається %3</translation>
     </message>
     <message>
@@ -1241,17 +1251,17 @@
     <name>DesktopDeleteDataDialog</name>
     <message>
         <location filename="../qml/desktop/DesktopDeleteDataDialog.qml" line="11"/>
-        <source>Delete everything?</source>
+        <source>Delete all learning data?</source>
         <translation>Видалити все?</translation>
     </message>
     <message>
         <location filename="../qml/desktop/DesktopDeleteDataDialog.qml" line="12"/>
-        <source>Your cards and progress are deleted on this computer and in the cloud. This cannot be undone.</source>
+        <source>This permanently deletes your cards and progress from this computer and the cloud.</source>
         <translation>Ваші картки та прогрес буде видалено на цьому комп’ютері й у хмарі. Цю дію не можна скасувати.</translation>
     </message>
     <message>
         <location filename="../qml/desktop/DesktopDeleteDataDialog.qml" line="35"/>
-        <source>Type %1 to confirm</source>
+        <source>Enter %1 to confirm</source>
         <translation>Введіть %1 для підтвердження</translation>
     </message>
     <message>
@@ -1261,7 +1271,7 @@
     </message>
     <message>
         <location filename="../qml/desktop/DesktopDeleteDataDialog.qml" line="60"/>
-        <source>Delete everything</source>
+        <source>Delete all learning data</source>
         <translation>Видалити все</translation>
     </message>
 </context>
@@ -1279,7 +1289,7 @@
     </message>
     <message>
         <location filename="../qml/desktop/DesktopDictionaryEntry.qml" line="460"/>
-        <source>This word is not in the dictionary.</source>
+        <source>No dictionary entry for this word.</source>
         <translation>Цього слова немає у словнику.</translation>
     </message>
     <message>
@@ -1348,7 +1358,7 @@
     </message>
     <message>
         <location filename="../qml/desktop/DesktopDictionaryForms.qml" line="182"/>
-        <source>Open synonyms on Reverso</source>
+        <source>See synonyms on Reverso</source>
         <translation>Відкрити синоніми на Reverso</translation>
     </message>
     <message>
@@ -1358,7 +1368,7 @@
     </message>
     <message>
         <location filename="../qml/desktop/DesktopDictionaryForms.qml" line="192"/>
-        <source>Open conjugation on Reverso</source>
+        <source>See conjugation on Reverso</source>
         <translation>Відкрити дієвідмінювання на Reverso</translation>
     </message>
     <message>
@@ -1368,7 +1378,7 @@
     </message>
     <message>
         <location filename="../qml/desktop/DesktopDictionaryForms.qml" line="226"/>
-        <source>Contains the searched form</source>
+        <source>Matches the form you searched for</source>
         <translation>Містить шукану форму</translation>
     </message>
 </context>
@@ -1394,7 +1404,7 @@
     <name>DesktopDiscoverPick</name>
     <message>
         <location filename="../qml/desktop/DesktopDiscoverPick.qml" line="233"/>
-        <source>Pick a category</source>
+        <source>Choose a category</source>
         <translation>Оберіть категорію</translation>
     </message>
     <message>
@@ -1415,7 +1425,7 @@
     </message>
     <message>
         <location filename="../qml/desktop/DesktopDiscoverPick.qml" line="322"/>
-        <source>Pick up to two decks</source>
+        <source>Choose up to two decks</source>
         <translation>Оберіть до двох колод</translation>
     </message>
     <message numerus="yes">
@@ -1437,7 +1447,7 @@
     <name>DesktopDiscoveryExercise</name>
     <message>
         <location filename="../qml/desktop/DesktopDiscoveryExercise.qml" line="24"/>
-        <source>Discover · %1</source>
+        <source>Discover %1</source>
         <translation>Відкриття · %1</translation>
     </message>
     <message>
@@ -1467,12 +1477,12 @@
     </message>
     <message>
         <location filename="../qml/desktop/DesktopDiscoveryExercise.qml" line="494"/>
-        <source>Show me</source>
+        <source>Show the meaning</source>
         <translation>Покажіть</translation>
     </message>
     <message>
         <location filename="../qml/desktop/DesktopDiscoveryExercise.qml" line="494"/>
-        <source>Not sure</source>
+        <source>I&apos;m not sure</source>
         <translation>Не впевнений</translation>
     </message>
     <message>
@@ -1509,12 +1519,12 @@
     </message>
     <message>
         <location filename="../qml/desktop/DesktopDiscoveryExercise.qml" line="638"/>
-        <source>You knew every word of this round</source>
+        <source>You knew every word in this round.</source>
         <translation>Ви знали кожне слово цього раунду</translation>
     </message>
     <message>
         <location filename="../qml/desktop/DesktopDiscoveryExercise.qml" line="653"/>
-        <source>Words added in this round</source>
+        <source>Words added this round</source>
         <translation>Слова, додані в цьому раунді</translation>
     </message>
     <message>
@@ -1537,7 +1547,7 @@
     <name>DesktopDoubleRing</name>
     <message>
         <location filename="../qml/desktop/DesktopDoubleRing.qml" line="22"/>
-        <source>Review %1 percent, learning %2 percent</source>
+        <source>Review goal %1 percent, learning goal %2 percent</source>
         <translation>Повторення %1 відсотків, вивчення %2 відсотків</translation>
     </message>
 </context>
@@ -1566,7 +1576,7 @@
     <name>DesktopDueDay</name>
     <message numerus="yes">
         <location filename="../qml/desktop/DesktopDueDay.qml" line="47"/>
-        <source>%1, %n words due</source>
+        <source>%1, %n words to review</source>
         <translation>
             <numerusform>%1, до повторення: %n слово</numerusform>
             <numerusform>%1, до повторення: %n слова</numerusform>
@@ -1583,7 +1593,7 @@
     </message>
     <message>
         <location filename="../qml/desktop/DesktopEntryHeader.qml" line="75"/>
-        <source>Pronounce (Ctrl+Space)</source>
+        <source>Play pronunciation (Ctrl+Space)</source>
         <translation>Вимова (Ctrl+Пробіл)</translation>
     </message>
     <message>
@@ -1604,7 +1614,7 @@
     <name>DesktopFlashcardExercise</name>
     <message>
         <location filename="../qml/desktop/DesktopFlashcardExercise.qml" line="19"/>
-        <source>Study cards</source>
+        <source>Study flashcards</source>
         <translation>Вивчайте картки</translation>
     </message>
     <message>
@@ -1698,7 +1708,7 @@
     <name>DesktopFormsStudyExercise</name>
     <message>
         <location filename="../qml/desktop/DesktopFormsStudyExercise.qml" line="16"/>
-        <source>Study forms</source>
+        <source>Study word forms</source>
         <translation>Вивчайте форми</translation>
     </message>
     <message>
@@ -1744,7 +1754,7 @@
     <name>DesktopLanguageDownloads</name>
     <message>
         <location filename="../qml/desktop/DesktopLanguageDownloads.qml" line="14"/>
-        <source>I am learning</source>
+        <source>Learning language</source>
         <translation>Я вивчаю</translation>
     </message>
     <message numerus="yes">
@@ -1784,12 +1794,12 @@
     </message>
     <message>
         <location filename="../qml/desktop/DesktopLanguageDownloads.qml" line="93"/>
-        <source>Downloading, %1%</source>
+        <source>Downloading · %1%</source>
         <translation>Завантаження, %1%</translation>
     </message>
     <message>
         <location filename="../qml/desktop/DesktopLanguageDownloads.qml" line="94"/>
-        <source>Not available for this language pair</source>
+        <source>Unavailable for these languages</source>
         <translation>Недоступно для цієї мовної пари</translation>
     </message>
     <message>
@@ -1804,7 +1814,7 @@
     </message>
     <message>
         <location filename="../qml/desktop/DesktopLanguageDownloads.qml" line="114"/>
-        <source>Training offers new words after this rank</source>
+        <source>Daily learning suggests words above this rank.</source>
         <translation>Навчання пропонує нові слова після цієї позиції</translation>
     </message>
     <message>
@@ -1815,7 +1825,7 @@
     <message>
         <location filename="../qml/desktop/DesktopLanguageDownloads.qml" line="134"/>
         <source>Retake</source>
-        <translation>Пройти знову</translation>
+        <translation>Повторити тест</translation>
     </message>
     <message>
         <location filename="../qml/desktop/DesktopLanguageDownloads.qml" line="144"/>
@@ -1824,7 +1834,7 @@
     </message>
     <message>
         <location filename="../qml/desktop/DesktopLanguageDownloads.qml" line="145"/>
-        <source>Words and learning progress</source>
+        <source>Saved words and learning progress</source>
         <translation>Слова й прогрес навчання</translation>
     </message>
     <message>
@@ -1837,32 +1847,32 @@
     <name>DesktopLanguageEntry</name>
     <message>
         <location filename="../qml/desktop/DesktopLanguageEntry.qml" line="29"/>
-        <source>Updating, %1%</source>
+        <source>Updating · %1%</source>
         <translation>Оновлення, %1%</translation>
     </message>
     <message>
         <location filename="../qml/desktop/DesktopLanguageEntry.qml" line="30"/>
-        <source>Downloading, %1%</source>
+        <source>Downloading · %1%</source>
         <translation>Завантаження, %1%</translation>
     </message>
     <message>
         <location filename="../qml/desktop/DesktopLanguageEntry.qml" line="36"/>
-        <source>Update not available yet</source>
+        <source>No update available yet</source>
         <translation>Оновлення поки недоступне</translation>
     </message>
     <message>
         <location filename="../qml/desktop/DesktopLanguageEntry.qml" line="37"/>
-        <source>Needs a newer app version</source>
+        <source>Update Ikonika first</source>
         <translation>Потрібна новіша версія застосунку</translation>
     </message>
     <message>
         <location filename="../qml/desktop/DesktopLanguageEntry.qml" line="43"/>
-        <source>Update, %1 MB</source>
+        <source>Update · %1 MB</source>
         <translation>Оновити, %1 МБ</translation>
     </message>
     <message>
         <location filename="../qml/desktop/DesktopLanguageEntry.qml" line="44"/>
-        <source>Download, %1 MB</source>
+        <source>Download · %1 MB</source>
         <translation>Завантажити, %1 МБ</translation>
     </message>
     <message>
@@ -1885,17 +1895,17 @@
     <name>DesktopLanguagePopover</name>
     <message>
         <location filename="../qml/desktop/DesktopLanguagePopover.qml" line="12"/>
-        <source>I am learning</source>
+        <source>Learning language</source>
         <translation>Я вивчаю</translation>
     </message>
     <message>
         <location filename="../qml/desktop/DesktopLanguagePopover.qml" line="21"/>
-        <source>Looking for languages...</source>
+        <source>Loading languages</source>
         <translation>Шукаємо мови…</translation>
     </message>
     <message>
         <location filename="../qml/desktop/DesktopLanguagePopover.qml" line="21"/>
-        <source>Ikonika cannot reach the language list.</source>
+        <source>Couldn&apos;t load the language list.</source>
         <translation>Ikonika не може отримати список мов.</translation>
     </message>
 </context>
@@ -1930,7 +1940,7 @@
     </message>
     <message>
         <location filename="../qml/desktop/DesktopLearnedMark.qml" line="20"/>
-        <source>Learning, at interval %1</source>
+        <source>Learning · interval %1</source>
         <translation>Вивчається, інтервал %1</translation>
     </message>
 </context>
@@ -1943,7 +1953,7 @@
     </message>
     <message>
         <location filename="../qml/desktop/DesktopLookupPane.qml" line="133"/>
-        <source>Add as a word</source>
+        <source>Add to My Vocabulary</source>
         <translation>Додати як слово</translation>
     </message>
     <message>
@@ -1956,7 +1966,7 @@
     <name>DesktopMachineTranslation</name>
     <message>
         <location filename="../qml/desktop/DesktopMachineTranslation.qml" line="25"/>
-        <source>Machine translation · %1</source>
+        <source>Automatic translation · %1</source>
         <translation>Машинний переклад · %1</translation>
     </message>
     <message>
@@ -1968,7 +1978,7 @@
     <message>
         <location filename="../qml/desktop/DesktopMachineTranslation.qml" line="42"/>
         <location filename="../qml/desktop/DesktopMachineTranslation.qml" line="131"/>
-        <source>Downloading translation, %1%</source>
+        <source>Downloading translation · %1%</source>
         <translation>Завантаження перекладу, %1%</translation>
     </message>
     <message>
@@ -2001,7 +2011,7 @@
     <name>DesktopMatchExercise</name>
     <message>
         <location filename="../qml/desktop/DesktopMatchExercise.qml" line="16"/>
-        <source>Match pairs</source>
+        <source>Match the pairs</source>
         <translation>Складіть пари</translation>
     </message>
     <message>
@@ -2040,7 +2050,7 @@
     </message>
     <message>
         <location filename="../qml/desktop/DesktopOnboardingDaily.qml" line="63"/>
-        <source>%1 minutes a day, up to %2 with reviews</source>
+        <source>About %1 minutes a day, or up to %2 with reviews</source>
         <translation>%1 хв на день, до %2 з повторенням</translation>
     </message>
     <message>
@@ -2052,7 +2062,7 @@
     <message>
         <location filename="../qml/desktop/DesktopOnboardingDaily.qml" line="98"/>
         <location filename="../qml/desktop/DesktopOnboardingDaily.qml" line="103"/>
-        <source>Launch at startup</source>
+        <source>Open Ikonika at startup</source>
         <translation>Запускати разом із системою</translation>
     </message>
     <message>
@@ -2138,22 +2148,22 @@
     <name>DesktopOnboardingLearn</name>
     <message>
         <location filename="../qml/desktop/DesktopOnboardingLearn.qml" line="26"/>
-        <source>I want to learn</source>
+        <source>What do you want to learn?</source>
         <translation>Я хочу вивчати</translation>
     </message>
     <message>
         <location filename="../qml/desktop/DesktopOnboardingLearn.qml" line="66"/>
-        <source>Looking for languages</source>
+        <source>Loading languages</source>
         <translation>Шукаємо мови</translation>
     </message>
     <message>
         <location filename="../qml/desktop/DesktopOnboardingLearn.qml" line="67"/>
-        <source>Cannot reach the language list</source>
+        <source>Couldn&apos;t load the language list.</source>
         <translation>Не вдалося отримати список мов</translation>
     </message>
     <message>
         <location filename="../qml/desktop/DesktopOnboardingLearn.qml" line="68"/>
-        <source>Nothing published yet</source>
+        <source>No languages are available yet.</source>
         <translation>Поки нічого не опубліковано</translation>
     </message>
     <message>
@@ -2186,7 +2196,7 @@
     <name>DesktopOnboardingPlacement</name>
     <message>
         <location filename="../qml/desktop/DesktopOnboardingPlacement.qml" line="34"/>
-        <source>words you know, roughly</source>
+        <source>words you probably know</source>
         <translation>слів ви знаєте, приблизно</translation>
     </message>
     <message>
@@ -2196,7 +2206,7 @@
     </message>
     <message>
         <location filename="../qml/desktop/DesktopOnboardingPlacement.qml" line="35"/>
-        <source>words you knew here</source>
+        <source>words you knew in this test</source>
         <translation>слів ви знали тут</translation>
     </message>
     <message>
@@ -2216,7 +2226,7 @@
     </message>
     <message>
         <location filename="../qml/desktop/DesktopOnboardingPlacement.qml" line="121"/>
-        <source>Your %1 level is %2</source>
+        <source>Your estimated %1 level is %2</source>
         <translation>%1: ваш рівень — %2</translation>
     </message>
     <message>
@@ -2226,7 +2236,7 @@
     </message>
     <message>
         <location filename="../qml/desktop/DesktopOnboardingPlacement.qml" line="190"/>
-        <source>%1 of %2 words known, from common to rare</source>
+        <source>You knew %1 of %2 words, from common to rare.</source>
         <translation>Знайомих слів: %1 із %2, від поширених до рідкісних</translation>
     </message>
     <message>
@@ -2236,7 +2246,7 @@
     </message>
     <message>
         <location filename="../qml/desktop/DesktopOnboardingPlacement.qml" line="229"/>
-        <source>Rare words</source>
+        <source>Less common words</source>
         <translation>Рідкісні слова</translation>
     </message>
     <message>
@@ -2256,7 +2266,7 @@
     </message>
     <message>
         <location filename="../qml/desktop/DesktopOnboardingPlacement.qml" line="328"/>
-        <source>I did not know it</source>
+        <source>I didn&apos;t know it</source>
         <translation>Не знаю</translation>
     </message>
     <message>
@@ -2271,7 +2281,7 @@
     </message>
     <message>
         <location filename="../qml/desktop/DesktopOnboardingPlacement.qml" line="122"/>
-        <source>How well do you know %1?</source>
+        <source>How much %1 do you know?</source>
         <translation>Наскільки добре ви знаєте мову «%1»?</translation>
     </message>
     <message>
@@ -2294,12 +2304,12 @@
     <name>DesktopOnboardingRestore</name>
     <message>
         <location filename="../qml/desktop/DesktopOnboardingRestore.qml" line="14"/>
-        <source>Restoring your words</source>
+        <source>Restoring your vocabulary</source>
         <translation>Відновлюємо ваші слова</translation>
     </message>
     <message>
         <location filename="../qml/desktop/DesktopOnboardingRestore.qml" line="28"/>
-        <source>Your cards and progress are coming from %1.</source>
+        <source>We&apos;re restoring your cards and progress from %1.</source>
         <translation>Ваші картки та прогрес надходять з %1.</translation>
     </message>
 </context>
@@ -2322,7 +2332,7 @@
     </message>
     <message>
         <location filename="../qml/desktop/DesktopOnboardingSignIn.qml" line="56"/>
-        <source>Continue signed out</source>
+        <source>Continue without signing in</source>
         <translation>Продовжити без входу</translation>
     </message>
     <message>
@@ -2340,7 +2350,7 @@
     <name>DesktopOnboardingSpeak</name>
     <message>
         <location filename="../qml/desktop/DesktopOnboardingSpeak.qml" line="14"/>
-        <source>I speak</source>
+        <source>What language do you speak?</source>
         <translation>Я розмовляю</translation>
     </message>
     <message>
@@ -2398,7 +2408,7 @@
     <name>DesktopPlayButton</name>
     <message>
         <location filename="../qml/desktop/DesktopPlayButton.qml" line="19"/>
-        <source>Play the word</source>
+        <source>Listen to the word</source>
         <translation>Відтворити слово</translation>
     </message>
     <message>
@@ -2436,7 +2446,7 @@
     </message>
     <message>
         <location filename="../qml/desktop/DesktopPracticeDialog.qml" line="23"/>
-        <source>Fill the gap</source>
+        <source>Fill in the blank</source>
         <translation>Заповніть пропуск</translation>
     </message>
     <message>
@@ -2446,7 +2456,7 @@
     </message>
     <message>
         <location filename="../qml/desktop/DesktopPracticeDialog.qml" line="25"/>
-        <source>Match pairs</source>
+        <source>Match the pairs</source>
         <translation>Складіть пари</translation>
     </message>
     <message>
@@ -2524,7 +2534,7 @@
     </message>
     <message>
         <location filename="../qml/desktop/DesktopQuickAddResult.qml" line="192"/>
-        <source>No translation</source>
+        <source>No translation available</source>
         <translation>Немає перекладу</translation>
     </message>
     <message>
@@ -2542,7 +2552,7 @@
     <name>DesktopQuickLookup</name>
     <message>
         <location filename="../qml/desktop/DesktopQuickLookup.qml" line="150"/>
-        <source>Could not add this word</source>
+        <source>Couldn&apos;t add this word.</source>
         <translation>Не вдалося додати це слово</translation>
     </message>
     <message>
@@ -2567,7 +2577,7 @@
     </message>
     <message>
         <location filename="../qml/desktop/DesktopQuickLookup.qml" line="472"/>
-        <source>Switch your language</source>
+        <source>Change your language</source>
         <translation>Змінити вашу мову</translation>
     </message>
     <message>
@@ -2607,7 +2617,7 @@
     </message>
     <message>
         <location filename="../qml/desktop/DesktopQuickLookup.qml" line="676"/>
-        <source>Nothing found</source>
+        <source>No results found</source>
         <translation>Нічого не знайдено</translation>
     </message>
 </context>
@@ -2639,12 +2649,12 @@
     </message>
     <message>
         <location filename="../qml/desktop/DesktopReaderBar.qml" line="58"/>
-        <source>Previous page (Left)</source>
+        <source>Previous page (Left Arrow)</source>
         <translation>Попередня сторінка (Ліворуч)</translation>
     </message>
     <message>
         <location filename="../qml/desktop/DesktopReaderBar.qml" line="58"/>
-        <source>Page up (Left)</source>
+        <source>Scroll up (Left Arrow)</source>
         <translation>Сторінка вгору (Ліворуч)</translation>
     </message>
     <message>
@@ -2659,12 +2669,12 @@
     </message>
     <message>
         <location filename="../qml/desktop/DesktopReaderBar.qml" line="80"/>
-        <source>Next page (Right)</source>
+        <source>Next page (Right Arrow)</source>
         <translation>Наступна сторінка (Праворуч)</translation>
     </message>
     <message>
         <location filename="../qml/desktop/DesktopReaderBar.qml" line="80"/>
-        <source>Page down (Right)</source>
+        <source>Scroll down (Right Arrow)</source>
         <translation>Сторінка вниз (Праворуч)</translation>
     </message>
     <message>
@@ -2685,7 +2695,7 @@
     <message>
         <location filename="../qml/desktop/DesktopReaderBar.qml" line="174"/>
         <source>Fit</source>
-        <translation>За шириною</translation>
+        <translation>За шириною сторінки</translation>
     </message>
     <message>
         <location filename="../qml/desktop/DesktopReaderBar.qml" line="175"/>
@@ -2712,7 +2722,7 @@
     <name>DesktopReaderBookTile</name>
     <message>
         <location filename="../qml/desktop/DesktopReaderBookTile.qml" line="92"/>
-        <source>File not found</source>
+        <source>Book file is missing</source>
         <translation>Файл не знайдено</translation>
     </message>
     <message>
@@ -2753,7 +2763,7 @@
     </message>
     <message>
         <location filename="../qml/desktop/DesktopReaderBookTile.qml" line="241"/>
-        <source>Cancel the upload</source>
+        <source>Cancel upload</source>
         <translation>Скасувати вивантаження</translation>
     </message>
     <message>
@@ -2764,7 +2774,7 @@
     </message>
     <message>
         <location filename="../qml/desktop/DesktopReaderBookTile.qml" line="241"/>
-        <source>Cancel the download</source>
+        <source>Cancel download</source>
         <translation>Скасувати завантаження</translation>
     </message>
 </context>
@@ -2793,7 +2803,7 @@
     </message>
     <message>
         <location filename="../qml/desktop/DesktopReaderContentsPane.qml" line="64"/>
-        <source>No table of contents in this book</source>
+        <source>This book has no table of contents.</source>
         <translation>У цій книжці немає змісту</translation>
     </message>
     <message>
@@ -2821,7 +2831,7 @@
     </message>
     <message>
         <location filename="../qml/desktop/DesktopReaderLibraryPane.qml" line="58"/>
-        <source>Free library</source>
+        <source>Free books</source>
         <translation>Вільна бібліотека</translation>
     </message>
     <message>
@@ -2912,27 +2922,27 @@
     <name>DesktopReaderScreen</name>
     <message>
         <location filename="../qml/desktop/DesktopReaderScreen.qml" line="150"/>
-        <source>Remove &quot;%1&quot; from this device?</source>
+        <source>Remove “%1” from this device?</source>
         <translation>Прибрати «%1» з цього пристрою?</translation>
     </message>
     <message>
         <location filename="../qml/desktop/DesktopReaderScreen.qml" line="151"/>
-        <source>Remove &quot;%1&quot; from the library?</source>
+        <source>Remove “%1” from your library?</source>
         <translation>Прибрати «%1» з бібліотеки?</translation>
     </message>
     <message>
         <location filename="../qml/desktop/DesktopReaderScreen.qml" line="152"/>
-        <source>The book stays in the cloud, and you can download it again.</source>
+        <source>You can download the cloud copy again whenever you need it.</source>
         <translation>Книжка лишиться в хмарі, і ви зможете завантажити її знову.</translation>
     </message>
     <message>
         <location filename="../qml/desktop/DesktopReaderScreen.qml" line="153"/>
-        <source>You can download it again from Free books.</source>
+        <source>You can get it again from Free books.</source>
         <translation>Ви можете завантажити її знову у вільній бібліотеці.</translation>
     </message>
     <message>
         <location filename="../qml/desktop/DesktopReaderScreen.qml" line="154"/>
-        <source>The file stays where it is on your computer.</source>
+        <source>The original file will stay on your computer.</source>
         <translation>Файл лишиться на своєму місці на вашому комп’ютері.</translation>
     </message>
     <message>
@@ -2952,17 +2962,17 @@
     </message>
     <message>
         <location filename="../qml/desktop/DesktopReaderScreen.qml" line="673"/>
-        <source>Delete the collection &quot;%1&quot;?</source>
+        <source>Delete the “%1” collection?</source>
         <translation>Видалити колекцію «%1»?</translation>
     </message>
     <message>
         <location filename="../qml/desktop/DesktopReaderScreen.qml" line="674"/>
-        <source>The books stay in your library.</source>
+        <source>Your books will stay in the library.</source>
         <translation>Книжки залишаться у вашій бібліотеці.</translation>
     </message>
     <message>
         <location filename="../qml/desktop/DesktopReaderScreen.qml" line="721"/>
-        <source>Search title or author</source>
+        <source>Search by title or author</source>
         <translation>Шукати за назвою або автором</translation>
     </message>
     <message>
@@ -3033,12 +3043,12 @@
     </message>
     <message>
         <location filename="../qml/desktop/DesktopReaderScreen.qml" line="1114"/>
-        <source>No books match &quot;%1&quot;</source>
+        <source>No books match “%1”.</source>
         <translation>Немає книжок, що відповідають «%1»</translation>
     </message>
     <message>
         <location filename="../qml/desktop/DesktopReaderScreen.qml" line="1115"/>
-        <source>No books match the filter.</source>
+        <source>No books match this filter.</source>
         <translation>Жодна книжка не відповідає фільтру.</translation>
     </message>
     <message>
@@ -3063,12 +3073,12 @@
     </message>
     <message>
         <location filename="../qml/desktop/DesktopReaderScreen.qml" line="1495"/>
-        <source>Cannot read this book</source>
+        <source>Couldn&apos;t open this book.</source>
         <translation>Не вдалося прочитати цю книжку</translation>
     </message>
     <message>
         <location filename="../qml/desktop/DesktopReaderScreen.qml" line="1504"/>
-        <source>It may be corrupt, or protected in a way this reader cannot open.</source>
+        <source>The file may be damaged or protected by a system Ikonika can&apos;t read.</source>
         <translation>Можливо, файл пошкоджено або захищено так, що читалка не може його відкрити.</translation>
     </message>
     <message>
@@ -3136,7 +3146,7 @@
     </message>
     <message>
         <location filename="../qml/desktop/DesktopReaderSettingsRows.qml" line="189"/>
-        <source>Sentence speech rate</source>
+        <source>Read-aloud speed</source>
         <translation>Швидкість мовлення речень</translation>
     </message>
     <message>
@@ -3197,7 +3207,7 @@
     </message>
     <message>
         <location filename="../qml/desktop/DesktopReaderTranslation.qml" line="383"/>
-        <source>No translation</source>
+        <source>No translation available</source>
         <translation>Немає перекладу</translation>
     </message>
     <message>
@@ -3235,17 +3245,17 @@
     </message>
     <message>
         <location filename="../qml/desktop/DesktopReaderVoiceNotice.qml" line="37"/>
-        <source>Downloading the voice, %1%</source>
+        <source>Downloading voice · %1%</source>
         <translation>Завантаження голосу, %1%</translation>
     </message>
     <message>
         <location filename="../qml/desktop/DesktopReaderVoiceNotice.qml" line="38"/>
-        <source>No voice is installed</source>
+        <source>Install a voice to read aloud.</source>
         <translation>Голос не встановлено</translation>
     </message>
     <message>
         <location filename="../qml/desktop/DesktopReaderVoiceNotice.qml" line="48"/>
-        <source>Turn on</source>
+        <source>Turn on speech</source>
         <translation>Увімкнути</translation>
     </message>
     <message>
@@ -3270,7 +3280,7 @@
     <message>
         <location filename="../qml/desktop/DesktopReconnectBanner.qml" line="55"/>
         <source>Reconnect</source>
-        <translation>Підключити знову</translation>
+        <translation>Увійти знову</translation>
     </message>
 </context>
 <context>
@@ -3375,7 +3385,7 @@
     </message>
     <message>
         <location filename="../qml/desktop/DesktopSentenceDialog.qml" line="16"/>
-        <source>Word tiles</source>
+        <source>Build a sentence</source>
         <translation>Плитки зі словами</translation>
     </message>
     <message>
@@ -3385,7 +3395,7 @@
     </message>
     <message>
         <location filename="../qml/desktop/DesktopSentenceDialog.qml" line="18"/>
-        <source>Missing word</source>
+        <source>Fill in the missing word</source>
         <translation>Пропущене слово</translation>
     </message>
     <message>
@@ -3444,7 +3454,7 @@
     </message>
     <message>
         <location filename="../qml/desktop/DesktopSessionBar.qml" line="104"/>
-        <source>Say it slowly</source>
+        <source>Listen slowly</source>
         <translation>Скажіть повільно</translation>
     </message>
     <message>
@@ -3472,7 +3482,7 @@
     </message>
     <message>
         <location filename="../qml/desktop/DesktopSessionComplete.qml" line="12"/>
-        <source>words trained</source>
+        <source>words practiced</source>
         <translation>слів вивчено</translation>
     </message>
     <message>
@@ -3518,7 +3528,7 @@
     </message>
     <message>
         <location filename="../qml/desktop/DesktopSessionScreen.qml" line="18"/>
-        <source>words trained</source>
+        <source>words practiced</source>
         <translation>слів вивчено</translation>
     </message>
     <message>
@@ -3563,7 +3573,7 @@
     </message>
     <message>
         <location filename="../qml/desktop/DesktopSessionScreen.qml" line="653"/>
-        <source>Skip to the next stage</source>
+        <source>Skip to next stage</source>
         <translation>Перейти до наступного етапу</translation>
     </message>
     <message>
@@ -3584,12 +3594,12 @@
     </message>
     <message>
         <location filename="../qml/desktop/DesktopSessionScreen.qml" line="711"/>
-        <source>The round ends. Answers already given are kept.</source>
+        <source>Your answers so far will be saved.</source>
         <translation>Раунд завершується. Уже дані відповіді збережено.</translation>
     </message>
     <message>
         <location filename="../qml/desktop/DesktopSessionScreen.qml" line="712"/>
-        <source>Progress in this session is lost and its words go back to the pool.</source>
+        <source>You&apos;ll lose your progress for this session. You can learn these words again from My Vocabulary.</source>
         <translation>Прогрес у цій сесії буде втрачено, а її слова повернуться до пулу.</translation>
     </message>
 </context>
@@ -3597,7 +3607,7 @@
     <name>DesktopSessionTile</name>
     <message>
         <location filename="../qml/desktop/DesktopSessionTile.qml" line="48"/>
-        <source>%1, done for today</source>
+        <source>%1, today&apos;s goal complete</source>
         <translation>%1, на сьогодні все</translation>
     </message>
     <message>
@@ -3615,7 +3625,7 @@
     </message>
     <message>
         <location filename="../qml/desktop/DesktopSettingsAbout.qml" line="10"/>
-        <source>Words, meanings, genders and forms by the Wiktionary contributors, extracted with Wiktextract (kaikki.org). CC BY-SA and GFDL</source>
+        <source>Words, meanings, genders and forms by Wiktionary contributors (CC BY-SA and GFDL), extracted with Wiktextract from kaikki.org.</source>
         <translation>Слова, значення, роди та форми — учасники Wiktionary, видобуто за допомогою Wiktextract (kaikki.org). CC BY-SA та GFDL</translation>
     </message>
     <message>
@@ -3625,7 +3635,7 @@
     </message>
     <message>
         <location filename="../qml/desktop/DesktopSettingsAbout.qml" line="13"/>
-        <source>Example sentences and their translations by the Tatoeba contributors. CC BY 2.0 FR</source>
+        <source>Example sentences and translations by Tatoeba contributors (CC BY 2.0 FR).</source>
         <translation>Приклади речень і їхні переклади — учасники Tatoeba. CC BY 2.0 FR</translation>
     </message>
     <message>
@@ -3635,7 +3645,7 @@
     </message>
     <message>
         <location filename="../qml/desktop/DesktopSettingsAbout.qml" line="16"/>
-        <source>Translation frequencies from the OpenSubtitles corpus (P. Lison and J. Tiedemann, 2016) distributed by OPUS, built from opensubtitles.org</source>
+        <source>Translation frequencies come from the OpenSubtitles corpus (P. Lison and J. Tiedemann, 2016), distributed by OPUS and based on opensubtitles.org.</source>
         <translation>Частоти перекладів із корпусу OpenSubtitles (P. Lison і J. Tiedemann, 2016), поширюваного OPUS, зібраного з opensubtitles.org</translation>
     </message>
     <message>
@@ -3645,7 +3655,7 @@
     </message>
     <message>
         <location filename="../qml/desktop/DesktopSettingsAbout.qml" line="19"/>
-        <source>Lemmas and parts of speech of the example sentences. Explosion, MIT licence</source>
+        <source>Word base forms and parts of speech for example sentences, from spaCy by Explosion (MIT licence).</source>
         <translation>Леми та частини мови в прикладах речень. Explosion, ліцензія MIT</translation>
     </message>
     <message>
@@ -3655,7 +3665,7 @@
     </message>
     <message>
         <location filename="../qml/desktop/DesktopSettingsAbout.qml" line="22"/>
-        <source>French word frequency. B. New, C. Pallier et al. CC BY-SA 4.0</source>
+        <source>French word frequency data by B. New, C. Pallier et al. (CC BY-SA 4.0).</source>
         <translation>Частотність французьких слів. B. New, C. Pallier та ін. CC BY-SA 4.0</translation>
     </message>
     <message>
@@ -3665,7 +3675,7 @@
     </message>
     <message>
         <location filename="../qml/desktop/DesktopSettingsAbout.qml" line="25"/>
-        <source>Spanish word frequency. A. Duchon et al., 2013</source>
+        <source>Spanish word frequency data by A. Duchon et al. (2013).</source>
         <translation>Частотність іспанських слів. A. Duchon та ін., 2013</translation>
     </message>
     <message>
@@ -3675,7 +3685,7 @@
     </message>
     <message>
         <location filename="../qml/desktop/DesktopSettingsAbout.qml" line="28"/>
-        <source>English word frequency. M. Brysbaert and B. New, 2009</source>
+        <source>English word frequency data by M. Brysbaert and B. New (2009).</source>
         <translation>Частотність англійських слів. M. Brysbaert і B. New, 2009</translation>
     </message>
     <message>
@@ -3685,7 +3695,7 @@
     </message>
     <message>
         <location filename="../qml/desktop/DesktopSettingsAbout.qml" line="31"/>
-        <source>French and Spanish CEFR levels. T. François et al., CENTAL, UCLouvain</source>
+        <source>French and Spanish CEFR levels by T. François et al. (CENTAL, UCLouvain).</source>
         <translation>Рівні CEFR для французької та іспанської мов. T. François та ін., CENTAL, UCLouvain</translation>
     </message>
     <message>
@@ -3695,7 +3705,7 @@
     </message>
     <message>
         <location filename="../qml/desktop/DesktopSettingsAbout.qml" line="34"/>
-        <source>The CEFR-J Wordlist Version 1.5. Compiled by Yukio Tono, Tokyo University of Foreign Studies</source>
+        <source>CEFR-J Wordlist 1.5, compiled by Yukio Tono at Tokyo University of Foreign Studies.</source>
         <translation>CEFR-J Wordlist, версія 1.5. Укладач Yukio Tono, Токійський університет іноземних мов</translation>
     </message>
     <message>
@@ -3705,7 +3715,7 @@
     </message>
     <message>
         <location filename="../qml/desktop/DesktopSettingsAbout.qml" line="37"/>
-        <source>English C1 and C2 levels, Octanove Vocabulary Profile by Octanove Labs. CC BY-SA 4.0</source>
+        <source>English C1 and C2 levels from the Octanove Vocabulary Profile by Octanove Labs (CC BY-SA 4.0).</source>
         <translation>Англійські рівні C1 і C2, Octanove Vocabulary Profile від Octanove Labs. CC BY-SA 4.0</translation>
     </message>
     <message>
@@ -3715,7 +3725,7 @@
     </message>
     <message>
         <location filename="../qml/desktop/DesktopSettingsAbout.qml" line="40"/>
-        <source>The app is built with Qt. LGPL v3</source>
+        <source>Built with Qt (LGPL v3).</source>
         <translation>Застосунок створено за допомогою Qt. LGPL v3</translation>
     </message>
     <message>
@@ -3725,12 +3735,12 @@
     </message>
     <message>
         <location filename="../qml/desktop/DesktopSettingsAbout.qml" line="43"/>
-        <source>The typeface, by Rasmus Andersson and the Inter Project Authors. SIL Open Font License 1.1</source>
+        <source>The interface uses Inter by Rasmus Andersson and the Inter Project Authors (SIL Open Font License 1.1).</source>
         <translation>Шрифт, автори — Rasmus Andersson та Inter Project Authors. SIL Open Font License 1.1</translation>
     </message>
     <message>
         <location filename="../qml/desktop/DesktopSettingsAbout.qml" line="58"/>
-        <source>The Microsoft Store delivers updates.</source>
+        <source>Get updates through the Microsoft Store.</source>
         <translation>Оновлення надходять через Microsoft Store.</translation>
     </message>
     <message>
@@ -3740,17 +3750,17 @@
     </message>
     <message>
         <location filename="../qml/desktop/DesktopSettingsAbout.qml" line="68"/>
-        <source>Downloading version %1, %2 of %3 MB</source>
+        <source>Downloading version %1 · %2 of %3 MB</source>
         <translation>Завантаження версії %1, %2 із %3 МБ</translation>
     </message>
     <message>
         <location filename="../qml/desktop/DesktopSettingsAbout.qml" line="74"/>
-        <source>Version %1 could not be downloaded: %2</source>
+        <source>Couldn&apos;t download version %1. %2</source>
         <translation>Не вдалося завантажити версію %1: %2</translation>
     </message>
     <message>
         <location filename="../qml/desktop/DesktopSettingsAbout.qml" line="80"/>
-        <source>Version %1 is available.</source>
+        <source>Version %1 is available to download.</source>
         <translation>Доступна версія %1.</translation>
     </message>
     <message>
@@ -3765,7 +3775,7 @@
     </message>
     <message>
         <location filename="../qml/desktop/DesktopSettingsAbout.qml" line="95"/>
-        <source>Updates could not be checked: %1</source>
+        <source>Couldn&apos;t check for updates. %1</source>
         <translation>Не вдалося перевірити оновлення: %1</translation>
     </message>
     <message>
@@ -3808,12 +3818,12 @@
     </message>
     <message>
         <location filename="../qml/desktop/DesktopSettingsAccount.qml" line="40"/>
-        <source>Delete your %1 words?</source>
+        <source>Delete your %1 vocabulary?</source>
         <translation>Видалити ваші слова (%1)?</translation>
     </message>
     <message numerus="yes">
         <location filename="../qml/desktop/DesktopSettingsAccount.qml" line="41"/>
-        <source>%n words and their progress are deleted here and on every device that syncs with your Google account. This cannot be undone.</source>
+        <source>This permanently deletes %n words and their progress from this device and every device that syncs with your Google account.</source>
         <translation>
             <numerusform>%n слово та його прогрес буде видалено тут і на всіх пристроях, що синхронізуються з вашим обліковим записом Google. Цю дію не можна скасувати.</numerusform>
             <numerusform>%n слова та їхній прогрес буде видалено тут і на всіх пристроях, що синхронізуються з вашим обліковим записом Google. Цю дію не можна скасувати.</numerusform>
@@ -3833,17 +3843,17 @@
     </message>
     <message>
         <location filename="../qml/desktop/DesktopSettingsAccount.qml" line="69"/>
-        <source>Your words and progress stay in your Google account. Sign in again to pick up where you left off.</source>
+        <source>Your words and progress stay in your Google account. Sign in again to continue where you left off.</source>
         <translation>Ваші слова та прогрес лишаться у вашому обліковому записі Google. Увійдіть знову, щоб продовжити з того самого місця.</translation>
     </message>
     <message>
         <location filename="../qml/desktop/DesktopSettingsAccount.qml" line="99"/>
-        <source>Looking for languages...</source>
+        <source>Loading languages</source>
         <translation>Шукаємо мови…</translation>
     </message>
     <message>
         <location filename="../qml/desktop/DesktopSettingsAccount.qml" line="99"/>
-        <source>Ikonika cannot reach the language list.</source>
+        <source>Couldn&apos;t load the language list.</source>
         <translation>Ikonika не може отримати список мов.</translation>
     </message>
     <message>
@@ -3858,12 +3868,12 @@
     </message>
     <message>
         <location filename="../qml/desktop/DesktopSettingsAccount.qml" line="138"/>
-        <source>Export database</source>
+        <source>Export backup</source>
         <translation>Експортувати базу даних</translation>
     </message>
     <message>
         <location filename="../qml/desktop/DesktopSettingsAccount.qml" line="150"/>
-        <source>Import database</source>
+        <source>Import backup</source>
         <translation>Імпортувати базу даних</translation>
     </message>
     <message>
@@ -3883,28 +3893,28 @@
     </message>
     <message>
         <location filename="../qml/desktop/DesktopSettingsAccount.qml" line="182"/>
-        <source>Delete everything</source>
+        <source>Delete all learning data</source>
         <translation>Видалити все</translation>
     </message>
     <message>
         <location filename="../qml/desktop/DesktopSettingsAccount.qml" line="183"/>
-        <source>Every language, here and in your Google account</source>
+        <source>All languages on this device and in your Google account</source>
         <translation>Усі мови, тут і у вашому обліковому записі Google</translation>
     </message>
     <message>
         <location filename="../qml/desktop/DesktopSettingsAccount.qml" line="200"/>
-        <source>Save the Ikonika database</source>
+        <source>Save Ikonika backup</source>
         <translation>Зберегти базу даних Ikonika</translation>
     </message>
     <message>
         <location filename="../qml/desktop/DesktopSettingsAccount.qml" line="202"/>
         <location filename="../qml/desktop/DesktopSettingsAccount.qml" line="213"/>
-        <source>Ikonika database (*.db)</source>
+        <source>Ikonika backup (*.db)</source>
         <translation>База даних Ikonika (*.db)</translation>
     </message>
     <message>
         <location filename="../qml/desktop/DesktopSettingsAccount.qml" line="212"/>
-        <source>Choose an Ikonika database</source>
+        <source>Choose an Ikonika backup</source>
         <translation>Оберіть базу даних Ikonika</translation>
     </message>
 </context>
@@ -3942,7 +3952,7 @@
     <message>
         <location filename="../qml/desktop/DesktopSettingsGeneral.qml" line="36"/>
         <location filename="../qml/desktop/DesktopSettingsGeneral.qml" line="43"/>
-        <source>Launch at startup</source>
+        <source>Open Ikonika at startup</source>
         <translation>Запускати разом із системою</translation>
     </message>
     <message>
@@ -3958,7 +3968,7 @@
     </message>
     <message>
         <location filename="../qml/desktop/DesktopSettingsGeneral.qml" line="55"/>
-        <source>Hold Ctrl and tap C twice on selected text</source>
+        <source>Select text, hold Ctrl, then press C twice.</source>
         <translation>Утримуйте Ctrl і двічі натисніть C на виділеному тексті</translation>
     </message>
     <message>
@@ -3969,12 +3979,12 @@
     <message>
         <location filename="../qml/desktop/DesktopSettingsGeneral.qml" line="73"/>
         <location filename="../qml/desktop/DesktopSettingsGeneral.qml" line="81"/>
-        <source>Interface language</source>
+        <source>App language</source>
         <translation>Мова інтерфейсу</translation>
     </message>
     <message>
         <location filename="../qml/desktop/DesktopSettingsGeneral.qml" line="92"/>
-        <source>Language you learn</source>
+        <source>Learning language</source>
         <translation>Мова, яку ви вивчаєте</translation>
     </message>
     <message>
@@ -3984,7 +3994,7 @@
     </message>
     <message>
         <location filename="../qml/desktop/DesktopSettingsGeneral.qml" line="106"/>
-        <source>Language you learn: %1</source>
+        <source>Learning language: %1</source>
         <translation>Мова, яку ви вивчаєте: %1</translation>
     </message>
     <message>
@@ -4006,13 +4016,13 @@
     </message>
     <message>
         <location filename="../qml/desktop/DesktopSettingsGeneral.qml" line="148"/>
-        <source>A hidden article is still checked in typed answers when the article is required</source>
+        <source>If an article is required, include it in typed answers even when it&apos;s hidden.</source>
         <translation>Прихований артикль усе одно перевіряється в письмових відповідях, коли артикль обов’язковий</translation>
     </message>
     <message>
         <location filename="../qml/desktop/DesktopSettingsGeneral.qml" line="161"/>
         <location filename="../qml/desktop/DesktopSettingsGeneral.qml" line="165"/>
-        <source>Speak articles</source>
+        <source>Read articles aloud</source>
         <translation>Озвучувати артиклі</translation>
     </message>
     <message>
@@ -4024,12 +4034,12 @@
     <message>
         <location filename="../qml/desktop/DesktopSettingsGeneral.qml" line="188"/>
         <location filename="../qml/desktop/DesktopSettingsGeneral.qml" line="194"/>
-        <source>Learn %1 forms</source>
+        <source>Practise %1 forms</source>
         <translation>Вивчати форми: %1</translation>
     </message>
     <message>
         <location filename="../qml/desktop/DesktopSettingsGeneral.qml" line="189"/>
-        <source>Turn off to leave %1 out of conjugation trainings</source>
+        <source>Turn this off to skip %1 in conjugation practice.</source>
         <translation>Вимкніть, щоб виключити «%1» з тренувань дієвідмінювання</translation>
     </message>
     <message>
@@ -4045,7 +4055,7 @@
     <message>
         <location filename="../qml/desktop/DesktopSettingsGeneral.qml" line="220"/>
         <location filename="../qml/desktop/DesktopSettingsGeneral.qml" line="228"/>
-        <source>Search the web with</source>
+        <source>Web search engine</source>
         <translation>Шукати в мережі за допомогою</translation>
     </message>
     <message>
@@ -4064,12 +4074,12 @@
     <message>
         <location filename="../qml/desktop/DesktopSettingsReader.qml" line="19"/>
         <location filename="../qml/desktop/DesktopSettingsReader.qml" line="27"/>
-        <source>Upload imported books to the cloud</source>
+        <source>Automatically upload imported books</source>
         <translation>Вивантажувати імпортовані книжки в хмару</translation>
     </message>
     <message>
         <location filename="../qml/desktop/DesktopSettingsReader.qml" line="20"/>
-        <source>Books up to 15 MB, while you are signed in</source>
+        <source>You can upload books up to 15 MB while signed in.</source>
         <translation>Книжки до 15 МБ, поки ви ввійшли в обліковий запис</translation>
     </message>
     <message>
@@ -4086,11 +4096,6 @@
 <context>
     <name>DesktopSettingsReminders</name>
     <message>
-        <location filename="../qml/desktop/DesktopSettingsReminders.qml" line="13"/>
-        <source>Daily notification</source>
-        <translation>Щоденне сповіщення</translation>
-    </message>
-    <message>
         <location filename="../qml/desktop/DesktopSettingsReminders.qml" line="17"/>
         <location filename="../qml/desktop/DesktopSettingsReminders.qml" line="25"/>
         <source>Daily reminder</source>
@@ -4098,12 +4103,12 @@
     </message>
     <message>
         <location filename="../qml/desktop/DesktopSettingsReminders.qml" line="19"/>
-        <source>Needs the system tray, which is not available</source>
+        <source>Reminders need a system tray. This computer doesn&apos;t have one.</source>
         <translation>Потрібен системний трей, який недоступний</translation>
     </message>
     <message>
         <location filename="../qml/desktop/DesktopSettingsReminders.qml" line="21"/>
-        <source>Blocked in system notification settings</source>
+        <source>Allow notifications in your device settings.</source>
         <translation>Заблоковано в налаштуваннях системних сповіщень</translation>
     </message>
     <message>
@@ -4169,7 +4174,7 @@
     </message>
     <message>
         <location filename="../qml/desktop/DesktopSettingsSessionStages.qml" line="13"/>
-        <source>Write the word</source>
+        <source>Type the word</source>
         <translation>Напишіть слово</translation>
     </message>
     <message>
@@ -4180,17 +4185,17 @@
     </message>
     <message>
         <location filename="../qml/desktop/DesktopSettingsSessionStages.qml" line="50"/>
-        <source>Words per training</source>
+        <source>Words per learning session</source>
         <translation>Слів на навчання</translation>
     </message>
     <message>
         <location filename="../qml/desktop/DesktopSettingsSessionStages.qml" line="61"/>
-        <source>Trainings per day</source>
+        <source>Learning sessions per day</source>
         <translation>Навчань на день</translation>
     </message>
     <message>
         <location filename="../qml/desktop/DesktopSettingsSessionStages.qml" line="62"/>
-        <source>Daily goal: %1 words, %2 trainings of %3</source>
+        <source>Daily goal · %1 words in %2 sessions of %3</source>
         <translation>Денна ціль: слів — %1, навчань — %2 із %3</translation>
     </message>
     <message>
@@ -4244,12 +4249,12 @@
     </message>
     <message>
         <location filename="../qml/desktop/DesktopSettingsSessionStages.qml" line="14"/>
-        <source>Fill the gap</source>
+        <source>Fill in the blank</source>
         <translation>Заповніть пропуск</translation>
     </message>
     <message>
         <location filename="../qml/desktop/DesktopSettingsSessionStages.qml" line="124"/>
-        <source>Times known per word</source>
+        <source>Correct recalls per word</source>
         <translation>Разів відомо на слово</translation>
     </message>
     <message>
@@ -4266,18 +4271,18 @@
     <message>
         <location filename="../qml/desktop/DesktopSettingsSessionStages.qml" line="166"/>
         <location filename="../qml/desktop/DesktopSettingsSessionStages.qml" line="172"/>
-        <source>Ask with</source>
+        <source>Prompt format</source>
         <translation>Питати з боку</translation>
     </message>
     <message>
         <location filename="../qml/desktop/DesktopSettingsSessionStages.qml" line="183"/>
         <location filename="../qml/desktop/DesktopSettingsSessionStages.qml" line="189"/>
-        <source>Ask by voice</source>
+        <source>Play the prompt aloud</source>
         <translation>Питати голосом</translation>
     </message>
     <message>
         <location filename="../qml/desktop/DesktopSettingsSessionStages.qml" line="184"/>
-        <source>The word is played, not shown</source>
+        <source>You hear the word and choose its match.</source>
         <translation>Слово відтворюється, а не показується</translation>
     </message>
     <message>
@@ -4292,7 +4297,7 @@
     </message>
     <message>
         <location filename="../qml/desktop/DesktopSettingsSessionStages.qml" line="205"/>
-        <source>At least one stays on</source>
+        <source>Keep at least one option on.</source>
         <translation>Принаймні одна лишається ввімкненою</translation>
     </message>
     <message>
@@ -4314,12 +4319,12 @@
     <message>
         <location filename="../qml/desktop/DesktopSettingsSessionStages.qml" line="263"/>
         <location filename="../qml/desktop/DesktopSettingsSessionStages.qml" line="268"/>
-        <source>Sentence stage</source>
+        <source>Sentence practice</source>
         <translation>Етап речень</translation>
     </message>
     <message>
         <location filename="../qml/desktop/DesktopSettingsSessionStages.qml" line="264"/>
-        <source>Build sentences that use the session&apos;s words</source>
+        <source>Use words from this session to build sentences.</source>
         <translation>Складайте речення зі слів цієї сесії</translation>
     </message>
     <message>
@@ -4330,29 +4335,29 @@
     </message>
     <message>
         <location filename="../qml/desktop/DesktopSettingsSessionStages.qml" line="278"/>
-        <source>No word tiles, the sentence is typed in full</source>
+        <source>Type the whole sentence without word tiles.</source>
         <translation>Без плиток зі словами, речення вводиться повністю</translation>
     </message>
     <message>
         <location filename="../qml/desktop/DesktopSettingsSessionStages.qml" line="294"/>
-        <source>Speed match</source>
+        <source>Timed matching</source>
         <translation>Швидкі пари</translation>
     </message>
     <message>
         <location filename="../qml/desktop/DesktopSettingsSessionStages.qml" line="298"/>
         <location filename="../qml/desktop/DesktopSettingsSessionStages.qml" line="302"/>
-        <source>Speed match stage</source>
+        <source>Timed matching stage</source>
         <translation>Етап швидкого підбору</translation>
     </message>
     <message>
         <location filename="../qml/desktop/DesktopSettingsSessionStages.qml" line="323"/>
         <location filename="../qml/desktop/DesktopSettingsSessionStages.qml" line="329"/>
-        <source>Match by voice</source>
+        <source>Match by sound</source>
         <translation>Пари на слух</translation>
     </message>
     <message>
         <location filename="../qml/desktop/DesktopSettingsSessionStages.qml" line="324"/>
-        <source>Words are played, not shown</source>
+        <source>You hear the words and match them to their translations.</source>
         <translation>Слова відтворюються, а не показуються</translation>
     </message>
 </context>
@@ -4381,23 +4386,23 @@
     </message>
     <message>
         <location filename="../qml/desktop/DesktopSettingsSound.qml" line="20"/>
-        <source>Words are read aloud</source>
+        <source>Hear each word aloud.</source>
         <translation>Слова озвучуються</translation>
     </message>
     <message>
         <location filename="../qml/desktop/DesktopSettingsSound.qml" line="20"/>
-        <source>No voice is installed for this language</source>
+        <source>Install a voice to hear words in this language.</source>
         <translation>Для цієї мови не встановлено голосу</translation>
     </message>
     <message>
         <location filename="../qml/desktop/DesktopSettingsSound.qml" line="34"/>
         <location filename="../qml/desktop/DesktopSettingsSound.qml" line="38"/>
-        <source>Speak automatically</source>
+        <source>Play pronunciation automatically</source>
         <translation>Говорити автоматично</translation>
     </message>
     <message>
         <location filename="../qml/desktop/DesktopSettingsSound.qml" line="102"/>
-        <source>Sentence speech rate</source>
+        <source>Read-aloud speed</source>
         <translation>Швидкість мовлення речень</translation>
     </message>
     <message>
@@ -4408,7 +4413,7 @@
     </message>
     <message>
         <location filename="../qml/desktop/DesktopSettingsSound.qml" line="85"/>
-        <source>Speech rate</source>
+        <source>Pronunciation speed</source>
         <translation>Швидкість мовлення</translation>
     </message>
 </context>
@@ -4452,7 +4457,7 @@
     </message>
     <message>
         <location filename="../qml/desktop/DesktopTenseDialog.qml" line="25"/>
-        <source>%1 of %2 verbs ready</source>
+        <source>%1 of %2 verbs available</source>
         <translation>Готово дієслів: %1 із %2</translation>
     </message>
     <message>
@@ -4462,7 +4467,7 @@
     </message>
     <message numerus="yes">
         <location filename="../qml/desktop/DesktopTenseDialog.qml" line="33"/>
-        <source>%n verbs ready</source>
+        <source>%n verbs available</source>
         <translation>
             <numerusform>%n дієслово готове</numerusform>
             <numerusform>%n дієслова готові</numerusform>
@@ -4504,7 +4509,7 @@
     </message>
     <message>
         <location filename="../qml/desktop/DesktopTilesExercise.qml" line="24"/>
-        <source>Listen and type</source>
+        <source>Listen and type the sentence</source>
         <translation>Слухайте й пишіть</translation>
     </message>
     <message>
@@ -4514,7 +4519,7 @@
     </message>
     <message>
         <location filename="../qml/desktop/DesktopTilesExercise.qml" line="25"/>
-        <source>Listen and build</source>
+        <source>Listen and build the sentence</source>
         <translation>Слухайте й складайте</translation>
     </message>
     <message>
@@ -4524,7 +4529,7 @@
     </message>
     <message>
         <location filename="../qml/desktop/DesktopTilesExercise.qml" line="540"/>
-        <source>Don&apos;t know</source>
+        <source>I don&apos;t know</source>
         <translation>Не знаю</translation>
     </message>
     <message>
@@ -4562,7 +4567,7 @@
     </message>
     <message>
         <location filename="../qml/desktop/DesktopTodayScreen.qml" line="99"/>
-        <source>Learn more verbs to unlock conjugations</source>
+        <source>Learn more verbs to unlock conjugation practice.</source>
         <translation>Вивчіть більше дієслів, щоб розблокувати дієвідмінювання</translation>
     </message>
     <message>
@@ -4577,7 +4582,7 @@
     </message>
     <message>
         <location filename="../qml/desktop/DesktopTodayScreen.qml" line="102"/>
-        <source>Learn more irregular nouns and adjectives to unlock forms</source>
+        <source>Learn more words with irregular forms to unlock this practice.</source>
         <translation>Вивчіть більше неправильних іменників і прикметників, щоб розблокувати форми</translation>
     </message>
     <message numerus="yes">
@@ -4601,7 +4606,7 @@
     </message>
     <message>
         <location filename="../qml/desktop/DesktopTodayScreen.qml" line="240"/>
-        <source>%L1 ready</source>
+        <source>%L1 available</source>
         <translation>Готово: %L1</translation>
     </message>
     <message>
@@ -4616,12 +4621,12 @@
     </message>
     <message>
         <location filename="../qml/desktop/DesktopTodayScreen.qml" line="651"/>
-        <source>Learn some words</source>
+        <source>Start learning words</source>
         <translation>Вивчіть кілька слів</translation>
     </message>
     <message>
         <location filename="../qml/desktop/DesktopTodayScreen.qml" line="656"/>
-        <source>Learn some words to practise them</source>
+        <source>Learn a few words to start practising them.</source>
         <translation>Вивчіть кілька слів, щоб їх практикувати</translation>
     </message>
     <message>
@@ -4641,7 +4646,7 @@
     </message>
     <message>
         <location filename="../qml/desktop/DesktopTodayScreen.qml" line="527"/>
-        <source>Nothing is due for review yet</source>
+        <source>You have no reviews due yet.</source>
         <translation>Поки нічого повторювати</translation>
     </message>
     <message>
@@ -4661,7 +4666,7 @@
     </message>
     <message>
         <location filename="../qml/desktop/DesktopTodayScreen.qml" line="425"/>
-        <source>Coming up</source>
+        <source>Upcoming reviews</source>
         <translation>Попереду</translation>
     </message>
     <message>
@@ -4697,7 +4702,7 @@
     </message>
     <message>
         <location filename="../qml/desktop/DesktopTodayScreen.qml" line="526"/>
-        <source>All reviewed for today</source>
+        <source>Today&apos;s reviews are complete</source>
         <translation>Усе повторено на сьогодні</translation>
     </message>
     <message>
@@ -4717,12 +4722,12 @@
     </message>
     <message>
         <location filename="../qml/desktop/DesktopTodayScreen.qml" line="606"/>
-        <source>This dictionary has no sentences yet</source>
+        <source>This dictionary doesn&apos;t have example sentences yet.</source>
         <translation>У цьому словнику ще немає речень</translation>
     </message>
     <message>
         <location filename="../qml/desktop/DesktopTodayScreen.qml" line="607"/>
-        <source>Learn more words to unlock sentences</source>
+        <source>Learn more words to unlock sentence practice.</source>
         <translation>Вивчіть більше слів, щоб розблокувати речення</translation>
     </message>
 </context>
@@ -4760,13 +4765,13 @@
     </message>
     <message>
         <location filename="../qml/desktop/DesktopTopBar.qml" line="163"/>
-        <source>Switch the language you learn</source>
+        <source>Change learning language</source>
         <translation>Змінити мову, яку ви вивчаєте</translation>
     </message>
     <message>
         <location filename="../qml/desktop/DesktopTopBar.qml" line="244"/>
         <source>Breadcrumb</source>
-        <translation>Навігаційний ланцюжок</translation>
+        <translation>Шлях навігації</translation>
     </message>
     <message>
         <location filename="../qml/desktop/DesktopTopBar.qml" line="339"/>
@@ -4826,7 +4831,7 @@
     </message>
     <message>
         <location filename="../qml/desktop/DesktopTranslationChip.qml" line="37"/>
-        <source>Add with this translation</source>
+        <source>Use this translation</source>
         <translation>Додати з цим перекладом</translation>
     </message>
 </context>
@@ -4876,22 +4881,22 @@
     </message>
     <message>
         <location filename="../qml/desktop/DesktopTriageScreen.qml" line="217"/>
-        <source>Added %1</source>
+        <source>%1 added</source>
         <translation>Додано: %1</translation>
     </message>
     <message>
         <location filename="../qml/desktop/DesktopTriageScreen.qml" line="218"/>
-        <source>Added %1 / %2</source>
+        <source>Added %1 of %2</source>
         <translation>Додано: %1 / %2</translation>
     </message>
     <message>
         <location filename="../qml/desktop/DesktopTriageScreen.qml" line="293"/>
-        <source>Added words</source>
+        <source>Words you&apos;ve added</source>
         <translation>Додані слова</translation>
     </message>
     <message>
         <location filename="../qml/desktop/DesktopTriageScreen.qml" line="355"/>
-        <source>Open in the dictionary</source>
+        <source>Open in dictionary</source>
         <translation>Відкрити у словнику</translation>
     </message>
     <message>
@@ -4916,7 +4921,7 @@
     </message>
     <message>
         <location filename="../qml/desktop/DesktopTriageScreen.qml" line="541"/>
-        <source>Learn it</source>
+        <source>Add to learn</source>
         <translation>Вивчити</translation>
     </message>
     <message>
@@ -4929,7 +4934,7 @@
     <name>DesktopTypedExercise</name>
     <message>
         <location filename="../qml/desktop/DesktopTypedExercise.qml" line="34"/>
-        <source>Listen and type</source>
+        <source>Listen and type the sentence</source>
         <translation>Слухайте й пишіть</translation>
     </message>
     <message>
@@ -4944,7 +4949,7 @@
     </message>
     <message>
         <location filename="../qml/desktop/DesktopTypedExercise.qml" line="37"/>
-        <source>Type translation</source>
+        <source>Type the translation</source>
         <translation>Введення перекладу</translation>
     </message>
     <message>
@@ -4959,7 +4964,7 @@
     </message>
     <message>
         <location filename="../qml/desktop/DesktopTypedExercise.qml" line="455"/>
-        <source>Don&apos;t know</source>
+        <source>I don&apos;t know</source>
         <translation>Не знаю</translation>
     </message>
     <message>
@@ -4998,13 +5003,13 @@
     <message>
         <location filename="../qml/desktop/DesktopVocabularyScreen.qml" line="31"/>
         <location filename="../qml/desktop/DesktopVocabularyScreen.qml" line="33"/>
-        <source>A to Z</source>
+        <source>A–Z</source>
         <translation>Від А до Я</translation>
     </message>
     <message>
         <location filename="../qml/desktop/DesktopVocabularyScreen.qml" line="31"/>
         <location filename="../qml/desktop/DesktopVocabularyScreen.qml" line="33"/>
-        <source>Z to A</source>
+        <source>Z–A</source>
         <translation>Від Я до А</translation>
     </message>
     <message>
@@ -5024,17 +5029,17 @@
     </message>
     <message>
         <location filename="../qml/desktop/DesktopVocabularyScreen.qml" line="35"/>
-        <source>Oldest change</source>
+        <source>Oldest changes first</source>
         <translation>Найдавніша зміна</translation>
     </message>
     <message>
         <location filename="../qml/desktop/DesktopVocabularyScreen.qml" line="36"/>
-        <source>Due soon</source>
+        <source>Soonest due first</source>
         <translation>Скоро на повторення</translation>
     </message>
     <message>
         <location filename="../qml/desktop/DesktopVocabularyScreen.qml" line="36"/>
-        <source>Due later</source>
+        <source>Latest due first</source>
         <translation>Пізніше на повторення</translation>
     </message>
     <message>
@@ -5068,12 +5073,12 @@
     </message>
     <message>
         <location filename="../qml/desktop/DesktopVocabularyScreen.qml" line="293"/>
-        <source>No words match.</source>
+        <source>No matching words.</source>
         <translation>Немає збігів.</translation>
     </message>
     <message>
         <location filename="../qml/desktop/DesktopVocabularyScreen.qml" line="293"/>
-        <source>No words in this view.</source>
+        <source>No words here yet.</source>
         <translation>У цьому поданні слів немає.</translation>
     </message>
     <message>
@@ -5083,7 +5088,7 @@
     </message>
     <message>
         <location filename="../qml/desktop/DesktopVocabularyScreen.qml" line="333"/>
-        <source>Add words to My Vocabulary from Words.</source>
+        <source>Look up a word in Words and add it to My Vocabulary.</source>
         <translation>Додайте слова до «Моєї лексики» в розділі «Слова».</translation>
     </message>
 </context>
@@ -5162,7 +5167,7 @@
     </message>
     <message>
         <location filename="../qml/desktop/DesktopWordsScreen.qml" line="319"/>
-        <source>Nothing found</source>
+        <source>No results found</source>
         <translation>Нічого не знайдено</translation>
     </message>
     <message>
@@ -5322,7 +5327,7 @@
     <name>FMasteryLoopStage</name>
     <message>
         <location filename="../src/controllers/GapProductionController.cpp" line="45"/>
-        <source>Type the missing word...</source>
+        <source>Type the missing word</source>
         <translation>Введіть пропущене слово…</translation>
     </message>
 </context>
@@ -5330,7 +5335,7 @@
     <name>FormsStages</name>
     <message>
         <location filename="../src/controllers/GapProductionController.cpp" line="140"/>
-        <source>Type the form...</source>
+        <source>Type the form</source>
         <translation>Введіть форму…</translation>
     </message>
 </context>
@@ -5479,7 +5484,7 @@
     </message>
     <message>
         <location filename="../qml/LearnedMark.qml" line="96"/>
-        <source>Learning, at interval %1</source>
+        <source>Learning · interval %1</source>
         <translation>Вивчається, інтервал %1</translation>
     </message>
 </context>
@@ -5532,37 +5537,37 @@
     </message>
     <message>
         <location filename="../qml/Main.qml" line="789"/>
-        <source>Every word of these decks is already in My Vocabulary or known.</source>
+        <source>You&apos;ve already saved or marked as known every word in these decks.</source>
         <translation>Усі слова цих колод уже є в «Моїй лексиці» або відомі.</translation>
     </message>
     <message>
         <location filename="../qml/Main.qml" line="807"/>
-        <source>Every word of this deck is already in My Vocabulary or known.</source>
+        <source>You&apos;ve already saved or marked as known every word in this deck.</source>
         <translation>Усі слова цієї колоди вже є в «Моїй лексиці» або відомі.</translation>
     </message>
     <message>
         <location filename="../qml/Main.qml" line="825"/>
-        <source>There are not enough words to start a session. Add more words first.</source>
+        <source>Add more words to start a session.</source>
         <translation>Слів замало, щоб почати сесію. Спершу додайте більше слів.</translation>
     </message>
     <message>
         <location filename="../qml/Main.qml" line="837"/>
-        <source>There are not enough sentences for these settings yet.</source>
+        <source>Try different settings to find more sentences.</source>
         <translation>Для цих налаштувань речень поки замало.</translation>
     </message>
     <message>
         <location filename="../qml/Main.qml" line="861"/>
-        <source>Nothing is due for review yet</source>
+        <source>You have no reviews due yet.</source>
         <translation>Поки нічого повторювати</translation>
     </message>
     <message>
         <location filename="../qml/Main.qml" line="907"/>
-        <source>There are not enough words to start this training yet.</source>
+        <source>You need more words to start this practice.</source>
         <translation>Слів замало, щоб почати це навчання.</translation>
     </message>
     <message>
         <location filename="../qml/Main.qml" line="912"/>
-        <source>Remove &quot;%1&quot;?</source>
+        <source>Remove “%1”?</source>
         <translation>Видалити «%1»?</translation>
     </message>
     <message>
@@ -5606,7 +5611,7 @@
     </message>
     <message>
         <location filename="../qml/Main.qml" line="1417"/>
-        <source>Forms training</source>
+        <source>Word forms practice</source>
         <translation>Тренування форм</translation>
     </message>
     <message>
@@ -5617,12 +5622,12 @@
     </message>
     <message>
         <location filename="../qml/Main.qml" line="849"/>
-        <source>My Vocabulary has no words to practise yet.</source>
+        <source>Add words to My Vocabulary to start practising.</source>
         <translation>У «Моїй лексиці» поки немає слів для практики.</translation>
     </message>
     <message>
         <location filename="../qml/Main.qml" line="913"/>
-        <source>The word leaves My Vocabulary and its progress is lost.</source>
+        <source>This removes the word and deletes its learning progress.</source>
         <translation>Слово зникне з «Моєї лексики», а його прогрес буде втрачено.</translation>
     </message>
     <message>
@@ -5642,7 +5647,7 @@
     </message>
     <message>
         <location filename="../qml/Main.qml" line="1449"/>
-        <source>Sentences complete</source>
+        <source>Sentence practice complete</source>
         <translation>Речення завершено</translation>
     </message>
     <message>
@@ -5652,7 +5657,7 @@
     </message>
     <message>
         <location filename="../qml/Main.qml" line="1453"/>
-        <source>Training complete</source>
+        <source>Learning session complete</source>
         <translation>Навчання завершено</translation>
     </message>
     <message>
@@ -5662,7 +5667,7 @@
     </message>
     <message>
         <location filename="../qml/Main.qml" line="1455"/>
-        <source>words trained</source>
+        <source>words practiced</source>
         <translation>слів вивчено</translation>
     </message>
     <message>
@@ -5736,7 +5741,7 @@
     </message>
     <message>
         <location filename="../qml/Main.qml" line="1988"/>
-        <source>%1 could not be installed.</source>
+        <source>Couldn&apos;t install %1.</source>
         <translation>Не вдалося встановити %1.</translation>
     </message>
     <message>
@@ -5749,7 +5754,7 @@
     <name>MobileAnswerField</name>
     <message>
         <location filename="../qml/mobile/MobileAnswerField.qml" line="58"/>
-        <source>Type translation...</source>
+        <source>Type the translation</source>
         <translation>Введіть переклад…</translation>
     </message>
 </context>
@@ -5757,7 +5762,7 @@
     <name>MobileAudioTranscriptionScreen</name>
     <message>
         <location filename="../qml/mobile/MobileAudioTranscriptionScreen.qml" line="15"/>
-        <source>Compile word audio</source>
+        <source>Write what you hear</source>
         <translation>Транскрипція з аудіо</translation>
     </message>
     <message>
@@ -5772,7 +5777,7 @@
     </message>
     <message>
         <location filename="../qml/mobile/MobileAudioTranscriptionScreen.qml" line="294"/>
-        <source>Type what you hear...</source>
+        <source>Type what you hear</source>
         <translation>Введіть те, що чуєте…</translation>
     </message>
 </context>
@@ -5821,7 +5826,7 @@
     <name>MobileCardActionsSheet</name>
     <message>
         <location filename="../qml/mobile/MobileCardActionsSheet.qml" line="27"/>
-        <source>Open in Dictionary</source>
+        <source>Open in dictionary</source>
         <translation>Відкрити у словнику</translation>
     </message>
 </context>
@@ -5834,7 +5839,7 @@
     </message>
     <message>
         <location filename="../qml/mobile/MobileCardDetailsScreen.qml" line="131"/>
-        <source>Open in Dictionary</source>
+        <source>Open in dictionary</source>
         <translation>Відкрити у словнику</translation>
     </message>
     <message>
@@ -6045,7 +6050,7 @@
     <name>MobileDeckChip</name>
     <message>
         <location filename="../qml/mobile/MobileDeckChip.qml" line="24"/>
-        <source>Open deck %1</source>
+        <source>Open %1 deck</source>
         <translation>Відкрити колоду «%1»</translation>
     </message>
 </context>
@@ -6069,12 +6074,12 @@
     </message>
     <message>
         <location filename="../qml/mobile/MobileDecksScreen.qml" line="110"/>
-        <source>Show as tiles</source>
+        <source>Tile view</source>
         <translation>Показати плитками</translation>
     </message>
     <message>
         <location filename="../qml/mobile/MobileDecksScreen.qml" line="110"/>
-        <source>Show as a list</source>
+        <source>List view</source>
         <translation>Показати списком</translation>
     </message>
 </context>
@@ -6082,17 +6087,17 @@
     <name>MobileDeleteDataSheet</name>
     <message>
         <location filename="../qml/mobile/MobileDeleteDataSheet.qml" line="11"/>
-        <source>Delete everything</source>
+        <source>Delete all learning data</source>
         <translation>Видалити все</translation>
     </message>
     <message>
         <location filename="../qml/mobile/MobileDeleteDataSheet.qml" line="43"/>
-        <source>Delete everything. Deletes both local and cloud user information. Do you wish to proceed?</source>
+        <source>This permanently deletes your words and progress from this device and the cloud. Continue?</source>
         <translation>Видалити все. Буде видалено і локальні, і хмарні дані користувача. Продовжити?</translation>
     </message>
     <message>
         <location filename="../qml/mobile/MobileDeleteDataSheet.qml" line="58"/>
-        <source>Type %1 to confirm</source>
+        <source>Enter %1 to confirm</source>
         <translation>Введіть %1 для підтвердження</translation>
     </message>
     <message>
@@ -6110,12 +6115,12 @@
     <name>MobileDeleteLanguageSheet</name>
     <message>
         <location filename="../qml/mobile/MobileDeleteLanguageSheet.qml" line="12"/>
-        <source>Delete your %1 words?</source>
+        <source>Delete your %1 vocabulary?</source>
         <translation>Видалити ваші слова (%1)?</translation>
     </message>
     <message numerus="yes">
         <location filename="../qml/mobile/MobileDeleteLanguageSheet.qml" line="35"/>
-        <source>%n words and their progress are deleted here and on every device that syncs with your Google account. This cannot be undone.</source>
+        <source>This permanently deletes %n words and their progress from this device and every device that syncs with your Google account.</source>
         <translation>
             <numerusform>%n слово та його прогрес буде видалено тут і на всіх пристроях, що синхронізуються з вашим обліковим записом Google. Цю дію не можна скасувати.</numerusform>
             <numerusform>%n слова та їхній прогрес буде видалено тут і на всіх пристроях, що синхронізуються з вашим обліковим записом Google. Цю дію не можна скасувати.</numerusform>
@@ -6223,7 +6228,7 @@
     </message>
     <message>
         <location filename="../qml/mobile/MobileDictionaryUpdateSheet.qml" line="85"/>
-        <source>A newer dictionary is available, %1 MB to download. Your cards and progress are not affected.</source>
+        <source>The dictionary update is %1 MB. Your cards and progress will stay as they are.</source>
         <translation>Доступний новіший словник, завантаження %1 МБ. Ваші картки та прогрес не зміняться.</translation>
     </message>
     <message>
@@ -6305,7 +6310,7 @@
     </message>
     <message>
         <location filename="../qml/mobile/MobileDiscoverPickScreen.qml" line="239"/>
-        <source>Pick a category</source>
+        <source>Choose a category</source>
         <translation>Оберіть категорію</translation>
     </message>
     <message>
@@ -6320,7 +6325,7 @@
     </message>
     <message>
         <location filename="../qml/mobile/MobileDiscoverPickScreen.qml" line="299"/>
-        <source>Pick up to two decks</source>
+        <source>Choose up to two decks</source>
         <translation>Оберіть до двох колод</translation>
     </message>
     <message numerus="yes">
@@ -6342,7 +6347,7 @@
     <name>MobileDiscoveryScreen</name>
     <message>
         <location filename="../qml/mobile/MobileDiscoveryScreen.qml" line="190"/>
-        <source>Discover · %1</source>
+        <source>Discover %1</source>
         <translation>Відкриття · %1</translation>
     </message>
     <message>
@@ -6358,12 +6363,12 @@
     </message>
     <message>
         <location filename="../qml/mobile/MobileDiscoveryScreen.qml" line="207"/>
-        <source>Show me</source>
+        <source>Show the meaning</source>
         <translation>Покажіть</translation>
     </message>
     <message>
         <location filename="../qml/mobile/MobileDiscoveryScreen.qml" line="207"/>
-        <source>Not sure</source>
+        <source>I&apos;m not sure</source>
         <translation>Не впевнений</translation>
     </message>
     <message>
@@ -6398,12 +6403,12 @@
     </message>
     <message>
         <location filename="../qml/mobile/MobileDiscoveryScreen.qml" line="462"/>
-        <source>You knew every word of this round</source>
+        <source>You knew every word in this round.</source>
         <translation>Ви знали кожне слово цього раунду</translation>
     </message>
     <message>
         <location filename="../qml/mobile/MobileDiscoveryScreen.qml" line="477"/>
-        <source>Words added in this round</source>
+        <source>Words added this round</source>
         <translation>Слова, додані в цьому раунді</translation>
     </message>
     <message>
@@ -6426,12 +6431,12 @@
     <name>MobileExerciseCompleteScreen</name>
     <message>
         <location filename="../qml/mobile/MobileExerciseCompleteScreen.qml" line="11"/>
-        <source>Training complete</source>
+        <source>Learning session complete</source>
         <translation>Навчання завершено</translation>
     </message>
     <message>
         <location filename="../qml/mobile/MobileExerciseCompleteScreen.qml" line="12"/>
-        <source>words trained</source>
+        <source>words practiced</source>
         <translation>слів вивчено</translation>
     </message>
     <message>
@@ -6464,12 +6469,12 @@
     </message>
     <message>
         <location filename="../qml/mobile/MobileExerciseOptionsSheet.qml" line="38"/>
-        <source>Play the word instead of showing it</source>
+        <source>Play the prompt aloud</source>
         <translation>Відтворювати слово замість показу</translation>
     </message>
     <message>
         <location filename="../qml/mobile/MobileExerciseOptionsSheet.qml" line="39"/>
-        <source>Turn the sound on to use voice</source>
+        <source>Turn on sound to hear voice prompts.</source>
         <translation>Увімкніть звук, щоб користуватися голосом</translation>
     </message>
     <message>
@@ -6479,13 +6484,13 @@
     </message>
     <message>
         <location filename="../qml/mobile/MobileExerciseOptionsSheet.qml" line="54"/>
-        <source>Write each sentence instead of building it from tiles</source>
+        <source>Type the whole sentence without word tiles.</source>
         <translation>Пишіть кожне речення, а не складайте його з плиток</translation>
     </message>
     <message>
         <location filename="../qml/mobile/MobileExerciseOptionsSheet.qml" line="66"/>
         <location filename="../qml/mobile/MobileExerciseOptionsSheet.qml" line="75"/>
-        <source>Ask with</source>
+        <source>Prompt format</source>
         <translation>Питати з боку</translation>
     </message>
     <message>
@@ -6495,17 +6500,17 @@
     </message>
     <message>
         <location filename="../qml/mobile/MobileExerciseOptionsSheet.qml" line="95"/>
-        <source>Restart stage</source>
+        <source>Restart this stage</source>
         <translation>Почати етап спочатку</translation>
     </message>
     <message>
         <location filename="../qml/mobile/MobileExerciseOptionsSheet.qml" line="105"/>
-        <source>Complete stage</source>
+        <source>Skip to next stage</source>
         <translation>Завершити етап</translation>
     </message>
     <message>
         <location filename="../qml/mobile/MobileExerciseOptionsSheet.qml" line="115"/>
-        <source>End this session</source>
+        <source>End session</source>
         <translation>Завершити цю сесію</translation>
     </message>
 </context>
@@ -6543,7 +6548,7 @@
     </message>
     <message>
         <location filename="../qml/mobile/MobileExercisePracticeSheet.qml" line="92"/>
-        <source>Start · %1 cards · %2 reps</source>
+        <source>Start · %1 cards · %2 times each</source>
         <translation>Почати · карток: %1 · повторень: %2</translation>
     </message>
 </context>
@@ -6551,12 +6556,12 @@
     <name>MobileExerciseTypesRow</name>
     <message>
         <location filename="../qml/mobile/MobileExerciseTypesRow.qml" line="10"/>
-        <source>Allowed exercises</source>
+        <source>Exercise types</source>
         <translation>Дозволені вправи</translation>
     </message>
     <message>
         <location filename="../qml/mobile/MobileExerciseTypesRow.qml" line="11"/>
-        <source>At least one exercise must stay on</source>
+        <source>Keep at least one exercise on.</source>
         <translation>Принаймні одна вправа має лишатися ввімкненою</translation>
     </message>
     <message>
@@ -6566,12 +6571,12 @@
     </message>
     <message>
         <location filename="../qml/mobile/MobileExerciseTypesRow.qml" line="23"/>
-        <source>Type word</source>
+        <source>Type the word</source>
         <translation>Введення слова</translation>
     </message>
     <message>
         <location filename="../qml/mobile/MobileExerciseTypesRow.qml" line="29"/>
-        <source>Fill the gap</source>
+        <source>Fill in the blank</source>
         <translation>Заповніть пропуск</translation>
     </message>
 </context>
@@ -6699,7 +6704,7 @@
     <name>MobileGhostLink</name>
     <message>
         <location filename="../qml/mobile/MobileGhostLink.qml" line="8"/>
-        <source>Don&apos;t know</source>
+        <source>I don&apos;t know</source>
         <translation>Не знаю</translation>
     </message>
 </context>
@@ -6733,7 +6738,7 @@
     <name>MobileIntensiveLearningScreen</name>
     <message>
         <location filename="../qml/mobile/MobileIntensiveLearningScreen.qml" line="254"/>
-        <source>Compile word</source>
+        <source>Type the word</source>
         <translation>Написання слова</translation>
     </message>
     <message>
@@ -6743,7 +6748,7 @@
     </message>
     <message>
         <location filename="../qml/mobile/MobileIntensiveLearningScreen.qml" line="268"/>
-        <source>words trained</source>
+        <source>words practiced</source>
         <translation>слів вивчено</translation>
     </message>
 </context>
@@ -6756,22 +6761,22 @@
     </message>
     <message>
         <location filename="../qml/mobile/MobileLanguageSheet.qml" line="88"/>
-        <source>Looking for languages...</source>
+        <source>Loading languages</source>
         <translation>Шукаємо мови…</translation>
     </message>
     <message>
         <location filename="../qml/mobile/MobileLanguageSheet.qml" line="89"/>
-        <source>Ikonika cannot reach the language list.</source>
+        <source>Couldn&apos;t load the language list.</source>
         <translation>Ikonika не може отримати список мов.</translation>
     </message>
     <message>
         <location filename="../qml/mobile/MobileLanguageSheet.qml" line="132"/>
-        <source>update not available yet</source>
+        <source>No update available yet</source>
         <translation>оновлення поки недоступне</translation>
     </message>
     <message>
         <location filename="../qml/mobile/MobileLanguageSheet.qml" line="133"/>
-        <source>needs a newer app version</source>
+        <source>Update Ikonika first</source>
         <translation>потрібна новіша версія застосунку</translation>
     </message>
     <message>
@@ -6813,7 +6818,7 @@
     </message>
     <message>
         <location filename="../qml/mobile/MobileMachineTranslation.qml" line="28"/>
-        <source>Downloading translation, %1%</source>
+        <source>Downloading translation · %1%</source>
         <translation>Завантаження перекладу, %1%</translation>
     </message>
     <message>
@@ -6856,12 +6861,12 @@
     <name>MobileMain</name>
     <message>
         <location filename="../qml/MobileMain.qml" line="1839"/>
-        <source>Every word of these decks is already in My Vocabulary or known.</source>
+        <source>You&apos;ve already saved or marked as known every word in these decks.</source>
         <translation>Усі слова цих колод уже є в «Моїй лексиці» або відомі.</translation>
     </message>
     <message>
         <location filename="../qml/MobileMain.qml" line="1851"/>
-        <source>Every word of this deck is already in My Vocabulary or known.</source>
+        <source>You&apos;ve already saved or marked as known every word in this deck.</source>
         <translation>Усі слова цієї колоди вже є в «Моїй лексиці» або відомі.</translation>
     </message>
     <message>
@@ -6871,7 +6876,7 @@
     </message>
     <message>
         <location filename="../qml/MobileMain.qml" line="2384"/>
-        <source>%1 could not be installed.</source>
+        <source>Couldn&apos;t install %1.</source>
         <translation>Не вдалося встановити %1.</translation>
     </message>
 </context>
@@ -6916,7 +6921,7 @@
     </message>
     <message>
         <location filename="../qml/mobile/MobileOnboardingDailyScreen.qml" line="53"/>
-        <source>%1 minutes per day, up to %2 with reviews</source>
+        <source>About %1 minutes a day, or up to %2 with reviews</source>
         <translation>%1 хв на день, до %2 з повторенням</translation>
     </message>
     <message>
@@ -6926,7 +6931,7 @@
     </message>
     <message>
         <location filename="../qml/mobile/MobileOnboardingDailyScreen.qml" line="75"/>
-        <source>A nudge on days you have not studied yet</source>
+        <source>Get a reminder on days you haven&apos;t studied yet.</source>
         <translation>Нагадування у дні, коли ви ще не займалися</translation>
     </message>
     <message>
@@ -6987,7 +6992,7 @@
     <name>MobileOnboardingLearnScreen</name>
     <message>
         <location filename="../qml/mobile/MobileOnboardingLearnScreen.qml" line="14"/>
-        <source>I want to learn</source>
+        <source>What do you want to learn?</source>
         <translation>Я хочу вивчати</translation>
     </message>
     <message>
@@ -7002,17 +7007,17 @@
     </message>
     <message>
         <location filename="../qml/mobile/MobileOnboardingLearnScreen.qml" line="66"/>
-        <source>Looking for languages</source>
+        <source>Loading languages</source>
         <translation>Шукаємо мови</translation>
     </message>
     <message>
         <location filename="../qml/mobile/MobileOnboardingLearnScreen.qml" line="67"/>
-        <source>Cannot reach the language list</source>
+        <source>Couldn&apos;t load the language list.</source>
         <translation>Не вдалося отримати список мов</translation>
     </message>
     <message>
         <location filename="../qml/mobile/MobileOnboardingLearnScreen.qml" line="68"/>
-        <source>Nothing published yet</source>
+        <source>No languages are available yet.</source>
         <translation>Поки нічого не опубліковано</translation>
     </message>
 </context>
@@ -7028,7 +7033,7 @@
     <name>MobileOnboardingPlacementScreen</name>
     <message>
         <location filename="../qml/mobile/MobileOnboardingPlacementScreen.qml" line="36"/>
-        <source>words you know, roughly</source>
+        <source>words you probably know</source>
         <translation>слів ви знаєте, приблизно</translation>
     </message>
     <message>
@@ -7038,7 +7043,7 @@
     </message>
     <message>
         <location filename="../qml/mobile/MobileOnboardingPlacementScreen.qml" line="37"/>
-        <source>words you knew here</source>
+        <source>words you knew in this test</source>
         <translation>слів ви знали тут</translation>
     </message>
     <message>
@@ -7058,12 +7063,12 @@
     </message>
     <message>
         <location filename="../qml/mobile/MobileOnboardingPlacementScreen.qml" line="135"/>
-        <source>Your %1 level is %2</source>
+        <source>Your estimated %1 level is %2</source>
         <translation>%1: ваш рівень — %2</translation>
     </message>
     <message>
         <location filename="../qml/mobile/MobileOnboardingPlacementScreen.qml" line="136"/>
-        <source>How well do you know %1?</source>
+        <source>How much %1 do you know?</source>
         <translation>Наскільки добре ви знаєте мову «%1»?</translation>
     </message>
     <message>
@@ -7073,7 +7078,7 @@
     </message>
     <message>
         <location filename="../qml/mobile/MobileOnboardingPlacementScreen.qml" line="249"/>
-        <source>Rare words</source>
+        <source>Less common words</source>
         <translation>Рідкісні слова</translation>
     </message>
     <message>
@@ -7098,7 +7103,7 @@
     </message>
     <message>
         <location filename="../qml/mobile/MobileOnboardingPlacementScreen.qml" line="333"/>
-        <source>I did not know it</source>
+        <source>I didn&apos;t know it</source>
         <translation>Не знаю</translation>
     </message>
     <message>
@@ -7111,12 +7116,12 @@
     <name>MobileOnboardingRestoreScreen</name>
     <message>
         <location filename="../qml/mobile/MobileOnboardingRestoreScreen.qml" line="30"/>
-        <source>Restoring your words</source>
+        <source>Restoring your vocabulary</source>
         <translation>Відновлюємо ваші слова</translation>
     </message>
     <message>
         <location filename="../qml/mobile/MobileOnboardingRestoreScreen.qml" line="43"/>
-        <source>Your cards and progress are coming from %1.</source>
+        <source>We&apos;re restoring your cards and progress from %1.</source>
         <translation>Ваші картки та прогрес надходять з %1.</translation>
     </message>
 </context>
@@ -7139,7 +7144,7 @@
     </message>
     <message>
         <location filename="../qml/mobile/MobileOnboardingSignInScreen.qml" line="76"/>
-        <source>Continue signed out</source>
+        <source>Continue without signing in</source>
         <translation>Продовжити без входу</translation>
     </message>
 </context>
@@ -7147,7 +7152,7 @@
     <name>MobileOnboardingSpeakScreen</name>
     <message>
         <location filename="../qml/mobile/MobileOnboardingSpeakScreen.qml" line="8"/>
-        <source>I speak</source>
+        <source>What language do you speak?</source>
         <translation>Я розмовляю</translation>
     </message>
 </context>
@@ -7160,7 +7165,7 @@
     </message>
     <message>
         <location filename="../qml/mobile/MobilePracticeScreen.qml" line="17"/>
-        <source>Swipe through words</source>
+        <source>Swipe to see the next word.</source>
         <translation>Гортайте слова</translation>
     </message>
     <message>
@@ -7170,7 +7175,7 @@
     </message>
     <message>
         <location filename="../qml/mobile/MobilePracticeScreen.qml" line="19"/>
-        <source>Guess then reveal</source>
+        <source>Guess the answer, then reveal it.</source>
         <translation>Спробуйте згадати, потім відкрийте</translation>
     </message>
     <message>
@@ -7180,23 +7185,18 @@
     </message>
     <message>
         <location filename="../qml/mobile/MobilePracticeScreen.qml" line="21"/>
-        <source>Pick the right answer</source>
+        <source>Choose the correct answer.</source>
         <translation>Оберіть правильну відповідь</translation>
     </message>
     <message>
         <location filename="../qml/mobile/MobilePracticeScreen.qml" line="22"/>
-        <source>Correct / Incorrect</source>
+        <source>Check your recall</source>
         <translation>Правильно / Неправильно</translation>
     </message>
     <message>
         <location filename="../qml/mobile/MobilePracticeScreen.qml" line="23"/>
-        <source>Mark yourself honestly</source>
+        <source>Mark whether you remembered each word.</source>
         <translation>Чесно оцініть себе</translation>
-    </message>
-    <message>
-        <location filename="../qml/mobile/MobilePracticeScreen.qml" line="24"/>
-        <source>Typed translation</source>
-        <translation>Письмовий переклад</translation>
     </message>
     <message>
         <location filename="../qml/mobile/MobilePracticeScreen.qml" line="25"/>
@@ -7205,7 +7205,7 @@
     </message>
     <message>
         <location filename="../qml/mobile/MobilePracticeScreen.qml" line="26"/>
-        <source>Fill the gap</source>
+        <source>Fill in the blank</source>
         <translation>Заповніть пропуск</translation>
     </message>
     <message>
@@ -7215,22 +7215,22 @@
     </message>
     <message>
         <location filename="../qml/mobile/MobilePracticeScreen.qml" line="29"/>
-        <source>Audio transcription</source>
+        <source>Write what you hear</source>
         <translation>Транскрипція з аудіо</translation>
     </message>
     <message>
         <location filename="../qml/mobile/MobilePracticeScreen.qml" line="29"/>
-        <source>Listen and type</source>
+        <source>Listen and type the sentence</source>
         <translation>Слухайте й пишіть</translation>
     </message>
     <message>
         <location filename="../qml/mobile/MobilePracticeScreen.qml" line="30"/>
-        <source>Speed matching</source>
+        <source>Timed matching</source>
         <translation>Швидкі пари</translation>
     </message>
     <message>
         <location filename="../qml/mobile/MobilePracticeScreen.qml" line="31"/>
-        <source>Match pairs fast</source>
+        <source>Match as many pairs as you can.</source>
         <translation>Швидко складайте пари</translation>
     </message>
     <message>
@@ -7312,7 +7312,7 @@
     </message>
     <message>
         <location filename="../qml/mobile/MobileReaderBook.qml" line="418"/>
-        <source>Cancel the upload</source>
+        <source>Cancel upload</source>
         <translation>Скасувати вивантаження</translation>
     </message>
     <message>
@@ -7329,7 +7329,7 @@
     </message>
     <message>
         <location filename="../qml/mobile/MobileReaderBook.qml" line="418"/>
-        <source>Cancel the download</source>
+        <source>Cancel download</source>
         <translation>Скасувати завантаження</translation>
     </message>
 </context>
@@ -7377,13 +7377,13 @@
     </message>
     <message>
         <location filename="../qml/mobile/MobileReaderBookPage.qml" line="360"/>
-        <source>Hold to delete</source>
+        <source>Press and hold to delete</source>
         <translation>Утримуйте, щоб видалити</translation>
     </message>
     <message>
-        <location filename="../qml/mobile/MobileReaderBookPage.qml" line="372"/>
-        <source>Hold to remove</source>
-        <translation>Утримуйте, щоб прибрати</translation>
+        <location filename="../qml/mobile/MobileReaderBookPage.qml" line="379"/>
+        <source>Hold to remove from this device</source>
+        <translation>Утримуйте, щоб прибрати з цього пристрою</translation>
     </message>
     <message>
         <location filename="../qml/mobile/MobileReaderBookPage.qml" line="406"/>
@@ -7398,12 +7398,12 @@
     </message>
     <message>
         <location filename="../qml/mobile/MobileReaderBookPage.qml" line="408"/>
-        <source>Added words</source>
+        <source>Words you&apos;ve added</source>
         <translation>Додані слова</translation>
     </message>
     <message>
         <location filename="../qml/mobile/MobileReaderBookPage.qml" line="409"/>
-        <source>Known vocabulary</source>
+        <source>Words you know</source>
         <translation>Відома лексика</translation>
     </message>
     <message>
@@ -7433,7 +7433,7 @@
     </message>
     <message>
         <location filename="../qml/mobile/MobileReaderBookPage.qml" line="530"/>
-        <source>This book has no description.</source>
+        <source>No description available.</source>
         <translation>Ця книжка не має опису.</translation>
     </message>
     <message>
@@ -7458,12 +7458,12 @@
     </message>
     <message>
         <location filename="../qml/mobile/MobileReaderBookPage.qml" line="664"/>
-        <source>This book has no table of contents.</source>
+        <source>No table of contents available.</source>
         <translation>Ця книжка не має змісту.</translation>
     </message>
     <message>
         <location filename="../qml/mobile/MobileReaderBookPage.qml" line="703"/>
-        <source>Words you add while reading this book will appear here.</source>
+        <source>Words you add from this book will appear here.</source>
         <translation>Слова, які ви додасте під час читання цієї книжки, з’являться тут.</translation>
     </message>
 </context>
@@ -7506,7 +7506,7 @@
     </message>
     <message>
         <location filename="../qml/mobile/MobileReaderFilterDrawer.qml" line="87"/>
-        <source>On this phone</source>
+        <source>On this device</source>
         <translation>На цьому телефоні</translation>
     </message>
     <message>
@@ -7547,7 +7547,7 @@
     <name>MobileReaderPageNumber</name>
     <message>
         <location filename="../qml/mobile/MobileReaderPageNumber.qml" line="19"/>
-        <source>Go to page. Current page %1 of %2</source>
+        <source>Go to page. You&apos;re on page %1 of %2.</source>
         <translation>Перейти на сторінку. Поточна сторінка %1 із %2</translation>
     </message>
 </context>
@@ -7573,17 +7573,17 @@
     </message>
     <message>
         <location filename="../qml/mobile/MobileReaderScreen.qml" line="678"/>
-        <source>Show as covers</source>
+        <source>Cover view</source>
         <translation>Показати обкладинками</translation>
     </message>
     <message>
         <location filename="../qml/mobile/MobileReaderScreen.qml" line="678"/>
-        <source>Show as a list</source>
+        <source>List view</source>
         <translation>Показати списком</translation>
     </message>
     <message>
         <location filename="../qml/mobile/MobileReaderScreen.qml" line="841"/>
-        <source>No books match &quot;%1&quot;</source>
+        <source>No books match “%1”.</source>
         <translation>Немає книжок, що відповідають «%1»</translation>
     </message>
     <message>
@@ -7601,18 +7601,13 @@
     </message>
     <message>
         <location filename="../qml/mobile/MobileReaderScreen.qml" line="1771"/>
-        <source>Cannot read this book</source>
+        <source>Couldn&apos;t open this book.</source>
         <translation>Не вдалося прочитати цю книжку</translation>
     </message>
     <message>
         <location filename="../qml/mobile/MobileReaderScreen.qml" line="169"/>
         <source>Collections</source>
         <translation>Колекції</translation>
-    </message>
-    <message>
-        <location filename="../qml/mobile/MobileReaderScreen.qml" line="170"/>
-        <source>New collection…</source>
-        <translation>Нова колекція…</translation>
     </message>
     <message>
         <location filename="../qml/mobile/MobileReaderScreen.qml" line="198"/>
@@ -7643,12 +7638,12 @@
     </message>
     <message>
         <location filename="../qml/mobile/MobileReaderScreen.qml" line="223"/>
-        <source>Delete the collection &quot;%1&quot;?</source>
+        <source>Delete the “%1” collection?</source>
         <translation>Видалити колекцію «%1»?</translation>
     </message>
     <message>
         <location filename="../qml/mobile/MobileReaderScreen.qml" line="224"/>
-        <source>The books stay in your library.</source>
+        <source>Your books will stay in the library.</source>
         <translation>Книжки залишаться у вашій бібліотеці.</translation>
     </message>
     <message>
@@ -7683,7 +7678,7 @@
     </message>
     <message>
         <location filename="../qml/mobile/MobileReaderScreen.qml" line="842"/>
-        <source>No books match the filter.</source>
+        <source>No books match this filter.</source>
         <translation>Жодна книжка не відповідає фільтру.</translation>
     </message>
     <message>
@@ -7713,12 +7708,12 @@
     </message>
     <message>
         <location filename="../qml/mobile/MobileReaderScreen.qml" line="1733"/>
-        <source>Opening book</source>
+        <source>Opening your book</source>
         <translation>Відкриття книжки</translation>
     </message>
     <message>
         <location filename="../qml/mobile/MobileReaderScreen.qml" line="1781"/>
-        <source>It may be corrupt, or protected in a way this reader cannot open.</source>
+        <source>The file may be damaged or protected by a system Ikonika can&apos;t read.</source>
         <translation>Можливо, файл пошкоджено або захищено так, що читалка не може його відкрити.</translation>
     </message>
     <message>
@@ -7738,7 +7733,7 @@
     </message>
     <message>
         <location filename="../qml/mobile/MobileReaderScreen.qml" line="1860"/>
-        <source>No table of contents in this book</source>
+        <source>This book has no table of contents.</source>
         <translation>У цій книжці немає змісту</translation>
     </message>
     <message>
@@ -7771,7 +7766,7 @@
     </message>
     <message>
         <location filename="../qml/mobile/MobileReaderSectionsSheet.qml" line="226"/>
-        <source>Free library</source>
+        <source>Free books</source>
         <translation>Вільна бібліотека</translation>
     </message>
     <message>
@@ -7827,12 +7822,12 @@
     </message>
     <message>
         <location filename="../qml/mobile/MobileReaderVoiceNotice.qml" line="36"/>
-        <source>No voice is installed</source>
+        <source>Install a voice to read aloud.</source>
         <translation>Голос не встановлено</translation>
     </message>
     <message>
         <location filename="../qml/mobile/MobileReaderVoiceNotice.qml" line="50"/>
-        <source>Turn on</source>
+        <source>Turn on speech</source>
         <translation>Увімкнути</translation>
     </message>
 </context>
@@ -7847,7 +7842,7 @@
     <message>
         <location filename="../qml/mobile/MobileReconnectBanner.qml" line="64"/>
         <source>Reconnect</source>
-        <translation>Підключити знову</translation>
+        <translation>Увійти знову</translation>
     </message>
 </context>
 <context>
@@ -7862,7 +7857,7 @@
     <name>MobileRepetitionScreen</name>
     <message>
         <location filename="../qml/mobile/MobileRepetitionScreen.qml" line="185"/>
-        <source>Compile word</source>
+        <source>Type the word</source>
         <translation>Написання слова</translation>
     </message>
     <message>
@@ -7872,7 +7867,7 @@
     </message>
     <message>
         <location filename="../qml/mobile/MobileRepetitionScreen.qml" line="199"/>
-        <source>words trained</source>
+        <source>words practiced</source>
         <translation>слів вивчено</translation>
     </message>
 </context>
@@ -7880,7 +7875,7 @@
     <name>MobileSearchField</name>
     <message>
         <location filename="../qml/mobile/MobileSearchField.qml" line="12"/>
-        <source>Search words...</source>
+        <source>Search words</source>
         <translation>Шукати слова…</translation>
     </message>
 </context>
@@ -7901,7 +7896,7 @@
     <name>MobileSentenceSessionScreen</name>
     <message>
         <location filename="../qml/mobile/MobileSentenceSessionScreen.qml" line="136"/>
-        <source>Missing word</source>
+        <source>Fill in the missing word</source>
         <translation>Пропущене слово</translation>
     </message>
     <message>
@@ -7916,7 +7911,7 @@
     </message>
     <message>
         <location filename="../qml/mobile/MobileSentenceSessionScreen.qml" line="213"/>
-        <source>sentences practiced</source>
+        <source>sentences practised</source>
         <translation>речень опрацьовано</translation>
     </message>
 </context>
@@ -7952,12 +7947,12 @@
     <name>MobileSentenceTilesScreen</name>
     <message>
         <location filename="../qml/mobile/MobileSentenceTilesScreen.qml" line="15"/>
-        <source>Write the sentence</source>
+        <source>Type the sentence</source>
         <translation>Напишіть речення</translation>
     </message>
     <message>
         <location filename="../qml/mobile/MobileSentenceTilesScreen.qml" line="16"/>
-        <source>Word tiles</source>
+        <source>Build a sentence</source>
         <translation>Плитки зі словами</translation>
     </message>
     <message>
@@ -7981,11 +7976,6 @@
         <translation>%1 / %2</translation>
     </message>
     <message>
-        <location filename="../qml/mobile/MobileSentenceTilesScreen.qml" line="349"/>
-        <source>Type the sentence...</source>
-        <translation>Введіть речення…</translation>
-    </message>
-    <message>
         <location filename="../qml/mobile/MobileSentenceTilesScreen.qml" line="468"/>
         <source>type...</source>
         <translation>введіть…</translation>
@@ -7997,7 +7987,7 @@
     </message>
     <message>
         <location filename="../qml/mobile/MobileSentenceTilesScreen.qml" line="562"/>
-        <source>sentences practiced</source>
+        <source>sentences practised</source>
         <translation>речень опрацьовано</translation>
     </message>
 </context>
@@ -8005,12 +7995,12 @@
     <name>MobileSentenceTrainingScreen</name>
     <message>
         <location filename="../qml/mobile/MobileSentenceTrainingScreen.qml" line="16"/>
-        <source>Word tiles</source>
+        <source>Build a sentence</source>
         <translation>Плитки зі словами</translation>
     </message>
     <message>
         <location filename="../qml/mobile/MobileSentenceTrainingScreen.qml" line="17"/>
-        <source>Rebuild the sentence</source>
+        <source>Put the words in order</source>
         <translation>Складіть речення</translation>
     </message>
     <message>
@@ -8020,12 +8010,12 @@
     </message>
     <message>
         <location filename="../qml/mobile/MobileSentenceTrainingScreen.qml" line="19"/>
-        <source>Pick the words of the translation</source>
+        <source>Build the translation</source>
         <translation>Оберіть слова перекладу</translation>
     </message>
     <message>
         <location filename="../qml/mobile/MobileSentenceTrainingScreen.qml" line="20"/>
-        <source>Missing word</source>
+        <source>Fill in the missing word</source>
         <translation>Пропущене слово</translation>
     </message>
     <message>
@@ -8045,7 +8035,7 @@
     </message>
     <message>
         <location filename="../qml/mobile/MobileSentenceTrainingScreen.qml" line="28"/>
-        <source>This dictionary has no sentences yet. Update it to get them.</source>
+        <source>Update your dictionary to get example sentences.</source>
         <translation>У цьому словнику ще немає речень. Оновіть його, щоб їх отримати.</translation>
     </message>
     <message>
@@ -8095,7 +8085,7 @@
     </message>
     <message>
         <location filename="../qml/mobile/MobileSettingsAbout.qml" line="38"/>
-        <source>Words, meanings, genders and forms by the Wiktionary contributors, extracted with Wiktextract (kaikki.org). CC BY-SA and GFDL</source>
+        <source>Words, meanings, genders and forms by Wiktionary contributors (CC BY-SA and GFDL), extracted with Wiktextract from kaikki.org.</source>
         <translation>Слова, значення, роди та форми — учасники Wiktionary, видобуто за допомогою Wiktextract (kaikki.org). CC BY-SA та GFDL</translation>
     </message>
     <message>
@@ -8105,7 +8095,7 @@
     </message>
     <message>
         <location filename="../qml/mobile/MobileSettingsAbout.qml" line="41"/>
-        <source>Example sentences and their translations by the Tatoeba contributors. CC BY 2.0 FR</source>
+        <source>Example sentences and translations by Tatoeba contributors (CC BY 2.0 FR).</source>
         <translation>Приклади речень і їхні переклади — учасники Tatoeba. CC BY 2.0 FR</translation>
     </message>
     <message>
@@ -8115,7 +8105,7 @@
     </message>
     <message>
         <location filename="../qml/mobile/MobileSettingsAbout.qml" line="44"/>
-        <source>Translation frequencies from the OpenSubtitles corpus (P. Lison and J. Tiedemann, 2016) distributed by OPUS, built from opensubtitles.org</source>
+        <source>Translation frequencies come from the OpenSubtitles corpus (P. Lison and J. Tiedemann, 2016), distributed by OPUS and based on opensubtitles.org.</source>
         <translation>Частоти перекладів із корпусу OpenSubtitles (P. Lison і J. Tiedemann, 2016), поширюваного OPUS, зібраного з opensubtitles.org</translation>
     </message>
     <message>
@@ -8125,7 +8115,7 @@
     </message>
     <message>
         <location filename="../qml/mobile/MobileSettingsAbout.qml" line="47"/>
-        <source>Lemmas and parts of speech of the example sentences. Explosion, MIT licence</source>
+        <source>Word base forms and parts of speech for example sentences, from spaCy by Explosion (MIT licence).</source>
         <translation>Леми та частини мови в прикладах речень. Explosion, ліцензія MIT</translation>
     </message>
     <message>
@@ -8135,7 +8125,7 @@
     </message>
     <message>
         <location filename="../qml/mobile/MobileSettingsAbout.qml" line="50"/>
-        <source>French word frequency. B. New, C. Pallier et al. CC BY-SA 4.0</source>
+        <source>French word frequency data by B. New, C. Pallier et al. (CC BY-SA 4.0).</source>
         <translation>Частотність французьких слів. B. New, C. Pallier та ін. CC BY-SA 4.0</translation>
     </message>
     <message>
@@ -8145,7 +8135,7 @@
     </message>
     <message>
         <location filename="../qml/mobile/MobileSettingsAbout.qml" line="53"/>
-        <source>Spanish word frequency. A. Duchon et al., 2013</source>
+        <source>Spanish word frequency data by A. Duchon et al. (2013).</source>
         <translation>Частотність іспанських слів. A. Duchon та ін., 2013</translation>
     </message>
     <message>
@@ -8155,7 +8145,7 @@
     </message>
     <message>
         <location filename="../qml/mobile/MobileSettingsAbout.qml" line="56"/>
-        <source>English word frequency. M. Brysbaert and B. New, 2009</source>
+        <source>English word frequency data by M. Brysbaert and B. New (2009).</source>
         <translation>Частотність англійських слів. M. Brysbaert і B. New, 2009</translation>
     </message>
     <message>
@@ -8165,7 +8155,7 @@
     </message>
     <message>
         <location filename="../qml/mobile/MobileSettingsAbout.qml" line="59"/>
-        <source>French and Spanish CEFR levels. T. François et al., CENTAL, UCLouvain</source>
+        <source>French and Spanish CEFR levels by T. François et al. (CENTAL, UCLouvain).</source>
         <translation>Рівні CEFR для французької та іспанської мов. T. François та ін., CENTAL, UCLouvain</translation>
     </message>
     <message>
@@ -8175,7 +8165,7 @@
     </message>
     <message>
         <location filename="../qml/mobile/MobileSettingsAbout.qml" line="62"/>
-        <source>The CEFR-J Wordlist Version 1.5. Compiled by Yukio Tono, Tokyo University of Foreign Studies</source>
+        <source>CEFR-J Wordlist 1.5, compiled by Yukio Tono at Tokyo University of Foreign Studies.</source>
         <translation>CEFR-J Wordlist, версія 1.5. Укладач Yukio Tono, Токійський університет іноземних мов</translation>
     </message>
     <message>
@@ -8185,7 +8175,7 @@
     </message>
     <message>
         <location filename="../qml/mobile/MobileSettingsAbout.qml" line="65"/>
-        <source>English C1 and C2 levels, Octanove Vocabulary Profile by Octanove Labs. CC BY-SA 4.0</source>
+        <source>English C1 and C2 levels from the Octanove Vocabulary Profile by Octanove Labs (CC BY-SA 4.0).</source>
         <translation>Англійські рівні C1 і C2, Octanove Vocabulary Profile від Octanove Labs. CC BY-SA 4.0</translation>
     </message>
     <message>
@@ -8195,7 +8185,7 @@
     </message>
     <message>
         <location filename="../qml/mobile/MobileSettingsAbout.qml" line="68"/>
-        <source>The app is built with Qt. LGPL v3</source>
+        <source>Built with Qt (LGPL v3).</source>
         <translation>Застосунок створено за допомогою Qt. LGPL v3</translation>
     </message>
     <message>
@@ -8205,7 +8195,7 @@
     </message>
     <message>
         <location filename="../qml/mobile/MobileSettingsAbout.qml" line="71"/>
-        <source>The typeface, by Rasmus Andersson and the Inter Project Authors. SIL Open Font License 1.1</source>
+        <source>The interface uses Inter by Rasmus Andersson and the Inter Project Authors (SIL Open Font License 1.1).</source>
         <translation>Шрифт, автори — Rasmus Andersson та Inter Project Authors. SIL Open Font License 1.1</translation>
     </message>
     <message>
@@ -8223,7 +8213,7 @@
     </message>
     <message>
         <location filename="../qml/mobile/MobileSettingsData.qml" line="21"/>
-        <source>Export database</source>
+        <source>Export backup</source>
         <translation>Експортувати базу даних</translation>
     </message>
     <message>
@@ -8233,17 +8223,17 @@
     </message>
     <message>
         <location filename="../qml/mobile/MobileSettingsData.qml" line="56"/>
-        <source>Every language, here and in your Google account</source>
+        <source>All languages on this device and in your Google account</source>
         <translation>Усі мови, тут і у вашому обліковому записі Google</translation>
     </message>
     <message>
         <location filename="../qml/mobile/MobileSettingsData.qml" line="40"/>
-        <source>Import database</source>
+        <source>Import backup</source>
         <translation>Імпортувати базу даних</translation>
     </message>
     <message>
         <location filename="../qml/mobile/MobileSettingsData.qml" line="55"/>
-        <source>Delete everything</source>
+        <source>Delete all learning data</source>
         <translation>Видалити все</translation>
     </message>
 </context>
@@ -8251,12 +8241,12 @@
     <name>MobileSettingsGeneral</name>
     <message>
         <location filename="../qml/mobile/MobileSettingsGeneral.qml" line="45"/>
-        <source>New %1 dictionary</source>
+        <source>%1 dictionary update</source>
         <translation>Нове: словник %1</translation>
     </message>
     <message>
         <location filename="../qml/mobile/MobileSettingsGeneral.qml" line="58"/>
-        <source>%1 MB. Your cards and progress are not affected.</source>
+        <source>%1 MB. Your cards and progress will stay as they are.</source>
         <translation>%1 МБ. Ваші картки та прогрес не зміняться.</translation>
     </message>
     <message>
@@ -8298,17 +8288,17 @@
     <message>
         <location filename="../qml/mobile/MobileSettingsGeneral.qml" line="99"/>
         <location filename="../qml/mobile/MobileSettingsGeneral.qml" line="105"/>
-        <source>Interface language</source>
+        <source>App language</source>
         <translation>Мова інтерфейсу</translation>
     </message>
     <message>
         <location filename="../qml/mobile/MobileSettingsGeneral.qml" line="117"/>
-        <source>Foreign language</source>
+        <source>Learning language</source>
         <translation>Іноземна мова</translation>
     </message>
     <message numerus="yes">
         <location filename="../qml/mobile/MobileSettingsGeneral.qml" line="118"/>
-        <source>%n word(s) available</source>
+        <source>%n words available</source>
         <translation>
             <numerusform>Доступне %n слово</numerusform>
             <numerusform>Доступно %n слова</numerusform>
@@ -8318,7 +8308,7 @@
     <message>
         <location filename="../qml/mobile/MobileSettingsGeneral.qml" line="130"/>
         <location filename="../qml/mobile/MobileSettingsGeneral.qml" line="138"/>
-        <source>Native language</source>
+        <source>Your language</source>
         <translation>Рідна мова</translation>
     </message>
     <message>
@@ -8333,37 +8323,37 @@
     </message>
     <message>
         <location filename="../qml/mobile/MobileSettingsGeneral.qml" line="156"/>
-        <source>A hidden article is still checked in typed answers when the article is required</source>
+        <source>If an article is required, include it in typed answers even when it&apos;s hidden.</source>
         <translation>Прихований артикль усе одно перевіряється в письмових відповідях, коли артикль обов’язковий</translation>
     </message>
     <message>
         <location filename="../qml/mobile/MobileSettingsGeneral.qml" line="168"/>
-        <source>Speak articles</source>
+        <source>Read articles aloud</source>
         <translation>Озвучувати артиклі</translation>
     </message>
     <message>
         <location filename="../qml/mobile/MobileSettingsGeneral.qml" line="169"/>
-        <source>Turn off to voice only the word, without its article</source>
+        <source>Turn this off to hear the word without its article.</source>
         <translation>Вимкніть, щоб озвучувалося лише слово, без артикля</translation>
     </message>
     <message>
         <location filename="../qml/mobile/MobileSettingsGeneral.qml" line="182"/>
-        <source>Require correct articles</source>
+        <source>Require the article</source>
         <translation>Вимагати правильні артиклі</translation>
     </message>
     <message>
         <location filename="../qml/mobile/MobileSettingsGeneral.qml" line="183"/>
-        <source>Requires the article before the word</source>
+        <source>Type the article before the word.</source>
         <translation>Вимагає артикль перед словом</translation>
     </message>
     <message>
         <location filename="../qml/mobile/MobileSettingsGeneral.qml" line="195"/>
-        <source>Learn %1 forms</source>
+        <source>Practise %1 forms</source>
         <translation>Вивчати форми: %1</translation>
     </message>
     <message>
         <location filename="../qml/mobile/MobileSettingsGeneral.qml" line="196"/>
-        <source>Turn off to leave %1 out of conjugation trainings</source>
+        <source>Turn this off to skip %1 in conjugation practice.</source>
         <translation>Вимкніть, щоб виключити «%1» з тренувань дієвідмінювання</translation>
     </message>
     <message>
@@ -8400,13 +8390,13 @@
     </message>
     <message>
         <location filename="../qml/mobile/MobileSettingsLanguage.qml" line="99"/>
-        <source>Learning now</source>
+        <source>Current language</source>
         <translation>Вивчаєте зараз</translation>
     </message>
     <message>
         <location filename="../qml/mobile/MobileSettingsLanguage.qml" line="121"/>
         <location filename="../qml/mobile/MobileSettingsLanguage.qml" line="155"/>
-        <source>Downloading, %1%</source>
+        <source>Downloading · %1%</source>
         <translation>Завантаження, %1%</translation>
     </message>
     <message>
@@ -8422,7 +8412,7 @@
     </message>
     <message>
         <location filename="../qml/mobile/MobileSettingsLanguage.qml" line="140"/>
-        <source>SENTENCE TRANSLATION</source>
+        <source>Sentence translation</source>
         <translation>ПЕРЕКЛАД РЕЧЕНЬ</translation>
     </message>
     <message>
@@ -8478,7 +8468,7 @@
     </message>
     <message>
         <location filename="../qml/mobile/MobileSettingsLanguages.qml" line="94"/>
-        <source>Downloading, %1%</source>
+        <source>Downloading · %1%</source>
         <translation>Завантаження, %1%</translation>
     </message>
     <message>
@@ -8503,7 +8493,7 @@
     </message>
     <message>
         <location filename="../qml/mobile/MobileSettingsLanguages.qml" line="124"/>
-        <source>Training offers new words after this rank</source>
+        <source>Daily learning suggests words above this rank.</source>
         <translation>Навчання пропонує нові слова після цієї позиції</translation>
     </message>
     <message>
@@ -8513,12 +8503,12 @@
     </message>
     <message>
         <location filename="../qml/mobile/MobileSettingsLanguages.qml" line="148"/>
-        <source>Ikonika cannot reach the language list.</source>
+        <source>Couldn&apos;t load the language list.</source>
         <translation>Ikonika не може отримати список мов.</translation>
     </message>
     <message>
         <location filename="../qml/mobile/MobileSettingsLanguages.qml" line="148"/>
-        <source>Looking for languages…</source>
+        <source>Loading languages</source>
         <translation>Пошук мов…</translation>
     </message>
     <message>
@@ -8599,7 +8589,7 @@
     </message>
     <message>
         <location filename="../qml/mobile/MobileSettingsReader.qml" line="238"/>
-        <source>Sentence speech rate</source>
+        <source>Read-aloud speed</source>
         <translation>Швидкість мовлення речень</translation>
     </message>
     <message>
@@ -8627,7 +8617,7 @@
     </message>
     <message>
         <location filename="../qml/mobile/MobileSettingsReminders.qml" line="21"/>
-        <source>Blocked in system notification settings</source>
+        <source>Allow notifications in your device settings.</source>
         <translation>Заблоковано в налаштуваннях системних сповіщень</translation>
     </message>
     <message>
@@ -8650,7 +8640,7 @@
     </message>
     <message>
         <location filename="../qml/mobile/MobileSettingsScreen.qml" line="89"/>
-        <source>Sync is not set up on this build</source>
+        <source>Sync is unavailable in this version</source>
         <translation>У цій збірці синхронізацію не налаштовано</translation>
     </message>
     <message>
@@ -8665,17 +8655,17 @@
     </message>
     <message>
         <location filename="../qml/mobile/MobileSettingsScreen.qml" line="106"/>
-        <source>Daily notification</source>
+        <source>Daily reminder</source>
         <translation>Щоденне сповіщення</translation>
     </message>
     <message>
         <location filename="../qml/mobile/MobileSettingsScreen.qml" line="88"/>
-        <source>Sign in to keep your cards on every device</source>
+        <source>Sign in to sync your cards across devices.</source>
         <translation>Увійдіть, щоб ваші картки були на кожному пристрої</translation>
     </message>
     <message>
         <location filename="../qml/mobile/MobileSettingsScreen.qml" line="96"/>
-        <source>Theme, languages, exercises, dictionary</source>
+        <source>Theme, languages, exercises and dictionary</source>
         <translation>Тема, мови, вправи, словник</translation>
     </message>
     <message>
@@ -8685,7 +8675,7 @@
     </message>
     <message>
         <location filename="../qml/mobile/MobileSettingsScreen.qml" line="98"/>
-        <source>Daily goal and stages</source>
+        <source>Daily goal and exercises</source>
         <translation>Денна ціль і етапи</translation>
     </message>
     <message>
@@ -8705,7 +8695,7 @@
     </message>
     <message>
         <location filename="../qml/mobile/MobileSettingsScreen.qml" line="102"/>
-        <source>Speech and voice</source>
+        <source>Pronunciation and voices</source>
         <translation>Мовлення та голос</translation>
     </message>
     <message>
@@ -8715,7 +8705,7 @@
     </message>
     <message>
         <location filename="../qml/mobile/MobileSettingsScreen.qml" line="104"/>
-        <source>Page colour, text size, page turning</source>
+        <source>Page colour, text size and page turning</source>
         <translation>Колір сторінки, розмір тексту, гортання</translation>
     </message>
     <message>
@@ -8741,7 +8731,7 @@
     <message>
         <location filename="../qml/mobile/MobileSettingsScreen.qml" line="242"/>
         <source>ACCOUNT</source>
-        <translation>ОБЛІКОВИЙ ЗАПИС</translation>
+        <translation>Обліковий запис</translation>
     </message>
     <message>
         <location filename="../qml/mobile/MobileSettingsScreen.qml" line="258"/>
@@ -8751,7 +8741,7 @@
     <message>
         <location filename="../qml/mobile/MobileSettingsScreen.qml" line="390"/>
         <source>Reconnect</source>
-        <translation>Підключити знову</translation>
+        <translation>Увійти знову</translation>
     </message>
     <message>
         <location filename="../qml/mobile/MobileSettingsScreen.qml" line="400"/>
@@ -8780,17 +8770,17 @@
     </message>
     <message>
         <location filename="../qml/mobile/MobileSettingsScreen.qml" line="596"/>
-        <source>Save the Ikonika database</source>
+        <source>Save Ikonika backup</source>
         <translation>Зберегти базу даних Ikonika</translation>
     </message>
     <message>
         <location filename="../qml/mobile/MobileSettingsScreen.qml" line="598"/>
-        <source>Ikonika database (*.db)</source>
+        <source>Ikonika backup (*.db)</source>
         <translation>База даних Ikonika (*.db)</translation>
     </message>
     <message>
         <location filename="../qml/mobile/MobileSettingsScreen.qml" line="608"/>
-        <source>Choose an Ikonika database</source>
+        <source>Choose an Ikonika backup</source>
         <translation>Оберіть базу даних Ikonika</translation>
     </message>
 </context>
@@ -8804,17 +8794,17 @@
     </message>
     <message>
         <location filename="../qml/mobile/MobileSettingsSessionStages.qml" line="27"/>
-        <source>Words per training</source>
+        <source>Words per learning session</source>
         <translation>Слів на навчання</translation>
     </message>
     <message>
         <location filename="../qml/mobile/MobileSettingsSessionStages.qml" line="38"/>
-        <source>Trainings per day</source>
+        <source>Learning sessions per day</source>
         <translation>Навчань на день</translation>
     </message>
     <message>
         <location filename="../qml/mobile/MobileSettingsSessionStages.qml" line="39"/>
-        <source>Daily goal: %1 words, %2 trainings of %3</source>
+        <source>Daily goal · %1 words in %2 sessions of %3</source>
         <translation>Денна ціль: слів — %1, навчань — %2 із %3</translation>
     </message>
     <message>
@@ -8867,7 +8857,7 @@
     </message>
     <message>
         <location filename="../qml/mobile/MobileSettingsSessionStages.qml" line="100"/>
-        <source>Times known per word</source>
+        <source>Correct recalls per word</source>
         <translation>Разів відомо на слово</translation>
     </message>
     <message>
@@ -8883,17 +8873,17 @@
     <message>
         <location filename="../qml/mobile/MobileSettingsSessionStages.qml" line="141"/>
         <location filename="../qml/mobile/MobileSettingsSessionStages.qml" line="148"/>
-        <source>Ask with</source>
+        <source>Prompt format</source>
         <translation>Питати з боку</translation>
     </message>
     <message>
         <location filename="../qml/mobile/MobileSettingsSessionStages.qml" line="155"/>
-        <source>Ask by voice</source>
+        <source>Play the prompt aloud</source>
         <translation>Питати голосом</translation>
     </message>
     <message>
         <location filename="../qml/mobile/MobileSettingsSessionStages.qml" line="156"/>
-        <source>The word is played, not shown</source>
+        <source>You hear the word and choose its match.</source>
         <translation>Слово відтворюється, а не показується</translation>
     </message>
     <message>
@@ -8903,7 +8893,7 @@
     </message>
     <message>
         <location filename="../qml/mobile/MobileSettingsSessionStages.qml" line="180"/>
-        <source>Answers to master a word</source>
+        <source>Correct answers to master a word</source>
         <translation>Відповідей, щоб опанувати слово</translation>
     </message>
     <message>
@@ -8913,7 +8903,7 @@
     </message>
     <message>
         <location filename="../qml/mobile/MobileSettingsSessionStages.qml" line="191"/>
-        <source>Marks missing or wrong accents as incorrect</source>
+        <source>Missing or incorrect accents count as mistakes.</source>
         <translation>Відсутні або неправильні діакритичні знаки вважаються помилкою</translation>
     </message>
     <message>
@@ -8928,7 +8918,7 @@
     </message>
     <message>
         <location filename="../qml/mobile/MobileSettingsSessionStages.qml" line="210"/>
-        <source>Build sentences that use the session&apos;s words</source>
+        <source>Use words from this session to build sentences.</source>
         <translation>Складайте речення зі слів цієї сесії</translation>
     </message>
     <message>
@@ -8938,7 +8928,7 @@
     </message>
     <message>
         <location filename="../qml/mobile/MobileSettingsSessionStages.qml" line="223"/>
-        <source>No word tiles, the sentence is typed in full</source>
+        <source>Type the whole sentence without word tiles.</source>
         <translation>Без плиток зі словами, речення вводиться повністю</translation>
     </message>
     <message>
@@ -8953,12 +8943,12 @@
     </message>
     <message>
         <location filename="../qml/mobile/MobileSettingsSessionStages.qml" line="266"/>
-        <source>Match by voice</source>
+        <source>Match by sound</source>
         <translation>Пари на слух</translation>
     </message>
     <message>
         <location filename="../qml/mobile/MobileSettingsSessionStages.qml" line="267"/>
-        <source>Words are played, not shown</source>
+        <source>You hear the words and match them to their translations.</source>
         <translation>Слова відтворюються, а не показуються</translation>
     </message>
 </context>
@@ -8984,7 +8974,7 @@
     </message>
     <message>
         <location filename="../qml/mobile/MobileSettingsSound.qml" line="32"/>
-        <source>Speak automatically</source>
+        <source>Play pronunciation automatically</source>
         <translation>Говорити автоматично</translation>
     </message>
     <message>
@@ -8994,12 +8984,12 @@
     </message>
     <message>
         <location filename="../qml/mobile/MobileSettingsSound.qml" line="57"/>
-        <source>Speech rate</source>
+        <source>Pronunciation speed</source>
         <translation>Швидкість мовлення</translation>
     </message>
     <message>
         <location filename="../qml/mobile/MobileSettingsSound.qml" line="75"/>
-        <source>Sentence speech rate</source>
+        <source>Read-aloud speed</source>
         <translation>Швидкість мовлення речень</translation>
     </message>
 </context>
@@ -9007,7 +8997,7 @@
     <name>MobileSettingsVolumeKeysRow</name>
     <message>
         <location filename="../qml/mobile/MobileSettingsVolumeKeysRow.qml" line="5"/>
-        <source>Volume keys turn pages</source>
+        <source>Use volume buttons to turn pages</source>
         <translation>Клавіші гучності гортають сторінки</translation>
     </message>
 </context>
@@ -9028,7 +9018,7 @@
     </message>
     <message>
         <location filename="../qml/mobile/MobileSignOutSheet.qml" line="28"/>
-        <source>Your words and progress stay in your Google account. Sign in again to pick up where you left off.</source>
+        <source>Your words and progress stay in your Google account. Sign in again to continue where you left off.</source>
         <translation>Ваші слова та прогрес лишаться у вашому обліковому записі Google. Увійдіть знову, щоб продовжити з того самого місця.</translation>
     </message>
     <message>
@@ -9074,7 +9064,7 @@
     <message>
         <location filename="../qml/mobile/MobileSyncResultSheet.qml" line="8"/>
         <source>Database</source>
-        <translation>База даних</translation>
+        <translation>Резервна копія</translation>
     </message>
     <message>
         <location filename="../qml/mobile/MobileSyncResultSheet.qml" line="39"/>
@@ -9101,7 +9091,7 @@
     </message>
     <message>
         <location filename="../qml/mobile/MobileTenseSheet.qml" line="24"/>
-        <source>%1 of %2 verbs ready</source>
+        <source>%1 of %2 verbs available</source>
         <translation>Готово дієслів: %1 із %2</translation>
     </message>
     <message>
@@ -9111,12 +9101,12 @@
     </message>
     <message>
         <location filename="../qml/mobile/MobileTenseSheet.qml" line="32"/>
-        <source>1 verb ready</source>
+        <source>1 verb available</source>
         <translation>1 дієслово готове</translation>
     </message>
     <message>
         <location filename="../qml/mobile/MobileTenseSheet.qml" line="32"/>
-        <source>%1 verbs ready</source>
+        <source>%1 verbs available</source>
         <translation>Готово дієслів: %1</translation>
     </message>
 </context>
@@ -9124,7 +9114,7 @@
     <name>MobileTodayScreen</name>
     <message>
         <location filename="../qml/mobile/MobileTodayScreen.qml" line="24"/>
-        <source>This dictionary has no sentences yet</source>
+        <source>This dictionary doesn&apos;t have example sentences yet.</source>
         <translation>У цьому словнику ще немає речень</translation>
     </message>
     <message>
@@ -9139,7 +9129,7 @@
     </message>
     <message>
         <location filename="../qml/mobile/MobileTodayScreen.qml" line="21"/>
-        <source>Learn more words to unlock</source>
+        <source>Learn more words to unlock this practice.</source>
         <translation>Вивчіть більше слів, щоб розблокувати</translation>
     </message>
     <message>
@@ -9158,7 +9148,7 @@
     </message>
     <message>
         <location filename="../qml/mobile/MobileTodayScreen.qml" line="103"/>
-        <source>Learn some words to practise them</source>
+        <source>Learn a few words to start practising them.</source>
         <translation>Вивчіть кілька слів, щоб їх практикувати</translation>
     </message>
     <message>
@@ -9226,7 +9216,7 @@
     </message>
     <message>
         <location filename="../qml/mobile/MobileTriageScreen.qml" line="286"/>
-        <source>Learn it</source>
+        <source>Add to learn</source>
         <translation>Вивчити</translation>
     </message>
 </context>
@@ -9257,7 +9247,7 @@
     <name>MobileVocabularyScreen</name>
     <message>
         <location filename="../qml/mobile/MobileVocabularyScreen.qml" line="65"/>
-        <source>Not learned</source>
+        <source>Not yet learned</source>
         <translation>Не вивчені</translation>
     </message>
     <message>
@@ -9323,17 +9313,17 @@
     </message>
     <message>
         <location filename="../qml/mobile/MobileVocabularyScreen.qml" line="118"/>
-        <source>Oldest change</source>
+        <source>Oldest changes first</source>
         <translation>Найдавніша зміна</translation>
     </message>
     <message>
         <location filename="../qml/mobile/MobileVocabularyScreen.qml" line="119"/>
-        <source>Due soon</source>
+        <source>Soonest due first</source>
         <translation>Скоро на повторення</translation>
     </message>
     <message>
         <location filename="../qml/mobile/MobileVocabularyScreen.qml" line="119"/>
-        <source>Due later</source>
+        <source>Latest due first</source>
         <translation>Пізніше на повторення</translation>
     </message>
     <message>
@@ -9343,7 +9333,7 @@
     </message>
     <message>
         <location filename="../qml/mobile/MobileVocabularyScreen.qml" line="203"/>
-        <source>Search words...</source>
+        <source>Search words</source>
         <translation>Шукати слова…</translation>
     </message>
     <message numerus="yes">
@@ -9383,7 +9373,7 @@
     <name>MobileWordListScreen</name>
     <message>
         <location filename="../qml/mobile/MobileWordListScreen.qml" line="37"/>
-        <source>Due Today</source>
+        <source>Due today</source>
         <translation>На сьогодні</translation>
     </message>
     <message>
@@ -9393,12 +9383,12 @@
     </message>
     <message>
         <location filename="../qml/mobile/MobileWordListScreen.qml" line="46"/>
-        <source>Recently Studied</source>
+        <source>Recently studied</source>
         <translation>Нещодавно вивчені</translation>
     </message>
     <message>
         <location filename="../qml/mobile/MobileWordListScreen.qml" line="46"/>
-        <source>Search History</source>
+        <source>Recent searches</source>
         <translation>Історія пошуку</translation>
     </message>
 </context>
@@ -9406,7 +9396,7 @@
     <name>MobileWrittenProductionScreen</name>
     <message>
         <location filename="../qml/mobile/MobileWrittenProductionScreen.qml" line="15"/>
-        <source>Compile word</source>
+        <source>Type the word</source>
         <translation>Написання слова</translation>
     </message>
     <message>
@@ -9421,7 +9411,7 @@
     </message>
     <message>
         <location filename="../qml/mobile/MobileWrittenProductionScreen.qml" line="336"/>
-        <source>Type translation...</source>
+        <source>Type the translation</source>
         <translation>Введіть переклад…</translation>
     </message>
 </context>
@@ -9517,21 +9507,21 @@
     <message>
         <location filename="../src/controllers/DictionaryController.cpp" line="562"/>
         <source>subjunctive</source>
-        <translation>умовний спосіб</translation>
+        <translation>суб’юнктив</translation>
     </message>
     <message>
         <location filename="../src/controllers/DictionaryController.cpp" line="906"/>
-        <source>1st group</source>
+        <source>Group 1</source>
         <translation>1-ша група</translation>
     </message>
     <message>
         <location filename="../src/controllers/DictionaryController.cpp" line="907"/>
-        <source>2nd group</source>
+        <source>Group 2</source>
         <translation>2-га група</translation>
     </message>
     <message>
         <location filename="../src/controllers/DictionaryController.cpp" line="907"/>
-        <source>3rd group</source>
+        <source>Group 3</source>
         <translation>3-тя група</translation>
     </message>
     <message>
@@ -9544,12 +9534,12 @@
     <name>RankRuler</name>
     <message>
         <location filename="../qml/RankRuler.qml" line="18"/>
-        <source>The top</source>
+        <source>Start at the beginning</source>
         <translation>Початку</translation>
     </message>
     <message>
         <location filename="../qml/RankRuler.qml" line="20"/>
-        <source>%1, about %2</source>
+        <source>Rank %1 · about %2</source>
         <translation>%1, близько %2</translation>
     </message>
     <message>
@@ -9564,7 +9554,7 @@
     </message>
     <message>
         <location filename="../qml/RankRuler.qml" line="130"/>
-        <source>Words from rank %1</source>
+        <source>Start at word rank %1</source>
         <translation>Слова від позиції %1</translation>
     </message>
 </context>
@@ -9670,13 +9660,13 @@
     <message>
         <location filename="../qml/ReaderShelf.js" line="62"/>
         <location filename="../qml/ReaderShelf.js" line="63"/>
-        <source>A to Z</source>
+        <source>A–Z</source>
         <translation>Від А до Я</translation>
     </message>
     <message>
         <location filename="../qml/ReaderShelf.js" line="62"/>
         <location filename="../qml/ReaderShelf.js" line="63"/>
-        <source>Z to A</source>
+        <source>Z–A</source>
         <translation>Від Я до А</translation>
     </message>
     <message>
@@ -9731,12 +9721,12 @@
     </message>
     <message>
         <location filename="../qml/ReaderShelf.js" line="126"/>
-        <source>Free library</source>
+        <source>Free books</source>
         <translation>Вільна бібліотека</translation>
     </message>
     <message>
         <location filename="../qml/ReaderShelf.js" line="282"/>
-        <source>No level</source>
+        <source>Level unknown</source>
         <translation>Без рівня</translation>
     </message>
     <message>
@@ -9785,7 +9775,7 @@
     </message>
     <message>
         <location filename="../src/controllers/GapProductionController.cpp" line="95"/>
-        <source>Type the missing word...</source>
+        <source>Type the missing word</source>
         <translation>Введіть пропущене слово…</translation>
     </message>
 </context>
@@ -9818,7 +9808,7 @@
     </message>
     <message>
         <location filename="../src/SettingsStore.cpp" line="330"/>
-        <source>Could not clear the database.</source>
+        <source>Couldn&apos;t delete your learning data.</source>
         <translation>Не вдалося очистити базу даних.</translation>
     </message>
     <message>
@@ -9838,12 +9828,12 @@
     </message>
     <message>
         <location filename="../src/SettingsStore.cpp" line="801"/>
-        <source>No dictionary is installed for that language.</source>
+        <source>Install a dictionary for this language first.</source>
         <translation>Для цієї мови словник не встановлено.</translation>
     </message>
     <message>
         <location filename="../src/SettingsStore.cpp" line="824"/>
-        <source>That dictionary could not be opened.</source>
+        <source>Couldn&apos;t open this dictionary.</source>
         <translation>Не вдалося відкрити цей словник.</translation>
     </message>
 </context>

@@ -3,14 +3,13 @@
 #include "core/FTLog.h"
 #include "core/FTSettings.h"
 
+#include <QGuiApplication>
 #include <QSettings>
+#include <QStyleHints>
 
 #if defined(Q_OS_ANDROID)
 #include <QtCore/qcoreapplication_platform.h>
 #include <QtCore/qjniobject.h>
-#elif defined(Q_OS_IOS)
-#include <QGuiApplication>
-#include <QStyleHints>
 #endif
 
 namespace
@@ -133,14 +132,14 @@ namespace
     };
 
     const QVariantMap FrequencyColours{
-        {QStringLiteral("TOP 100"), QColor("#4caf7d")},
-        {QStringLiteral("TOP 500"), QColor("#7fb356")},
-        {QStringLiteral("TOP 1000"), QColor("#a9a94a")},
-        {QStringLiteral("TOP 2000"), QColor("#c98f45")},
-        {QStringLiteral("TOP 5000"), QColor("#c9703f")},
-        {QStringLiteral("TOP 10000"), QColor("#c25a5a")},
-        {QStringLiteral("TOP 20000"), QColor("#a85a63")},
-        {QStringLiteral("TOP 50000"), QColor("#8c5a6b")}
+        {QStringLiteral("Top 100"), QColor("#4caf7d")},
+        {QStringLiteral("Top 500"), QColor("#7fb356")},
+        {QStringLiteral("Top 1,000"), QColor("#a9a94a")},
+        {QStringLiteral("Top 2,000"), QColor("#c98f45")},
+        {QStringLiteral("Top 5,000"), QColor("#c9703f")},
+        {QStringLiteral("Top 10,000"), QColor("#c25a5a")},
+        {QStringLiteral("Top 20,000"), QColor("#a85a63")},
+        {QStringLiteral("Top 50,000"), QColor("#8c5a6b")}
     };
 
     const QVariantMap CefrColours{
@@ -159,7 +158,36 @@ namespace
 
     AppTheme::ETheme ClampTheme(int Index)
     {
-        return Index == static_cast<int>(AppTheme::ETheme::Light)
+        switch (Index)
+        {
+        case static_cast<int>(AppTheme::ETheme::Light):
+            return AppTheme::ETheme::Light;
+        case static_cast<int>(AppTheme::ETheme::Dark):
+            return AppTheme::ETheme::Dark;
+        default:
+            return AppTheme::ETheme::System;
+        }
+    }
+
+    AppTheme::ETheme ResolveTheme(AppTheme::ETheme Mode)
+    {
+        if (Mode != AppTheme::ETheme::System)
+        {
+            return Mode;
+        }
+
+        QStyleHints* Hints = QGuiApplication::styleHints();
+
+        if (Hints == nullptr)
+        {
+            return AppTheme::ETheme::Dark;
+        }
+
+#if defined(Q_OS_IOS)
+        Hints->unsetColorScheme();
+#endif
+
+        return Hints->colorScheme() == Qt::ColorScheme::Light
             ? AppTheme::ETheme::Light
             : AppTheme::ETheme::Dark;
     }
@@ -177,8 +205,14 @@ namespace
             static_cast<jboolean>(Theme == AppTheme::ETheme::Light));
     }
 #elif defined(Q_OS_IOS)
-    void IosApplyStatusBarAppearance(AppTheme::ETheme Theme)
+    void IosApplyStatusBarAppearance(AppTheme::ETheme Mode, AppTheme::ETheme Theme)
     {
+        if (Mode == AppTheme::ETheme::System)
+        {
+            qCInfo(LogApp) << "Status bar follows the system theme, light =" << (Theme == AppTheme::ETheme::Light);
+            return;
+        }
+
         const Qt::ColorScheme Scheme = Theme == AppTheme::ETheme::Light
             ? Qt::ColorScheme::Light
             : Qt::ColorScheme::Dark;
@@ -194,9 +228,10 @@ AppTheme::AppTheme(QObject* Parent)
     : QObject(Parent)
 {
     const QSettings Settings(FTSettings::Get().OpenStore());
-    const int Stored = Settings.value(ThemeKey, static_cast<int>(ETheme::Dark)).toInt();
+    const int Stored = Settings.value(ThemeKey, static_cast<int>(ETheme::System)).toInt();
 
-    Theme = ClampTheme(Stored);
+    Mode = ClampTheme(Stored);
+    Theme = ResolveTheme(Mode);
     bColourByGender = Settings.value(ColourByGenderKey, true).toBool();
     bColourByVerbGroup = Settings.value("appearance/colourByVerbGroup", false).toBool();
     connect(this, &AppTheme::themeChanged, this, &AppTheme::verbColoursChanged);
@@ -206,21 +241,64 @@ AppTheme::AppTheme(QObject* Parent)
     connect(this, &AppTheme::themeChanged, this, &AppTheme::genderColoursChanged);
     connect(this, &AppTheme::colourByGenderChanged, this, &AppTheme::genderColoursChanged);
 
+    if (QStyleHints* Hints = QGuiApplication::styleHints())
+    {
+        connect(Hints, &QStyleHints::colorSchemeChanged, this, &AppTheme::OnSystemColourSchemeChanged);
+    }
+
 #if defined(Q_OS_ANDROID)
     AndroidApplyStatusBarAppearance(Theme);
 #elif defined(Q_OS_IOS)
-    IosApplyStatusBarAppearance(Theme);
+    IosApplyStatusBarAppearance(Mode, Theme);
 #endif
+
+    qCInfo(LogApp) << "Theme mode" << static_cast<int>(Mode) << "resolved to" << static_cast<int>(Theme);
 }
 
 int AppTheme::GetThemeIndex() const
 {
-    return static_cast<int>(Theme);
+    return static_cast<int>(Mode);
+}
+
+bool AppTheme::IsDark() const
+{
+    return Theme == ETheme::Dark;
 }
 
 void AppTheme::SetThemeIndex(int Index)
 {
-    const ETheme NewTheme = ClampTheme(Index);
+    const ETheme NewMode = ClampTheme(Index);
+
+    if (NewMode == Mode)
+    {
+        return;
+    }
+
+    Mode = NewMode;
+    Theme = ResolveTheme(Mode);
+
+    QSettings Settings(FTSettings::Get().OpenStore());
+    Settings.setValue(ThemeKey, static_cast<int>(Mode));
+
+#if defined(Q_OS_ANDROID)
+    AndroidApplyStatusBarAppearance(Theme);
+#elif defined(Q_OS_IOS)
+    IosApplyStatusBarAppearance(Mode, Theme);
+#endif
+
+    qCInfo(LogApp) << "Theme mode set to" << static_cast<int>(Mode) << "resolved to" << static_cast<int>(Theme);
+
+    emit themeChanged();
+}
+
+void AppTheme::OnSystemColourSchemeChanged()
+{
+    if (Mode != ETheme::System)
+    {
+        return;
+    }
+
+    const ETheme NewTheme = ResolveTheme(Mode);
 
     if (NewTheme == Theme)
     {
@@ -229,21 +307,18 @@ void AppTheme::SetThemeIndex(int Index)
 
     Theme = NewTheme;
 
-    QSettings Settings(FTSettings::Get().OpenStore());
-    Settings.setValue(ThemeKey, static_cast<int>(Theme));
-
 #if defined(Q_OS_ANDROID)
     AndroidApplyStatusBarAppearance(Theme);
-#elif defined(Q_OS_IOS)
-    IosApplyStatusBarAppearance(Theme);
 #endif
+
+    qCInfo(LogApp) << "System colour scheme changed, theme resolved to" << static_cast<int>(Theme);
 
     emit themeChanged();
 }
 
 QStringList AppTheme::GetThemeNames() const
 {
-    return {tr("Light"), tr("Dark")};
+    return {tr("Light"), tr("Dark"), tr("System")};
 }
 
 QColor AppTheme::GetColourText() const
@@ -581,7 +656,7 @@ QVariantMap AppTheme::GetVerbGroupColours() const
     {
         return {};
     }
-    const bool bDark = GetThemeIndex() == 1;
+    const bool bDark = IsDark();
     return {{"first", QColor(bDark ? "#79C8B8" : "#246B5D")},
             {"second", QColor(bDark ? "#E5BB76" : "#805818")},
             {"third", QColor(bDark ? "#B9A5E8" : "#70529B")},
@@ -590,7 +665,7 @@ QVariantMap AppTheme::GetVerbGroupColours() const
 
 QVariantMap AppTheme::GetVerbColours() const
 {
-    const bool bDark = GetThemeIndex() == 1;
+    const bool bDark = IsDark();
     return {{"-er", QColor(bDark ? "#72c6b5" : "#226c5d")},
             {"-ar", QColor(bDark ? "#72c6b5" : "#226c5d")},
             {"-ir", QColor(bDark ? "#8db8ef" : "#305f9c")},

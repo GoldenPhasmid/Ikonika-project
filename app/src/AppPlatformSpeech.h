@@ -2,6 +2,7 @@
 
 #include "AppSpeech.h"
 
+#include <QHash>
 #include <QThreadPool>
 
 class AppPlatformSpeech : public AppSpeech
@@ -22,6 +23,7 @@ public:
     bool IsEnabled() const override;
     float GetSpeed() const override;
     QList<FTPlatformVoice> GetPlatformVoices(const QString& LanguageCode) const override;
+    bool OpenVoiceSettings() override;
 
     bool CanNarrate() const override;
     void QueueNarration(int Id, const QString& Text, const QString& LanguageCode) override;
@@ -38,6 +40,7 @@ private:
     void ApplyStoredSettings();
 
     QThreadPool NarrationPool;
+    mutable QHash<QString, QList<FTPlatformVoice>> VoiceCache;
 
     float Speed = 1.0f;
     bool bEnabled = true;

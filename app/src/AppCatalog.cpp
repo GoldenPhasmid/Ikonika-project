@@ -80,12 +80,17 @@ AppCatalog::AppCatalog(QObject* Parent)
     RefreshCooldownTimer->setSingleShot(true);
     RefreshCooldownTimer->setInterval(RefreshCooldownMilliseconds);
     RefreshCooldownTimer->setObjectName(QStringLiteral("CatalogRefreshCooldownTimer"));
-
-    WatchApplicationState();
 }
 
 void AppCatalog::WatchApplicationState()
 {
+    if (bWatchingApplicationState)
+    {
+        return;
+    }
+
+    bWatchingApplicationState = true;
+
     const QGuiApplication* Application{
         qobject_cast<QGuiApplication*>(QCoreApplication::instance())};
 
@@ -140,6 +145,10 @@ void AppCatalog::RefreshWhenStale()
 
 void AppCatalog::Refresh()
 {
+    // Watching starts with the first read. From the constructor, the window showing at startup
+    // would read the catalog before the interface is built, and the first request loads SSL.
+    WatchApplicationState();
+
     if (bBusy)
     {
         return;
@@ -151,7 +160,7 @@ void AppCatalog::Refresh()
 
     if (!Url.isValid())
     {
-        Fail(tr("The catalog address is not a valid URL."));
+        Fail(tr("The catalog link is invalid."));
 
         return;
     }
@@ -184,6 +193,8 @@ void AppCatalog::Refresh()
 
         if (Error != QNetworkReply::NoError)
         {
+            RefreshCooldownTimer->stop();
+
             Fail(ErrorText);
 
             return;
@@ -193,7 +204,7 @@ void AppCatalog::Refresh()
 
         if (!Parsed.has_value())
         {
-            Fail(tr("The catalog could not be read."));
+            Fail(tr("Couldn't read the catalog."));
 
             return;
         }

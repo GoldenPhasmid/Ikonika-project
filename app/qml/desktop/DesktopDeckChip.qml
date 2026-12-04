@@ -8,7 +8,7 @@ AbstractButton
     property string iconName: ""
     property color tint: AppTheme.colourCoverMuted
 
-    hoverEnabled: true
+    hoverEnabled: !AppMetrics.touchInput
     padding: 0
     leftPadding: AppMetrics.gapSmall
     rightPadding: AppMetrics.gapSmall
@@ -17,7 +17,7 @@ AbstractButton
     implicitHeight: AppMetrics.badgeHeight
 
     Accessible.role: Accessible.Button
-    Accessible.name: qsTr("Open deck %1").arg(root.text)
+    Accessible.name: qsTr("Open %1 deck").arg(root.text)
 
     Keys.onReturnPressed: root.clicked()
     Keys.onEnterPressed: root.clicked()

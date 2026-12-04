@@ -10,10 +10,10 @@
  * An OPUS-MT sentence translation model, driven through onnxruntime's C API. One instance per
  * language pair, created from that pair's model directory.
  *
- * Loads the encoder and the merged decoder sessions out of a model directory and decodes greedily,
- * one token at a time, no beam. The decoder re-encodes the whole generated prefix every step
+ * Loads the encoder and the merged decoder sessions out of a model directory and decodes with a beam
+ * search, one token at a time. The decoder re-encodes the whole generated prefix every step
  * (use_cache_branch=false): the merged export's cached branch was broken by the export tool, and
- * its output diverges from the model's true greedy decoding. A sentence is short enough that the
+ * its output diverges from the model's true decoding. A sentence is short enough that the
  * quadratic cost is irrelevant.
  */
 class FTInContextTranslator

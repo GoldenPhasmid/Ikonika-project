@@ -10,7 +10,7 @@ DesktopCard
     property var translations: []
     property int columns: 3
     property int stageCount: 1
-    property bool showAdd: true
+    property bool showActions: true
     property bool collapsible: false
     property bool expanded: !root.collapsible
 
@@ -27,6 +27,16 @@ DesktopCard
     readonly property var cardTranslations: (root.meaning.cardTranslation || "").split(",")
         .map(Translation => Translation.trim().toLowerCase())
         .filter(Translation => Translation.length > 0)
+
+    StableValue
+    {
+        id: translationRows
+
+        source: root.expanded ? root.translations.map(Translation => ({ text: Translation.text,
+                                                                         relative: Translation.relative,
+                                                                         hasProbability: Translation.hasProbability }))
+                              : []
+    }
 
     Layout.fillWidth: true
     padding: AppMetrics.gapLarge
@@ -124,7 +134,7 @@ DesktopCard
         DesktopProgressRing
         {
             Layout.row: 0
-            Layout.column: root.narrow ? 4 : 3
+            Layout.column: 3
             visible: root.learned
             stage: root.meaning.learnedStage
             stageCount: root.stageCount
@@ -133,11 +143,9 @@ DesktopCard
 
         DesktopButton
         {
-            Layout.row: root.narrow ? 1 : 0
-            Layout.column: root.narrow ? 0 : 4
-            Layout.columnSpan: root.narrow ? 6 : 1
-            Layout.fillWidth: root.narrow
-            visible: root.learned || root.showAdd
+            Layout.row: 0
+            Layout.column: 4
+            visible: root.showActions && !root.narrow
             iconName: root.learned ? "edit" : "plus"
             text: root.learned ? qsTr("Edit") : qsTr("Add")
 
@@ -147,23 +155,56 @@ DesktopCard
         DesktopIconButton
         {
             Layout.row: 0
+            Layout.column: 4
+            visible: root.showActions && root.narrow
+            iconName: root.learned ? "edit" : "plus"
+            iconSize: AppMetrics.iconSizeSmall
+            text: root.learned ? qsTr("Edit") : qsTr("Add")
+
+            onClicked: root.learned ? root.editRequested() : root.addRequested()
+        }
+
+        DesktopIcon
+        {
+            Layout.row: 0
             Layout.column: 5
             visible: root.collapsible
-            iconName: "chevron_up"
-            iconSize: AppMetrics.iconSizeSmall
-            text: qsTr("Show less")
+            name: "chevron_up"
+            width: AppMetrics.iconSizeSmall
+            height: AppMetrics.iconSizeSmall
+            color: AppTheme.colourMuted
 
-            onClicked: root.expanded = false
+            Accessible.role: Accessible.Button
+            Accessible.name: qsTr("Show less")
+            Accessible.onPressAction: root.expanded = false
+
+            HoverHandler
+            {
+                margin: (AppMetrics.iconTapSize - AppMetrics.iconSizeSmall) / 2
+                cursorShape: Qt.PointingHandCursor
+            }
+
+            TapHandler
+            {
+                margin: (AppMetrics.iconTapSize - AppMetrics.iconSizeSmall) / 2
+
+                onTapped: root.expanded = false
+            }
         }
     }
 
-    DesktopMeaningDetails
+    Loader
     {
         Layout.fillWidth: true
+        active: root.expanded
         visible: root.expanded
-        meaning: root.meaning
 
-        onWordClicked: function(word, sentence) { root.wordClicked(word, sentence) }
+        sourceComponent: DesktopMeaningDetails
+        {
+            meaning: root.meaning
+
+            onWordClicked: function(word, sentence) { root.wordClicked(word, sentence) }
+        }
     }
 
     Flow
@@ -180,19 +221,24 @@ DesktopCard
 
         Repeater
         {
-            model: root.translations
+            model: translationRows.value
 
             delegate: DesktopTranslationChip
             {
+                id: translationChip
+
                 required property var modelData
+                required property int index
+
+                readonly property var translation: root.translations[index] || modelData
 
                 width: implicitWidth > translationFlow.cellWidth ? translationFlow.width : translationFlow.cellWidth
                 text: modelData.text
                 relative: modelData.relative
                 hasProbability: modelData.hasProbability
-                learnedStage: modelData.learnedStage
+                learnedStage: translationChip.translation.learnedStage
 
-                onClicked: root.translationPicked(modelData)
+                onClicked: root.translationPicked(translationChip.translation)
             }
         }
     }

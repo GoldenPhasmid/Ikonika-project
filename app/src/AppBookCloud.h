@@ -31,7 +31,7 @@ public:
     void Cancel(const QString& Key);
 
     void ForgetLocalCopy(const FTReaderDocumentRow& Row) const;
-    void ForgetDeletedBooks() const;
+    void UnlinkDeletedBooks() const;
 
 signals:
     void transfersChanged();

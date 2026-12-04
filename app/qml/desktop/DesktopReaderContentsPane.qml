@@ -61,7 +61,7 @@ DesktopSidePane
     {
         Layout.fillWidth: true
         visible: root.loading || root.entries.length === 0
-        text: root.loading ? qsTr("Loading") : qsTr("No table of contents in this book")
+        text: root.loading ? qsTr("Loading") : qsTr("This book has no table of contents.")
         color: AppTheme.colourMuted
         wrapMode: Text.WordWrap
     }
@@ -97,7 +97,7 @@ DesktopSidePane
             rightPadding: AppMetrics.gapSmall
             topPadding: 0
             bottomPadding: 0
-            hoverEnabled: true
+            hoverEnabled: !AppMetrics.touchInput
             focusPolicy: Qt.StrongFocus
 
             text: modelData.title

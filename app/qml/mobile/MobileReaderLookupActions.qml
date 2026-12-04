@@ -127,7 +127,7 @@ RowLayout
         visible: root.knowable
         iconName: root.known ? "circle_check" : "check"
         iconColour: root.known ? AppTheme.colourAccent : AppTheme.colourMuted
-        text: root.known ? qsTr("Known. Tap to undo") : qsTr("I know this word")
+        text: root.known ? qsTr("Marked as known. Tap to undo.") : qsTr("I know this word")
 
         onClicked: root.knownToggled()
     }

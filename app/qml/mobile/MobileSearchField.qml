@@ -9,7 +9,7 @@ MobileTextField
     Layout.fillWidth: true
     Layout.preferredHeight: 43
 
-    placeholderText: qsTr("Search words...")
+    placeholderText: qsTr("Search words")
 
     leftPadding: 14 + icon.width + AppMetrics.gapSmall
     rightPadding: 14

@@ -133,7 +133,7 @@ Item
 
         sourceComponent: MobileWrittenProductionScreen
         {
-            exerciseName: qsTr("Missing word")
+            exerciseName: qsTr("Fill in the missing word")
             sentenceText: true
         }
 
@@ -210,7 +210,7 @@ Item
         exerciseName: qsTr("Sentences")
 
         wordCount: root.controller.sessionSentenceCount
-        countLabel: qsTr("sentences practiced")
+        countLabel: qsTr("sentences practised")
         elapsedSeconds: root.controller.elapsedSeconds
 
         onDoneClicked: root.endActiveSession()

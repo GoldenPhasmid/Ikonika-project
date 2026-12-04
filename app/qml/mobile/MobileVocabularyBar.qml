@@ -15,21 +15,20 @@ ColumnLayout
     signal stageOpened(string filterKey)
 
     readonly property var groups: [
-        { key: "notlearned", label: qsTr("Not started"), colour: AppTheme.colourOutline,
-          figure: AppTheme.colourText, count: root.notStartedCount },
-        { key: "learning", label: qsTr("Learning"), colour: AppTheme.colourAccent,
-          figure: AppTheme.colourAccent, count: root.learningCount },
-        { key: "completed", label: qsTr("Learned"), colour: AppTheme.colourCorrect,
-          figure: AppTheme.colourCorrect, count: root.learnedCount }
+        { key: "notlearned", label: qsTr("Not started"), colour: AppTheme.colourOutline, figure: AppTheme.colourText },
+        { key: "learning", label: qsTr("Learning"), colour: AppTheme.colourAccent, figure: AppTheme.colourAccent },
+        { key: "completed", label: qsTr("Learned"), colour: AppTheme.colourCorrect, figure: AppTheme.colourCorrect }
     ]
 
-    readonly property int total: root.groups.reduce((Sum, Group) => Sum + Group.count, 0)
-    readonly property int firstShown: root.groups.findIndex(Group => Group.count > 0)
-    readonly property int lastShown: root.groups.map(Group => Group.count > 0).lastIndexOf(true)
+    readonly property var counts: [root.notStartedCount, root.learningCount, root.learnedCount]
+
+    readonly property int total: root.counts.reduce((Sum, Count) => Sum + Count, 0)
+    readonly property int firstShown: root.counts.findIndex(Count => Count > 0)
+    readonly property int lastShown: root.counts.map(Count => Count > 0).lastIndexOf(true)
 
     readonly property var segmentWidths:
     {
-        const widths = root.groups.map(Group => root.total > 0 ? Math.floor(track.width * Group.count / root.total) : 0)
+        const widths = root.counts.map(Count => root.total > 0 ? Math.floor(track.width * Count / root.total) : 0)
 
         if (root.lastShown >= 0)
         {
@@ -93,8 +92,9 @@ ColumnLayout
                 required property var modelData
                 required property int index
 
+                readonly property int count: root.counts[cell.index]
                 readonly property bool selected: modelData.key === root.selectedKey
-                readonly property bool tappable: modelData.count > 0 || selected
+                readonly property bool tappable: cell.count > 0 || selected
                 readonly property real leftRadius: root.joined && cell.index > 0 ? 0 : AppMetrics.radiusMedium
                 readonly property real rightRadius: root.joined && cell.index < root.groups.length - 1 ? 0 : AppMetrics.radiusMedium
 
@@ -106,7 +106,7 @@ ColumnLayout
                 z: cell.selected ? 1 : 0
 
                 Accessible.role: Accessible.Button
-                Accessible.name: qsTr("%1, %2").arg(cell.modelData.label).arg(cell.modelData.count)
+                Accessible.name: qsTr("%1, %2").arg(cell.modelData.label).arg(cell.count)
                 Accessible.checkable: true
                 Accessible.checked: cell.selected
 
@@ -127,7 +127,7 @@ ColumnLayout
                     Text
                     {
                         Layout.alignment: Qt.AlignHCenter
-                        text: cell.modelData.count
+                        text: cell.count
                         font.pixelSize: root.joined ? AppMetrics.fontLabel : AppMetrics.fontSubtitle
                         font.weight: Font.Bold
                         font.family: AppMetrics.fontFamily

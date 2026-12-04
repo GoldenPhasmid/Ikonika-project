@@ -20,9 +20,13 @@ Item
     readonly property bool typing: root.sessionStage && root.controller.typing
 
     readonly property bool buildsTranslation: !!root.controller && root.controller.buildsTranslation
-    readonly property string instruction: root.typing
-        ? (root.buildsTranslation ? qsTr("Type the translation") : qsTr("Listen and type"))
-        : (root.buildsTranslation ? qsTr("Build the translation") : qsTr("Listen and build"))
+    readonly property bool showsSource: !!root.controller && root.controller.showsSource
+    readonly property string instruction: root.showsSource
+        ? (root.buildsTranslation ? qsTr("Translate the sentence")
+                                  : (root.typing ? qsTr("Type the sentence") : qsTr("Build the sentence from its translation")))
+        : root.typing
+            ? (root.buildsTranslation ? qsTr("Type the translation") : qsTr("Listen and type the sentence"))
+            : (root.buildsTranslation ? qsTr("Build the translation") : qsTr("Listen and build the sentence"))
     readonly property bool voiceSupported: false
     readonly property bool voiceOn: false
     readonly property bool typingSupported: root.sessionStage
@@ -263,6 +267,13 @@ Item
             DesktopSentenceText
             {
                 maximumSize: sentenceFit.foreignSize
+                visible: !root.revealed && root.showsSource
+                interactive: false
+                sentence: root.controller ? root.controller.sourceText : ""
+            },
+            DesktopSentenceText
+            {
+                maximumSize: sentenceFit.foreignSize
                 visible: root.revealed
                 sentence: root.controller ? root.controller.lastRevealedAnswer : ""
 
@@ -280,7 +291,7 @@ Item
             },
             DesktopPlayButton
             {
-                visible: !root.revealed
+                visible: !root.revealed && !root.showsSource
                 Layout.alignment: Qt.AlignHCenter
                 playing: root.controller ? root.controller.speaking : false
                 keyHint: qsTr("Ctrl+Space")
@@ -537,7 +548,7 @@ Item
                 Layout.preferredWidth: AppMetrics.actionButtonWidth
                 large: true
                 tone: "secondary"
-                text: qsTr("Don't know")
+                text: qsTr("I don't know")
                 keyHint: qsTr("Ctrl+D")
 
                 onClicked: root.dontKnow()

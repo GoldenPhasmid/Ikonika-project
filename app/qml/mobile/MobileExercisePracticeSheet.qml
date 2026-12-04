@@ -89,7 +89,7 @@ MobileBottomSheet
 
     footer: MobileWideButton
     {
-        label: qsTr("Start · %1 cards · %2 reps").arg(root.selection.cardCount).arg(root.selection.repetitionCount)
+        label: qsTr("Start · %1 cards · %2 times each").arg(root.selection.cardCount).arg(root.selection.repetitionCount)
         interactive: root.selection.wordCount > 0
 
         onClicked: root.startRequested(root.exerciseKey === "written" && root.selection.reverse,

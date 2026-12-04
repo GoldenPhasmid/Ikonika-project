@@ -104,6 +104,10 @@ public:
 
     Q_INVOKABLE QStringList collectTenseCards(const QString& TrainingId, const QString& Tense) const;
 
+    Q_INVOKABLE QString wordTrainingId(const QString& Kind, const QString& Headword, const QString& Tense) const;
+
+    Q_INVOKABLE QStringList collectWordCards(const QString& Kind, const QString& Headword, const QString& Tense) const;
+
     Q_INVOKABLE QVariantList verbGroups() const;
 
     Q_INVOKABLE void setVerbGroupSelected(const QString& Group, bool bSelected);
@@ -136,6 +140,9 @@ private:
                           quint64 Serial);
 
     mutable std::string FormsCacheRevision;
+    mutable std::string FormsCacheScope;
+    mutable std::unordered_set<std::string> FormsFresh;
+    mutable std::unordered_set<std::string> FormsTensesFresh;
     mutable std::unordered_map<std::string, int> FormsWordCounts;
     mutable std::unordered_set<std::string> FormsPending;
     mutable quint64 FormsSerial = 0;

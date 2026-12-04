@@ -16,6 +16,8 @@ Shape
 
     readonly property real fitScale: root.width / Math.max(root.sourceWidth, root.sourceHeight)
 
+    preferredRendererType: Shape.CurveRenderer
+
     transform:
     [
         Translate { x: -root.minX; y: -root.minY },

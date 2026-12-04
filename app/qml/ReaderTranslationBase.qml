@@ -1,5 +1,6 @@
 import QtQuick
 import "ReaderTranslationMatches.js" as Matches
+import "MissingDictionary.js" as MissingDictionary
 
 Item
 {
@@ -15,6 +16,7 @@ Item
     property bool knownOffered: false
     property real contentWidth: root.width
     property real wordWidth: 0
+    property var store: null
 
     property bool open: false
     property bool searching: false
@@ -43,8 +45,12 @@ Item
     readonly property bool knowable: knownMark.knowable
     readonly property bool known: knownMark.known
     readonly property bool translated: !root.lookup.translating && root.lookup.machineTranslation.length > 0
+    readonly property var missingLanguage: root.store !== null
+        ? MissingDictionary.entryFor(AppCatalog.languages, root.lookup.language) : null
+    readonly property bool dictionaryDownloadShown: root.missingLanguage !== null && !root.cardShown
+                                                    && !root.lookup.translating && !root.translated
     readonly property bool downloadShown: !root.cardShown && !root.lookup.translating && !root.translated
-                                          && root.lookup.machinePack.offered
+                                          && !root.dictionaryDownloadShown && root.lookup.machinePack.offered
     readonly property bool actionsShown: !root.downloadShown && !root.lookup.translating
                                          && (root.cardShown || root.translated || root.brief)
     readonly property bool onScreen: root.geometry !== null && root.geometry.endY >= 0 && root.geometry.endY <= root.height
@@ -96,6 +102,11 @@ Item
         root.open = false
 
         return true
+    }
+
+    function closeOnBack()
+    {
+        return root.dismiss()
     }
 
     function addMatch(row)
@@ -153,6 +164,16 @@ Item
         root.contextLookup.translate("")
     }
     onGeometryChanged: if (root.geometry === null) root.open = false
+    onMissingLanguageChanged:
+    {
+        if (root.missingLanguage !== null || !root.open || root.text.length === 0)
+        {
+            return
+        }
+
+        console.info("Reader popup looks up the selection again now that", root.lookup.language, "has a dictionary")
+        root.show()
+    }
 
     ReaderKnownMark
     {

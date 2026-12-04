@@ -31,7 +31,7 @@ ColumnLayout
     Text
     {
         Layout.fillWidth: true
-        text: qsTr("Learning path, in days")
+        text: qsTr("Example review schedule (days)")
         font.family: AppMetrics.fontFamily
         font.pixelSize: root.titleSize
         font.weight: Font.Medium
@@ -190,7 +190,7 @@ ColumnLayout
             model: [
                 { label: qsTr("Review"), kind: "review" },
                 { label: qsTr("Quick review"), kind: "quick" },
-                { label: qsTr("Forgot it"), kind: "forgotten" },
+                { label: qsTr("Forgot the word"), kind: "forgotten" },
                 { label: qsTr("Learned"), kind: "learned" }
             ].filter(Entry => root.showsForgotten || Entry.kind !== "forgotten")
 

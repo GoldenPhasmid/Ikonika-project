@@ -37,6 +37,8 @@ set(IKONIKA_READER_CORE_SOURCES
 set(IKONIKA_READER_SOURCES
     src/FTPdfDocumentExtractor.cpp
     src/FTPdfDocumentExtractor.h
+    src/FTPdfFile.cpp
+    src/FTPdfFile.h
     src/FTPdfRenderWorker.cpp
     src/FTPdfRenderWorker.h
     src/ReaderPdfDocument.cpp
@@ -231,6 +233,7 @@ qt_add_executable(IkonikaApp
     src/controllers/CorrectIncorrectController.cpp
     src/controllers/CorrectIncorrectController.h
     src/controllers/DailySessionController.cpp
+    src/controllers/ProgressStatsController.cpp
     src/controllers/TriageController.h
     src/controllers/TriageController.cpp
     src/controllers/DiscoveryController.h
@@ -238,6 +241,7 @@ qt_add_executable(IkonikaApp
     src/controllers/PlacementTestController.h
     src/controllers/PlacementTestController.cpp
     src/controllers/DailySessionController.h
+    src/controllers/ProgressStatsController.h
     src/controllers/DecksController.cpp
     src/controllers/DecksController.h
     src/controllers/UserDecksController.cpp
@@ -325,6 +329,41 @@ endif()
 set(IKONIKA_MOBILE_QML_FILES
     qml/MobileMain.qml
     qml/mobile/MobileGoalRing.qml
+    qml/mobile/MobileMainWordList.qml
+    qml/mobile/MobileMainSettings.qml
+    qml/mobile/MobileMainDictionary.qml
+    qml/mobile/MobileMainDictionarySplit.qml
+    qml/mobile/MobileMainReader.qml
+    qml/mobile/MobileMainPractice.qml
+    qml/mobile/MobileMainDictionaryWord.qml
+    qml/mobile/MobileMainVocabularySplit.qml
+    qml/mobile/MobileMainTriage.qml
+    qml/mobile/MobileMainDecks.qml
+    qml/mobile/MobileMainDeck.qml
+    qml/mobile/MobileMainRepetition.qml
+    qml/mobile/MobileMainAddWordDialog.qml
+    qml/mobile/MobileMainDictionaryAddWordDialog.qml
+    qml/mobile/MobileMainFlashcards.qml
+    qml/mobile/MobileMainFlip.qml
+    qml/mobile/MobileMainCorrectIncorrect.qml
+    qml/mobile/MobileMainChoice.qml
+    qml/mobile/MobileMainWritten.qml
+    qml/mobile/MobileMainAudio.qml
+    qml/mobile/MobileMainSpeedmatch.qml
+    qml/mobile/MobileMainDiscoverPick.qml
+    qml/mobile/MobileMainDiscovery.qml
+    qml/mobile/MobileMainSentenceTraining.qml
+    qml/mobile/MobileMainSentenceSession.qml
+    qml/mobile/MobileMainIntensive.qml
+    qml/mobile/MobileMainPlacement.qml
+    qml/mobile/MobileMainOnboardingSpeak.qml
+    qml/mobile/MobileMainOnboardingSignIn.qml
+    qml/mobile/MobileMainOnboardingLearn.qml
+    qml/mobile/MobileMainOnboardingDaily.qml
+    qml/mobile/MobileMainOnboardingIntensity.qml
+    qml/mobile/MobileMainOnboardingPlacement.qml
+    qml/mobile/MobileMainOnboardingDownload.qml
+    qml/mobile/MobileMainDictionaryUpdateSheet.qml
     qml/mobile/MobileDoubleRing.qml
     qml/mobile/MobileVocabularyBar.qml
     qml/mobile/MobileTranslationChip.qml
@@ -368,7 +407,6 @@ set(IKONIKA_MOBILE_QML_FILES
     qml/mobile/MobileBadge.qml
     qml/mobile/MobileCard.qml
     qml/mobile/MobileReconnectBanner.qml
-    qml/mobile/MobileCefrBadge.qml
     qml/mobile/MobileFrequencyBadge.qml
     qml/mobile/MobileHeaderSearchField.qml
     qml/mobile/MobileWordCard.qml
@@ -428,6 +466,7 @@ set(IKONIKA_MOBILE_QML_FILES
     qml/mobile/MobileDictionaryWordScreen.qml
     qml/mobile/MobileCardActionsSheet.qml
     qml/mobile/MobileDeckActionsSheet.qml
+    qml/mobile/MobileBookActionsSheet.qml
     qml/mobile/MobileCardDetailsScreen.qml
     qml/mobile/MobilePracticeScreen.qml
     qml/mobile/MobileSentenceTrainingScreen.qml
@@ -444,6 +483,9 @@ set(IKONIKA_MOBILE_QML_FILES
     qml/mobile/MobileSeparator.qml
     qml/mobile/MobileExampleBlock.qml
     qml/mobile/MobileWordExplainSheet.qml
+    qml/mobile/MobileWordCardsSheet.qml
+    qml/mobile/MobileVocabularyActionsSheet.qml
+    qml/mobile/MobileDictionaryDownload.qml
     qml/mobile/MobileLookupSheet.qml
     qml/mobile/MobileReaderLookupActions.qml
     qml/mobile/MobileReaderTranslation.qml
@@ -469,6 +511,7 @@ set(IKONIKA_MOBILE_QML_FILES
     qml/mobile/MobileSettingsVolumeKeysRow.qml
     qml/mobile/MobileSettingsData.qml
     qml/mobile/MobileSettingsLanguages.qml
+    qml/mobile/MobileLearningStats.qml
     qml/mobile/MobileRankBar.qml
     qml/mobile/MobileSettingsLanguage.qml
     qml/mobile/MobileDeleteLanguageSheet.qml
@@ -529,6 +572,7 @@ set(IKONIKA_QML_FILES
     qml/ReaderPdfSelection.js
     qml/ReaderPlayBar.qml
     qml/ReaderTranslationBase.qml
+    qml/MissingDictionary.js
     qml/ReaderTranslationMatches.js
     qml/WordRange.js
     qml/TileDrag.qml
@@ -536,6 +580,7 @@ set(IKONIKA_QML_FILES
     qml/Greeting.js
     qml/TextInsertion.js
     qml/MeaningPicks.js
+    qml/StableValue.qml
     qml/WelcomeScreen.qml
     qml/SwitchingOverlay.qml
     qml/LoadingScreen.qml
@@ -584,6 +629,7 @@ set(IKONIKA_QML_FILES
     qml/desktop/DesktopPaneGrip.qml
     qml/desktop/DesktopMachineTranslation.qml
     qml/desktop/DesktopReaderTranslation.qml
+    qml/desktop/DesktopDictionaryDownload.qml
     qml/desktop/DesktopTranslationDownload.qml
     qml/desktop/DesktopScrollBar.qml
     qml/desktop/DesktopSearchArea.qml
@@ -617,7 +663,10 @@ set(IKONIKA_DESKTOP_QML_FILES
     qml/DictionaryMatchedForm.qml
     qml/DictionaryBenchmark.qml
     qml/Main.qml
+    qml/desktop/DesktopAccountAvatar.qml
     qml/desktop/DesktopAccountProfile.qml
+    qml/desktop/DesktopAccountRailItem.qml
+    qml/desktop/DesktopLearningStats.qml
     qml/desktop/DesktopSettingsAccount.qml
     qml/desktop/DesktopActionBar.qml
     qml/desktop/DesktopAccentBar.qml
@@ -670,6 +719,7 @@ set(IKONIKA_DESKTOP_QML_FILES
     qml/desktop/DesktopOnboardingDownload.qml
     qml/desktop/DesktopOnboardingRestore.qml
     qml/desktop/DesktopOnboardingPlacement.qml
+    qml/desktop/DesktopOnboardingQuickAdd.qml
     qml/desktop/DesktopOnboardingScreen.qml
     qml/desktop/DesktopOnboardingDaily.qml
     qml/desktop/DesktopOnboardingIntensity.qml
@@ -740,7 +790,6 @@ set(IKONIKA_DESKTOP_QML_FILES
     qml/desktop/DesktopToggle.qml
     qml/desktop/DesktopToggleChip.qml
     qml/desktop/DesktopTopBar.qml
-    qml/desktop/DesktopTour.qml
     qml/desktop/DesktopTriageMeaning.qml
     qml/desktop/DesktopTriageScreen.qml
     qml/desktop/DesktopDiscoveryExercise.qml

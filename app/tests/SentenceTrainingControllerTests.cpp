@@ -383,6 +383,8 @@ TEST_CASE("A sentence session runs flashcards, tiles, missing word, then dictati
 
     SentenceTrainingController Controller;
     REQUIRE(Controller.start("training"));
+    const FTCardRepository& CardRepository = AppDatabase::Get().GetCardRepository();
+    const FTDayNumber Today = GetTodayDayNumber();
 
     REQUIRE(qobject_cast<FlashcardController*>(Controller.GetActiveController()) != nullptr);
 
@@ -434,6 +436,7 @@ TEST_CASE("A sentence session runs flashcards, tiles, missing word, then dictati
     Controller.completeStage();
 
     REQUIRE(Controller.GetStage() == 4);
+    CHECK(CardRepository.CountCompletedSessions(Today) == 0);
 
     auto* Dictation = qobject_cast<AudioTranscriptionController*>(Controller.GetActiveController());
     REQUIRE(Dictation != nullptr);
@@ -462,13 +465,57 @@ TEST_CASE("A sentence session runs flashcards, tiles, missing word, then dictati
     Controller.completeStage();
 
     CHECK(Controller.IsFinished());
+    CHECK(CardRepository.CountCompletedSessions(Today) == 1);
+    CHECK(CardRepository.LoadDailyStats(Today, Today).empty());
     CHECK_FALSE(Controller.HasActiveSession());
     CHECK(Controller.GetSessionSentenceCount() == 10);
 
     Controller.endSession();
+    CHECK(CardRepository.CountCompletedSessions(Today) == 1);
 
     CHECK(Controller.GetSessionSentenceCount() == 0);
     CHECK(Controller.GetActiveController() == nullptr);
+}
+
+TEST_CASE("Without sound a sentence session reads the sentences instead of listening", "[sentencetraining][slow]")
+{
+    FSentenceFixture Fixture;
+
+    if (!Fixture.HasSentenceIndex())
+    {
+        SKIP("The built dictionary has no sentence index");
+    }
+
+    StudyCommonWords(2000);
+
+    AppSpeech::Get().SetEnabled(false);
+
+    SentenceTrainingController Controller;
+    REQUIRE(Controller.start("training"));
+
+    Controller.completeStage();
+
+    REQUIRE(Controller.GetStage() == 2);
+
+    auto* Tiles = qobject_cast<SentenceTilesController*>(Controller.GetActiveController());
+    REQUIRE(Tiles != nullptr);
+    CHECK(Tiles->IsBuildingTranslation());
+    CHECK(Tiles->IsShowingSource());
+
+    Controller.completeStage();
+
+    REQUIRE(Controller.GetStage() == 3);
+
+    Controller.completeStage();
+
+    REQUIRE(Controller.GetStage() == 4);
+    CHECK(qobject_cast<AudioTranscriptionController*>(Controller.GetActiveController()) == nullptr);
+
+    auto* Compose = qobject_cast<SentenceTilesController*>(Controller.GetActiveController());
+    REQUIRE(Compose != nullptr);
+    CHECK_FALSE(Compose->IsBuildingTranslation());
+    CHECK(Compose->IsShowingSource());
+    CHECK(Compose->GetSourceText() == Compose->GetPrompt());
 }
 
 TEST_CASE("A missed sentence comes back before the stage ends", "[sentencetraining][slow]")
@@ -541,6 +588,7 @@ TEST_CASE("A single sentence exercise is a session with one stage", "[sentencetr
 
     Controller.completeStage();
     CHECK(Controller.IsFinished());
+    CHECK(AppDatabase::Get().GetCardRepository().CountCompletedSessions(GetTodayDayNumber()) == 0);
 
     REQUIRE(Controller.start("gap"));
     CHECK_FALSE(Controller.IsFinished());

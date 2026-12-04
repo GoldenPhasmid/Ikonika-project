@@ -38,13 +38,13 @@ ColumnLayout
         padding: 0
 
         enabled: mark.hasWords
-        hoverEnabled: true
+        hoverEnabled: !AppMetrics.touchInput
         focusPolicy: Qt.StrongFocus
         scale: mark.hovered ? AppMetrics.todayMarkHoverScale : 1
 
         Behavior on scale { NumberAnimation { duration: AppMetrics.motionFast; easing.type: AppMetrics.motionEasing } }
 
-        Accessible.name: qsTr("%1, %n words due", "", root.count).arg(root.dayName)
+        Accessible.name: qsTr("%1, %n words to review", "", root.count).arg(root.dayName)
 
         onClicked: root.clicked()
 

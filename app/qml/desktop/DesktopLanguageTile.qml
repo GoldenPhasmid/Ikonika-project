@@ -20,7 +20,7 @@ Button
         : qsTr("Switch · %n words", "", root.words)
 
     enabled: root.language.actionable
-    hoverEnabled: true
+    hoverEnabled: !AppMetrics.touchInput
     focusPolicy: Qt.StrongFocus
     padding: AppMetrics.gapMedium
     implicitHeight: contentItem.implicitHeight + padding * 2

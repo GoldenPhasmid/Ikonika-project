@@ -1,5 +1,4 @@
 import QtQuick
-import QtQuick.Shapes
 import "../mobile/MobileIcons.js" as Icons
 
 MobileVectorIcon
@@ -9,8 +8,6 @@ MobileVectorIcon
     property string name: ""
 
     readonly property var glyph: Icons.Icons[root.name] || null
-
-    preferredRendererType: Shape.CurveRenderer
 
     implicitWidth: AppMetrics.iconSize
     implicitHeight: AppMetrics.iconSize

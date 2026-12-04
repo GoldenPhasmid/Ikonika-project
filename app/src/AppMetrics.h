@@ -308,6 +308,8 @@ class AppMetrics : public QObject
     Q_PROPERTY(int newDeckIconSize READ GetNewDeckIconSize CONSTANT)
     Q_PROPERTY(int categoryDotSize READ GetCategoryDotSize CONSTANT)
     Q_PROPERTY(int avatarSize READ GetAvatarSize CONSTANT)
+    Q_PROPERTY(int avatarSizeSmall READ GetAvatarSizeSmall CONSTANT)
+    Q_PROPERTY(int studyCellSize READ GetStudyCellSize CONSTANT)
     Q_PROPERTY(int toggleChipHeight READ GetToggleChipHeight CONSTANT)
     Q_PROPERTY(int tooltipDelay READ GetTooltipDelay CONSTANT)
     Q_PROPERTY(int toastDuration READ GetToastDuration CONSTANT)
@@ -350,7 +352,6 @@ class AppMetrics : public QObject
     Q_PROPERTY(int actionButtonWidth READ GetActionButtonWidth CONSTANT)
     Q_PROPERTY(int flagWidth READ GetFlagWidth CONSTANT)
     Q_PROPERTY(int flagWidthSmall READ GetFlagWidthSmall CONSTANT)
-    Q_PROPERTY(int tourCardWidth READ GetTourCardWidth CONSTANT)
     Q_PROPERTY(int selectedBorderWidth READ GetSelectedBorderWidth CONSTANT)
     Q_PROPERTY(int languageChoiceWidth READ GetLanguageChoiceWidth CONSTANT)
     Q_PROPERTY(int triageWordSize READ GetTriageWordSize CONSTANT)
@@ -622,6 +623,8 @@ public:
     int GetNewDeckIconSize() const;
     int GetCategoryDotSize() const;
     int GetAvatarSize() const;
+    int GetAvatarSizeSmall() const;
+    int GetStudyCellSize() const;
     int GetToggleChipHeight() const;
     int GetTooltipDelay() const;
     int GetToastDuration() const;
@@ -661,7 +664,6 @@ public:
     int GetActionButtonWidth() const;
     int GetFlagWidth() const;
     int GetFlagWidthSmall() const;
-    int GetTourCardWidth() const;
     int GetSelectedBorderWidth() const;
     int GetLanguageChoiceWidth() const;
     int GetTriageWordSize() const;

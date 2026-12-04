@@ -1,5 +1,7 @@
 #include "ReaderPdfNarration.h"
 
+#include "FTPdfFile.h"
+
 #include "core/FTLog.h"
 
 #include <QCoreApplication>
@@ -319,7 +321,7 @@ void ReaderPdfNarration::Load(const QString& FilePath)
         bool bHasText{false};
         double Width{0.0};
 
-        if (Loaded->load(FilePath) == QPdfDocument::Error::None)
+        if (LoadPdfDocument(*Loaded, FilePath) == QPdfDocument::Error::None)
         {
             std::vector<FTPdfTextPage> Samples;
 
@@ -341,7 +343,7 @@ void ReaderPdfNarration::Load(const QString& FilePath)
         {
             if (!Guard)
             {
-                delete Loaded;
+                DeletePdfDocumentInBackground(Loaded);
 
                 return;
             }
@@ -358,7 +360,7 @@ void ReaderPdfNarration::Clear()
 
     const bool bWasAvailable{bAvailable};
 
-    Document.reset();
+    DeletePdfDocumentInBackground(Document.release());
     bAvailable = false;
     TextWidth = 0.0;
     FirstPage = -1;
@@ -423,7 +425,7 @@ void ReaderPdfNarration::OnLoaded(quint64 LoadedGeneration, QPdfDocument* Loaded
 {
     if (LoadedGeneration != Generation)
     {
-        delete Loaded;
+        DeletePdfDocumentInBackground(Loaded);
 
         return;
     }

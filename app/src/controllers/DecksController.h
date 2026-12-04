@@ -31,17 +31,19 @@ public:
     bool IsAvailable() const;
     bool HasCategories() const;
     QString GetDiscoverBlockedReason() const;
-    QVariantList GetDecks() const;
+    QVariantList GetDecks();
 
 signals:
     void decksChanged();
 
 private:
     void LoadDeckData();
+    QVariantList BuildDecks();
 
     QVariantList Decks;
 
     bool bDeckDataLoaded = false;
+    bool bProgressLoaded = false;
     std::vector<FTDeck> DeckList;
     std::map<int64_t, std::vector<FTDeckWord>> Readings;
 };

@@ -8,10 +8,11 @@ DesktopSettingsGroup
     required property var store
     property int words: 0
     property var triage: null
+    property var progress: null
     signal placementRequested()
     signal deleteRequested()
 
-    title: qsTr("I am learning")
+    title: qsTr("Learning %1").arg(root.store.targetLanguageName)
 
     Connections
     {
@@ -22,6 +23,11 @@ DesktopSettingsGroup
             if (root.triage)
             {
                 root.triage.refreshStartRank()
+            }
+
+            if (root.progress)
+            {
+                root.progress.refresh()
             }
         }
     }
@@ -81,6 +87,12 @@ DesktopSettingsGroup
         }
     }
 
+    DesktopLearningStats
+    {
+        visible: !!root.progress
+        progress: root.progress
+    }
+
     DesktopSettingsRow
     {
         text: qsTr("Dictionary")
@@ -103,8 +115,8 @@ DesktopSettingsGroup
         {
             visible: !AppMachineTranslation.offered || AppMachineTranslation.downloading
             text: AppMachineTranslation.installed ? qsTr("Installed")
-                : AppMachineTranslation.downloading ? qsTr("Downloading, %1%").arg(Math.round(AppMachineTranslation.progress * 100))
-                : qsTr("Not available for this language pair")
+                : AppMachineTranslation.downloading ? qsTr("Downloading · %1%").arg(Math.round(AppMachineTranslation.progress * 100))
+                : qsTr("Unavailable for these languages")
             color: AppTheme.colourMuted
         }
 
@@ -124,7 +136,7 @@ DesktopSettingsGroup
         objectName: "account_word_range"
 
         visible: !!root.triage && root.triage.maximumRank > 0
-        title: qsTr("Training offers new words after this rank")
+        title: qsTr("Daily learning suggests words above this rank.")
         rank: root.triage ? root.triage.startRank : 0
         maximumRank: root.triage ? root.triage.maximumRank : 0
         levelMarks: root.triage ? root.triage.levelMarks : []
@@ -155,7 +167,7 @@ DesktopSettingsGroup
 
         visible: root.words > 0
         text: qsTr("Delete %1 words").arg(root.store.targetLanguageName)
-        description: qsTr("Words and learning progress")
+        description: qsTr("Saved words and learning progress")
         lastRow: true
 
         DesktopButton

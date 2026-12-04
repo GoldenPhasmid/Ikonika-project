@@ -172,7 +172,7 @@ private:
 
     const FTDiscoveryRow* GetQuestionRow() const;
 
-    void SpeakClue();
+    void SpeakNewExample(bool bShownBefore);
 
     QString FormatHeadword(const FTDiscoveryRow& Row) const;
 

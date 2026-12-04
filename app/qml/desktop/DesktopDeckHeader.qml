@@ -255,7 +255,7 @@ Rectangle
                     implicitHeight: contentItem.implicitHeight
                     implicitWidth: contentItem.implicitWidth
                     padding: 0
-                    hoverEnabled: true
+                    hoverEnabled: !AppMetrics.touchInput
                     focusPolicy: Qt.StrongFocus
                     text: qsTr("Add a description")
 
@@ -438,7 +438,7 @@ Rectangle
                     implicitHeight: AppMetrics.deckHeaderTagHeight
                     horizontalPadding: AppMetrics.gapSmall
                     verticalPadding: 0
-                    hoverEnabled: true
+                    hoverEnabled: !AppMetrics.touchInput
                     focusPolicy: Qt.StrongFocus
                     text: root.categoryName.length > 0 ? root.categoryName : qsTr("No category")
 
@@ -535,7 +535,7 @@ Rectangle
                     padding: 0
                     leftPadding: AppMetrics.gapSmall + indicator.width + spacing
                     spacing: AppMetrics.gapSmall
-                    hoverEnabled: true
+                    hoverEnabled: !AppMetrics.touchInput
                     focusPolicy: Qt.StrongFocus
                     text: qsTr("Daily learning")
                     checked: root.deck.dailyLearning ?? true

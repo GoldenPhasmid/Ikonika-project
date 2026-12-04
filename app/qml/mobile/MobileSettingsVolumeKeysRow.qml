@@ -2,7 +2,7 @@ import QtQuick
 
 MobileSettingsRow
 {
-    title: qsTr("Volume keys turn pages")
+    title: qsTr("Use volume buttons to turn pages")
 
     MobileSettingsToggle
     {

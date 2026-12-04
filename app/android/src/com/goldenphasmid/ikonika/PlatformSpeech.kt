@@ -1,6 +1,8 @@
 package com.goldenphasmid.ikonika
 
+import android.content.ActivityNotFoundException
 import android.content.Context
+import android.content.Intent
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -13,7 +15,10 @@ import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
 
 private const val TAG = "PlatformSpeech"
+private const val ENGINE_PACKAGE = "com.google.android.tts"
+private const val TTS_SETTINGS_ACTION = "com.android.settings.TTS_SETTINGS"
 private const val NARRATION_PREFIX = "narration-"
+private const val NARRATION_PAUSE_PREFIX = "narration-pause-"
 private const val WARMUP_ID = "warmup"
 private const val WARMUP_TIMEOUT_MS = 10_000L
 private const val MAX_CONSECUTIVE_REBINDS = 3
@@ -54,7 +59,8 @@ object PlatformSpeech {
 
     private class Request(val text: String, val languageCode: String, val rateScale: Float, val voiceId: String)
 
-    private class Narration(val id: Int, val text: String, val languageCode: String, val rateScale: Float, val voiceId: String)
+    private class Narration(val id: Int, val text: String, val languageCode: String, val rateScale: Float, val voiceId: String,
+                            val pauseMs: Int)
 
     private val requestLock = Any()
     private val playbackLock = Any()
@@ -97,7 +103,7 @@ object PlatformSpeech {
 
         mainHandler.postDelayed({ onWarmupTimeout(generation) }, WARMUP_TIMEOUT_MS)
 
-        engine = TextToSpeech(context, { status -> onEngineInit(generation, status) }, "com.google.android.tts")
+        engine = TextToSpeech(context, { status -> onEngineInit(generation, status) }, ENGINE_PACKAGE)
     }
 
     private fun onWarmupTimeout(generation: Int) {
@@ -172,9 +178,7 @@ object PlatformSpeech {
             return
         }
 
-        selectableVoices = engine?.voices.orEmpty().filter {
-            !it.isNetworkConnectionRequired && TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED !in it.features.orEmpty()
-        }.associateBy { it.name }
+        selectableVoices = listSelectableVoices()
         nativeOnVoicesChanged()
 
         engine?.setSpeechRate(rate)
@@ -321,8 +325,57 @@ object PlatformSpeech {
         }
 
         for (narration in narrations) {
-            narrate(narration.id, narration.text, narration.languageCode, narration.rateScale, narration.voiceId)
+            narrate(narration.id, narration.text, narration.languageCode, narration.rateScale, narration.voiceId,
+                narration.pauseMs)
         }
+    }
+
+    private fun listSelectableVoices(): Map<String, Voice> {
+        return engine?.voices.orEmpty().filter {
+            !it.isNetworkConnectionRequired && TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED !in it.features.orEmpty()
+        }.associateBy { it.name }
+    }
+
+    @JvmStatic
+    fun refreshVoices() {
+        if (!ready) {
+            return
+        }
+
+        val voices = listSelectableVoices()
+
+        if (voices.keys == selectableVoices.keys) {
+            return
+        }
+
+        report("voice list changed from ${selectableVoices.size} to ${voices.size}")
+
+        selectableVoices = voices
+        voiceByLanguage.clear()
+        nativeOnVoicesChanged()
+    }
+
+    @JvmStatic
+    fun openVoiceSettings(context: Context): Boolean {
+        val install = Intent(TextToSpeech.Engine.ACTION_INSTALL_TTS_DATA).setPackage(ENGINE_PACKAGE)
+        val settings = Intent(TTS_SETTINGS_ACTION)
+
+        for (intent in listOf(install, settings)) {
+            if (context !is android.app.Activity) {
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+
+            try {
+                context.startActivity(intent)
+                report("opened voice settings through ${intent.action}")
+
+                return true
+            } catch (exception: ActivityNotFoundException) {
+                report("no activity handles ${intent.action}")
+            }
+        }
+
+        return false
     }
 
     @JvmStatic
@@ -464,8 +517,8 @@ object PlatformSpeech {
     }
 
     @JvmStatic
-    fun narrate(id: Int, text: String, languageCode: String, rateScale: Float, voiceId: String) {
-        val narration = Narration(id, text, languageCode, rateScale, voiceId)
+    fun narrate(id: Int, text: String, languageCode: String, rateScale: Float, voiceId: String, pauseMs: Int) {
+        val narration = Narration(id, text, languageCode, rateScale, voiceId, pauseMs)
 
         synchronized(requestLock) {
             if (!warmupComplete) {
@@ -497,7 +550,14 @@ object PlatformSpeech {
         val result = synchronized(playbackLock) {
             applyVoice(tts, narration.languageCode, narration.voiceId)
             tts.setSpeechRate(rate * narration.rateScale)
-            tts.speak(narration.text, TextToSpeech.QUEUE_ADD, Bundle(), "$NARRATION_PREFIX${narration.id}")
+            val spoken = tts.speak(narration.text, TextToSpeech.QUEUE_ADD, Bundle(), "$NARRATION_PREFIX${narration.id}")
+
+            if (spoken == TextToSpeech.SUCCESS && narration.pauseMs > 0) {
+                tts.playSilentUtterance(narration.pauseMs.toLong(), TextToSpeech.QUEUE_ADD,
+                    "$NARRATION_PAUSE_PREFIX${narration.id}")
+            }
+
+            spoken
         }
 
         if (result != TextToSpeech.SUCCESS) {
@@ -564,7 +624,7 @@ object PlatformSpeech {
 
             if (offset > 0 && offset < first.text.length) {
                 spokenNarration[0] = Narration(first.id, first.text.substring(offset), first.languageCode,
-                    first.rateScale, first.voiceId)
+                    first.rateScale, first.voiceId, first.pauseMs)
             }
 
             ArrayList(spokenNarration)

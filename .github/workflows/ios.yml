@@ -15,6 +15,10 @@ on:
         description: Also run the app in the iOS simulator and keep screenshots and its log
         type: boolean
         default: true
+      screenshots:
+        description: Take the App Store screenshots on the iPhone 6.9-inch and iPad 13-inch simulators
+        type: boolean
+        default: false
   push:
     tags:
       - "ios-*"
@@ -181,7 +185,7 @@ jobs:
           rm -f "$RUNNER_TEMP/certificate.p12" "$RUNNER_TEMP"/AuthKey_*.p8
 
   simulator-build:
-    if: ${{ !github.event.repository.private && github.event_name == 'workflow_dispatch' && inputs.simulator }}
+    if: ${{ !github.event.repository.private && github.event_name == 'workflow_dispatch' && (inputs.simulator || inputs.screenshots) }}
     runs-on: xcode-27
     timeout-minutes: 120
 
@@ -323,5 +327,83 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: simulator
+          path: ${{ env.OUTPUT_DIR }}
+          if-no-files-found: ignore
+
+  screenshots:
+    if: ${{ !github.event.repository.private && github.event_name == 'workflow_dispatch' && inputs.screenshots }}
+    runs-on: macos-15-intel
+    timeout-minutes: 120
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - device: iphone
+            pattern: "^iPhone 1[67] Pro Max$"
+          - device: ipad
+            pattern: "^iPad Pro 13-inch"
+
+    permissions:
+      actions: read
+      contents: read
+
+    env:
+      OUTPUT_DIR: ${{ github.workspace }}/screenshots-${{ matrix.device }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+
+      - name: Start booting the simulator
+        run: python3 "$GITHUB_WORKSPACE/.github/actions/simulator-walk.py" boot "$OUTPUT_DIR" --device "${{ matrix.pattern }}"
+
+      - name: Seed the screenshot database
+        env:
+          SCREENSHOT_DB_KEY: ${{ secrets.SCREENSHOT_DB_KEY }}
+        run: |
+          python3 scripts/tools/pack-screenshot-backup.py unpack .github/actions/screenshot-backup.enc "$RUNNER_TEMP/backup.db"
+          python3 scripts/tools/seed-screenshot-stats.py "$RUNNER_TEMP/backup.db" "$RUNNER_TEMP/screenshot.db"
+          rm "$RUNNER_TEMP/backup.db"
+
+      - name: Wait for the simulator build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          RUN="repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          for ATTEMPT in $(seq 1 240); do
+            if gh api "$RUN/artifacts" --jq '.artifacts[].name' | grep -qx simulator-app; then
+              echo "The simulator app is ready"
+              exit 0
+            fi
+            STATE=$(gh api "$RUN/jobs" --jq '.jobs[] | select(.name == "simulator-build") | .conclusion')
+            if [ "$STATE" = "failure" ] || [ "$STATE" = "cancelled" ] || [ "$STATE" = "skipped" ]; then
+              echo "The simulator build ended with $STATE"
+              exit 1
+            fi
+            sleep 15
+          done
+          echo "The simulator build did not finish in time"
+          exit 1
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: simulator-app
+          path: ${{ runner.temp }}
+
+      - name: Take the screenshots
+        run: |
+          mkdir -p "$RUNNER_TEMP/app"
+          tar -xzf "$RUNNER_TEMP/IkonikaApp-simulator.tgz" -C "$RUNNER_TEMP/app"
+          python3 "$GITHUB_WORKSPACE/.github/actions/simulator-walk.py" shots "$RUNNER_TEMP/app/IkonikaApp.app" "$RUNNER_TEMP/screenshot.db" "$OUTPUT_DIR"
+
+      - name: Keep the screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots-${{ matrix.device }}
           path: ${{ env.OUTPUT_DIR }}
           if-no-files-found: ignore

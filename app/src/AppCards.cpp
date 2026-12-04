@@ -966,6 +966,71 @@ namespace AppCards
         return Waiting;
     }
 
+    std::string PrepareWordFormsCard(const std::string& Kind, const std::string& Headword, const std::string& Tense)
+    {
+        if (!AppDatabase::Get().IsReady() || !AppDictionary::GetActive().IsReady())
+        {
+            qCWarning(LogApp) << "Cannot train" << QString::fromStdString(Headword) << "- no dictionary or database";
+
+            return {};
+        }
+
+        const std::optional<FTDictionaryEntry>& Entry = FindFormsEntry(Headword, Kind);
+
+        if (!Entry.has_value())
+        {
+            qCWarning(LogApp) << "Cannot train" << QString::fromStdString(Headword) << "- no" << QString::fromStdString(Kind) << "entry in the dictionary";
+
+            return {};
+        }
+
+        FTCardRepository& CardRepository = AppDatabase::Get().GetCardRepository();
+
+        std::string Translation;
+
+        for (const FTStudiedHeadword& Word : CardRepository.ListStudiedHeadwords())
+        {
+            if (Word.PartOfSpeech == Kind && Word.Headword == Entry->Headword)
+            {
+                Translation = Word.Translation;
+
+                break;
+            }
+        }
+
+        if (Translation.empty() && !Entry->Translations.empty())
+        {
+            Translation = Entry->Translations.front().Text;
+        }
+
+        const std::string TargetLanguage = FTSettings::Get().GetLanguageRules().TargetLanguage;
+        const std::optional<FTCard> Card = MakeFormsCard(Kind, *Entry, TargetLanguage, Translation, Tense.empty() ? std::string(FormsTensePresent) : Tense);
+
+        if (!Card.has_value())
+        {
+            qCWarning(LogApp) << "Cannot train" << QString::fromStdString(Headword) << "in"
+                              << QString::fromStdString(Tense) << "- its forms cannot be built";
+
+            return {};
+        }
+
+        if (CardRepository.LoadFormsCard(Card->Id).has_value())
+        {
+            return Card->Id;
+        }
+
+        if (!CardRepository.AddFormsCards({*Card}))
+        {
+            qCWarning(LogApp) << "Could not add the forms card" << QString::fromStdString(Card->Id);
+
+            return {};
+        }
+
+        qCInfo(LogApp) << "Added the forms card" << QString::fromStdString(Card->Id) << "for a one-word training";
+
+        return Card->Id;
+    }
+
     int CountFormsWords(const std::string& Training, const FFormsCountSources& Sources)
     {
         if (Sources.Dictionary == nullptr || Sources.Cards == nullptr)

@@ -74,7 +74,7 @@ void AppFileTransfer::Start(const QUrl& Url, const QString& InDestinationPath,
 
     if (!QDir().mkpath(QFileInfo(DestinationPath).absolutePath()))
     {
-        Fail(tr("Cannot create the download directory."));
+        Fail(tr("Couldn't create a folder for the download."));
 
         return;
     }
@@ -97,7 +97,7 @@ void AppFileTransfer::Start(const QUrl& Url, const QString& InDestinationPath,
         const QString Reason = PartFile->errorString();
         PartFile.reset();
 
-        Fail(tr("Cannot write to %1: %2").arg(PartPath, Reason));
+        Fail(tr("Couldn't save to %1. %2").arg(PartPath, Reason));
 
         return;
     }
@@ -181,7 +181,7 @@ void AppFileTransfer::OnReadyRead()
         Reset();
         DiscardPartFile();
 
-        Fail(tr("Cannot write to disk: %1").arg(Reason));
+        Fail(tr("Couldn't save the download. %1").arg(Reason));
 
         return;
     }
@@ -219,7 +219,7 @@ void AppFileTransfer::OnFinished()
     if (ResumeOffset > 0 && StatusCode != 206)
     {
         DiscardPartFile();
-        Fail(tr("The server sent the whole file instead of the part that was asked for."));
+        Fail(tr("The server doesn't support resuming this download."));
 
         return;
     }
@@ -227,7 +227,7 @@ void AppFileTransfer::OnFinished()
     if (ExpectedBytes > 0 && ReceivedBytes != ExpectedBytes)
     {
         DiscardPartFile();
-        Fail(tr("Download ended early: %1 of %2 bytes.")
+        Fail(tr("The download stopped at %1 of %2 bytes.")
                  .arg(ReceivedBytes)
                  .arg(ExpectedBytes));
 
@@ -237,7 +237,7 @@ void AppFileTransfer::OnFinished()
     if (!MatchesExpectedDigest(PartPath))
     {
         DiscardPartFile();
-        Fail(tr("The download does not match its published checksum."));
+        Fail(tr("The downloaded file failed its integrity check. Try downloading it again."));
 
         return;
     }
@@ -247,7 +247,7 @@ void AppFileTransfer::OnFinished()
     if (!QFile::rename(PartPath, DestinationPath))
     {
         QFile::remove(PartPath);
-        Fail(tr("Cannot move the download into place."));
+        Fail(tr("Couldn't put the downloaded file in its destination."));
 
         return;
     }

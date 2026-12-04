@@ -85,7 +85,7 @@ Button
     topPadding: 0
     bottomPadding: 0
 
-    hoverEnabled: true
+    hoverEnabled: !AppMetrics.touchInput
     focusPolicy: Qt.StrongFocus
     opacity: root.enabled ? 1.0 : AppTheme.opacityDisabled
 

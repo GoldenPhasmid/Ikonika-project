@@ -57,7 +57,7 @@ Rectangle
             focusPolicy: Qt.NoFocus
 
             iconName: "chevron_left"
-            text: root.paged ? qsTr("Previous page (Left)") : qsTr("Page up (Left)")
+            text: root.paged ? qsTr("Previous page (Left Arrow)") : qsTr("Scroll up (Left Arrow)")
             enabled: root.index > 0
 
             onClicked: root.stepRequested(false)
@@ -81,7 +81,7 @@ Rectangle
             focusPolicy: Qt.NoFocus
 
             iconName: "chevron_right"
-            text: root.paged ? qsTr("Next page (Right)") : qsTr("Page down (Right)")
+            text: root.paged ? qsTr("Next page (Right Arrow)") : qsTr("Scroll down (Right Arrow)")
             enabled: root.index + 1 < root.count
 
             onClicked: root.stepRequested(true)

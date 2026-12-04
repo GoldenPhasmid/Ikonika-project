@@ -16,7 +16,7 @@ Item
     implicitHeight: 43
 
     Accessible.role: Accessible.Button
-    Accessible.name: root.editable ? qsTr("Go to page. Current page %1 of %2").arg(root.page + 1).arg(root.pageCount)
+    Accessible.name: root.editable ? qsTr("Go to page. You're on page %1 of %2.").arg(root.page + 1).arg(root.pageCount)
                                   : root.text
     Accessible.onPressAction: root.beginEdit()
 

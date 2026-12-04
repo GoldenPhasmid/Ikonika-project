@@ -587,6 +587,33 @@ TEST_CASE("Muting speech turns a voice speed match into a plain one while it run
     CHECK(Controller.IsVoiceLeft());
 }
 
+TEST_CASE("Turning automatic speech off turns a voice speed match into a plain one", "[speedmatch]")
+{
+    FAppSpeechGuard SpeechGuard;
+
+    const bool bPreviousAutoSpeak = FTSettings::Get().GetSpeechRules().bAutoSpeak;
+
+    SpeedMatchController Controller;
+    Controller.SetVoicePrompt(true);
+    Controller.Start(MakeParams(MakeCards(5)));
+
+    REQUIRE(Controller.IsVoiceLeft());
+
+    int StateChanges = 0;
+    QObject::connect(&Controller, &ExerciseControllerBase::stateChanged, [&StateChanges]() { ++StateChanges; });
+
+    AppSpeech::Get().SetAutoSpeak(false);
+
+    CHECK_FALSE(Controller.IsVoiceLeft());
+    CHECK(StateChanges == 1);
+
+    AppSpeech::Get().SetAutoSpeak(true);
+
+    CHECK(Controller.IsVoiceLeft());
+
+    FTSettings::Get().SetAutoSpeak(bPreviousAutoSpeak);
+}
+
 TEST_CASE("A speed match without the voice prompt shows words", "[speedmatch]")
 {
     FAppSpeechGuard SpeechGuard;

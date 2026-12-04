@@ -112,6 +112,7 @@ private:
     std::optional<FTCatalog> Catalog;
     QString LastError;
     bool bBusy = false;
+    bool bWatchingApplicationState = false;
 };
 
 struct AppCatalogSingleton

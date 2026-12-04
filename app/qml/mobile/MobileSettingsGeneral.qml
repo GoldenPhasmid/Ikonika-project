@@ -42,7 +42,7 @@ ColumnLayout
             {
                 Layout.fillWidth: true
 
-                text: qsTr("New %1 dictionary").arg(root.dictionaryUpdate.name !== undefined
+                text: qsTr("%1 dictionary update").arg(root.dictionaryUpdate.name !== undefined
                     ? root.dictionaryUpdate.name
                     : "")
                 font.pixelSize: AppMetrics.fontLabel
@@ -55,7 +55,7 @@ ColumnLayout
             {
                 Layout.fillWidth: true
 
-                text: qsTr("%1 MB. Your cards and progress are not affected.").arg(
+                text: qsTr("%1 MB. Your cards and progress will stay as they are.").arg(
                     Math.round((root.dictionaryUpdate.bytes !== undefined
                         ? root.dictionaryUpdate.bytes
                         : 0) / (1024 * 1024)))
@@ -96,13 +96,13 @@ ColumnLayout
 
         MobileSettingsRow
         {
-            title: qsTr("Interface language")
+            title: qsTr("App language")
 
             MobileSettingsSelect
             {
                 label: AppLocalization.languageNames[AppLocalization.languageIndex]
 
-                onClicked: root.optionPicker.open(qsTr("Interface language"),
+                onClicked: root.optionPicker.open(qsTr("App language"),
                                                   AppLocalization.languageNames,
                                                   AppLocalization.languageIndex,
                                                   function(index)
@@ -114,8 +114,8 @@ ColumnLayout
 
         MobileSettingsRow
         {
-            title: qsTr("Foreign language")
-            description: qsTr("%n word(s) available", "", root.store.dictionaryWordCount)
+            title: qsTr("Learning language")
+            description: qsTr("%n words available", "", root.store.dictionaryWordCount)
 
             MobileSettingsSelect
             {
@@ -127,7 +127,7 @@ ColumnLayout
 
         MobileSettingsRow
         {
-            title: qsTr("Native language")
+            title: qsTr("Your language")
             lastRow: true
 
             MobileSettingsSelect
@@ -135,7 +135,7 @@ ColumnLayout
                 label: root.store.nativeLanguageName
                 interactive: root.store.nativeLanguageNames.length > 1
 
-                onClicked: root.optionPicker.open(qsTr("Native language"),
+                onClicked: root.optionPicker.open(qsTr("Your language"),
                                                   root.store.nativeLanguageNames,
                                                   root.store.nativeLanguageIndex,
                                                   function(index)
@@ -153,7 +153,7 @@ ColumnLayout
         MobileSettingsRow
         {
             title: qsTr("Show articles")
-            description: qsTr("A hidden article is still checked in typed answers when the article is required")
+            description: qsTr("If an article is required, include it in typed answers even when it's hidden.")
 
             MobileSettingsToggle
             {
@@ -165,8 +165,8 @@ ColumnLayout
 
         MobileSettingsRow
         {
-            title: qsTr("Speak articles")
-            description: qsTr("Turn off to voice only the word, without its article")
+            title: qsTr("Read articles aloud")
+            description: qsTr("Turn this off to hear the word without its article.")
 
             MobileSettingsToggle
             {
@@ -179,8 +179,8 @@ ColumnLayout
 
         MobileSettingsRow
         {
-            title: qsTr("Require correct articles")
-            description: qsTr("Requires the article before the word")
+            title: qsTr("Require the article")
+            description: qsTr("Type the article before the word.")
 
             MobileSettingsToggle
             {
@@ -192,8 +192,8 @@ ColumnLayout
 
         MobileSettingsRow
         {
-            title: qsTr("Learn %1 forms").arg(root.store.optionalPronoun)
-            description: qsTr("Turn off to leave %1 out of conjugation trainings").arg(root.store.optionalPronoun)
+            title: qsTr("Practise %1 forms").arg(root.store.optionalPronoun)
+            description: qsTr("Turn this off to skip %1 in conjugation practice.").arg(root.store.optionalPronoun)
             visible: root.store.optionalPronoun.length > 0
 
             MobileSettingsToggle

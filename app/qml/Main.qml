@@ -73,6 +73,7 @@ Page
         }
 
         window.hostWindow.hide()
+        AppReminder.announceTray(quickLookupService !== null && quickLookupService.enabled)
 
         return false
     }
@@ -178,6 +179,17 @@ Page
     property string destination: "today"
     property string session: ""
     property string suspendedSession: ""
+
+    function endLeftWordSession()
+    {
+        if (window.training && window.session !== "training" && window.suspendedSession !== "training")
+        {
+            window.training.endWordSession()
+        }
+    }
+
+    onSessionChanged: Qt.callLater(window.endLeftWordSession)
+    onSuspendedSessionChanged: Qt.callLater(window.endLeftWordSession)
     property bool placementRetake: false
     property bool discoverPicking: false
     property real discoverShift: 0
@@ -820,7 +832,7 @@ Page
 
         if (!window.discovery.startDecks(deckIds))
         {
-            toast.show(qsTr("Every word of these decks is already in My Vocabulary or known."))
+            toast.show(qsTr("You've already saved or marked as known every word in these decks."))
 
             return
         }
@@ -838,7 +850,7 @@ Page
     {
         if (!window.discovery.startDeck(deckId))
         {
-            toast.show(qsTr("Every word of this deck is already in My Vocabulary or known."))
+            toast.show(qsTr("You've already saved or marked as known every word in this deck."))
 
             return
         }
@@ -856,7 +868,7 @@ Page
         }
 
         window.session = ""
-        toast.show(qsTr("There are not enough words to start a session. Add more words first."))
+        toast.show(qsTr("Add more words to start a session."))
     }
 
     function startSentences(exercise)
@@ -868,7 +880,7 @@ Page
             return
         }
 
-        toast.show(qsTr("There are not enough sentences for these settings yet."))
+        toast.show(qsTr("Try different settings to find more sentences."))
     }
 
     function startDeckTraining(userDeckId)
@@ -882,7 +894,7 @@ Page
             return
         }
 
-        toast.show(qsTr("There are not enough words to start a session. Add more words first."))
+        toast.show(qsTr("Add more words to start a session."))
     }
 
     function startPractice(exercise, cardCount, repetitionCount, filterKeys, reverse, userDeckId)
@@ -894,7 +906,7 @@ Page
             return
         }
 
-        toast.show(qsTr("My Vocabulary has no words to practise yet."))
+        toast.show(qsTr("Add words to My Vocabulary to start practising."))
     }
 
     function startReview()
@@ -906,7 +918,7 @@ Page
             return
         }
 
-        toast.show(qsTr("Nothing is due for review yet"))
+        toast.show(qsTr("You have no reviews due yet."))
     }
 
     function startFormsTraining(kind)
@@ -953,13 +965,30 @@ Page
             return
         }
 
-        toast.show(qsTr("There are not enough words to start this training yet."))
+        toast.show(qsTr("You need more words to start this practice."))
+    }
+
+    function startWordTraining(kind, headword, tense)
+    {
+        const trainingId = window.daily.wordTrainingId(kind, headword, tense)
+
+        if (trainingId.length === 0)
+        {
+            console.warn("No forms training for", kind, headword, tense)
+
+            return
+        }
+
+        if (window.training.resume(trainingId) || window.training.startCards(trainingId, window.daily.collectWordCards(kind, headword, tense)))
+        {
+            window.enterSession("training")
+        }
     }
 
     function askToRemoveCard(cardId, word)
     {
-        confirmDialog.ask(qsTr("Remove \"%1\"?").arg(word),
-                          qsTr("The word leaves My Vocabulary and its progress is lost."),
+        confirmDialog.ask(qsTr("Remove “%1”?").arg(word),
+                          qsTr("This removes the word and deletes its learning progress."),
                           qsTr("Remove"),
                           function()
                           {
@@ -1376,6 +1405,7 @@ Page
 
                     store: window.store
                     triageController: window.triage
+                    progressController: window.controllers.progress
 
                     onPlacementRequested:
                     {
@@ -1454,6 +1484,8 @@ Page
                         decksScreen.openDeck(deckId, word, partOfSpeech)
                     }
 
+                    onWordTrainingRequested: function(kind, headword, tense) { window.startWordTraining(kind, headword, tense) }
+
                     onEditWordRequested: function(cardId, word, translation, gender, partOfSpeech, box)
                     {
                         window.editWord(vocabularyScreen.vocabulary, cardId, word, translation, gender, partOfSpeech, box,
@@ -1492,7 +1524,7 @@ Page
 
             if (window.training.formsSession)
             {
-                return qsTr("Forms training")
+                return qsTr("Word forms practice")
             }
 
             return qsTr("Learning")
@@ -1524,13 +1556,13 @@ Page
             switch (window.session)
             {
             case "review": return qsTr("Review complete")
-            case "sentences": return qsTr("Sentences complete")
+            case "sentences": return qsTr("Sentence practice complete")
             case "practice": return qsTr("Practice complete")
             }
 
-            return qsTr("Training complete")
+            return qsTr("Learning session complete")
         }
-        countLabel: window.session === "sentences" ? qsTr("sentences practised") : qsTr("words trained")
+        countLabel: window.session === "sentences" ? qsTr("sentences practised") : qsTr("words practiced")
 
         suspended: wordDialog.visible
 
@@ -1761,50 +1793,6 @@ Page
         id: toast
 
         z: 100
-    }
-
-    DesktopTour
-    {
-        id: todayTour
-
-        objectName: "today_tour"
-
-        readonly property bool due: AppOnboarding.todayTourPending && window.hostWindow !== null && window.hostWindow.visible && !window.onboarding
-                                    && !welcome.shown && window.screen === "today" && window.session.length === 0
-
-        anchors.fill: parent
-        z: 95
-
-        stops: [
-            { target: "today_learn", icon: "session_learn", title: qsTr("Learn new words"), text: todayScreen.dailyGoal > 0
-                ? qsTr("Learn %n new words a day here.", "", todayScreen.dailyGoal)
-                : qsTr("Learn new words here.") },
-            { target: "today_review", icon: "session_review", title: qsTr("Review"), text: qsTr("Words you learned come back here, a little further apart each time.") },
-            { target: "today_coming_up", icon: "nav_today", title: qsTr("Coming up"), text: qsTr("Reviews due in the next days.") },
-            { target: "nav_words", icon: "nav_words", title: qsTr("Words"), text: qsTr("Look up any word and add it.") },
-            { target: "nav_reader", icon: "nav_reader", title: qsTr("Library"), text: qsTr("Read books and tap a word to add it.") },
-            { target: "nav_decks", icon: "nav_decks", title: qsTr("Decks"), text: qsTr("Topic word lists for finding new words.") },
-            { target: "nav_vocabulary", icon: "nav_vocabulary", title: qsTr("Vocabulary"), text: qsTr("Every word you have added.") }
-        ]
-
-        function follow()
-        {
-            if (todayTour.due && !todayTour.running)
-            {
-                todayTour.start()
-
-                return
-            }
-
-            if (!todayTour.due && todayTour.running)
-            {
-                todayTour.stopRunning()
-            }
-        }
-
-        onDueChanged: Qt.callLater(todayTour.follow)
-
-        onFinished: AppOnboarding.finishTodayTour()
     }
 
     DesktopWelcomeScreen
@@ -2100,7 +2088,7 @@ Page
 
         function onPackageFailed(id, error)
         {
-            toast.show(qsTr("%1 could not be installed.").arg(AppCatalog.describePackage(id)))
+            toast.show(qsTr("Couldn't install %1.").arg(AppCatalog.describePackage(id)))
         }
     }
 }

@@ -65,6 +65,7 @@ static constexpr std::array<FTFormsTraining, 2> FormsTrainings{{
 }};
 
 static constexpr std::string_view TrainingIdPrefix = "training-";
+static constexpr std::string_view WordTrainingMarker = "-word-";
 
 struct FTFormsCell
 {
@@ -191,7 +192,7 @@ static constexpr std::array<FTFormsLanguage, 5> FormsLanguages{{
              {{{"e", "s", "x"}, {"es", "s", "x"}, {"e", "t", "d"}, {"ons"}, {"ez"}, {"ent"}}}},
             {"imperfect", "imparfait", FormsTensePresent, TenseImperfect, false,
              {{{"ais"}, {"ais"}, {"ait"}, {"ions"}, {"iez"}, {"aient"}}}},
-            {"future", "futur", FormsTensePresent, TenseFuture, false,
+            {"future", "futur simple", FormsTensePresent, TenseFuture, false,
              {{{"ai"}, {"as"}, {"a"}, {"ons"}, {"ez"}, {"ont"}}}},
             {"perfect", "passé composé", FormsTensePresent, TensePastParticiple, true, {}}
         }},
@@ -1315,6 +1316,21 @@ bool IsFormsTrainingId(const std::string& TrainingId)
     return TrainingId.rfind(TrainingIdPrefix, 0) == 0 && !GetFormsTraining(TrainingId).empty();
 }
 
+std::string MakeWordTrainingId(const std::string& TrainingId, const std::string& Headword, const std::string& Tense)
+{
+    if (!IsFormsTrainingId(TrainingId) || Headword.empty())
+    {
+        return {};
+    }
+
+    return TrainingId + std::string(WordTrainingMarker) + Headword + (Tense.empty() ? std::string() : "-" + Tense);
+}
+
+bool IsWordTrainingId(const std::string& SessionKey)
+{
+    return IsFormsTrainingId(SessionKey) && SessionKey.find(WordTrainingMarker) != std::string::npos;
+}
+
 std::string GetFormsTraining(const std::string& CardOrTrainingId)
 {
     if (const FTFormsKind* Kind = FindKindOfId(CardOrTrainingId))
@@ -1406,13 +1422,18 @@ std::vector<FTDictionaryForm> ListConjugationForms(const FTDictionaryEntry& Entr
 {
     std::vector<FTDictionaryForm> Result = Entry.Forms;
     const FTFormsLanguage* Language = FindLanguage(TargetLanguage);
-    if (TargetLanguage != "de" || Language == nullptr || Entry.PartOfSpeech != FormsKindVerb)
+    if (Language == nullptr || Entry.PartOfSpeech != FormsKindVerb)
     {
         return Result;
     }
 
     for (const FTFormsTense& Tense : Language->Tenses)
     {
+        if (Tense.Name.empty() || (TargetLanguage != "de" && !Tense.bCompound))
+        {
+            continue;
+        }
+
         const std::optional<FTFormsTable> Table = FindVerbForms(*Language, Tense, Entry);
         if (!Table.has_value())
         {
@@ -1423,7 +1444,7 @@ std::vector<FTDictionaryForm> ListConjugationForms(const FTDictionaryEntry& Entr
             FTDictionaryForm Form;
             Form.Text = Item.Form;
             Form.Mood = Tense.Mood;
-            Form.Tense = Tense.bCompound ? 9 : Tense.Tense;
+            Form.Tense = Tense.bCompound ? FormsCompoundTense : Tense.Tense;
             Form.Person = Item.Cell.First;
             Form.Number = Item.Cell.Number;
             Result.push_back(std::move(Form));
@@ -2207,7 +2228,7 @@ std::string FindFormEnding(const std::string& TargetLanguage, const std::string&
         }
     }
 
-    if (Mood != 0)
+    if (Mood != 0 && Tense != FormsCompoundTense)
     {
         return {};
     }

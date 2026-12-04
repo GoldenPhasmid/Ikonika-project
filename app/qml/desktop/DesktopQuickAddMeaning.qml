@@ -116,7 +116,7 @@ Rectangle
             {
                 Layout.alignment: Qt.AlignTop
                 visible: root.learned
-                text: qsTr("In vocabulary")
+                text: qsTr("In My Vocabulary")
                 font.pixelSize: AppMetrics.fontSmall
                 color: AppTheme.colourCorrect
             }

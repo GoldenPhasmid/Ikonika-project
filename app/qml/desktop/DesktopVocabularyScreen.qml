@@ -17,6 +17,7 @@ Item
 
     property Component deckHeader: null
     property bool compact: false
+    property var cardPicker: null
     readonly property alias pane: pane
     readonly property Item deckHeaderItem: headerLoader.item
 
@@ -42,12 +43,12 @@ Item
 
     readonly property var sortOptions: root.deckMode ? [
         { key: "deck", primary: qsTr("Deck order"), inverted: qsTr("Reverse deck order") },
-        { key: "word", primary: qsTr("A to Z"), inverted: qsTr("Z to A") }
+        { key: "word", primary: qsTr("A–Z"), inverted: qsTr("Z–A") }
     ] : [
-        { key: "word", primary: qsTr("A to Z"), inverted: qsTr("Z to A") },
+        { key: "word", primary: qsTr("A–Z"), inverted: qsTr("Z–A") },
         { key: "created", primary: qsTr("Recently added"), inverted: qsTr("First added") },
-        { key: "lastupdated", primary: qsTr("Recently changed"), inverted: qsTr("Oldest change") },
-        { key: "due", primary: qsTr("Due soon"), inverted: qsTr("Due later") }
+        { key: "lastupdated", primary: qsTr("Recently changed"), inverted: qsTr("Oldest changes first") },
+        { key: "due", primary: qsTr("Soonest due first"), inverted: qsTr("Latest due first") }
     ]
 
     readonly property string sortLabel:
@@ -320,8 +321,8 @@ Item
 
             objectName: "vocabulary_words"
 
-            emptyText: searchField.text.length > 0 ? qsTr("No words match.")
-                     : root.emptyDeck ? "" : qsTr("No words in this view.")
+            emptyText: searchField.text.length > 0 ? qsTr("No matching words.")
+                     : root.emptyDeck ? "" : qsTr("No words here yet.")
             header: root.cardsAddable ? addCardRow : null
 
             Accessible.name: qsTr("Words in My Vocabulary")
@@ -397,12 +398,13 @@ Item
         removable: root.deckId <= 0
         quiet: root.deckMode
         compact: root.compact
+        selectionPicker: root.cardPicker
         controller: root.controller
         card: root.selectedCard
         stageCount: root.store.stageCount
         emptyText: root.controller.visibleCards.length === 0
-                   ? (root.userDeckId.length > 0 ? qsTr("This deck has no cards yet.")
-                                                 : qsTr("Add words to My Vocabulary from Words."))
+                   ? (root.userDeckId.length > 0 ? qsTr("This deck is empty.")
+                                                 : qsTr("Look up a word in Words and add it to My Vocabulary."))
                    : ""
 
         onSaved: root.refresh()

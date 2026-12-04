@@ -19,7 +19,7 @@ Item
     implicitHeight: AppMetrics.goalRingSize
 
     Accessible.role: Accessible.ProgressBar
-    Accessible.name: qsTr("Review %1 percent, learning %2 percent").arg(Math.round(outerRing.clamped * 100)).arg(Math.round(innerRing.clamped * 100))
+    Accessible.name: qsTr("Review goal %1 percent, learning goal %2 percent").arg(Math.round(outerRing.clamped * 100)).arg(Math.round(innerRing.clamped * 100))
 
     DesktopGoalRing
     {

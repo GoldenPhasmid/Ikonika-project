@@ -23,7 +23,8 @@ class AppOnboarding : public QObject
     Q_PROPERTY(QString step READ GetStep NOTIFY stepChanged)
     Q_PROPERTY(QStringList steps READ GetSteps NOTIFY stepChanged)
     Q_PROPERTY(bool canGoBack READ CanGoBack NOTIFY stepChanged)
-    Q_PROPERTY(bool todayTourPending READ IsTodayTourPending NOTIFY todayTourChanged)
+    Q_PROPERTY(QString practiceSentence READ GetPracticeSentence NOTIFY chosenLanguageChanged)
+    Q_PROPERTY(bool quickAddPracticed READ IsQuickAddPracticed NOTIFY quickAddPracticedChanged)
 
 public:
     static AppOnboarding& Get();
@@ -52,10 +53,13 @@ public:
     Q_INVOKABLE void next();
     Q_INVOKABLE void back();
 
-    Q_INVOKABLE void finishTodayTour();
-    Q_INVOKABLE void replayTodayTour();
-
     bool IsRequired() const;
+
+    /** Adds the Quick Add practice step to setup. Called once the keyboard hook is in place. */
+    void SetQuickAddAvailable(bool bAvailable);
+
+    /** The global shortcut opened Quick Add. Completes the practice step when it is showing. */
+    void NoteQuickAddUsed();
 
     void RequestCoreCards(const QString& TargetLanguage);
 
@@ -80,7 +84,8 @@ public:
     QString GetStep() const;
     QStringList GetSteps() const;
     bool CanGoBack() const;
-    bool IsTodayTourPending() const;
+    QString GetPracticeSentence() const;
+    bool IsQuickAddPracticed() const;
 
 signals:
     void requiredChanged();
@@ -88,7 +93,7 @@ signals:
     void spokenLanguageChanged();
     void learnableLanguagesChanged();
     void stepChanged();
-    void todayTourChanged();
+    void quickAddPracticedChanged();
 
 private:
     void OnPackageInstalled(const QString& Id);
@@ -116,7 +121,8 @@ private:
     bool bDictionaryReady = false;
     bool bVoiceReady = false;
     bool bResumingLanguage = false;
-    bool bTodayTourPending = false;
+    bool bQuickAddAvailable = false;
+    bool bQuickAddPracticed = false;
 };
 
 struct AppOnboardingSingleton

@@ -23,7 +23,7 @@ DesktopFormPage
     {
         Layout.fillWidth: true
         Layout.bottomMargin: AppMetrics.gapMedium
-        text: qsTr("I want to learn")
+        text: qsTr("What do you want to learn?")
         font.pixelSize: AppMetrics.fontHeadline
         font.weight: Font.DemiBold
         horizontalAlignment: Text.AlignHCenter
@@ -63,9 +63,9 @@ DesktopFormPage
     {
         Layout.fillWidth: true
         visible: root.languages.length === 0
-        text: AppCatalog.busy ? qsTr("Looking for languages")
-            : (AppCatalog.lastError.length > 0 ? qsTr("Cannot reach the language list")
-                                               : qsTr("Nothing published yet"))
+        text: AppCatalog.busy ? qsTr("Loading languages")
+            : (AppCatalog.lastError.length > 0 ? qsTr("Couldn't load the language list.")
+                                               : qsTr("No languages are available yet."))
         color: AppTheme.colourMuted
         horizontalAlignment: Text.AlignHCenter
         wrapMode: Text.WordWrap

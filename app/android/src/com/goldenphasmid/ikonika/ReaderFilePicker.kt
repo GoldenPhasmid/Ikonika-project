@@ -1,10 +1,15 @@
 package com.goldenphasmid.ikonika
 
 import android.app.Activity
+import android.content.ClipData
+import android.content.ComponentName
 import android.content.Intent
 import android.net.Uri
 import android.provider.OpenableColumns
 import android.util.Log
+import android.webkit.MimeTypeMap
+import androidx.core.content.FileProvider
+import java.io.File
 
 private const val LOG_TAG = "ReaderFilePicker"
 
@@ -61,9 +66,9 @@ object ReaderFilePicker {
     }
 
     @JvmStatic
-    fun showDocument(activity: Activity, uriString: String) {
-        val uri = Uri.parse(uriString)
-        val mimeType = activity.contentResolver.getType(uri) ?: "*/*"
+    fun showDocument(activity: Activity, location: String) {
+        val uri = documentUri(activity, location) ?: return
+        val mimeType = documentMimeType(activity, uri, location)
 
         val intent = Intent(Intent.ACTION_VIEW).apply {
             setDataAndType(uri, mimeType)
@@ -71,10 +76,57 @@ object ReaderFilePicker {
         }
 
         try {
-            activity.startActivity(Intent.createChooser(intent, null))
+            activity.startActivity(chooserWithoutSelf(activity, intent))
         } catch (e: Exception) {
-            Log.w(LOG_TAG, "could not open viewer for $uriString: ${e.message}")
+            Log.w(LOG_TAG, "could not open viewer for $location: ${e.message}")
         }
+    }
+
+    @JvmStatic
+    fun shareDocument(activity: Activity, location: String) {
+        val uri = documentUri(activity, location) ?: return
+
+        val intent = Intent(Intent.ACTION_SEND).apply {
+            type = documentMimeType(activity, uri, location)
+            putExtra(Intent.EXTRA_STREAM, uri)
+            clipData = ClipData.newRawUri("", uri)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+
+        try {
+            activity.startActivity(chooserWithoutSelf(activity, intent))
+        } catch (e: Exception) {
+            Log.w(LOG_TAG, "could not share $location: ${e.message}")
+        }
+    }
+
+    private fun chooserWithoutSelf(activity: Activity, intent: Intent): Intent {
+        return Intent.createChooser(intent, null).apply {
+            putExtra(Intent.EXTRA_EXCLUDE_COMPONENTS, arrayOf(ComponentName(activity, ReaderIntakeActivity::class.java)))
+        }
+    }
+
+    private fun documentUri(activity: Activity, location: String): Uri? {
+        if (location.startsWith("content://")) {
+            return Uri.parse(location)
+        }
+
+        val path = if (location.startsWith("file://")) Uri.parse(location).path ?: location else location
+
+        return try {
+            FileProvider.getUriForFile(activity, activity.packageName + ".qtprovider", File(path))
+        } catch (e: IllegalArgumentException) {
+            Log.w(LOG_TAG, "no shareable address for $location: ${e.message}")
+            null
+        }
+    }
+
+    private fun documentMimeType(activity: Activity, uri: Uri, location: String): String {
+        activity.contentResolver.getType(uri)?.let { return it }
+
+        val extension = MimeTypeMap.getFileExtensionFromUrl(Uri.encode(location.substringAfterLast('/'))).lowercase()
+
+        return MimeTypeMap.getSingleton().getMimeTypeFromExtension(extension) ?: "*/*"
     }
 
     private fun queryDisplayName(activity: Activity, uri: android.net.Uri): String {

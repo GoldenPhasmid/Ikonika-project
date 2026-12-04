@@ -164,7 +164,7 @@ kept per language. The Today button ignores it, so the sheet can always be opene
 | --- | --- | --- |
 | présent | studied verbs | Stored in the dictionary. |
 | imparfait | présent | Stored in the dictionary. |
-| futur | présent | Stored in the dictionary. |
+| futur simple | présent | Stored in the dictionary. |
 | passé composé | présent | Built: the present of avoir or être, then the past participle. |
 
 | Tense (Spanish) | Opens from | Source of the forms |
@@ -213,13 +213,26 @@ the setting on or off changes no stored data.
 ## Dictionary
 
 The Dictionary conjugation table lists the same tenses as the training, under the same names, in the
-same order. A compound tense is left out, because the dictionary stores simple tenses only. Moods the
+same order. A compound tense is built by the same rule as in the training, with the same auxiliary
+and agreement, since the dictionary stores simple tenses only. Moods the
 training does not teach, such as the subjunctive, the conditional and the imperative, are left out
 too. A language with no training tenses, English, keeps its full list.
 
 On the phone one button names the shown tense and opens the training's tense sheet. On desktop the
 tenses stay a row of chips. The phone lays the forms out two to a cell row, the pronoun above the
 form, the same way as the training table.
+
+A participle shows only with the tense built from it. The past participle shows as one full-width cell
+under the table while a compound tense is shown, named in the language: "participe passé". The present
+participle and the gerund belong to no trained tense and are not shown.
+
+A button under the table trains the shown verb in the shown tense. It shows only when the training
+could build that verb's forms in that tense. A noun or adjective forms table has the same button,
+which starts a Forms session on that one word. It skips the rules of the full training: the word need
+not be studied, a later tense need not wait for the present, and the session holds this one word.
+The session is never cached: leaving its screen ends it, and it never replaces a full Conjugations
+session. Finishing it marks the verb learned in that tense. An unfinished one leaves the verb
+waiting, so the next full training takes it first.
 
 ## Session
 

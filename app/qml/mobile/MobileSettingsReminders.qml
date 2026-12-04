@@ -18,7 +18,7 @@ ColumnLayout
         {
             title: qsTr("Daily reminder")
             description: (AppReminder.enabled && !AppReminder.hasNotificationPermission())
-                ? qsTr("Blocked in system notification settings")
+                ? qsTr("Allow notifications in your device settings.")
                 : ""
 
             MobileSettingsToggle

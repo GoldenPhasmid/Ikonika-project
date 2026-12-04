@@ -98,7 +98,7 @@ Rectangle
             tone: "ghost"
             textWeight: Font.Medium
             text: qsTr("%1%").arg(Math.round(root.readAloud.speed * 100))
-            Accessible.description: qsTr("Reading speed")
+            Accessible.description: qsTr("Read-aloud speed")
 
             onClicked: root.readAloud.stepSpeed()
 

@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import "../ReaderTranslationMatches.js" as Matches
+import "../MissingDictionary.js" as MissingDictionary
 
 MobileBottomSheet
 {
@@ -22,6 +23,21 @@ MobileBottomSheet
 
     property string sourceSentence: ""
     property bool readAloudOffered: false
+    property var store: null
+
+    readonly property var missingLanguage: root.readerMode && root.store !== null
+        ? MissingDictionary.entryFor(AppCatalog.languages, root.lookup.language) : null
+
+    onMissingLanguageChanged:
+    {
+        if (root.missingLanguage !== null || !root.shown || root.term.length === 0)
+        {
+            return
+        }
+
+        console.info("Reader lookup searches again now that", root.lookup.language, "has a dictionary")
+        root.lookup.search(root.term)
+    }
 
     readonly property var match: Matches.findMatches(root.lookup.results)[0] ?? null
     readonly property int words: Matches.wordCount(root.term)
@@ -164,7 +180,7 @@ MobileBottomSheet
             Layout.fillWidth: true
             visible: !root.readerMode && root.term.length > 0
             filled: false
-            label: qsTr("Add custom word")
+            label: qsTr("Add a custom word")
 
             onClicked:
             {
@@ -290,6 +306,19 @@ MobileBottomSheet
 
                 width: parent.width
                 spacing: AppMetrics.gapWide
+
+                Loader
+                {
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: AppMetrics.buttonHeightLarge
+                    active: root.missingLanguage !== null
+                    visible: active
+                    sourceComponent: MobileDictionaryDownload
+                    {
+                        entry: root.missingLanguage
+                        store: root.store
+                    }
+                }
 
                 Loader
                 {

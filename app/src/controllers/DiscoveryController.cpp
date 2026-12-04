@@ -31,6 +31,12 @@ namespace
         return QString::fromStdString(FTSettings::Get().GetLanguageRules().TargetLanguage);
     }
 
+    bool ShowsForeignExample(const FTDiscoveryQuestion& Question)
+    {
+        return !Question.Meaning.Example.empty()
+            && (Question.bAnswered || Question.bSentencePrompt || ShowsDiscoveryExample(Question));
+    }
+
     QString SavedDecksKey()
     {
         return QStringLiteral("discover/decks/") + TargetLanguageCode();
@@ -357,6 +363,7 @@ void DiscoveryController::choose(int Index)
     }
 
     const int ClueStep = GetQuestion()->ClueStep;
+    const bool bShowedExample = ShowsForeignExample(*GetQuestion());
 
     Planner->Choose(Index);
 
@@ -369,9 +376,9 @@ void DiscoveryController::choose(int Index)
     else if (Question->ClueStep != ClueStep)
     {
         qCInfo(LogApp) << "Discover: wrong answer on" << GetWord() << "gives clue" << Question->ClueStep;
-
-        SpeakClue();
     }
+
+    SpeakNewExample(bShowedExample);
 
     emit stateChanged();
     emit resultsChanged();
@@ -384,12 +391,14 @@ void DiscoveryController::askClue()
         return;
     }
 
+    const bool bShowedExample = ShowsForeignExample(*GetQuestion());
+
     Planner->AskClue();
 
     qCInfo(LogApp) << "Discover: clue" << GetQuestion()->ClueStep << "on" << GetWord()
                    << (GetQuestion()->bAnswered ? "shows the answer" : "");
 
-    SpeakClue();
+    SpeakNewExample(bShowedExample);
 
     emit stateChanged();
     emit resultsChanged();
@@ -402,10 +411,14 @@ void DiscoveryController::showAnswer()
         return;
     }
 
+    const bool bShowedExample = ShowsForeignExample(*GetQuestion());
+
     Planner->ShowAnswer();
 
     qCInfo(LogApp) << "Discover: the answer to" << GetWord() << "shown on request, defaults to"
                    << (IsLearn() ? "learn" : "know");
+
+    SpeakNewExample(bShowedExample);
 
     emit stateChanged();
     emit resultsChanged();
@@ -445,14 +458,23 @@ void DiscoveryController::RecordAddedCard(const QString& CardId)
     emit resultsChanged();
 }
 
-void DiscoveryController::SpeakClue()
+void DiscoveryController::SpeakNewExample(bool bShownBefore)
 {
     const FTDiscoveryQuestion* Question = GetQuestion();
 
-    if (Question->ClueStep == 1 && IsDiscoveryWordQuestion(*Question) && !Question->bAnswered)
+    if (!Question || bShownBefore || !ShowsForeignExample(*Question))
     {
-        speakWord();
+        return;
     }
+
+    if (!AppSpeech::Get().AllowsAutomaticSpeech())
+    {
+        return;
+    }
+
+    qCInfo(LogApp) << "Discover: speaking the example of" << GetWord();
+
+    AppSpeech::Get().Speak(QString::fromStdString(Question->Meaning.Example), TargetLanguageCode());
 }
 
 void DiscoveryController::setTranslation(const QString& Translation)
@@ -662,6 +684,13 @@ void DiscoveryController::AnnounceQuestion()
     if (Question && AppSpeech::Get().AllowsAutomaticSpeech())
     {
         speakWord();
+
+        if (ShowsForeignExample(*Question))
+        {
+            qCInfo(LogApp) << "Discover: the example of" << GetWord() << "follows the word";
+
+            AppSpeech::Get().SpeakAfterCurrent(QString::fromStdString(Question->Meaning.Example), TargetLanguageCode());
+        }
     }
 
     emit stateChanged();
@@ -965,14 +994,7 @@ QStringList DiscoveryController::GetOptions() const
     {
         const FTDiscoveryOption& Option = Question->Options[Index];
 
-        QString Text = QString::fromStdString(Option.Text);
-
-        if (Option.bOtherMeaning && Question->Chosen == static_cast<int>(Index))
-        {
-            Text = tr("%1 · another meaning").arg(Text);
-        }
-
-        Result.append(Text);
+        Result.append(QString::fromStdString(Option.Text));
     }
 
     return Result;

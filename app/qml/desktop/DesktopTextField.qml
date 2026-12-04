@@ -25,7 +25,7 @@ TextField
     selectionColor: AppTheme.colourAccent
     selectedTextColor: AppTheme.colourAccentText
     selectByMouse: true
-    hoverEnabled: true
+    hoverEnabled: !AppMetrics.touchInput
 
     Accessible.name: root.placeholderText
 

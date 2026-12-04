@@ -14,7 +14,7 @@ AbstractButton
     leftPadding: AppMetrics.gapSmall
     rightPadding: AppMetrics.gapSmall
 
-    hoverEnabled: true
+    hoverEnabled: !AppMetrics.touchInput
 
     Accessible.role: Accessible.Button
 

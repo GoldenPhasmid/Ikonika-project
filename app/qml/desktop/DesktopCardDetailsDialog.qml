@@ -14,7 +14,7 @@ DesktopDialog
     signal added()
     signal dictionaryRequested(string word, string partOfSpeech)
 
-    title: form.editing ? qsTr("Edit card") : qsTr("Create card")
+    title: form.editing ? qsTr("Edit card") : qsTr("New card")
     width: Math.min(AppMetrics.contentWidthNarrow, parent ? parent.width - AppMetrics.contentPadding * 2 : AppMetrics.contentWidthNarrow)
 
     function openWith(word, translation, partOfSpeech, gist, hint, language)
@@ -88,7 +88,7 @@ DesktopDialog
             focusPolicy: Qt.NoFocus
             enabled: form.enteredWord.length > 0
             iconName: "speaker_on"
-            text: qsTr("Pronounce (Ctrl+Space)")
+            text: qsTr("Play pronunciation (Ctrl+Space)")
 
             onClicked: form.dictionary.speak(form.enteredWord)
         },
@@ -110,7 +110,7 @@ DesktopDialog
             focusPolicy: Qt.NoFocus
             enabled: form.enteredWord.length > 0
             iconName: "nav_words"
-            text: qsTr("Open in the dictionary")
+            text: qsTr("Open in dictionary")
 
             onClicked:
             {

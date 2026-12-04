@@ -12,6 +12,7 @@
 
 #include <algorithm>
 #include <cctype>
+#include <cmath>
 #include <cstdlib>
 #include <iterator>
 #include <limits>
@@ -1721,7 +1722,7 @@ std::optional<FTDictionarySearchMatch> FTDictionaryRepository::LookUpExact(
         "       (SELECT GROUP_CONCAT(Best.Text, ', ') FROM ("
         + EntryTranslations(TranslationSubqueryCondition) +
         "           LIMIT 3"
-        "       ) AS Best), MIN(words.frequency_rank) "
+        "       ) AS Best), MIN(words.frequency_rank), MIN(words.teaching_rank) "
         "FROM words "
         "JOIN parts_of_speech ON parts_of_speech.id = words.part_of_speech_id "
         "WHERE words.headword = ?1 AND (?2 = '' OR parts_of_speech.code = ?2) "
@@ -1754,6 +1755,7 @@ std::optional<FTDictionarySearchMatch> FTDictionaryRepository::LookUpExact(
     Match.CefrLevel = Query.IsNull(1) ? std::nullopt : std::optional(Query.GetInt(1));
     Match.Translation = Query.IsNull(2) ? std::string() : Query.GetText(2);
     Match.FrequencyRank = Query.IsNull(3) ? std::nullopt : std::optional(Query.GetInt(3));
+    Match.TeachingRank = Query.IsNull(4) ? std::nullopt : std::optional(Query.GetInt(4));
 
     return Match;
 }
@@ -1887,7 +1889,8 @@ std::vector<FTDictionarySearchMatch> FTDictionaryRepository::Search(const std::s
         "       (SELECT GROUP_CONCAT(Best.Text, ', ') FROM ("
         + EntryTranslations(TranslationSubqueryCondition) +
         "           LIMIT 3"
-        "       ) AS Best), MIN(words.frequency_rank), MAX(translations.probability) "
+        "       ) AS Best), MIN(words.frequency_rank), MAX(translations.probability), "
+        "       MIN(words.teaching_rank) "
         "FROM translations "
         "JOIN words ON words.id = translations.word_id "
         "JOIN parts_of_speech ON parts_of_speech.id = words.part_of_speech_id "
@@ -1927,6 +1930,7 @@ std::vector<FTDictionarySearchMatch> FTDictionaryRepository::Search(const std::s
             Match.FrequencyRank = TranslationQuery.IsNull(4) ? std::nullopt : std::optional(TranslationQuery.GetInt(4));
             Match.TranslationProbability = TranslationQuery.IsNull(5) ? std::nullopt
                                                                         : std::optional(TranslationQuery.GetDouble(5));
+            Match.TeachingRank = TranslationQuery.IsNull(6) ? std::nullopt : std::optional(TranslationQuery.GetInt(6));
 
             const auto Existing = FoundIndices.find(SearchMatchKey(Match));
 
@@ -1970,7 +1974,7 @@ std::vector<FTDictionarySearchMatch> FTDictionaryRepository::Search(const std::s
                 }
             }
 
-            if (Left.first <= LastExactTier)
+            if (Left.first <= LastExactTier && Left.first != TranslationTier)
             {
                 const bool LeftHasRank = Left.second.TeachingRank.has_value();
                 const bool RightHasRank = Right.second.TeachingRank.has_value();
@@ -2410,6 +2414,56 @@ std::vector<FTLevelRank> FTDictionaryRepository::LoadLevelTeachingRanks() const
     ResolvedLevelTeachingRanks = Result;
 
     return Result;
+}
+
+std::optional<int> FTDictionaryRepository::EstimateCefrLevel(int TeachingRank) const
+{
+    if (TeachingRank <= 0)
+    {
+        return std::nullopt;
+    }
+
+    std::vector<FTLevelRank> Levels = LoadLevelTeachingRanks();
+
+    if (Levels.empty())
+    {
+        return std::nullopt;
+    }
+
+    constexpr FTLevelRank EnglishUpperLevels[] = { { 3, 21622 }, { 4, 32079 }, { 5, 38768 } };
+
+    for (const FTLevelRank& Upper : EnglishUpperLevels)
+    {
+        const FTLevelRank& Highest = Levels.back();
+
+        if (Upper.Level > Highest.Level && Upper.TeachingRank > Highest.TeachingRank)
+        {
+            Levels.push_back(Upper);
+        }
+    }
+
+    const double Rank = std::log(static_cast<double>(TeachingRank));
+
+    std::optional<int> Closest;
+    double ClosestDistance = std::numeric_limits<double>::max();
+
+    for (const FTLevelRank& Level : Levels)
+    {
+        if (Level.TeachingRank <= 0)
+        {
+            continue;
+        }
+
+        const double Distance = std::abs(Rank - std::log(static_cast<double>(Level.TeachingRank)));
+
+        if (Distance < ClosestDistance)
+        {
+            ClosestDistance = Distance;
+            Closest = Level.Level;
+        }
+    }
+
+    return Closest;
 }
 
 std::vector<FTRankedWord> FTDictionaryRepository::ListWordsUpToTeachingRank(int TeachingRank) const

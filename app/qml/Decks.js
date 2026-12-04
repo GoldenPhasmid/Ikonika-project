@@ -36,10 +36,10 @@ function customTint(categories, categoryId, colours, fallback)
 
 function importMessage(result)
 {
-    const message = qsTr("Imported %1: %2 new words, %3 already in My Vocabulary")
+    const message = qsTr("Imported %1. Added %2 words. %3 were already in My Vocabulary")
         .arg(result.name).arg(result.added).arg(result.reused)
 
-    return result.moved > 0 ? message + qsTr(", %1 moved from another deck").arg(result.moved) : message
+    return result.moved > 0 ? message + qsTr(", %1 moved from other decks").arg(result.moved) : message
 }
 
 function summarise(decks, locale)
@@ -78,7 +78,7 @@ function detail(deck)
 {
     if (deck.wordCount > 0 && deck.learnedCount >= deck.wordCount)
     {
-        return qsTr("%1 words · all learned").arg(deck.wordCount)
+        return qsTr("All %1 words learned").arg(deck.wordCount)
     }
 
     return deck.learnedCount > 0 ? qsTr("%1 words · %2 learned").arg(deck.wordCount).arg(deck.learnedCount)
@@ -89,14 +89,14 @@ const sortOrders = ["created", "name"]
 
 function sortLabels()
 {
-    return [qsTr("Recently created"), qsTr("Name")]
+    return [qsTr("Recently added"), qsTr("Name")]
 }
 
 function sortDirections()
 {
     return {
         "created": [qsTr("Newest first"), qsTr("Oldest first")],
-        "name": [qsTr("A to Z"), qsTr("Z to A")]
+        "name": [qsTr("A–Z"), qsTr("Z–A")]
     }
 }
 

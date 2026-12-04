@@ -58,6 +58,7 @@ private:
         int Id = 0;
         std::string Text;
         std::string LanguageCode;
+        float PauseSeconds = 0.0f;
     };
 
     struct FNarrationPlayback

@@ -746,7 +746,7 @@ TEST_CASE("Each form is answered right in two rounds, with or without the person
         AskedForms.insert(QString::fromStdString(GetFormsItemId(Card.Id)));
 
         CHECK(Written->GetPromptHeading() == "vouloir");
-        CHECK(Written->GetAnswerHint() == "Type the form...");
+        CHECK(Written->GetAnswerHint() == "Type the form");
 
         if (Written->IsSentencePrompt())
         {
@@ -819,23 +819,36 @@ TEST_CASE("Finishing a forms training marks each of its words learned and nothin
     CHECK(AppDatabase::Get().GetCardRepository().LoadFormsCards().size() == 3);
 }
 
-TEST_CASE("A forms training counts toward neither learned nor reviewed words", "[conjugation][forms]")
+TEST_CASE("A finished grammar training counts once toward Lufi's progress", "[conjugation][forms]")
 {
     FFormsTestBed Bed;
 
-    const FSeededForms Seeded = SeedVerbs({"vouloir", "dire"});
+    FSeededForms Seeded;
+    SECTION("Conjugations")
+    {
+        Seeded = SeedVerbs({"vouloir", "dire"});
+    }
+    SECTION("Forms")
+    {
+        Seeded = SeedForms(FormsKindAdjective, {"beau", "blanc"});
+    }
+
     FTCardRepository& CardRepository = AppDatabase::Get().GetCardRepository();
+    const FTDayNumber Today = GetTodayDayNumber();
 
     IntensiveLearningController Controller;
     REQUIRE(Controller.startCards(Seeded.TrainingId, Seeded.CardIds));
+    Controller.completeStage();
+    REQUIRE_FALSE(Controller.IsFinished());
+    CHECK(CardRepository.CountCompletedSessions(Today) == 0);
 
     CompleteStagesUpTo(Controller, TypingStage);
     REQUIRE(Controller.IsFinished());
+    CHECK(CardRepository.CountCompletedSessions(Today) == 1);
+    Controller.endSession();
+    CHECK(CardRepository.CountCompletedSessions(Today) == 1);
 
-    const FTDayNumber Today = GetTodayDayNumber();
-    const std::vector<FTDailyStats> Stats = CardRepository.LoadDailyStats(Today, Today);
-
-    CHECK(Stats.empty());
+    CHECK(CardRepository.LoadDailyStats(Today, Today).empty());
 }
 
 TEST_CASE("A word session still counts toward the daily word goal", "[conjugation][forms]")
@@ -1716,7 +1729,7 @@ TEST_CASE("A parked tense training resumes in its tense", "[conjugation][tenses]
     REQUIRE(Resumed.resume(Seeded.TrainingId));
 
     CHECK(Resumed.GetStage() == MatchStage);
-    CHECK(Resumed.GetActiveController()->GetTense() == "futur");
+    CHECK(Resumed.GetActiveController()->GetTense() == "futur simple");
 
     CompleteStagesUpTo(Resumed, TypingStage);
 

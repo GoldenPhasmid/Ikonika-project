@@ -13,7 +13,7 @@ DesktopPopover
 
     signal chosen(string code)
 
-    heading: qsTr("I am learning")
+    heading: qsTr("Learning language")
 
     onAboutToShow: AppCatalog.Refresh()
 
@@ -22,7 +22,7 @@ DesktopPopover
         Layout.fillWidth: true
         Layout.margins: AppMetrics.gapCompact
         visible: !root.installedOnly && AppCatalog.languages.length === 0
-        text: AppCatalog.busy ? qsTr("Looking for languages...") : qsTr("Ikonika cannot reach the language list.")
+        text: AppCatalog.busy ? qsTr("Loading languages") : qsTr("Couldn't load the language list.")
         font.pixelSize: AppMetrics.fontSmall
         color: AppTheme.colourMuted
         wrapMode: Text.WordWrap

@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<!--
+  App Store product page header and search results art.
+  Rendered by render.py at each placement's size; the query string carries the
+  canvas size and Apple's art safe area: ?w=&h=&sx=&sy=&sw=&sh=[&guide=1]
+-->
+<style>
+@font-face { font-family: Inter; font-weight: 600; src: url("../../app/fonts/Inter-SemiBold.ttf"); }
+@font-face { font-family: Inter; font-weight: 700; src: url("../../app/fonts/Inter-Bold.ttf"); }
+html, body { margin: 0; padding: 0; overflow: hidden; }
+#canvas {
+  position: relative; overflow: hidden;
+  background: linear-gradient(160deg, #6A9DE6 0%, #558CDB 45%, #3D6FC4 100%);
+  font-family: Inter, sans-serif;
+}
+.glow {
+  position: absolute; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255,255,255,0.32), rgba(255,255,255,0));
+}
+.card {
+  position: absolute; box-sizing: border-box;
+  display: flex; flex-direction: column; justify-content: center; align-items: flex-start;
+  background: #FFFFFF; color: #1F2A3D;
+  box-shadow: 0 0.06em 0.18em rgba(20, 40, 90, 0.25);
+  white-space: nowrap;
+}
+.card .word { font-weight: 700; letter-spacing: -0.01em; line-height: 1; }
+.card .article { color: #558CDB; }
+.card .bar { display: flex; gap: 0.18em; margin-top: 0.32em; }
+.card .bar span { width: 0.42em; height: 0.12em; border-radius: 0.06em; background: #D5DEEC; }
+.card .bar span.on { background: #F0A63A; }
+.card svg { position: absolute; right: 0.5em; top: 0.5em; width: 0.55em; height: 0.55em;
+  fill: none; stroke: #558CDB; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ghost { background: rgba(255,255,255,0.11); color: rgba(255,255,255,0.55); box-shadow: none; }
+.ghost .article { color: rgba(255,255,255,0.55); }
+.ghost .bar span { background: rgba(255,255,255,0.35); }
+.spark { position: absolute; background: #FFFFFF; transform: rotate(45deg); border-radius: 12%; }
+#lufi { position: absolute; }
+#guide { position: absolute; box-sizing: border-box; border: 6px dashed #FF2D55; display: none; }
+</style>
+</head>
+<body>
+<div id="canvas"></div>
+<script>
+const Params = new URLSearchParams(location.search);
+const W = +Params.get("w"), H = +Params.get("h");
+const Safe = { x: +Params.get("sx"), y: +Params.get("sy"), w: +Params.get("sw"), h: +Params.get("sh") };
+const Canvas = document.getElementById("canvas");
+Canvas.style.width = W + "px";
+Canvas.style.height = H + "px";
+
+const SpeakerSvg = '<svg viewBox="0 0 24 24"><path d="M11 5L6 9L2 9L2 15L6 15L11 19Z M15.54 8.46a5 5 0 0 1 0 7.07 M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>';
+
+function AddCard(Article, Word, X, Y, FontSize, Angle, Ghost, Filled)
+{
+  const Card = document.createElement("div");
+  Card.className = Ghost ? "card ghost" : "card";
+  Card.style.fontSize = FontSize + "px";
+  Card.style.padding = "0.55em 1.6em 0.5em 0.7em";
+  Card.style.borderRadius = "0.28em";
+  Card.style.left = X + "px";
+  Card.style.top = Y + "px";
+  Card.style.transform = "translate(-50%, -50%) rotate(" + Angle + "deg)";
+  if (Ghost)
+  {
+    Card.style.filter = "blur(" + (FontSize * 0.04).toFixed(1) + "px)";
+  }
+  const ArticleHtml = Article ? '<span class="article">' + Article + '</span>' : "";
+  let Bar = "";
+  for (let Index = 0; Index < 5; ++Index)
+  {
+    Bar += '<span class="' + (Index < Filled ? "on" : "") + '"></span>';
+  }
+  Card.innerHTML = '<div class="word">' + ArticleHtml + Word + '</div><div class="bar">' + Bar + '</div>' + (Ghost ? "" : SpeakerSvg);
+  Canvas.appendChild(Card);
+  return Card;
+}
+
+function AddGlow(X, Y, Radius)
+{
+  const Glow = document.createElement("div");
+  Glow.className = "glow";
+  Glow.style.left = (X - Radius) + "px";
+  Glow.style.top = (Y - Radius) + "px";
+  Glow.style.width = Glow.style.height = (Radius * 2) + "px";
+  Canvas.appendChild(Glow);
+}
+
+function AddSpark(X, Y, Size, Opacity)
+{
+  const Spark = document.createElement("div");
+  Spark.className = "spark";
+  Spark.style.left = (X - Size / 2) + "px";
+  Spark.style.top = (Y - Size / 2) + "px";
+  Spark.style.width = Spark.style.height = Size + "px";
+  Spark.style.opacity = Opacity;
+  Canvas.appendChild(Spark);
+}
+
+// Auxiliary art: faded word cards spread over the whole canvas, in canvas fractions,
+// sized against the canvas height so every placement keeps the same density.
+const Unit = H / 1000;
+const GhostCards = [
+  ["", "bonjour",   0.06, 0.16, 62, -8],
+  ["la ", "lune",   0.20, 0.07, 44,  6],
+  ["", "gracias",   0.07, 0.50, 50,  5],
+  ["el ", "libro",  0.05, 0.84, 66, -4],
+  ["", "apprendre", 0.22, 0.93, 48,  7],
+  ["la ", "playa",  0.27, 0.30, 38, -5],
+  ["", "merci",     0.78, 0.08, 46, -6],
+  ["el ", "sol",    0.93, 0.20, 60,  8],
+  ["la ", "maison", 0.93, 0.52, 50, -7],
+  ["", "mañana",    0.76, 0.90, 50,  5],
+  ["l'", "étoile",  0.95, 0.88, 42, -3],
+  ["", "hola",      0.70, 0.33, 36,  9],
+  ["le ", "temps",  0.40, 0.05, 34, -4],
+  ["", "amigo",     0.58, 0.95, 40, -6],
+];
+
+AddGlow(Safe.x + Safe.w / 2, Safe.y + Safe.h * 0.55, Math.max(Safe.w, Safe.h) * 0.75);
+
+for (const [Article, Word, FractionX, FractionY, Size, Angle] of GhostCards)
+{
+  const Card = AddCard(Article, Word, FractionX * W, FractionY * H, Size * Unit, Angle, true, 0);
+  // Keep the safe area for the key art alone.
+  const Box = Card.getBoundingClientRect();
+  const Margin = 0.02 * H;
+  if (Box.right > Safe.x - Margin && Box.left < Safe.x + Safe.w + Margin && Box.bottom > Safe.y - Margin && Box.top < Safe.y + Safe.h + Margin)
+  {
+    Card.remove();
+  }
+}
+
+const Sparks = [[0.15, 0.30, 14], [0.33, 0.14, 10], [0.84, 0.36, 16], [0.64, 0.12, 9], [0.36, 0.80, 12], [0.67, 0.72, 11], [0.03, 0.66, 9], [0.98, 0.64, 12]];
+for (const [FractionX, FractionY, Size] of Sparks)
+{
+  AddSpark(FractionX * W, FractionY * H, Size * Unit, 0.55);
+}
+
+// Key art inside the safe area: Lufi between two word cards.
+// Laid out on a 1800 x 1000 grid, scaled to fit the safe area and centred in it.
+const Scale = Math.min(Safe.w / 1800, Safe.h / 1000);
+const OriginX = Safe.x + (Safe.w - 1800 * Scale) / 2;
+const OriginY = Safe.y + (Safe.h - 1000 * Scale) / 2;
+const GridX = Value => OriginX + Value * Scale;
+const GridY = Value => OriginY + Value * Scale;
+
+AddCard("le ", "chat", GridX(330), GridY(380), 112 * Scale, -7, false, 4);
+AddCard("el ", "gato", GridX(1460), GridY(620), 112 * Scale, 6, false, 2);
+AddSpark(GridX(570), GridY(120), 34 * Scale, 0.95);
+AddSpark(GridX(1280), GridY(240), 24 * Scale, 0.85);
+AddSpark(GridX(1230), GridY(900), 28 * Scale, 0.9);
+
+const LufiHeight = 1000 * Scale;
+const Lufi = document.createElement("img");
+Lufi.id = "lufi";
+Lufi.src = "../../app/images/LufiExcited.svg";
+Lufi.style.height = LufiHeight + "px";
+Lufi.style.left = (GridX(900) - LufiHeight * 676 / 1214 / 2) + "px";
+Lufi.style.top = GridY(0) + "px";
+Lufi.style.filter = "drop-shadow(0 " + (14 * Scale) + "px " + (30 * Scale) + "px rgba(20, 40, 90, 0.35))";
+Canvas.appendChild(Lufi);
+
+if (Params.get("guide"))
+{
+  const Guide = document.createElement("div");
+  Guide.id = "guide";
+  Guide.style.display = "block";
+  Guide.style.left = Safe.x + "px";
+  Guide.style.top = Safe.y + "px";
+  Guide.style.width = Safe.w + "px";
+  Guide.style.height = Safe.h + "px";
+  Canvas.appendChild(Guide);
+}
+</script>
+</body>
+</html>

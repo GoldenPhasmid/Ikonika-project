@@ -5,6 +5,7 @@
 #include <QElapsedTimer>
 #include <QObject>
 #include <QTimer>
+#include <QVariantList>
 #include <QtQml/qqmlregistration.h>
 
 #include <deque>
@@ -34,6 +35,7 @@ class ReaderReadAloud : public QObject
     Q_PROPERTY(qreal speed READ GetSpeed WRITE SetSpeed NOTIFY speedChanged)
     Q_PROPERTY(qreal minimumSpeed READ GetMinimumSpeed CONSTANT)
     Q_PROPERTY(qreal maximumSpeed READ GetMaximumSpeed CONSTANT)
+    Q_PROPERTY(QVariantList voices READ GetVoices NOTIFY voicesChanged)
 
 public:
     explicit ReaderReadAloud(const FTParagraphModel& InParagraphs, QObject* Parent = nullptr);
@@ -46,6 +48,7 @@ public:
     Q_INVOKABLE void next();
     Q_INVOKABLE void stepSpeed();
     Q_INVOKABLE void enableSpeech();
+    Q_INVOKABLE void selectVoice(const QString& Id);
 
     void SetTitle(const QString& Value);
     void SetLanguage(const std::string& Value);
@@ -67,12 +70,14 @@ public:
     void SetSpeed(qreal Value);
     qreal GetMinimumSpeed() const;
     qreal GetMaximumSpeed() const;
+    QVariantList GetVoices() const;
 
 signals:
     void availableChanged();
     void stateChanged();
     void savedChanged();
     void speedChanged();
+    void voicesChanged();
 
 private:
     struct FQueuedSentence
@@ -91,6 +96,7 @@ private:
     void OnFinished(int Id);
     void OnFailed();
     void OnSpeedChanged();
+    void OnVoiceChanged(const QString& LanguageCode);
     void PublishSession();
 
     std::string GetLanguageCode() const;

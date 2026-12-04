@@ -18,7 +18,7 @@ ColumnLayout
 
         MobileSettingsRow
         {
-            title: qsTr("Export database")
+            title: qsTr("Export backup")
 
             onClicked:
             {
@@ -37,7 +37,7 @@ ColumnLayout
 
         MobileSettingsRow
         {
-            title: qsTr("Import database")
+            title: qsTr("Import backup")
             lastRow: true
 
             onClicked: root.importFile.open()
@@ -52,8 +52,8 @@ ColumnLayout
 
         MobileSettingsRow
         {
-            title: qsTr("Delete everything")
-            description: qsTr("Every language, here and in your Google account")
+            title: qsTr("Delete all learning data")
+            description: qsTr("All languages on this device and in your Google account")
             destructive: true
             lastRow: true
 

@@ -48,7 +48,7 @@ MobileSectionsDrawer
     {
         visible: root.freeShown
         key: "free"
-        label: qsTr("Free library")
+        label: qsTr("Free books")
         iconName: "globe"
     }
 

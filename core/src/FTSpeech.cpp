@@ -34,7 +34,7 @@ namespace
     constexpr float SilenceRmsThreshold = 1.0e-4f;
 
     constexpr int SupertonicSteps = 8;
-    constexpr int SupertonicSeed = 42;
+    constexpr int SupertonicRandomSeed = -1;
     constexpr float SupertonicMinimumSpeed = 0.85f;
     constexpr float SupertonicMaximumSpeed = 1.3f;
 
@@ -207,7 +207,7 @@ namespace
         bool HasCaptureSeed{false};
         const int CaptureSeed = qEnvironmentVariableIntValue("IKONIKA_SPEECH_CAPTURE_SEED", &HasCaptureSeed);
         const int Seed = !qgetenv("IKONIKA_SPEECH_CAPTURE").isEmpty() && HasCaptureSeed
-            ? CaptureSeed : SupertonicSeed;
+            ? CaptureSeed : SupertonicRandomSeed;
         return "{\"lang\": \"" + LanguageCode + "\", \"seed\": " + std::to_string(Seed) + "}";
     }
 
@@ -1096,7 +1096,7 @@ bool FTSpeechService::Speak(std::string_view Text, const std::string& LanguageCo
 }
 
 std::vector<int16_t> FTSpeechService::RenderNarration(int VoiceIndex, std::string_view Text,
-                                                     const std::string& LanguageCode) const
+                                                     const std::string& LanguageCode, float PauseSeconds) const
 {
     if (!bEnabled || Text.empty() || VoiceIndex < 0 || VoiceIndex >= static_cast<int>(Voices.size()))
     {
@@ -1120,7 +1120,7 @@ std::vector<int16_t> FTSpeechService::RenderNarration(int VoiceIndex, std::strin
         return Samples;
     }
 
-    const size_t GapFrames{static_cast<size_t>(Chosen.Synthesizer.GetSampleRate() * NarrationSentenceGapSeconds)};
+    const size_t GapFrames{static_cast<size_t>(Chosen.Synthesizer.GetSampleRate() * std::max(PauseSeconds, 0.0f))};
     Samples.insert(Samples.end(), GapFrames, int16_t{0});
 
     return Samples;

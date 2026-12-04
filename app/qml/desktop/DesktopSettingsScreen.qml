@@ -8,13 +8,13 @@ Item
 
     required property var store
     property var triageController: null
+    property var progressController: null
 
     signal placementRequested()
 
     property string category: "account"
 
     readonly property var categories: [
-        { key: "account", title: qsTr("Account") },
         { key: "general", title: qsTr("General") },
         { key: "training", title: qsTr("Training") },
         { key: "review", title: qsTr("Review") },
@@ -24,7 +24,8 @@ Item
         { key: "about", title: qsTr("About") }
     ]
 
-    readonly property int categoryIndex: root.categories.findIndex(Entry => Entry.key === root.category)
+    readonly property var railKeys: root.categories.map(Entry => Entry.key).concat(["account"])
+    readonly property int railIndex: root.railKeys.indexOf(root.category)
 
     function open(key)
     {
@@ -34,9 +35,9 @@ Item
 
     function step(delta)
     {
-        const next = Math.max(0, Math.min(root.categories.length - 1, root.categoryIndex + delta))
+        const next = Math.max(0, Math.min(root.railKeys.length - 1, root.railIndex + delta))
 
-        root.open(root.categories[next].key)
+        root.open(root.railKeys[next])
     }
 
     DesktopSidePane
@@ -71,7 +72,7 @@ Item
                 implicitHeight: AppMetrics.navItemHeight
                 leftPadding: AppMetrics.gapMedium
                 rightPadding: AppMetrics.gapSmall
-                hoverEnabled: true
+                hoverEnabled: !AppMetrics.touchInput
                 focusPolicy: Qt.StrongFocus
                 text: modelData.title
 
@@ -130,6 +131,23 @@ Item
                 }
             }
         }
+
+        DesktopDivider
+        {
+            Layout.fillWidth: true
+        }
+
+        DesktopAccountRailItem
+        {
+            objectName: "settings_account"
+
+            selected: root.category === "account"
+
+            Keys.onDownPressed: root.step(1)
+            Keys.onUpPressed: root.step(-1)
+
+            onClicked: root.open("account")
+        }
     }
 
     DesktopPage
@@ -149,6 +167,7 @@ Item
             visible: root.category === "account"
             store: root.store
             triage: root.triageController
+            progress: root.progressController
 
             onVisibleChanged: if (visible) accountPage.refresh()
             onPlacementRequested: root.placementRequested()

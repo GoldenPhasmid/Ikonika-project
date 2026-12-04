@@ -8,7 +8,7 @@ MobileBottomSheet
     readonly property string confirmWord: "DELETE"
     readonly property bool armed: confirmField.text.toUpperCase() === root.confirmWord
 
-    heading: qsTr("Delete everything")
+    heading: qsTr("Delete all learning data")
 
     visible: false
 
@@ -40,8 +40,7 @@ MobileBottomSheet
     {
         Layout.fillWidth: true
 
-        text: qsTr("Delete everything. Deletes both local and cloud user information. Do "
-            + "you wish to proceed?")
+        text: qsTr("This permanently deletes your words and progress from this device and the cloud. Continue?")
         color: AppTheme.colourSubtle
         font.pixelSize: AppMetrics.fontBody
         font.family: AppMetrics.fontFamily
@@ -55,7 +54,7 @@ MobileBottomSheet
 
         MobileSectionLabel
         {
-            text: qsTr("Type %1 to confirm").arg(root.confirmWord)
+            text: qsTr("Enter %1 to confirm").arg(root.confirmWord)
         }
 
         MobileTextField

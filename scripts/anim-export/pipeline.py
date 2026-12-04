@@ -193,6 +193,9 @@ def Main():
         with (Logs / 'assemble-verifier.log').open('w') as Log:
             subprocess.run([str(Demo), '--assets', str(Candidate), '--clip', Identifier, '--export-shared', str(Work / 'shared-assembled.json')], env=os.environ | {'QT_QPA_PLATFORM': 'offscreen'}, stdout=Log, stderr=subprocess.STDOUT, check=True)
         Stage('verify-shared', 'verify_shared.py')
+    from shared_eye_closures import update_bundle
+    print('share-closed-eyes', flush=True)
+    update_bundle(Candidate, Candidate / 'lufi-shared.zip')
     Shared.mkdir(exist_ok=True)
     for File in Candidate.glob('*.json'):
         Temporary = Shared / (File.name + '.tmp')

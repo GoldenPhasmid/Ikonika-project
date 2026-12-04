@@ -154,7 +154,7 @@ namespace
     {
         for (std::size_t Index = 0; Index < Question.Options.size(); ++Index)
         {
-            if (!Question.Options[Index].bCorrect && !Question.Struck[Index])
+            if (!Question.Options[Index].bCorrect && !Question.Options[Index].bOtherMeaning && !Question.Struck[Index])
             {
                 return static_cast<int>(Index);
             }
@@ -245,7 +245,7 @@ TEST_CASE("A Discover Word question never offers another meaning of the asked wo
     }
 }
 
-TEST_CASE("A Discover Sentence question offers the word's other meanings as traps", "[discovery]")
+TEST_CASE("A Discover Sentence question offers the word's other meanings as options", "[discovery]")
 {
     const std::vector<FTestWord> Words = MakeDeck();
 
@@ -276,6 +276,74 @@ TEST_CASE("A Discover Sentence question offers the word's other meanings as trap
     }
 
     CHECK(bSawTrap);
+}
+
+TEST_CASE("Picking a translation of another meaning is a right answer that defaults to Know", "[discovery]")
+{
+    const std::vector<FTestWord> Words = MakeDeck();
+
+    int Picked = 0;
+
+    for (uint32_t Seed = 1; Seed <= 20; ++Seed)
+    {
+        FTDiscoveryPlanner Planner = MakePlanner(Words, 900, Seed);
+
+        while (!Planner.IsFinished())
+        {
+            const FTDiscoveryQuestion& Question = *Planner.GetCurrentQuestion();
+
+            const auto Other = std::find_if(Question.Options.begin(), Question.Options.end(),
+                                            [](const FTDiscoveryOption& Option) { return Option.bOtherMeaning; });
+
+            if (Other != Question.Options.end())
+            {
+                const int Index = static_cast<int>(Other - Question.Options.begin());
+
+                Planner.Choose(Index);
+
+                REQUIRE(Planner.GetCurrentQuestion()->bAnswered);
+                CHECK(Planner.GetCurrentQuestion()->Options[static_cast<std::size_t>(Index)].bCorrect);
+                CHECK(Planner.GetCurrentQuestion()->bSkipsReveal);
+                CHECK_FALSE(Planner.GetResults().back().bLearn);
+
+                ++Picked;
+            }
+            else
+            {
+                Planner.Choose(CorrectIndex(Question));
+            }
+
+            Planner.Advance();
+        }
+    }
+
+    CHECK(Picked > 0);
+}
+
+TEST_CASE("Clues never strike out a translation of another meaning", "[discovery]")
+{
+    const std::vector<FTestWord> Words = MakeDeck();
+
+    for (uint32_t Seed = 1; Seed <= 20; ++Seed)
+    {
+        FTDiscoveryPlanner Planner = MakePlanner(Words, 900, Seed);
+
+        while (!Planner.IsFinished())
+        {
+            Planner.AskClue();
+            Planner.AskClue();
+
+            const FTDiscoveryQuestion& Question = *Planner.GetCurrentQuestion();
+
+            for (std::size_t Index = 0; Index < Question.Options.size(); ++Index)
+            {
+                CHECK(!(Question.Options[Index].bOtherMeaning && Question.Struck[Index]));
+            }
+
+            Planner.ShowAnswer();
+            Planner.Advance();
+        }
+    }
 }
 
 TEST_CASE("A right Discover answer after a clue defaults to Learn and leaves the level estimate unchanged", "[discovery]")

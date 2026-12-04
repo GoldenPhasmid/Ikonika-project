@@ -102,7 +102,7 @@ DesktopSidePane
                 {
                     key: "mine"
                     visible: Decks.customDecksShown()
-                    text: qsTr("My Decks")
+                    text: qsTr("My decks")
                     dotColour: AppTheme.colourMuted
                     count: root.myDecksCount
                 }

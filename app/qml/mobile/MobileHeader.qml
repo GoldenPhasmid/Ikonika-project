@@ -96,14 +96,6 @@ ColumnLayout
             }
         }
 
-        RowLayout
-        {
-            id: statusRow
-
-            spacing: AppMetrics.gapSmall
-            visible: children.length > 0
-        }
-
         MobileHeaderSearchField
         {
             id: searchField
@@ -114,129 +106,142 @@ ColumnLayout
             onAccepted: root.searchFieldAccepted()
         }
 
-        Item
+        RowLayout
         {
-            objectName: "header_slow_speech"
+            spacing: 0
 
-            visible: root.showSlowSpeech
-            Layout.preferredWidth: visible ? AppMetrics.iconTapSize : 0
-            Layout.preferredHeight: AppMetrics.topBarHeight
-
-            MobileVectorIcon
+            RowLayout
             {
-                anchors.centerIn: parent
-                width: AppMetrics.iconSize
-                height: AppMetrics.iconSize
-                svgPath: Icons.Icons.turtle.path
-                color: AppTheme.colourText
+                id: statusRow
+
+                spacing: AppMetrics.gapSmall
+                visible: children.length > 0
             }
 
-            TapHandler { onTapped: root.slowSpeechRequested() }
-        }
-
-        Item
-        {
-            visible: root.showMute
-            Layout.preferredWidth: visible ? AppMetrics.iconTapSize : 0
-            Layout.preferredHeight: AppMetrics.topBarHeight
-
-            MobileVectorIcon
+            Item
             {
-                anchors.centerIn: parent
-                width: AppMetrics.iconSize
-                height: AppMetrics.iconSize
-                svgPath: root.muted ? Icons.Icons.speaker_off.path : Icons.Icons.speaker_on.path
-                color: AppTheme.colourText
-            }
+                objectName: "header_slow_speech"
 
-            TapHandler { onTapped: root.muteRequested() }
-        }
+                visible: root.showSlowSpeech
+                Layout.preferredWidth: visible ? AppMetrics.iconTapSize : 0
+                Layout.preferredHeight: AppMetrics.topBarHeight
 
-        Item
-        {
-            visible: root.showSearch
-            Layout.preferredWidth: visible ? AppMetrics.iconTapSize : 0
-            Layout.preferredHeight: AppMetrics.topBarHeight
-
-            MobileVectorIcon
-            {
-                anchors.centerIn: parent
-                width: AppMetrics.iconSize
-                height: AppMetrics.iconSize
-                svgPath: Icons.Icons.search.path
-                color: AppTheme.colourText
-            }
-
-            TapHandler { onTapped: root.searchRequested() }
-        }
-
-        Item
-        {
-            objectName: "header_settings"
-
-            visible: root.showSettings
-            Layout.preferredWidth: visible ? AppMetrics.iconTapSize : 0
-            Layout.preferredHeight: AppMetrics.topBarHeight
-
-            DesktopIcon
-            {
-                anchors.centerIn: parent
-                name: "nav_settings"
-                width: AppMetrics.iconSize
-                height: width
-                color: AppTheme.colourText
-
-                Rectangle
+                MobileVectorIcon
                 {
-                    visible: AppSyncController.needsReconnect
-                    anchors.right: parent.right
-                    anchors.top: parent.top
-                    anchors.margins: -AppMetrics.gapTight
-                    width: AppMetrics.gapSmall
-                    height: AppMetrics.gapSmall
-                    radius: width / 2
-                    color: AppTheme.colourWrong
+                    anchors.centerIn: parent
+                    width: AppMetrics.iconSize
+                    height: AppMetrics.iconSize
+                    svgPath: Icons.Icons.turtle.path
+                    color: AppTheme.colourText
                 }
+
+                TapHandler { onTapped: root.slowSpeechRequested() }
             }
 
-            TapHandler { onTapped: root.settingsRequested() }
-        }
-
-        Item
-        {
-            visible: root.trailingIcon.length > 0
-            Layout.preferredWidth: visible ? AppMetrics.iconTapSize : 0
-            Layout.preferredHeight: AppMetrics.topBarHeight
-
-            MobileVectorIcon
+            Item
             {
-                anchors.centerIn: parent
-                width: AppMetrics.iconSize
-                height: AppMetrics.iconSize
-                svgPath: Icons.Icons[root.trailingIcon] ? Icons.Icons[root.trailingIcon].path
-                                                          : Icons.Icons.kebab.path
-                color: AppTheme.colourText
+                visible: root.showMute
+                Layout.preferredWidth: visible ? AppMetrics.iconTapSize : 0
+                Layout.preferredHeight: AppMetrics.topBarHeight
+
+                MobileVectorIcon
+                {
+                    anchors.centerIn: parent
+                    width: AppMetrics.iconSize
+                    height: AppMetrics.iconSize
+                    svgPath: root.muted ? Icons.Icons.speaker_off.path : Icons.Icons.speaker_on.path
+                    color: AppTheme.colourText
+                }
+
+                TapHandler { onTapped: root.muteRequested() }
             }
 
-            TapHandler { onTapped: root.trailingActivated() }
-        }
-
-        Item
-        {
-            visible: root.showOptions
-            Layout.preferredWidth: visible ? AppMetrics.iconTapSize : 0
-            Layout.preferredHeight: AppMetrics.topBarHeight
-
-            MobileVectorIcon
+            Item
             {
-                anchors.centerIn: parent
-                width: AppMetrics.iconSize
-                height: AppMetrics.iconSize
-                svgPath: Icons.Icons.kebab.path
-                color: AppTheme.colourText
+                visible: root.showSearch
+                Layout.preferredWidth: visible ? AppMetrics.iconTapSize : 0
+                Layout.preferredHeight: AppMetrics.topBarHeight
+
+                MobileVectorIcon
+                {
+                    anchors.centerIn: parent
+                    width: AppMetrics.iconSize
+                    height: AppMetrics.iconSize
+                    svgPath: Icons.Icons.search.path
+                    color: AppTheme.colourText
+                }
+
+                TapHandler { onTapped: root.searchRequested() }
             }
 
-            TapHandler { onTapped: root.optionsRequested() }
+            Item
+            {
+                objectName: "header_settings"
+
+                visible: root.showSettings
+                Layout.preferredWidth: visible ? AppMetrics.iconTapSize : 0
+                Layout.preferredHeight: AppMetrics.topBarHeight
+
+                DesktopIcon
+                {
+                    anchors.centerIn: parent
+                    name: "nav_settings"
+                    width: AppMetrics.iconSize
+                    height: width
+                    color: AppTheme.colourText
+
+                    Rectangle
+                    {
+                        visible: AppSyncController.needsReconnect
+                        anchors.right: parent.right
+                        anchors.top: parent.top
+                        anchors.margins: -AppMetrics.gapTight
+                        width: AppMetrics.gapSmall
+                        height: AppMetrics.gapSmall
+                        radius: width / 2
+                        color: AppTheme.colourWrong
+                    }
+                }
+
+                TapHandler { onTapped: root.settingsRequested() }
+            }
+
+            Item
+            {
+                visible: root.trailingIcon.length > 0
+                Layout.preferredWidth: visible ? AppMetrics.iconTapSize : 0
+                Layout.preferredHeight: AppMetrics.topBarHeight
+
+                MobileVectorIcon
+                {
+                    anchors.centerIn: parent
+                    width: AppMetrics.iconSize
+                    height: AppMetrics.iconSize
+                    svgPath: Icons.Icons[root.trailingIcon] ? Icons.Icons[root.trailingIcon].path
+                                                              : Icons.Icons.kebab.path
+                    color: AppTheme.colourText
+                }
+
+                TapHandler { onTapped: root.trailingActivated() }
+            }
+
+            Item
+            {
+                visible: root.showOptions
+                Layout.preferredWidth: visible ? AppMetrics.iconTapSize : 0
+                Layout.preferredHeight: AppMetrics.topBarHeight
+
+                MobileVectorIcon
+                {
+                    anchors.centerIn: parent
+                    width: AppMetrics.iconSize
+                    height: AppMetrics.iconSize
+                    svgPath: Icons.Icons.kebab.path
+                    color: AppTheme.colourText
+                }
+
+                TapHandler { onTapped: root.optionsRequested() }
+            }
         }
     }
 

@@ -13,19 +13,31 @@ static QString GetRowHeadword(const QVariantMap& Row)
     return TargetWord.isValid() ? TargetWord.toString() : Row.value(QStringLiteral("word")).toString();
 }
 
-static QString PickEasierCefrLevel(const QString& Kept, const QString& Candidate)
+static void PickEasierCefrLevel(QVariantMap& Kept, const QVariantMap& Candidate)
 {
-    if (Kept.isEmpty())
+    const QString CefrLevel = QStringLiteral("cefrLevel");
+    const QString CefrEstimated = QStringLiteral("cefrEstimated");
+
+    const QString KeptLevel = Kept.value(CefrLevel).toString();
+    const QString CandidateLevel = Candidate.value(CefrLevel).toString();
+
+    if (CandidateLevel.isEmpty())
     {
-        return Candidate;
+        return;
     }
 
-    if (Candidate.isEmpty())
-    {
-        return Kept;
-    }
+    const bool bKeptEstimated = Kept.value(CefrEstimated).toBool();
+    const bool bCandidateEstimated = Candidate.value(CefrEstimated).toBool();
 
-    return std::min(Kept, Candidate);
+    const bool bTakeCandidate = KeptLevel.isEmpty()
+        || (bKeptEstimated && !bCandidateEstimated)
+        || (bKeptEstimated == bCandidateEstimated && CandidateLevel < KeptLevel);
+
+    if (bTakeCandidate)
+    {
+        Kept[CefrLevel] = CandidateLevel;
+        Kept[CefrEstimated] = bCandidateEstimated;
+    }
 }
 
 static void MergeRow(QVariantMap& Kept, QVariantMap Row)
@@ -40,14 +52,13 @@ static void MergeRow(QVariantMap& Kept, QVariantMap Row)
 
     const QString Stage = QStringLiteral("stage");
     const QString Completed = QStringLiteral("completed");
-    const QString CefrLevel = QStringLiteral("cefrLevel");
     const QString Translation = QStringLiteral("translation");
     const QString Exact = QStringLiteral("exact");
 
     Kept[Stage] = std::max(Kept.value(Stage, -1).toInt(), Row.value(Stage, -1).toInt());
     Kept[Completed] = Kept.value(Completed).toBool() || Row.value(Completed).toBool();
     Kept[Exact] = Kept.value(Exact).toBool() || Row.value(Exact).toBool();
-    Kept[CefrLevel] = PickEasierCefrLevel(Kept.value(CefrLevel).toString(), Row.value(CefrLevel).toString());
+    PickEasierCefrLevel(Kept, Row);
 
     if (Kept.value(Translation).toString().isEmpty())
     {

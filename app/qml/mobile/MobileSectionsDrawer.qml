@@ -10,6 +10,7 @@ Item
     property bool rightSide: false
     property real panelWidth: Math.min(root.width - AppMetrics.buttonHeightLarge * 2, AppMetrics.categoryPaneWidth * 1.4)
     property real reveal: 0
+    readonly property real keepOpenReveal: 0.7
 
     default property alias content: column.data
 
@@ -24,6 +25,18 @@ Item
     {
         showAnimation.stop()
         hideAnimation.restart()
+    }
+
+    function closeOnBack()
+    {
+        if (hideAnimation.running)
+        {
+            return false
+        }
+
+        root.close()
+
+        return true
     }
 
     visible: false
@@ -50,6 +63,47 @@ Item
         easing.type: AppMetrics.motionEasing
 
         onFinished: root.visible = false
+    }
+
+    DragHandler
+    {
+        id: closeDrag
+
+        target: null
+        yAxis.enabled: false
+        enabled: !hideAnimation.running
+
+        onActiveTranslationChanged:
+        {
+            if (!closeDrag.active || panel.width <= 0)
+            {
+                return
+            }
+
+            const inward = root.rightSide ? closeDrag.activeTranslation.x : -closeDrag.activeTranslation.x
+
+            root.reveal = Math.max(0, Math.min(1, 1 - inward / panel.width))
+        }
+
+        onActiveChanged:
+        {
+            if (closeDrag.active)
+            {
+                showAnimation.stop()
+
+                return
+            }
+
+            if (root.reveal < root.keepOpenReveal)
+            {
+                console.info("Side panel swiped closed")
+                root.close()
+
+                return
+            }
+
+            showAnimation.restart()
+        }
     }
 
     Rectangle

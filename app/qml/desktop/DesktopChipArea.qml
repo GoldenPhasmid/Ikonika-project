@@ -29,7 +29,7 @@ Flickable
     contentHeight: flow.implicitHeight
     flickableDirection: Flickable.VerticalFlick
     boundsBehavior: Flickable.StopAtBounds
-    clip: true
+    clip: contentHeight > height
 
     onContentHeightChanged: if (root.followEnd) Qt.callLater(root.showLastRow)
     onHeightChanged: if (root.followEnd) Qt.callLater(root.showLastRow)

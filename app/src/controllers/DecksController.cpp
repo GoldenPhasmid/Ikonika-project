@@ -33,18 +33,49 @@ DecksController::DecksController(QObject* Parent)
 
 void DecksController::refresh()
 {
-    QElapsedTimer Timer;
-    Timer.start();
-
     if (!AppDictionary::GetActive().IsReady() || !AppDatabase::Get().IsReady())
     {
         Decks.clear();
+        DeckList.clear();
+        Readings.clear();
         bDeckDataLoaded = false;
+        bProgressLoaded = false;
 
         emit decksChanged();
 
         return;
     }
+
+    // Deck progress matches every card against every deck, which startup cannot afford. Until a
+    // screen reads the decks, only the cheap list is kept, enough for the tab and Discover checks.
+    if (!bProgressLoaded)
+    {
+        if (!bDeckDataLoaded)
+        {
+            DeckList = AppDictionary::GetActive().GetRepository().ListDecks();
+        }
+
+        emit decksChanged();
+
+        return;
+    }
+
+    QVariantList Updated = BuildDecks();
+
+    if (Updated == Decks)
+    {
+        return;
+    }
+
+    Decks = std::move(Updated);
+
+    emit decksChanged();
+}
+
+QVariantList DecksController::BuildDecks()
+{
+    QElapsedTimer Timer;
+    Timer.start();
 
     LoadDeckData();
 
@@ -101,14 +132,7 @@ void DecksController::refresh()
 
     qCInfo(LogApp) << "Decks: the dictionary has" << Updated.size() << "decks, progress took" << Timer.elapsed() << "ms";
 
-    if (Updated == Decks)
-    {
-        return;
-    }
-
-    Decks = std::move(Updated);
-
-    emit decksChanged();
+    return Updated;
 }
 
 void DecksController::LoadDeckData()
@@ -130,14 +154,14 @@ void DecksController::LoadDeckData()
 
 bool DecksController::IsAvailable() const
 {
-    return !Decks.isEmpty();
+    return !DeckList.empty();
 }
 
 bool DecksController::HasCategories() const
 {
-    return std::any_of(Decks.begin(), Decks.end(), [](const QVariant& Deck)
+    return std::any_of(DeckList.begin(), DeckList.end(), [](const FTDeck& Deck)
     {
-        return !Deck.toMap().value(QStringLiteral("category")).toString().isEmpty();
+        return !Deck.Category.empty();
     });
 }
 
@@ -157,10 +181,18 @@ QString DecksController::GetDiscoverBlockedReason() const
         return tr("Update the dictionary");
     }
 
-    return tr("Needs a dictionary");
+    return tr("Install a dictionary first");
 }
 
-QVariantList DecksController::GetDecks() const
+QVariantList DecksController::GetDecks()
 {
+    if (!bProgressLoaded && !DeckList.empty())
+    {
+        qCInfo(LogApp) << "Decks: first read, loading deck progress";
+
+        Decks = BuildDecks();
+        bProgressLoaded = true;
+    }
+
     return Decks;
 }

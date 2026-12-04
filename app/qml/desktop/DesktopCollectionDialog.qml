@@ -111,7 +111,7 @@ DesktopDialog
 
                         implicitWidth: AppMetrics.buttonHeight
                         implicitHeight: AppMetrics.buttonHeight
-                        hoverEnabled: true
+                        hoverEnabled: !AppMetrics.touchInput
                         focusPolicy: Qt.StrongFocus
 
                         Accessible.role: Accessible.RadioButton

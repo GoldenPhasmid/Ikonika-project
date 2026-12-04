@@ -13,11 +13,13 @@ Item
     signal tabSelected(string key)
 
     readonly property var exercises: [
-        { key: "tiles", iconSvg: Icons.Icons.exercise_choice.path, label: qsTr("Word tiles"),
-          subtitle: qsTr("Rebuild the sentence") },
+        { key: "tiles", iconSvg: Icons.Icons.exercise_choice.path, label: qsTr("Build a sentence"),
+          subtitle: qsTr("Put the words in order") },
         { key: "meaning", iconSvg: Icons.Icons.exercise_choice.path, label: qsTr("Listen and translate"),
-          subtitle: qsTr("Pick the words of the translation") },
-        { key: "gap", iconSvg: Icons.Icons.exercise_written.path, label: qsTr("Missing word"),
+          subtitle: qsTr("Build the translation") },
+        { key: "compose", iconSvg: Icons.Icons.exercise_choice.path, label: qsTr("Build from the translation"),
+          subtitle: qsTr("Read the translation, build the sentence") },
+        { key: "gap", iconSvg: Icons.Icons.exercise_written.path, label: qsTr("Fill in the missing word"),
           subtitle: qsTr("Type the missing word") },
         { key: "dictation", iconSvg: Icons.Icons.speaker_on.path, label: qsTr("Dictation"),
           subtitle: qsTr("Listen and type the sentence") }
@@ -25,7 +27,7 @@ Item
 
     readonly property string notice: root.controller.available
         ? ""
-        : qsTr("This dictionary has no sentences yet. Update it to get them.")
+        : qsTr("Update your dictionary to get example sentences.")
 
     property string selectedExercise: ""
     property string selectedLabel: ""

@@ -2055,28 +2055,37 @@ std::vector<FTSearchHistoryEntry> FTCardRepository::LoadRecentSearches(int Limit
 }
 
 bool FTCardRepository::RecordDailyProgress(FTDayNumber Day, int LearnedCount, int ReviewedCount,
-                                           int DailyGoal, bool bSessionCompleted)
+                                           int DailyGoal, bool bSessionCompleted, int StudySeconds)
 {
     const FTQueryTimer Timer("FTCardRepository::RecordDailyProgress");
 
     const int Learned = std::max(LearnedCount, 0);
     const int Reviewed = std::max(ReviewedCount, 0);
+    const int Seconds = std::clamp(StudySeconds, 0, MaximumSessionSeconds);
 
-    if (Learned == 0 && Reviewed == 0 && !bSessionCompleted)
+    if (StudySeconds > MaximumSessionSeconds)
+    {
+        qCWarning(LogDatabase) << "Session time" << StudySeconds << "s is over the limit, recording"
+                               << MaximumSessionSeconds << "s";
+    }
+
+    if (Learned == 0 && Reviewed == 0 && Seconds == 0 && !bSessionCompleted)
     {
         return false;
     }
 
     FTStatement Upsert = Target.Prepare(
         "INSERT INTO DailyStats (Day, TargetLanguage, NativeLanguage, DeviceId, LearnedCount, "
-        "                        ReviewedCount, DueCount, GoalCount, LastUpdatedDate, CompletedSessions) "
-        "VALUES (?1, ?90, ?91, ?7, ?2, ?3, ?5, ?6, ?4, ?8) "
+        "                        ReviewedCount, DueCount, GoalCount, LastUpdatedDate, CompletedSessions, "
+        "                        StudySeconds) "
+        "VALUES (?1, ?90, ?91, ?7, ?2, ?3, ?5, ?6, ?4, ?8, ?9) "
         "ON CONFLICT (Day, TargetLanguage, NativeLanguage, DeviceId) DO UPDATE SET "
         "    LearnedCount = LearnedCount + ?2, "
         "    ReviewedCount = ReviewedCount + ?3, "
         "    DueCount = ?5, "
         "    GoalCount = ?6, "
         "    CompletedSessions = CompletedSessions + ?8, "
+        "    StudySeconds = StudySeconds + ?9, "
         "    LastUpdatedDate = MAX(LastUpdatedDate + 1, ?4)");
 
     if (!Upsert.IsValid())
@@ -2092,6 +2101,7 @@ bool FTCardRepository::RecordDailyProgress(FTDayNumber Day, int LearnedCount, in
     Upsert.BindInt(6, std::max(DailyGoal, 0));
     Upsert.BindText(7, ReadLocalDeviceId(Target));
     Upsert.BindInt(8, bSessionCompleted ? 1 : 0);
+    Upsert.BindInt(9, Seconds);
     Pair.Bind(Upsert);
 
     return Upsert.Run();
@@ -2124,8 +2134,9 @@ std::vector<FTDailyStats> FTCardRepository::LoadDailyStats(FTDayNumber FirstDay,
     // every other bare column from the row that holds the maximum.
     FTStatement Query = Target.Prepare(
         "SELECT Day, SUM(LearnedCount), SUM(ReviewedCount), DueCount, GoalCount, "
-        "       MAX(LastUpdatedDate) FROM DailyStats "
+        "       MAX(LastUpdatedDate), SUM(StudySeconds) FROM DailyStats "
         "WHERE Day BETWEEN ?1 AND ?2 AND TargetLanguage = ?90 AND NativeLanguage = ?91 "
+        "AND (LearnedCount > 0 OR ReviewedCount > 0 OR StudySeconds > 0) "
         "GROUP BY Day ORDER BY Day ASC");
 
     if (!Query.IsValid())
@@ -2145,8 +2156,39 @@ std::vector<FTDailyStats> FTCardRepository::LoadDailyStats(FTDayNumber FirstDay,
         Entry.ReviewedCount = Query.GetInt(2);
         Entry.DueCount = Query.GetInt(3);
         Entry.GoalCount = Query.GetInt(4);
+        Entry.StudySeconds = Query.GetInt(6);
 
         Result.push_back(Entry);
+    }
+
+    return Result;
+}
+
+FTRecallCount FTCardRepository::CountRecall(FTDayNumber FirstDay, FTDayNumber LastDay) const
+{
+    const FTQueryTimer Timer("FTCardRepository::CountRecall");
+
+    FTRecallCount Result;
+
+    FTStatement Query = Target.Prepare(
+        "SELECT COUNT(*), COALESCE(SUM(Journal.EventValue != 0), 0) FROM Journal "
+        "JOIN Cards ON Cards.Id = Journal.CardId "
+        "WHERE Journal.EventId = ?3 AND Journal.Day BETWEEN ?1 AND ?2 AND " + Pair.Clause("Cards"));
+
+    if (!Query.IsValid())
+    {
+        return Result;
+    }
+
+    Query.BindInt(1, static_cast<int>(FirstDay));
+    Query.BindInt(2, static_cast<int>(LastDay));
+    Query.BindText(3, JournalReviewed);
+    Pair.Bind(Query);
+
+    if (Query.Step())
+    {
+        Result.Reviewed = Query.GetInt(0);
+        Result.Remembered = Query.GetInt(1);
     }
 
     return Result;

@@ -128,6 +128,11 @@ void FMasteryLoopStage::SetCardGroup(FCardGroup InCardGroup)
     CardGroup = std::move(InCardGroup);
 }
 
+void FMasteryLoopStage::SetFirstCard(std::string InCardId)
+{
+    FirstCardId = std::move(InCardId);
+}
+
 void FMasteryLoopStage::SetBatchGroups(std::vector<std::vector<int>> InBatchGroups)
 {
     BatchGroups = std::move(InBatchGroups);
@@ -360,6 +365,18 @@ std::shared_ptr<FUnmasteredSelector> FMasteryLoopStage::MakeBatchSelector() cons
 
     KeepLastGroupOffTheFront(*Selector);
 
+    const auto First = std::find_if(BatchCards.begin(), BatchCards.end(),
+        [this](const FTCardHandle& Card) { return !FirstCardId.empty() && Card->Id == FirstCardId; });
+
+    if (First != BatchCards.end() && MasteryCount.empty())
+    {
+        const int32 BatchIndex = static_cast<int32>(First - BatchCards.begin());
+        std::vector<int32> Entries = Selector->GetEntries();
+        std::erase(Entries, BatchIndex);
+        Entries.push_back(BatchIndex);
+        Selector->SetEntries(std::move(Entries));
+    }
+
     return Selector;
 }
 
@@ -571,17 +588,20 @@ namespace
 
         auto* AudioInstance = new AudioTranscriptionController(Parent);
         AudioInstance->SetSessionSettings(&Options);
-        Parts.Candidates.push_back(FMasteryStageSessionController{AudioInstance, 40.0, [&Options]
+        Parts.Candidates.push_back(FMasteryStageSessionController{AudioInstance, 40.0, [&Options, AudioInstance]
         {
-            return Options.GetRules().bAudioExercise;
+            return Options.GetRules().bAudioExercise && AudioInstance->IsSoundOn();
         }});
 
         auto* TypeWordInstance = new WrittenProductionController(Parent);
         TypeWordInstance->SetAskWord(false);
         TypeWordInstance->SetSessionSettings(&Options);
-        Parts.Candidates.push_back(FMasteryStageSessionController{TypeWordInstance, 20.0, [&Options]
+        Parts.Candidates.push_back(FMasteryStageSessionController{TypeWordInstance, 20.0, [&Options, AudioInstance]
         {
-            return Options.GetRules().bTypeWordExercise;
+            const FTSessionExerciseRules& Rules = Options.GetRules();
+            const bool bStandsInForAudio = Rules.bAudioExercise && !Rules.bGapExercise && !AudioInstance->IsSoundOn();
+
+            return Rules.bTypeWordExercise || bStandsInForAudio;
         }});
 
         if (!SavedGapSentences.has_value() && Options.GetRules().bGapExercise && Params.CardState)

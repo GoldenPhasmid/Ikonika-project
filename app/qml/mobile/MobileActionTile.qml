@@ -18,8 +18,9 @@ Rectangle
     readonly property color contentColour: root.destructive ? AppTheme.colourWrong : AppTheme.colourText
 
     Layout.fillWidth: true
+    Layout.fillHeight: true
     Layout.preferredWidth: 1
-    implicitHeight: AppMetrics.buttonHeightLarge
+    implicitHeight: Math.max(AppMetrics.buttonHeightLarge, content.implicitHeight + AppMetrics.gapSmall * 2)
 
     radius: AppMetrics.radiusMedium
     color: tap.pressed && !root.holdToConfirm ? AppTheme.colourPressed : AppTheme.colourFaint
@@ -57,13 +58,13 @@ Rectangle
         Text
         {
             anchors.verticalCenter: parent.verticalCenter
-            width: Math.min(implicitWidth, root.width - AppMetrics.gapSmall * 2 - tileIcon.width - content.spacing)
+            width: Math.min(implicitWidth, Math.max(1, root.width - AppMetrics.gapSmall * 2 - tileIcon.width - content.spacing))
             text: root.held > 0 && root.holdLabel.length > 0 ? root.holdLabel : root.label
             font.pixelSize: AppMetrics.fontLabel
             font.weight: Font.DemiBold
             font.family: AppMetrics.fontFamily
             color: root.contentColour
-            elide: Text.ElideRight
+            wrapMode: Text.Wrap
         }
     }
 

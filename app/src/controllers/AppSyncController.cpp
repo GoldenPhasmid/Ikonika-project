@@ -215,10 +215,10 @@ QString AppSyncController::GetReconnectDetail() const
 {
     if (IsMissingDriveAccess())
     {
-        return tr("Google did not give Ikonika permission to store your data in Google Drive. Sign in again and tick every permission box. Your progress stays on this device until you reconnect.");
+        return tr("Your progress is saved on this device. Sign in again and allow Ikonika to access Google Drive to sync it.");
     }
 
-    return tr("Google asked you to sign in again. Your progress stays on this device until you reconnect.");
+    return tr("Your progress is saved on this device. Sign in to Google again to sync it.");
 }
 
 bool AppSyncController::IsBusy() const
@@ -244,7 +244,7 @@ QString AppSyncController::GetStatusText() const
 {
     if (Account->IsBusy())
     {
-        return tr("Waiting for Google…");
+        return tr("Waiting for Google");
     }
 
     if (!IsSignedIn())
@@ -254,12 +254,12 @@ QString AppSyncController::GetStatusText() const
 
     if (IsMissingDriveAccess())
     {
-        return tr("Google Drive permission is missing. Sign in again to sync.");
+        return tr("Sign in again and allow Google Drive access to resume syncing.");
     }
 
     if (NeedsReconnect())
     {
-        return tr("Google asked you to sign in again. Sync is paused.");
+        return tr("Sign in to Google again to resume syncing.");
     }
 
     if (!Account->GetLastError().isEmpty())
@@ -269,7 +269,7 @@ QString AppSyncController::GetStatusText() const
 
     if (IsSyncing())
     {
-        return IsRestoring() ? tr("Restoring your words…") : tr("Syncing…");
+        return IsRestoring() ? tr("Restoring your vocabulary") : tr("Syncing…");
     }
 
     if (Host->GetSync() == nullptr || !bHasSynced)
@@ -284,15 +284,15 @@ QString AppSyncController::GetStatusText() const
 
     if (Host->GetSync()->GetLastFailureKind() == AppCloudFailureKind::Quota)
     {
-        return tr("Your Google Drive is full. Free some space to sync.");
+        return tr("Your Google Drive is full. Free up space to resume syncing.");
     }
 
     if (Host->GetSync()->GetLastFailureKind() == AppCloudFailureKind::NewerApp)
     {
-        return tr("Your database requires a newer app version.");
+        return tr("Update Ikonika to use this data.");
     }
 
-    return Host->GetSync()->IsRetryScheduled() ? tr("Not synced yet, will retry") : tr("Not synced");
+    return Host->GetSync()->IsRetryScheduled() ? tr("Sync couldn't finish. We'll try again.") : tr("Not synced");
 }
 
 QString AppSyncController::GetAccountEmail() const
@@ -378,7 +378,7 @@ void AppSyncController::deleteLanguage(const QString& TargetLanguage)
     {
         qCWarning(LogDatabase) << "Deleting the words of" << TargetLanguage << "failed";
 
-        emit languageDeleted(false, tr("The words could not be deleted."));
+        emit languageDeleted(false, tr("Couldn't delete the selected words."));
 
         return;
     }
@@ -391,7 +391,7 @@ void AppSyncController::deleteLanguage(const QString& TargetLanguage)
     }
 
     emit localDataChanged(true);
-    emit languageDeleted(true, tr("The words were deleted."));
+    emit languageDeleted(true, tr("Deleted the selected words."));
 }
 
 int AppSyncController::countLanguageWords(const QString& TargetLanguage) const
@@ -414,22 +414,22 @@ void AppSyncController::importDatabase(const QUrl& SourceUrl)
     {
         if (Problem->bBusy)
         {
-            emit importFinished(false, tr("A sync is running. Try again in a moment."));
+            emit importFinished(false, tr("Wait for sync to finish, then try again."));
         }
         else if (Problem->bFromNewerApp)
         {
-            emit importFinished(false, tr("That database comes from a newer Ikonika. Update the app first."));
+            emit importFinished(false, tr("Update Ikonika to import this backup."));
         }
         else
         {
-            emit importFinished(false, tr("That file could not be imported."));
+            emit importFinished(false, tr("Couldn't import this file."));
         }
 
         return;
     }
 
     emit dataMerged();
-    emit importFinished(true, tr("The database was merged into yours."));
+    emit importFinished(true, tr("Your imported data was added to your current data."));
 }
 
 void AppSyncController::exportDatabase(const QUrl& DestinationUrl)
@@ -438,7 +438,7 @@ void AppSyncController::exportDatabase(const QUrl& DestinationUrl)
 
     if (SnapshotPath.isEmpty())
     {
-        emit exportFinished(false, tr("Could not prepare the database for export."));
+        emit exportFinished(false, tr("Couldn't get your data ready to export."));
 
         return;
     }
@@ -449,7 +449,7 @@ void AppSyncController::exportDatabase(const QUrl& DestinationUrl)
     {
         qCWarning(LogDatabase) << "Could not read" << SnapshotPath << "for export";
 
-        emit exportFinished(false, tr("Could not prepare the database for export."));
+        emit exportFinished(false, tr("Couldn't get your data ready to export."));
 
         return;
     }
@@ -467,7 +467,7 @@ void AppSyncController::exportDatabase(const QUrl& DestinationUrl)
     {
         qCWarning(LogDatabase) << "Could not open" << DestinationPath << "for export";
 
-        emit exportFinished(false, tr("Could not write that file."));
+        emit exportFinished(false, tr("Couldn't save the file."));
 
         return;
     }
@@ -476,14 +476,14 @@ void AppSyncController::exportDatabase(const QUrl& DestinationUrl)
     {
         qCWarning(LogDatabase) << "Could not write" << DestinationPath << "for export";
 
-        emit exportFinished(false, tr("Could not write that file."));
+        emit exportFinished(false, tr("Couldn't save the file."));
 
         return;
     }
 
     qCInfo(LogDatabase) << "Exported the database to" << DestinationPath;
 
-    emit exportFinished(true, tr("Your database was saved."));
+    emit exportFinished(true, tr("Your backup was saved."));
 }
 
 void AppSyncController::shareDatabase()
@@ -492,7 +492,7 @@ void AppSyncController::shareDatabase()
 
     if (SnapshotPath.isEmpty())
     {
-        emit exportFinished(false, tr("Could not prepare the database for export."));
+        emit exportFinished(false, tr("Couldn't get your data ready to export."));
 
         return;
     }
@@ -504,7 +504,7 @@ void AppSyncController::shareDatabase()
     {
         qCWarning(LogDatabase) << "Could not move" << SnapshotPath << "to" << SharePath;
 
-        emit exportFinished(false, tr("Could not prepare the database for export."));
+        emit exportFinished(false, tr("Couldn't get your data ready to export."));
 
         return;
     }
@@ -513,7 +513,7 @@ void AppSyncController::shareDatabase()
     QJniObject Activity = QNativeInterface::QAndroidApplication::context();
     QJniObject JniPath = QJniObject::fromString(SharePath);
     QJniObject JniMime = QJniObject::fromString(QStringLiteral("application/octet-stream"));
-    QJniObject JniTitle = QJniObject::fromString(tr("Share your Ikonika database"));
+    QJniObject JniTitle = QJniObject::fromString(tr("Share your Ikonika backup"));
 
     const bool bShared = QJniObject::callStaticMethod<jboolean>(
         "com/goldenphasmid/ikonika/PlatformShare", "shareFile",
@@ -525,7 +525,7 @@ void AppSyncController::shareDatabase()
     {
         qCWarning(LogDatabase) << "The share sheet could not be opened for" << SharePath;
 
-        emit exportFinished(false, tr("Could not open the share sheet."));
+        emit exportFinished(false, tr("Couldn't open sharing options."));
 
         return;
     }
@@ -536,7 +536,7 @@ void AppSyncController::shareDatabase()
 #elif defined(Q_OS_IOS)
     if (!AppIosShare::ShareFile(SharePath))
     {
-        emit exportFinished(false, tr("Could not open the share sheet."));
+        emit exportFinished(false, tr("Couldn't open sharing options."));
 
         return;
     }
@@ -545,7 +545,7 @@ void AppSyncController::shareDatabase()
 #else
     QFile::remove(SharePath);
 
-    emit exportFinished(false, tr("Sharing is not available on this device."));
+    emit exportFinished(false, tr("This device doesn't support sharing."));
 #endif
 }
 

@@ -315,7 +315,7 @@ QVariantMap UserDecksController::importFromFile(const QUrl& File, const QString&
 
     if (Name.isEmpty())
     {
-        Name = tr("Imported deck");
+        Name = tr("Imported words");
     }
 
     return ImportWords(*Source, Name, [&Name, &CategoryId]()

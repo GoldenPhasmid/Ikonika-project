@@ -89,24 +89,91 @@ void SentenceTilesController::SetBuildsTranslation(bool bBuilds)
     bBuildsTranslation = bBuilds;
 }
 
+void SentenceTilesController::SetShowsSource(bool bShows)
+{
+    bShowsSource = bShows;
+}
+
+void SentenceTilesController::SetSwapsWhenSilent(bool bSwaps)
+{
+    bSwapsWhenSilent = bSwaps;
+}
+
 bool SentenceTilesController::IsBuildingTranslation() const
 {
-    return bBuildsTranslation;
+    return bSilent ? !bBuildsTranslation : bBuildsTranslation;
+}
+
+bool SentenceTilesController::IsShowingSource() const
+{
+    return bShowsSource || bSilent;
+}
+
+QString SentenceTilesController::GetSourceText() const
+{
+    if (!IsShowingSource())
+    {
+        return {};
+    }
+
+    return IsBuildingTranslation() ? GetAnswer() : GetPrompt();
+}
+
+void SentenceTilesController::CheckSound()
+{
+    if (!bSwapsWhenSilent)
+    {
+        return;
+    }
+
+    const bool bWasSilent = bSilent;
+    const bool bWasTypingAllowed = IsTypingAllowed();
+
+    bSilent = !IsSoundOn();
+
+    if (bSilent != bWasSilent)
+    {
+        const char* Source = !IsShowingSource() ? "from the spoken sentence"
+                           : IsBuildingTranslation() ? "from the written sentence" : "from the written translation";
+
+        qCInfo(LogSession) << "Sentence stage:" << (bSilent ? "sound is off," : "sound is on,") << "builds the"
+                           << (IsBuildingTranslation() ? "translation" : "sentence") << Source;
+    }
+
+    if (IsTypingAllowed() != bWasTypingAllowed)
+    {
+        emit typingChanged();
+    }
+}
+
+bool SentenceTilesController::HasDistractors() const
+{
+    return IsBuildingTranslation() || IsShowingSource();
+}
+
+bool SentenceTilesController::SpeakingGivesAnswerAway() const
+{
+    return IsShowingSource() && !IsBuildingTranslation() && !bAnswered;
+}
+
+QString SentenceTilesController::GetTileSentence() const
+{
+    return IsBuildingTranslation() ? GetPrompt() : GetAnswer();
 }
 
 bool SentenceTilesController::IsTypingAllowed() const
 {
-    return bTypingAllowed;
+    return bTypingAllowed && !IsBuildingTranslation();
 }
 
 bool SentenceTilesController::IsTyping() const
 {
-    return bTypingAllowed && GetSessionRules().bSentenceTyping;
+    return IsTypingAllowed() && GetSessionRules().bSentenceTyping;
 }
 
 void SentenceTilesController::SetTyping(bool bTyping)
 {
-    if (!bTypingAllowed || IsTyping() == bTyping)
+    if (!IsTypingAllowed() || IsTyping() == bTyping)
     {
         return;
     }
@@ -155,10 +222,16 @@ void SentenceTilesController::InitializeSession()
 {
     ExerciseControllerBase::InitializeSession();
 
+    CheckSound();
+
     LastTranslation.clear();
 
     BuildTiles(PickDistractors());
-    replay();
+
+    if (!IsShowingSource())
+    {
+        replay();
+    }
 }
 
 QJsonObject SentenceTilesController::SaveExtraState() const
@@ -168,6 +241,7 @@ QJsonObject SentenceTilesController::SaveExtraState() const
     Json["placed"] = IndicesToJson(Placed);
     Json["lastTranslation"] = LastTranslation;
     Json["distractors"] = WordsToJson(Distractors);
+    Json["silent"] = bSilent;
 
     return Json;
 }
@@ -175,8 +249,9 @@ QJsonObject SentenceTilesController::SaveExtraState() const
 void SentenceTilesController::RestoreExtraState(const QJsonObject& Json)
 {
     LastTranslation = Json["lastTranslation"].toString();
+    bSilent = bSwapsWhenSilent && Json["silent"].toBool();
 
-    BuildTiles(bBuildsTranslation ? WordsFromJson(Json["distractors"].toArray()) : std::vector<std::string>{});
+    BuildTiles(HasDistractors() ? WordsFromJson(Json["distractors"].toArray()) : std::vector<std::string>{});
 
     const std::vector<int> SavedOrder = IndicesFromJson(Json["tileOrder"].toArray());
 
@@ -201,7 +276,26 @@ void SentenceTilesController::RestoreExtraState(const QJsonObject& Json)
 
 void SentenceTilesController::replay()
 {
+    if (SpeakingGivesAnswerAway())
+    {
+        qCInfo(LogSpeech) << "Sentence tiles: replay skipped, the spoken sentence is the answer";
+
+        return;
+    }
+
     Speak(GetAnswer());
+}
+
+void SentenceTilesController::speakSlowly()
+{
+    if (SpeakingGivesAnswerAway())
+    {
+        qCInfo(LogSpeech) << "Sentence tiles: slow speech skipped, the spoken sentence is the answer";
+
+        return;
+    }
+
+    ExerciseControllerBase::speakSlowly();
 }
 
 QString SentenceTilesController::GetLastTranslation() const
@@ -211,14 +305,16 @@ QString SentenceTilesController::GetLastTranslation() const
 
 std::vector<std::string> SentenceTilesController::PickDistractors() const
 {
-    if (!bBuildsTranslation || !Session.has_value() || IsFinished())
+    if (!HasDistractors() || !Session.has_value() || IsFinished())
     {
         return {};
     }
 
+    const bool bNativeTiles = IsBuildingTranslation();
+
     std::vector<QString> Taken;
 
-    for (const std::string& Word : SplitSentenceWords(GetPrompt().toStdString()))
+    for (const std::string& Word : SplitSentenceWords(GetTileSentence().toStdString()))
     {
         Taken.push_back(FoldedWord(Word));
     }
@@ -234,7 +330,10 @@ std::vector<std::string> SentenceTilesController::PickDistractors() const
             continue;
         }
 
-        for (const std::string& Word : SplitSentenceWords(Session->GetAnswerFor(Index)))
+        const std::string Other = bNativeTiles ? Session->GetAnswerFor(Index)
+                                               : Session->GetCards()[static_cast<size_t>(Index)]->TargetWord;
+
+        for (const std::string& Word : SplitSentenceWords(Other))
         {
             const QString Folded = FoldedWord(Word);
 
@@ -269,7 +368,7 @@ bool SentenceTilesController::IsPlacedAnswerCorrect() const
         AnswerWords.push_back(FoldedWord(Words[Index]));
     }
 
-    if (bBuildsTranslation)
+    if (IsBuildingTranslation())
     {
         return std::is_permutation(PlacedWords.begin(), PlacedWords.end(), AnswerWords.begin(), AnswerWords.end());
     }
@@ -292,7 +391,7 @@ void SentenceTilesController::BuildTiles(const std::vector<std::string>& InDistr
         return;
     }
 
-    if (bBuildsTranslation)
+    if (IsBuildingTranslation())
     {
         Words = SplitSentenceWords(GetPrompt().toStdString());
     }
@@ -318,6 +417,20 @@ void SentenceTilesController::BuildTiles(const std::vector<std::string>& InDistr
         std::shuffle(TileOrder.begin(), TileOrder.end(), Generator);
     }
     while (bCanDiffer && std::is_sorted(TileOrder.begin(), TileOrder.end()));
+
+    const QStringList StoreShot = qEnvironmentVariable("IKONIKA_STORE_SHOT_SENTENCE").split(QLatin1Char(':'));
+    const int PlacedCount = StoreShot.size() > 1 ? std::min(StoreShot[1].toInt(), static_cast<int>(AnswerWordCount) - 1) : 0;
+
+    for (int Word = 0; Word < PlacedCount; ++Word)
+    {
+        const auto Tile = std::find(TileOrder.begin(), TileOrder.end(), Word);
+        Placed.push_back(static_cast<int>(Tile - TileOrder.begin()));
+    }
+
+    if (PlacedCount > 0)
+    {
+        qCInfo(LogSession) << "Store shot: placed the first" << PlacedCount << "of" << AnswerWordCount << "tiles";
+    }
 }
 
 QString SentenceTilesController::GetPrompt() const
@@ -474,6 +587,11 @@ void SentenceTilesController::Reveal(bool bCorrect, const QString& Given)
     qCDebug(LogSession) << metaObject()->className() << "answer:" << (bCorrect ? "correct" : "wrong")
                         << "- given" << LastGivenAnswer << ", expected" << LastRevealedAnswer;
 
+    if (IsShowingSource())
+    {
+        SpeakAutomatically(LastRevealedAnswer);
+    }
+
     emit stateChanged();
 }
 
@@ -490,7 +608,11 @@ void SentenceTilesController::advance()
     LogIfSessionFinished();
 
     BuildTiles(PickDistractors());
-    replay();
+
+    if (!IsShowingSource())
+    {
+        replay();
+    }
 
     emit stateChanged();
 }

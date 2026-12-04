@@ -345,12 +345,12 @@ QString AppReminder::debugTriggerCheck()
 {
     if (!CanNotify())
     {
-        return tr("Notifications are unavailable, so nothing can be shown.");
+        return tr("Notifications are unavailable on this device.");
     }
 
     if (!IsEnabled())
     {
-        return tr("The reminder is off.");
+        return tr("Reminders are turned off.");
     }
 
     const QTime Now = QTime::currentTime();
@@ -358,7 +358,7 @@ QString AppReminder::debugTriggerCheck()
 
     if (MinutesNow < GetTimeMinutes())
     {
-        return tr("Too early: set for %1, it is %2.")
+        return tr("Your reminder is set for %1. It's %2 now.")
             .arg(QTime(0, 0).addSecs(GetTimeMinutes() * 60).toString(QStringLiteral("HH:mm")),
                  Now.toString(QStringLiteral("HH:mm")));
     }
@@ -370,12 +370,12 @@ QString AppReminder::debugTriggerCheck()
 
         if (Due == 0 && Pool == 0)
         {
-            return tr("Nothing due and nothing waiting, so there is nothing to nag about.");
+            return tr("You're all caught up, so there's nothing to remind you about.");
         }
 
         if (DayRequirementMet(Due))
         {
-            return tr("Today's goal is already met, so it would stay quiet.");
+            return tr("You've already reached today's goal, so no reminder is due.");
         }
     }
 
@@ -384,20 +384,44 @@ QString AppReminder::debugTriggerCheck()
     return tr("Shown.");
 }
 
+void AppReminder::announceTray(bool bQuickAddEnabled)
+{
+#if !defined(Q_OS_ANDROID) && !defined(Q_OS_IOS)
+    const QString AnnouncedKey{QStringLiteral("desktop/trayAnnounced")};
+
+    if (Tray == nullptr || AppPaths::IsHeadless() || QSettings{}.value(AnnouncedKey, false).toBool())
+    {
+        return;
+    }
+
+    QSettings{}.setValue(AnnouncedKey, true);
+
+    const QString Text{bQuickAddEnabled
+        ? tr("Ikonika is still running in your system tray. Select text and press Ctrl+C twice to translate it. To type a word, press Ctrl+Alt+Space.")
+        : tr("Ikonika is still running in your system tray.")};
+
+    qCInfo(LogApp) << "Window closed to the tray for the first time, Quick Add" << (bQuickAddEnabled ? "on" : "off");
+
+    Tray->showMessage(tr("Ikonika"), Text, QSystemTrayIcon::Information, 10000);
+#else
+    Q_UNUSED(bQuickAddEnabled);
+#endif
+}
+
 QString AppReminder::showSample()
 {
     if (!CanNotify())
     {
         qCWarning(LogApp) << "Sample reminder asked for with notifications unavailable";
 
-        return tr("Notifications are unavailable, so nothing can be shown.");
+        return tr("Notifications are unavailable on this device.");
     }
 
     const QString Text = GetMessageOrDefault();
 
     Notify(Text);
 
-    return tr("Sent: \"%1\". If nothing appeared, check the system notification settings.")
+    return tr("Sent “%1”. If it doesn't appear, check your device's notification settings.")
         .arg(Text);
 }
 
@@ -568,7 +592,7 @@ QString AppReminder::GetMessageOrDefault() const
         return Message;
     }
 
-    return tr("Your %1 is waiting.")
+    return tr("Ready for your %1?")
         .arg(LanguageDisplayName(FTSettings::Get().GetLanguageRules().TargetLanguage));
 }
 

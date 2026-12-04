@@ -50,7 +50,7 @@ Item
             MobileSettingsSlider
             {
                 title: qsTr("Words per day")
-                description: qsTr("%1 minutes per day, up to %2 with reviews")
+                description: qsTr("About %1 minutes a day, or up to %2 with reviews")
                     .arg(root.goalWords)
                     .arg(root.goalWords * 3)
 
@@ -72,7 +72,7 @@ Item
             MobileSettingsRow
             {
                 title: qsTr("Daily reminder")
-                description: qsTr("A nudge on days you have not studied yet")
+                description: qsTr("Get a reminder on days you haven't studied yet.")
                 lastRow: !root.reminderOn
 
                 MobileSettingsToggle

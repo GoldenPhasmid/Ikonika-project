@@ -9,6 +9,7 @@ Item
 
     required property var store
     property var triageController: null
+    property var progressController: null
 
     signal done()
     signal tabSelected(string key)
@@ -85,25 +86,25 @@ Item
         }
 
         return AppSyncController.configured
-            ? qsTr("Sign in to keep your cards on every device")
-            : qsTr("Sync is not set up on this build")
+            ? qsTr("Sign in to sync your cards across devices.")
+            : qsTr("Sync is unavailable in this version")
     }
 
     property string category: ""
 
     readonly property var categories: [
         { key: "general", title: qsTr("General"),
-          description: qsTr("Theme, languages, exercises, dictionary") },
+          description: qsTr("Theme, languages, exercises and dictionary") },
         { key: "training", title: qsTr("Training"),
-          description: qsTr("Daily goal and stages") },
+          description: qsTr("Daily goal and exercises") },
         { key: "review", title: qsTr("Review"),
-          description: qsTr("Schedule and stages") },
+          description: qsTr("Review schedule and exercises") },
         { key: "sound", title: qsTr("Sound"),
-          description: qsTr("Speech and voice") },
+          description: qsTr("Pronunciation and voices") },
         { key: "reader", title: qsTr("Reader"),
-          description: qsTr("Page colour, text size, page turning") },
+          description: qsTr("Page colour, text size and page turning") },
         { key: "reminders", title: qsTr("Reminders"),
-          description: qsTr("Daily notification") },
+          description: qsTr("Daily reminder") },
         { key: "about", title: qsTr("About"),
           description: qsTr("Version and credits") }
     ]
@@ -148,6 +149,36 @@ Item
         pageRouter.transitionDirection = 1
         root.category = key
         pageRouter.screen = "category"
+    }
+
+    Component.onCompleted:
+    {
+        const section = storeShotProbe.environmentVariable("IKONIKA_STORE_SHOT_SCREEN").split(":")[1] || ""
+
+        if (section.length > 0)
+        {
+            console.info("Store shot: settings category", section)
+            root.openCategory(section)
+            storeShotLanguages.running = section === "account"
+        }
+    }
+
+    UiProbe
+    {
+        id: storeShotProbe
+    }
+
+    Timer
+    {
+        id: storeShotLanguages
+
+        interval: 300
+
+        onTriggered:
+        {
+            categoryScroller.contentY = accountLanguages.y
+            console.info("Store shot: account scrolled to the languages at", accountLanguages.y)
+        }
     }
 
     function openLanguage(code)
@@ -437,6 +468,7 @@ Item
 
                         store: root.store
                         triage: root.triageController
+                        progress: root.progressController
 
                         onLanguageOpened: function(code) { root.openLanguage(code) }
                         onPlacementRequested: root.placementRequested()
@@ -595,9 +627,9 @@ Item
     {
         id: exportDialog
 
-        title: qsTr("Save the Ikonika database")
+        title: qsTr("Save Ikonika backup")
         fileMode: FileDialog.SaveFile
-        nameFilters: [qsTr("Ikonika database (*.db)")]
+        nameFilters: [qsTr("Ikonika backup (*.db)")]
         defaultSuffix: "db"
 
         onAccepted: AppSyncController.exportDatabase(exportDialog.selectedFile)
@@ -607,7 +639,7 @@ Item
     {
         id: importDialog
 
-        title: qsTr("Choose an Ikonika database")
+        title: qsTr("Choose an Ikonika backup")
 
         onAccepted: AppSyncController.importDatabase(importDialog.selectedFile)
     }

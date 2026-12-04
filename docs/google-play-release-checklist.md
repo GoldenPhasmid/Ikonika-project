@@ -8,12 +8,12 @@ Steps to ship a new Android release to Play Console. For the one-time setup this
 
 | | |
 | --- | --- |
-| Git tag | `0.9.3` |
-| Version name | `0.9.3` |
-| Version code | `26` |
-| Built | 2026-11-25 |
+| Git tag | `0.9.5` |
+| Version name | `0.9.5` |
+| Version code | `28` |
+| Built | 2026-11-30 |
 
-The next upload needs a version code above 26.
+The next upload needs a version code above 28.
 
 ## Prerequisites (one-time, not per release)
 

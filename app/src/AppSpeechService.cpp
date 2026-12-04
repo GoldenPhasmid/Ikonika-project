@@ -463,7 +463,7 @@ void AppSpeechService::QueueNarration(int Id, const QString& Text, const QString
 {
     const QMutexLocker Lock(&NarrationMutex);
 
-    NarrationRequests.push_back({Id, Text.toStdString(), LanguageCode.toStdString()});
+    NarrationRequests.push_back({Id, Text.toStdString(), LanguageCode.toStdString(), GetNarrationPause()});
 
     if (bNarrationRunning)
     {
@@ -607,7 +607,7 @@ void AppSpeechService::PlayNarrationRequest(const FNarrationRequest& Request, FN
             return;
         }
 
-        Samples = Service.RenderNarration(Run.VoiceIndex, Request.Text, Request.LanguageCode);
+        Samples = Service.RenderNarration(Run.VoiceIndex, Request.Text, Request.LanguageCode, Request.PauseSeconds);
     }
 
     if (Samples.empty())

@@ -18,21 +18,21 @@ Item
 
     readonly property var exercises: [
         { key: "flashcards", iconSvg: Icons.Icons.exercise_flashcards.path, label: qsTr("Flashcard"),
-          subtitle: qsTr("Swipe through words") },
+          subtitle: qsTr("Swipe to see the next word.") },
         { key: "flip", iconSvg: Icons.Icons.exercise_flip.path, label: qsTr("Flip"),
-          subtitle: qsTr("Guess then reveal") },
+          subtitle: qsTr("Guess the answer, then reveal it.") },
         { key: "choice", iconSvg: Icons.Icons.exercise_choice.path,
-          label: qsTr("Multiple choice"), subtitle: qsTr("Pick the right answer") },
-        { key: "correctincorrect", iconSvg: Icons.Icons.check.path, label: qsTr("Correct / Incorrect"),
-          subtitle: qsTr("Mark yourself honestly") },
-        { key: "written", iconSvg: Icons.Icons.exercise_written.path, label: qsTr("Typed translation"),
+          label: qsTr("Multiple choice"), subtitle: qsTr("Choose the correct answer.") },
+        { key: "correctincorrect", iconSvg: Icons.Icons.check.path, label: qsTr("Check your recall"),
+          subtitle: qsTr("Mark whether you remembered each word.") },
+        { key: "written", iconSvg: Icons.Icons.exercise_written.path, label: qsTr("Type the translation"),
           subtitle: qsTr("Type the translation") },
-        { key: "gap", iconSvg: Icons.Icons.edit.path, label: qsTr("Fill the gap"),
+        { key: "gap", iconSvg: Icons.Icons.edit.path, label: qsTr("Fill in the blank"),
           subtitle: qsTr("Type the missing word") },
         { key: "audio", iconSvg: Icons.Icons.speaker_on.path,
-          label: qsTr("Audio transcription"), subtitle: qsTr("Listen and type") },
-        { key: "speedmatch", iconSvg: Icons.Icons.exercise_speedmatch.path, label: qsTr("Speed matching"),
-          subtitle: qsTr("Match pairs fast") }
+          label: qsTr("Write what you hear"), subtitle: qsTr("Listen and type the sentence") },
+        { key: "speedmatch", iconSvg: Icons.Icons.exercise_speedmatch.path, label: qsTr("Timed matching"),
+          subtitle: qsTr("Match as many pairs as you can.") }
     ]
 
     readonly property var formsTrainingKinds: [
@@ -133,7 +133,7 @@ Item
                     iconSvg: modelData.iconSvg
                     label: modelData.label
                     caption: modelData.resumable ? qsTr("Continue")
-                           : modelData.ready ? "" : qsTr("Learn more words to unlock")
+                           : modelData.ready ? "" : qsTr("Learn more words to unlock this practice.")
                     trailing: modelData.wordCount >= 0 ? modelData.wordCount.toString() : ""
 
                     onClicked: root.formsTrainingRequested(modelData.key)

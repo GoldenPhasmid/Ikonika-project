@@ -258,6 +258,7 @@ Item
                 userDeckId: root.userDeckId
                 deckHeader: headerComponent
                 compact: true
+                cardPicker: levelPicker
 
                 onAddCardRequested: root.addCardRequested()
                 onDictionaryRequested: function(word, partOfSpeech) { root.dictionaryRequested(word, partOfSpeech) }
@@ -350,7 +351,7 @@ Item
     {
         id: importDialog
 
-        title: qsTr("Choose a file to import")
+        title: qsTr("Choose a word list to import")
         nameFilters: [qsTr("Word lists (*.txt *.csv *.anki2)")]
 
         onAccepted:
@@ -359,7 +360,7 @@ Item
 
             if (!result.ok)
             {
-                root.messageRequested(qsTr("No words could be imported from that file."))
+                root.messageRequested(qsTr("This file didn't contain any words we could import."))
 
                 return
             }
@@ -376,12 +377,12 @@ Item
         title: qsTr("Export deck")
         fileMode: FileDialog.SaveFile
         defaultSuffix: "csv"
-        nameFilters: [qsTr("Word lists (*.csv)")]
+        nameFilters: [qsTr("CSV word lists (*.csv)")]
 
         onAccepted:
         {
             root.messageRequested(root.controller.exportToFile(exportDialog.selectedFile)
-                                  ? qsTr("Exported %1").arg(root.controller.deckName) : qsTr("The deck could not be exported."))
+                                  ? qsTr("Saved %1").arg(root.controller.deckName) : qsTr("Couldn't export the deck."))
         }
     }
 }

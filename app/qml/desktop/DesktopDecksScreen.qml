@@ -173,8 +173,8 @@ Item
 
     function askDeleteDeck(deckId, name)
     {
-        deleteDialog.ask(qsTr("Delete the deck \"%1\"?").arg(name),
-                         qsTr("Its cards stay in My Vocabulary."),
+        deleteDialog.ask(qsTr("Delete the “%1” deck?").arg(name),
+                         qsTr("The cards will stay in My Vocabulary."),
                          qsTr("Delete"),
                          function()
                          {
@@ -220,7 +220,7 @@ Item
 
         if (root.section === "mine")
         {
-            return qsTr("My Decks")
+            return qsTr("My decks")
         }
 
         const custom = root.customCategories.find(entry => root.customPrefix + entry.id === root.section)
@@ -316,8 +316,8 @@ Item
             }
             onDeleteCategoryRequested: function(categoryId, name)
             {
-                deleteDialog.ask(qsTr("Delete the category \"%1\"?").arg(name),
-                                 qsTr("Its decks move to My Decks."),
+                deleteDialog.ask(qsTr("Delete the “%1” category?").arg(name),
+                                 qsTr("The decks will move to My decks."),
                                  qsTr("Delete"),
                                  function() { UserDecksController.deleteCategory(categoryId) })
             }
@@ -443,7 +443,7 @@ Item
                         Layout.fillWidth: true
                         Layout.preferredWidth: AppMetrics.searchWidth
                         Layout.maximumWidth: AppMetrics.searchWidth
-                        placeholderText: qsTr("Search deck")
+                        placeholderText: qsTr("Search this deck")
                     }
                 }
             }
@@ -679,7 +679,7 @@ Item
     {
         id: importDialog
 
-        title: qsTr("Choose a file to import")
+        title: qsTr("Choose a word list to import")
         nameFilters: [qsTr("Word lists (*.txt *.csv *.anki2)")]
 
         onAccepted:
@@ -688,7 +688,7 @@ Item
 
             if (!result.ok)
             {
-                root.messageRequested(qsTr("No words could be imported from that file."))
+                root.messageRequested(qsTr("This file didn't contain any words we could import."))
 
                 return
             }
@@ -702,7 +702,7 @@ Item
     {
         id: importIntoDialog
 
-        title: qsTr("Choose a file to import")
+        title: qsTr("Choose a word list to import")
         nameFilters: importDialog.nameFilters
 
         onAccepted:
@@ -711,7 +711,7 @@ Item
 
             if (!result.ok)
             {
-                root.messageRequested(qsTr("No words could be imported from that file."))
+                root.messageRequested(qsTr("This file didn't contain any words we could import."))
 
                 return
             }
@@ -732,12 +732,12 @@ Item
         title: qsTr("Export deck")
         fileMode: FileDialog.SaveFile
         defaultSuffix: "csv"
-        nameFilters: [qsTr("Word lists (*.csv)")]
+        nameFilters: [qsTr("CSV word lists (*.csv)")]
 
         onAccepted:
         {
             root.messageRequested(root.vocabulary.exportToFile(exportDialog.selectedFile)
-                                  ? qsTr("Exported %1").arg(root.deckName) : qsTr("The deck could not be exported."))
+                                  ? qsTr("Saved %1").arg(root.deckName) : qsTr("Couldn't export the deck."))
         }
     }
 

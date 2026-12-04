@@ -13,7 +13,7 @@ AbstractButton
     implicitWidth: contentRow.implicitWidth
     implicitHeight: AppMetrics.tabHeight
 
-    hoverEnabled: true
+    hoverEnabled: !AppMetrics.touchInput
     focusPolicy: Qt.StrongFocus
 
     Accessible.role: Accessible.PageTab

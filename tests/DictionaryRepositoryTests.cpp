@@ -2663,6 +2663,42 @@ TEST_CASE("Stored slider marks are read instead of queried", "[dictionaryreposit
     CHECK(DescribeLevels(Repository.LoadLevelTeachingRanks()) == std::vector<std::string>{"0|11", "3|33"});
 }
 
+TEST_CASE("An ungraded word takes the level whose median teaching rank is closest", "[dictionaryrepository]")
+{
+    std::optional<FTDatabase> Database = OpenGeneratedLearnableWords();
+    REQUIRE(Database.has_value());
+
+    REQUIRE(Database->Execute(
+        "INSERT INTO metadata (key, value) VALUES ('level_teaching_ranks', "
+        "  '[{\"level\":0,\"rank\":1000},{\"level\":1,\"rank\":3000},{\"level\":2,\"rank\":8000}]');"));
+
+    FTDictionaryRepository Repository(*Database, "de");
+
+    CHECK_FALSE(Repository.EstimateCefrLevel(0).has_value());
+    CHECK(Repository.EstimateCefrLevel(1) == 0);
+    CHECK(Repository.EstimateCefrLevel(1700) == 0);
+    CHECK(Repository.EstimateCefrLevel(1800) == 1);
+    CHECK(Repository.EstimateCefrLevel(8000) == 2);
+    CHECK(Repository.EstimateCefrLevel(21000) == 3);
+    CHECK(Repository.EstimateCefrLevel(30000) == 4);
+    CHECK(Repository.EstimateCefrLevel(100000) == 5);
+}
+
+TEST_CASE("A level the graded list reaches is not replaced by the English upper levels", "[dictionaryrepository]")
+{
+    std::optional<FTDatabase> Database = OpenGeneratedLearnableWords();
+    REQUIRE(Database.has_value());
+
+    REQUIRE(Database->Execute(
+        "INSERT INTO metadata (key, value) VALUES ('level_teaching_ranks', "
+        "  '[{\"level\":0,\"rank\":2000},{\"level\":3,\"rank\":27000},{\"level\":4,\"rank\":40000}]');"));
+
+    FTDictionaryRepository Repository(*Database, "es");
+
+    CHECK(Repository.EstimateCefrLevel(25000) == 3);
+    CHECK(Repository.EstimateCefrLevel(100000) == 4);
+}
+
 TEST_CASE("A dictionary without decks lists none", "[dictionaryrepository][decks]")
 {
     std::optional<FTDatabase> Database = FTDatabase::OpenInMemory();

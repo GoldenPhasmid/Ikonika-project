@@ -9,6 +9,7 @@ Item
     property var controller: null
     property var store: null
     property bool sentenceText: false
+    property bool manualAdvance: false
 
     readonly property string kind: "typed"
     readonly property Item surface: card.surface
@@ -31,10 +32,10 @@ Item
     readonly property bool sentenceMode: root.sentenceText || (!!root.controller && !!root.controller.sentencePrompt)
     readonly property bool hasMarkup: !!root.controller && root.controller.lastWordMarkup.length > 0
     readonly property bool hasHeading: !root.sentenceText && !root.listening && !!root.controller && root.controller.promptHeading.length > 0
-    readonly property string instruction: root.listening ? qsTr("Listen and type")
+    readonly property string instruction: root.listening ? qsTr("Listen and type the sentence")
         : root.sentenceMode ? qsTr("Type the word")
         : root.hasHeading ? qsTr("Type the form")
-        : qsTr("Type translation")
+        : qsTr("Type the translation")
     readonly property bool answerInPrompt: root.hasHeading && !root.sentenceMode && root.revealed && root.hasMarkup
     readonly property bool answerOnLine: !root.listening && !root.sentenceMode && !root.hasHeading
     readonly property bool answerIsTarget: root.answerOnLine && root.revealed && !root.hasMarkup && !root.controller.showsTargetLanguage
@@ -197,7 +198,7 @@ Item
                 return
             }
 
-            if ((!root.sentenceMode || !root.listening) && (root.controller.lastAnswerCorrect || root.retyped) && !correctAdvanceDelay.running)
+            if (!root.manualAdvance && (!root.sentenceMode || !root.listening) &&(root.controller.lastAnswerCorrect || root.retyped) && !correctAdvanceDelay.running)
             {
                 correctAdvanceDelay.start()
             }
@@ -452,7 +453,7 @@ Item
                 Layout.preferredWidth: AppMetrics.actionButtonWidth
                 large: true
                 tone: "secondary"
-                text: qsTr("Don't know")
+                text: qsTr("I don't know")
                 keyHint: qsTr("Ctrl+D")
 
                 onClicked: root.dontKnow()

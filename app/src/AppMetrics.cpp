@@ -1234,6 +1234,16 @@ int AppMetrics::GetAvatarSize() const
     return IsMobileLayout() ? 0 : 48;
 }
 
+int AppMetrics::GetAvatarSizeSmall() const
+{
+    return IsMobileLayout() ? 0 : 32;
+}
+
+int AppMetrics::GetStudyCellSize() const
+{
+    return 20;
+}
+
 int AppMetrics::GetToggleChipHeight() const
 {
     return IsMobileLayout() ? 0 : 64;
@@ -1463,11 +1473,6 @@ int AppMetrics::GetFlagWidth() const
 int AppMetrics::GetFlagWidthSmall() const
 {
     return IsMobileLayout() ? 0 : 24;
-}
-
-int AppMetrics::GetTourCardWidth() const
-{
-    return IsMobileLayout() ? 0 : 400;
 }
 
 int AppMetrics::GetSelectedBorderWidth() const

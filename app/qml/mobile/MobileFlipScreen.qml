@@ -23,6 +23,29 @@ Item
     readonly property bool wordShown: root.controller.showsTargetLanguage
     readonly property bool hiddenSideOpen: root.controller.answered
     readonly property string hiddenSideText: root.hiddenSideOpen ? root.controller.lastRevealedAnswer : "?"
+    readonly property real heldSwipe: parseFloat(probe.environmentVariable("IKONIKA_STORE_SHOT_SWIPE"))
+
+    function applyHeldSwipe()
+    {
+        if (isNaN(root.heldSwipe) || root.finished || shell.width <= 0)
+            return
+
+        if (!root.controller.answered)
+        {
+            root.controller.reveal()
+            return
+        }
+
+        shell.holdSwipe(root.heldSwipe)
+    }
+
+    onHiddenSideOpenChanged: Qt.callLater(root.applyHeldSwipe)
+    Component.onCompleted: Qt.callLater(root.applyHeldSwipe)
+
+    UiProbe
+    {
+        id: probe
+    }
 
     signal done()
     signal endSessionRequested()
@@ -51,6 +74,7 @@ Item
         inSession: root.inSession
 
         onExitRequested: root.done()
+        onWidthChanged: Qt.callLater(root.applyHeldSwipe)
 
         swipeEnabled: !root.finished && root.controller.answered
         swipeHints: true

@@ -93,6 +93,6 @@ Item
 
         text: root.completed
             ? qsTr("Learned")
-            : qsTr("Learning, at interval %1").arg(root.stage)
+            : qsTr("Learning · interval %1").arg(root.stage)
     }
 }

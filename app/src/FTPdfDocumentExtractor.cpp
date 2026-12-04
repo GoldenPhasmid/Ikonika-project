@@ -1,5 +1,7 @@
 #include "FTPdfDocumentExtractor.h"
 
+#include "FTPdfFile.h"
+
 #include <QPdfDocument>
 #include <QRegularExpression>
 
@@ -16,7 +18,7 @@ static bool ReadsAsTitle(const QString& Title)
 std::optional<FTReaderDocument> FTPdfDocumentExtractor::Extract(const std::string& FilePath) const
 {
     QPdfDocument Document;
-    Document.load(QString::fromStdString(FilePath));
+    LoadPdfDocument(Document, QString::fromStdString(FilePath));
 
     if (Document.status() != QPdfDocument::Status::Ready)
     {

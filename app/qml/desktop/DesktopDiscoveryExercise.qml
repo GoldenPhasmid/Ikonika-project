@@ -21,7 +21,7 @@ Item
     readonly property bool voiceOn: false
     readonly property bool formsHidden: !root.revealed
     readonly property string instruction: root.controller && root.controller.deckName.length > 0
-        ? qsTr("Discover · %1").arg(root.controller.deckName) : qsTr("Discover")
+        ? qsTr("Discover %1").arg(root.controller.deckName) : qsTr("Discover")
 
     readonly property bool roundOver: !root.controller || root.controller.roundOver
     readonly property bool answered: !!root.controller && root.controller.answered
@@ -491,7 +491,7 @@ Item
 
                 columns: 1
                 cardModel: [root.answered ? qsTr("Continue")
-                    : root.controller && root.controller.lastClue ? qsTr("Show me") : qsTr("Not sure")]
+                    : root.controller && root.controller.lastClue ? qsTr("Show the meaning") : qsTr("I'm not sure")]
                 filledCells: [true]
                 keyHints: [root.answered ? qsTr("Enter") : "5"]
                 interactive: root.awaiting || root.answered
@@ -635,7 +635,7 @@ Item
                 Layout.fillWidth: true
                 Layout.bottomMargin: AppMetrics.contentPadding
                 text: root.addedResults.length > 0 ? qsTr("words added to My Vocabulary")
-                                                   : qsTr("You knew every word of this round")
+                                                   : qsTr("You knew every word in this round.")
                 horizontalAlignment: Text.AlignHCenter
                 font.pixelSize: AppMetrics.fontSubtitle
                 color: AppTheme.colourSubtle
@@ -650,7 +650,7 @@ Item
                 spacing: AppMetrics.gapMedium
 
                 Accessible.role: Accessible.List
-                Accessible.name: qsTr("Words added in this round")
+                Accessible.name: qsTr("Words added this round")
 
                 Repeater
                 {
@@ -822,7 +822,7 @@ Item
             Layout.preferredWidth: AppMetrics.actionButtonWidth
             large: true
             tone: "primary"
-            text: qsTr("Restart")
+            text: qsTr("Start again")
 
             onClicked: root.controller.restartStage()
         }

@@ -14,9 +14,9 @@ Item
     readonly property bool editable: true
 
     readonly property string instruction: !root.controller ? ""
-        : root.controller.voicePrompt ? qsTr("Listen and pick")
-        : root.controller.showsTargetLanguage ? qsTr("Pick translation")
-        : qsTr("Pick the word")
+        : root.controller.voicePrompt ? qsTr("Listen and choose")
+        : root.controller.showsTargetLanguage ? qsTr("Choose the translation")
+        : qsTr("Choose the word")
     readonly property bool voiceSupported: !!root.controller && root.controller.voiceSupported
     readonly property bool voiceOn: !!root.controller && root.controller.voiceRequested
     readonly property bool voiceHidden: !!root.controller && root.controller.voicePrompt && !root.controller.answered
@@ -238,7 +238,7 @@ Item
                 Layout.preferredWidth: AppMetrics.actionButtonWidth
                 large: true
                 tone: "secondary"
-                text: qsTr("Don't know")
+                text: qsTr("I don't know")
                 keyHint: "0"
 
                 onClicked: root.dontKnow()

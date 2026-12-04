@@ -230,7 +230,7 @@ FocusScope
                 id: categoryHeader
 
                 Layout.fillWidth: true
-                text: qsTr("Pick a category")
+                text: qsTr("Choose a category")
                 horizontalAlignment: Text.AlignHCenter
                 font.pixelSize: AppMetrics.fontPickTitle
                 font.weight: Font.Medium
@@ -319,7 +319,7 @@ FocusScope
             DesktopLabel
             {
                 Layout.fillWidth: true
-                text: qsTr("Pick up to two decks")
+                text: qsTr("Choose up to two decks")
                 horizontalAlignment: Text.AlignHCenter
                 font.pixelSize: AppMetrics.fontPickTitle
                 font.weight: Font.Medium

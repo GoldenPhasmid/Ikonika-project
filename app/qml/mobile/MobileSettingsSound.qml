@@ -33,7 +33,7 @@ ColumnLayout
 
         MobileSettingsRow
         {
-            title: qsTr("Speak automatically")
+            title: qsTr("Play pronunciation automatically")
 
             MobileSettingsToggle
             {
@@ -77,6 +77,17 @@ ColumnLayout
 
         MobileSettingsRow
         {
+            visible: Qt.platform.os === "android" || Qt.platform.os === "ios"
+            title: qsTr("Get more voices")
+            description: Qt.platform.os === "ios" ? qsTr("Settings › Accessibility › Spoken Content › Voices") : ""
+
+            onClicked: if (Qt.platform.os === "android") root.store.openVoiceSettings()
+
+            MobileSettingsChevron { visible: Qt.platform.os === "android" }
+        }
+
+        MobileSettingsRow
+        {
             title: qsTr("Sound effects")
 
             MobileSettingsToggle
@@ -89,7 +100,7 @@ ColumnLayout
 
         MobileSettingsSlider
         {
-            title: qsTr("Speech rate")
+            title: qsTr("Pronunciation speed")
 
             value: Math.round(root.store.speechSpeed * 100)
             from: Math.round(root.store.minimumSpeechSpeed * 100)
@@ -107,8 +118,7 @@ ColumnLayout
 
         MobileSettingsSlider
         {
-            title: qsTr("Sentence speech rate")
-            lastRow: true
+            title: qsTr("Read-aloud speed")
 
             value: Math.round(root.store.sentenceSpeechSpeed * 100)
             from: Math.round(root.store.minimumSpeechSpeed * 100)
@@ -122,6 +132,21 @@ ColumnLayout
                 root.store.sentenceSpeechSpeed = newValue / 100
                 root.store.playSentenceVoiceSample()
             }
+        }
+
+        MobileSettingsSlider
+        {
+            title: qsTr("Pause between sentences")
+            lastRow: true
+
+            value: Math.round(root.store.sentencePause * 100)
+            from: 0
+            to: Math.round(root.store.maximumSentencePause * 100)
+            step: 5
+            valueText: qsTr("%1 s").arg((value / 100).toFixed(2))
+            interactive: root.store.audioAvailable
+
+            onEdited: function(newValue) { root.store.sentencePause = newValue / 100 }
         }
     }
 }

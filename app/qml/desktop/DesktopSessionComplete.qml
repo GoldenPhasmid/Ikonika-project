@@ -9,7 +9,7 @@ FocusScope
     property string headline: qsTr("Session complete")
     property int wordCount: 0
     property int elapsedSeconds: 0
-    property string countLabel: qsTr("words trained")
+    property string countLabel: qsTr("words practiced")
     property string doneText: qsTr("Done")
 
     signal doneClicked()

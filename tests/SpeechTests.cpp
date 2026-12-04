@@ -4,6 +4,10 @@
 #include "core/FTSentenceCards.h"
 #include "core/FTSpeech.h"
 
+#include <QByteArray>
+#include <QString>
+#include <QtGlobal>
+
 #include <algorithm>
 #include <cmath>
 #include <chrono>
@@ -63,9 +67,20 @@ TEST_CASE("Capture Supertonic sentence audio", "[speech][.]")
 {
     const auto Synthesizer = FTSpeechSynthesizer::Create(SupertonicDirectory, "fr");
     REQUIRE(Synthesizer.has_value());
-    const std::string Sentence = "Les commerçants ont été indemnisés après les inondations.";
-    REQUIRE_FALSE(Synthesizer->Synthesize(Sentence, 0, 1.0f, "fr").empty());
-    REQUIRE_FALSE(Synthesizer->Synthesize(Sentence, 0, 0.75f, "fr").empty());
+    const QString CaptureText = qEnvironmentVariable("IKONIKA_SPEECH_CAPTURE_TEXT");
+    const std::string Sentence = CaptureText.isEmpty()
+        ? "Les commerçants ont été indemnisés après les inondations."
+        : CaptureText.toStdString();
+    const int Speaker = qEnvironmentVariableIntValue("IKONIKA_SPEECH_CAPTURE_SPEAKER");
+    const QByteArray CaptureSpeed = qgetenv("IKONIKA_SPEECH_CAPTURE_SPEED");
+    const std::vector<float> Speeds = CaptureSpeed.isEmpty()
+        ? std::vector<float>{1.0f, 0.75f}
+        : std::vector<float>{CaptureSpeed.toFloat()};
+
+    for (const float Speed : Speeds)
+    {
+        REQUIRE_FALSE(Synthesizer->Synthesize(Sentence, Speaker, Speed, "fr").empty());
+    }
 }
 
 TEST_CASE("A Piper directory is detected as Piper", "[speech]")
@@ -276,7 +291,7 @@ TEST_CASE("Supertonic below its own speed range is slowed by stretching", "[spee
     CHECK(Ratio < 1.8);
 }
 
-TEST_CASE("Supertonic renders the same text the same way twice", "[speech]")
+TEST_CASE("Supertonic renders the same text differently each time", "[speech]")
 {
     const std::optional<FTSpeechSynthesizer> Synthesizer = FTSpeechSynthesizer::Create(SupertonicDirectory, "fr");
 
@@ -289,7 +304,7 @@ TEST_CASE("Supertonic renders the same text the same way twice", "[speech]")
 
     const std::string Sentence = "Les commerçants ont été indemnisés après les inondations.";
 
-    CHECK(Synthesizer->Synthesize(Sentence, 0, 0.8f) == Synthesizer->Synthesize(Sentence, 0, 0.8f));
+    CHECK(Synthesizer->Synthesize(Sentence, 0, 0.85f) != Synthesizer->Synthesize(Sentence, 0, 0.85f));
 }
 
 TEST_CASE("A service loads every model it is given", "[speech]")

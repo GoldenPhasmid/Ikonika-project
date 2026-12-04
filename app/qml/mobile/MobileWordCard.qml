@@ -337,9 +337,10 @@ Rectangle
                 active: root.showCefr && root.cefrLevel.length > 0
                 visible: active
 
-                sourceComponent: MobileCefrBadge
+                sourceComponent: DesktopLevelBadge
                 {
-                    level: root.cefrLevel
+                    label: root.cefrLevel
+                    fill: AppTheme.cefrColours[label] || AppTheme.colourBorder
                 }
             }
         }

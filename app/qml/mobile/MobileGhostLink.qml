@@ -5,7 +5,7 @@ Text
 {
     id: root
 
-    property string label: qsTr("Don't know")
+    property string label: qsTr("I don't know")
     property bool interactive: true
 
     signal clicked()

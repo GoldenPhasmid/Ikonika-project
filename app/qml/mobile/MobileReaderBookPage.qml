@@ -9,7 +9,6 @@ Item
     property var controller: null
     property string documentId: ""
     property int tab: 0
-    property bool openWithInHeader: false
 
     readonly property var book:
     {
@@ -39,7 +38,8 @@ Item
     readonly property int addedWords: root.book !== null && root.book.addedWords !== undefined ? root.book.addedWords : 0
     readonly property var words: root.tab === 2 && root.book !== null && root.controller ? root.controller.bookWords(root.book.key) : []
     readonly property bool canOpenWith: root.exists && (Qt.platform.os === "android" || Qt.platform.os === "ios")
-    readonly property string openWithText: qsTr("Open with")
+    readonly property bool canUpload: root.exists && !root.inCloud && !root.free && root.controller !== null && root.controller.cloudAvailable
+    readonly property bool canDeleteFromCloud: root.inCloud && root.controller !== null && root.controller.cloudAvailable
 
     signal readRequested(var book)
     signal chapterRequested(var book, int position)
@@ -64,6 +64,25 @@ Item
     function openWith()
     {
         root.controller.showOnDevice(root.documentId)
+    }
+
+    function exportToApp()
+    {
+        root.controller.exportDocument(root.documentId)
+    }
+
+    function deleteFromCloud()
+    {
+        root.controller.deleteCloudBook(root.book.cloudId)
+    }
+
+    function removeFromDevice()
+    {
+        const documentId = root.documentId
+
+        root.close()
+        root.controller.removeDocument(documentId)
+        root.removed()
     }
 
     function count(value)
@@ -334,60 +353,17 @@ Item
             RowLayout
             {
                 Layout.fillWidth: true
+                visible: root.canUpload
                 spacing: AppMetrics.gapSmall
-
-                MobileActionTile
-                {
-                    objectName: "book_page_open_with"
-
-                    visible: root.canOpenWith && !root.openWithInHeader
-                    iconName: "external_link"
-                    label: root.openWithText
-
-                    onClicked: root.openWith()
-                }
 
                 MobileActionTile
                 {
                     objectName: "book_page_upload"
 
-                    visible: root.exists && !root.inCloud && !root.free && root.controller.cloudAvailable
                     iconName: "cloud_upload"
                     label: qsTr("Upload")
 
                     onClicked: root.controller.uploadDocument(root.documentId)
-                }
-
-                MobileActionTile
-                {
-                    objectName: "book_page_cloud_delete"
-
-                    visible: root.inCloud && root.controller.cloudAvailable
-                    iconName: "cloud_off"
-                    label: qsTr("Hold to delete")
-                    destructive: true
-                    holdToConfirm: true
-
-                    onConfirmed: root.controller.deleteCloudBook(root.book.cloudId)
-                }
-
-                MobileActionTile
-                {
-                    objectName: "book_page_remove"
-
-                    iconName: "trash"
-                    label: qsTr("Hold to remove")
-                    destructive: true
-                    holdToConfirm: true
-
-                    onConfirmed:
-                    {
-                        const documentId = root.documentId
-
-                        root.close()
-                        root.controller.removeDocument(documentId)
-                        root.removed()
-                    }
                 }
             }
 
@@ -411,8 +387,8 @@ Item
                     {
                         model: [
                             { "value": root.count(root.details.pages), "label": qsTr("Pages") },
-                            { "value": root.addedWords.toString(), "label": qsTr("Added words") },
-                            { "value": "—", "label": qsTr("Known vocabulary") }
+                            { "value": root.addedWords.toString(), "label": qsTr("Words you've added") },
+                            { "value": "—", "label": qsTr("Words you know") }
                         ]
 
                         delegate: Item
@@ -533,7 +509,7 @@ Item
                 Text
                 {
                     Layout.fillWidth: true
-                    text: root.loading ? "" : (root.details.description || qsTr("This book has no description."))
+                    text: root.loading ? "" : (root.details.description || qsTr("No description available."))
                     font.pixelSize: AppMetrics.fontBody
                     font.family: AppMetrics.fontFamily
                     color: root.details.description ? AppTheme.colourText : AppTheme.colourMuted
@@ -572,35 +548,6 @@ Item
                         color: AppTheme.colourText
                     }
 
-                    Text
-                    {
-                        Layout.alignment: Qt.AlignTop
-                        text: qsTr("Location")
-                        font.pixelSize: AppMetrics.fontBody
-                        font.family: AppMetrics.fontFamily
-                        color: AppTheme.colourMuted
-                    }
-
-                    TextEdit
-                    {
-                        objectName: "book_page_location"
-
-                        Layout.fillWidth: true
-                        text: root.book ? root.book.path : ""
-                        color: root.exists ? AppTheme.colourText : AppTheme.colourWrong
-                        font.family: AppMetrics.fontFamily
-                        font.pixelSize: AppMetrics.fontSmall
-                        wrapMode: TextEdit.WrapAnywhere
-                        readOnly: true
-                        selectByMouse: true
-                        persistentSelection: true
-                        cursorVisible: false
-                        selectionColor: AppTheme.colourAccent
-                        selectedTextColor: AppTheme.colourAccentText
-
-                        Accessible.role: Accessible.StaticText
-                        Accessible.name: text
-                    }
                 }
             }
 
@@ -667,7 +614,7 @@ Item
                     Layout.topMargin: AppMetrics.gapMedium
                     visible: root.chapters.length === 0 && !root.loading
                     horizontalAlignment: Text.AlignHCenter
-                    text: qsTr("This book has no table of contents.")
+                    text: qsTr("No table of contents available.")
                     font.pixelSize: AppMetrics.fontBody
                     font.family: AppMetrics.fontFamily
                     color: AppTheme.colourMuted
@@ -706,7 +653,7 @@ Item
                     Layout.margins: AppMetrics.contentPadding
                     visible: root.words.length === 0
                     horizontalAlignment: Text.AlignHCenter
-                    text: qsTr("Words you add while reading this book will appear here.")
+                    text: qsTr("Words you add from this book will appear here.")
                     font.pixelSize: AppMetrics.fontBody
                     font.family: AppMetrics.fontFamily
                     color: AppTheme.colourMuted

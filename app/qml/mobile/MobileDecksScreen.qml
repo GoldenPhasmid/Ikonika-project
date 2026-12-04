@@ -48,7 +48,7 @@ Item
 
         if (root.section === "mine")
         {
-            return qsTr("My Decks")
+            return qsTr("My decks")
         }
 
         const custom = root.customCategories.find(entry => root.customPrefix + entry.id === root.section)
@@ -212,8 +212,8 @@ Item
                 return
             }
 
-            confirmSheet.ask(qsTr("Delete the category \"%1\"?").arg(name),
-                             qsTr("Its decks move to My Decks."),
+            confirmSheet.ask(qsTr("Delete the “%1” category?").arg(name),
+                             qsTr("The decks will move to My decks."),
                              qsTr("Delete"),
                              function() { UserDecksController.deleteCategory(categoryId) })
         })
@@ -240,7 +240,7 @@ Item
 
         if (movable)
         {
-            actions.push(qsTr("Move to…"))
+            actions.push(qsTr("Move to"))
         }
 
         actions.push(qsTr("Delete deck"))
@@ -267,15 +267,15 @@ Item
                 return
             }
 
-            if (action === qsTr("Move to…"))
+            if (action === qsTr("Move to"))
             {
                 Qt.callLater(function() { root.showMoveTargets(deck) })
 
                 return
             }
 
-            confirmSheet.ask(qsTr("Delete the deck \"%1\"?").arg(deck.name),
-                             qsTr("Its cards stay in My Vocabulary."),
+            confirmSheet.ask(qsTr("Delete the “%1” deck?").arg(deck.name),
+                             qsTr("The cards will stay in My Vocabulary."),
                              qsTr("Delete"),
                              function() { UserDecksController.deleteDeck(deck.id) })
         })
@@ -356,7 +356,7 @@ Item
 
                 visible: !root.searchOpen
                 iconName: root.listLayout ? "layout_grid" : "layout_rows"
-                text: root.listLayout ? qsTr("Show as tiles") : qsTr("Show as a list")
+                text: root.listLayout ? qsTr("Tile view") : qsTr("List view")
 
                 onClicked: AppViewLayouts.setList("decks", !root.listLayout)
             }
@@ -385,7 +385,7 @@ Item
                 {
                     Layout.fillWidth: true
                     visible: root.groups.length === 0
-                    text: root.searchTerm.length > 0 ? qsTr("No decks match \"%1\"").arg(root.searchTerm) : qsTr("No decks here yet.")
+                    text: root.searchTerm.length > 0 ? qsTr("No decks match “%1”.").arg(root.searchTerm) : qsTr("No decks here yet.")
                     color: AppTheme.colourMuted
                     font.pixelSize: AppMetrics.fontBody
                     font.family: AppMetrics.fontFamily
@@ -533,7 +533,7 @@ Item
     {
         id: importDialog
 
-        title: qsTr("Choose a file to import")
+        title: qsTr("Choose a word list to import")
         nameFilters: [qsTr("Word lists (*.txt *.csv *.anki2)")]
 
         onAccepted:
@@ -542,7 +542,7 @@ Item
 
             if (!result.ok)
             {
-                root.messageRequested(qsTr("No words could be imported from that file."))
+                root.messageRequested(qsTr("This file didn't contain any words we could import."))
 
                 return
             }

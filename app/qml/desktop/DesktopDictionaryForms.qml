@@ -14,6 +14,7 @@ ColumnLayout
 
     signal formSpeakRequested(string form)
     signal tensePickRequested()
+    signal trainRequested(string kind, string headword, string tense)
 
     onFormsChanged: root.chosenKey = root.forms.matchedKey || ""
 
@@ -89,7 +90,7 @@ ColumnLayout
             {
                 const name = tense.label || root.nameOf(mood.mood, tense.tense)
 
-                listed.push({ key: mood.mood + "-" + tense.tense, label: name,
+                listed.push({ key: mood.mood + "-" + tense.tense, label: name, name: tense.name || "", tense: tense.tense,
                               marked: tense.marked, matches: tense.matches || [], matched: !!tense.matched,
                               description: name, row: Math.floor(place / root.tenseColumns),
                               column: place % root.tenseColumns })
@@ -107,7 +108,7 @@ ColumnLayout
 
     readonly property var tenseChoices: root.tenses.map(tense => ({
         key: tense.key, label: tense.label, enabled: true, count: 0, wanted: 0, fromTriage: false,
-        description: tense.matched ? qsTr("Contains the searched form") : ""
+        description: tense.matched ? qsTr("Matches the form you searched for") : ""
     }))
 
     readonly property var shownTense: root.tenses.find(Tense => Tense.key === root.chosenKey) || root.tenses[0] || null
@@ -190,6 +191,29 @@ ColumnLayout
         return listed
     }
 
+    readonly property var participleRows:
+    {
+        if (!root.verb || root.principal || !root.shownTense || root.shownTense.tense !== root.compoundTense)
+        {
+            return []
+        }
+
+        const participle = (root.forms.nonfinite || []).find(form => form.tense === root.pastParticipleTense)
+
+        return participle ? [{ cells: [{ cue: TenseNames.pastParticiple(root.forms.language), form: participle.text,
+                                         matched: !!participle.matched }] }]
+                          : []
+    }
+
+    readonly property bool agreement: root.forms.kind === "agreement"
+
+    readonly property bool trainable: root.agreement ? !!root.forms.trainable
+        : root.verb && !root.principal && !!root.shownTense
+          && (root.forms.trainableTenses || []).includes(root.shownTense.name)
+
+    readonly property int compoundTense: 9
+    readonly property int pastParticipleTense: 8
+
     function nameOf(mood, tense)
     {
         return TenseNames.name(root.forms.language, mood, tense)
@@ -228,7 +252,7 @@ ColumnLayout
             visible: root.verb && root.synonymsUrl.length > 0
             text: qsTr("Synonyms")
             iconName: "external_link"
-            Accessible.name: qsTr("Open synonyms on Reverso")
+            Accessible.name: qsTr("See synonyms on Reverso")
             onClicked: Qt.openUrlExternally(root.synonymsUrl)
         }
 
@@ -240,7 +264,7 @@ ColumnLayout
             visible: root.verb && root.conjugationUrl.length > 0
             text: qsTr("Conjugations")
             iconName: "external_link"
-            Accessible.name: qsTr("Open conjugation on Reverso")
+            Accessible.name: qsTr("See conjugation on Reverso")
             onClicked: Qt.openUrlExternally(root.conjugationUrl)
         }
     }
@@ -286,7 +310,7 @@ ColumnLayout
 
                 text: modelData.label
                 dotColour: modelData.matched ? AppTheme.colourAccent : "transparent"
-                Accessible.description: modelData.matched ? qsTr("Contains the searched form") : ""
+                Accessible.description: modelData.matched ? qsTr("Matches the form you searched for") : ""
                 selected: !!root.shownTense && root.shownTense.key === modelData.key
 
                 onClicked: root.chosenKey = modelData.key
@@ -316,49 +340,45 @@ ColumnLayout
         onFormClicked: function(form) { root.formSpeakRequested(form.replace(/<[^>]+>/g, "").trim()) }
     }
 
-    Flow
+    DesktopFormsGrid
     {
         Layout.fillWidth: true
+        visible: !root.mobileLayout && root.participleRows.length > 0
+        forms: root.mobileLayout ? [] : root.participleRows
+        titles: [""]
+        speakable: true
+
+        onFormClicked: function(form) { root.formSpeakRequested(form.replace(/<[^>]+>/g, "").trim()) }
+    }
+
+    FormsGrid
+    {
+        Layout.fillWidth: true
+        visible: root.mobileLayout && root.participleRows.length > 0
+        forms: root.mobileLayout ? root.participleRows : []
+        speakable: true
+
+        onFormClicked: function(form) { root.formSpeakRequested(form.replace(/<[^>]+>/g, "").trim()) }
+    }
+
+    DesktopButton
+    {
+        objectName: "dictionary_train_forms"
+        Layout.fillWidth: true
         Layout.topMargin: AppMetrics.gapTight
-        visible: !root.principal && root.participles.length > 0
-        spacing: AppMetrics.gapLarge
-
-        Repeater
+        visible: root.trainable
+        text: root.agreement ? qsTr("Train forms")
+            : root.shownTense ? qsTr("Train %1").arg(root.shownTense.label) : ""
+        onClicked:
         {
-            model: root.participles
-
-            delegate: Row
+            if (root.agreement)
             {
-                required property var modelData
+                root.trainRequested(root.forms.wordKind, root.forms.headword, "")
 
-                spacing: AppMetrics.gapSmall
-
-                Accessible.role: Accessible.StaticText
-                Accessible.name: modelData.label + " " + modelData.text
-
-                DesktopLabel
-                {
-                    anchors.baseline: participleText.baseline
-                    text: modelData.label
-                    font.pixelSize: AppMetrics.fontSmall
-                    color: AppTheme.colourMuted
-
-                    Accessible.ignored: true
-                }
-
-                DesktopLabel
-                {
-                    id: participleText
-
-                    text: modelData.text
-                    color: modelData.matched ? AppTheme.colourAccent : AppTheme.colourText
-                    font.underline: modelData.matched
-                    font.pixelSize: AppMetrics.dictionaryFontBody
-                    font.weight: Font.Medium
-
-                    Accessible.ignored: true
-                }
+                return
             }
+
+            root.trainRequested("verb", root.forms.headword, root.shownTense.name)
         }
     }
 }

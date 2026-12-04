@@ -31,6 +31,7 @@ add_executable(AppTests
     ReaderShelfTests.cpp
     DictionaryControllerTests.cpp
     DailySessionControllerTests.cpp
+    ProgressStatsControllerTests.cpp
     SentenceTilesControllerTests.cpp
     SessionSentenceStageTests.cpp
     SentenceTrainingControllerTests.cpp
@@ -69,6 +70,7 @@ add_executable(AppTests
     "${CMAKE_SOURCE_DIR}/app/src/controllers/UserDecksController.cpp"
     "${CMAKE_SOURCE_DIR}/app/src/controllers/VocabularyController.cpp"
     "${CMAKE_SOURCE_DIR}/app/src/controllers/DailySessionController.cpp"
+    "${CMAKE_SOURCE_DIR}/app/src/controllers/ProgressStatsController.cpp"
     "${CMAKE_SOURCE_DIR}/app/src/controllers/ExerciseLauncherController.cpp"
     "${CMAKE_SOURCE_DIR}/app/src/controllers/WordListController.cpp"
     "${CMAKE_SOURCE_DIR}/app/src/controllers/WordRowGrouping.cpp"

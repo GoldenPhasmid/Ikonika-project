@@ -214,8 +214,8 @@ FocusScope
 
                 iconName: "check"
                 text: !root.controller ? qsTr("Added")
-                    : root.controller.deckMode ? qsTr("Added %1").arg(root.controller.addedCount)
-                    : qsTr("Added %1 / %2").arg(root.controller.addedCount).arg(root.controller.targetCount)
+                    : root.controller.deckMode ? qsTr("%1 added").arg(root.controller.addedCount)
+                    : qsTr("Added %1 of %2").arg(root.controller.addedCount).arg(root.controller.targetCount)
                 active: !!root.controller && root.controller.addedListOpen
                 focusPolicy: Qt.NoFocus
 
@@ -291,7 +291,7 @@ FocusScope
                 reuseItems: true
 
                 Accessible.role: Accessible.List
-                Accessible.name: qsTr("Added words")
+                Accessible.name: qsTr("Words you've added")
 
                 ScrollBar.vertical: DesktopScrollBar {}
 
@@ -353,7 +353,7 @@ FocusScope
                         objectName: "triage_dictionary"
 
                         iconName: "nav_words"
-                        text: qsTr("Open in the dictionary")
+                        text: qsTr("Open in dictionary")
                         enabled: root.hasWord
 
                         onClicked: root.dictionaryRequested(root.controller.word, root.controller.partOfSpeech)
@@ -539,7 +539,7 @@ FocusScope
                 Layout.preferredWidth: AppMetrics.actionButtonWidth
                 large: true
                 tone: "primary"
-                text: qsTr("Learn it")
+                text: qsTr("Add to learn")
                 trailingIconName: "arrow_right"
                 keyHint: qsTr("Enter")
                 enabled: root.canLearn

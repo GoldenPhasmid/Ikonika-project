@@ -13,9 +13,10 @@ DesktopStartDialog
 
     readonly property var exercises: [
         { key: "training", iconName: "today_learn", label: qsTr("Training") },
-        { key: "tiles", iconName: "exercise_choice", label: qsTr("Word tiles") },
+        { key: "tiles", iconName: "exercise_choice", label: qsTr("Build a sentence") },
         { key: "meaning", iconName: "exercise_choice", label: qsTr("Listen and translate") },
-        { key: "gap", iconName: "exercise_written", label: qsTr("Missing word") },
+        { key: "compose", iconName: "exercise_choice", label: qsTr("Build from the translation") },
+        { key: "gap", iconName: "exercise_written", label: qsTr("Fill in the missing word") },
         { key: "dictation", iconName: "speaker_on", label: qsTr("Dictation") }
     ]
 

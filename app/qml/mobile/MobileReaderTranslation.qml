@@ -26,7 +26,10 @@ ReaderTranslationBase
         readonly property real padding: box.hugsDownload ? AppMetrics.gapTight : AppMetrics.gapSmall
 
         visible: root.open && root.onScreen && !root.searching
-        width: box.hugsDownload ? machine.downloadWidth + box.padding * 2 : root.popupWidth
+        width: box.hugsDownload ? machine.downloadWidth + box.padding * 2
+             : dictionaryDownload.item ? Math.min(root.width - AppMetrics.gapMedium * 2,
+                                                  Math.max(root.popupWidth, dictionaryDownload.item.fullWidth + box.padding * 2))
+             : root.popupWidth
         height: content.implicitHeight + box.padding * 2
         x: Math.max(AppMetrics.gapMedium, Math.min(root.width - box.width - AppMetrics.gapMedium, root.geometry ? root.geometry.left : 0))
         y: Math.max(box.highest, Math.min(box.lowest, box.preferred))
@@ -116,13 +119,30 @@ ReaderTranslationBase
                 }
             }
 
+            Loader
+            {
+                id: dictionaryDownload
+
+                Layout.fillWidth: true
+                Layout.preferredHeight: AppMetrics.buttonHeightLarge
+                active: root.dictionaryDownloadShown
+                visible: active
+
+                sourceComponent: MobileDictionaryDownload
+                {
+                    entry: root.missingLanguage
+                    store: root.store
+                }
+            }
+
             Text
             {
                 objectName: "reader_translation_empty"
 
                 Layout.fillWidth: true
                 visible: !root.cardShown && !root.lookup.translating && !root.translated && !root.downloadShown
-                text: root.brief ? qsTr("Not in the dictionary") : qsTr("No translation")
+                         && !root.dictionaryDownloadShown
+                text: root.brief ? qsTr("Not in the dictionary") : qsTr("No translation available")
                 color: AppTheme.colourMuted
                 font.pixelSize: AppMetrics.fontLead
                 font.family: AppMetrics.fontFamily

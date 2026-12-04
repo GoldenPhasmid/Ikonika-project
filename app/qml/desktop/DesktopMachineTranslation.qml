@@ -22,7 +22,7 @@ ColumnLayout
     {
         Layout.fillWidth: true
         visible: root.lookup.formTerm.length === 0 && root.lookup.machinePack.offered
-        text: qsTr("Machine translation · %1").arg(root.lookup.machinePack.pairLabel)
+        text: qsTr("Automatic translation · %1").arg(root.lookup.machinePack.pairLabel)
         font.weight: Font.DemiBold
         wrapMode: Text.WordWrap
     }
@@ -39,7 +39,7 @@ ColumnLayout
         word: root.lookup.formTerm
         translation: root.lookup.translating ? qsTr("Translating...")
             : root.translated ? root.lookup.machineTranslation
-            : root.lookup.machinePack.downloading ? qsTr("Downloading translation, %1%").arg(Math.round(root.lookup.machinePack.progress * 100))
+            : root.lookup.machinePack.downloading ? qsTr("Downloading translation · %1%").arg(Math.round(root.lookup.machinePack.progress * 100))
             : root.lookup.machinePack.bytes > 0 ? qsTr("Download translation · %1 MB").arg(Math.round(root.lookup.machinePack.bytes / (1024 * 1024)))
             : qsTr("Download translation")
         partOfSpeech: root.translated ? root.lookup.formReading : ""
@@ -73,7 +73,7 @@ ColumnLayout
         padding: AppMetrics.gapMedium
         visible: (root.lookup.translating || root.translated) && root.lookup.formTerm.length === 0
         enabled: root.translated && !root.lookup.translating
-        hoverEnabled: true
+        hoverEnabled: !AppMetrics.touchInput
         focusPolicy: Qt.StrongFocus
         text: root.term
 

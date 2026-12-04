@@ -14,6 +14,7 @@
 
 #include "core/FCardSelectorBase.h"
 #include "core/FTLog.h"
+#include "core/FTSchema.h"
 #include "core/FTSentenceCards.h"
 #include "core/FTSettings.h"
 #include "core/FTWordForms.h"
@@ -39,6 +40,7 @@ namespace
     const QString TrainingExercise{QStringLiteral("training")};
     const QString TilesExercise{QStringLiteral("tiles")};
     const QString MeaningExercise{QStringLiteral("meaning")};
+    const QString ComposeExercise{QStringLiteral("compose")};
     const QString GapExercise{QStringLiteral("gap")};
     const QString DictationExercise{QStringLiteral("dictation")};
 
@@ -47,10 +49,17 @@ namespace
 
     constexpr const char* CheckpointKind = "Sentences";
 
+    uint32_t StoreShotSentenceId()
+    {
+        const QStringList Parts = qEnvironmentVariable("IKONIKA_STORE_SHOT_SENTENCE").split(QLatin1Char(':'));
+
+        return Parts.size() > 2 ? Parts[2].toUInt() : 0;
+    }
+
     bool IsKnownExercise(const QString& Exercise)
     {
         return Exercise == TrainingExercise || Exercise == TilesExercise || Exercise == MeaningExercise
-            || Exercise == GapExercise || Exercise == DictationExercise;
+            || Exercise == ComposeExercise || Exercise == GapExercise || Exercise == DictationExercise;
     }
 
     int ClampDifficultyMask(int Mask)
@@ -333,9 +342,43 @@ void SentenceTrainingController::ApplyAvailability(const FAvailability& Result, 
     emit availabilityChanged();
 }
 
+void SentenceTrainingController::DropAvailability(const std::string& Scope)
+{
+    AvailabilityScope = Scope;
+    bAvailable = false;
+    bUnlocked = false;
+    UnlockedDifficultyMask = 0;
+    ReadyCount = 0;
+    RefreshedRevision.clear();
+    PendingRevision.clear();
+    bRefreshing = false;
+    ++RefreshSerial;
+
+    qCInfo(LogSession) << "Sentence training: language pair changed to" << QString::fromStdString(Scope)
+                       << "- availability dropped";
+
+    emit availabilityChanged();
+}
+
+void SentenceTrainingController::FinishWithoutAnswer(const std::string& Revision, bool bRetryLater)
+{
+    RefreshedRevision = bRetryLater ? std::string() : Revision;
+    PendingRevision.clear();
+    bRefreshing = false;
+
+    emit availabilityChanged();
+}
+
 void SentenceTrainingController::refresh()
 {
     const bool bReady = AppDictionary::GetActive().IsReady();
+    const FTLanguageRules& Languages = FTSettings::Get().GetLanguageRules();
+    const std::string Scope = Languages.TargetLanguage + "|" + Languages.NativeLanguage;
+
+    if (Scope != AvailabilityScope)
+    {
+        DropAvailability(Scope);
+    }
 
     const std::string Revision = bReady
         ? AppDatabase::Get().GetDataRevision() + "|"
@@ -351,7 +394,9 @@ void SentenceTrainingController::refresh()
 
     if (!bReady)
     {
-        ApplyAvailability({}, Revision);
+        qCInfo(LogSession) << "Sentence training: the dictionary is not ready, keeping the previous availability";
+
+        FinishWithoutAnswer(Revision, false);
 
         return;
     }
@@ -362,9 +407,16 @@ void SentenceTrainingController::refresh()
     {
         const FTSentenceTree* Tree = AppDictionary::GetActive().GetSentenceTree();
 
-        ApplyAvailability(Tree != nullptr ? ComputeAvailability(*Tree, MakeSentenceSources(), DifficultyMask, SentenceCount)
-                                          : FAvailability{},
-                          Revision);
+        if (Tree == nullptr)
+        {
+            qCInfo(LogSession) << "Sentence training: no sentence tree, keeping the previous availability";
+
+            FinishWithoutAnswer(Revision, false);
+
+            return;
+        }
+
+        ApplyAvailability(ComputeAvailability(*Tree, MakeSentenceSources(), DifficultyMask, SentenceCount), Revision);
 
         return;
     }
@@ -443,10 +495,16 @@ void SentenceTrainingController::FinishRefresh(quint64 Serial, const std::string
     {
         qCWarning(LogSession) << "Sentence training: the background refresh could not open its connections";
 
-        PendingRevision.clear();
-        bRefreshing = false;
+        FinishWithoutAnswer(PendingRevision, true);
 
-        emit availabilityChanged();
+        return;
+    }
+
+    if (Tree == nullptr)
+    {
+        qCInfo(LogSession) << "Sentence training: the background refresh found no sentence tree, keeping the previous availability";
+
+        FinishWithoutAnswer(PendingRevision, false);
 
         return;
     }
@@ -524,6 +582,25 @@ bool SentenceTrainingController::start(const QString& InExercise)
                            << SentenceCount;
 
         return false;
+    }
+
+    const uint32_t PinnedId = StoreShotSentenceId();
+    const bool bPinnedPicked = std::any_of(Picked.begin(), Picked.end(),
+        [PinnedId](const FTTreeSentence& Sentence) { return Sentence.Id == PinnedId; });
+
+    if (PinnedId != 0 && !bPinnedPicked)
+    {
+        std::vector<FTTreeSentence> Pinned = AppDictionary::GetActive().GetRepository().LoadTreeSentences({PinnedId});
+
+        if (Pinned.empty())
+        {
+            qCWarning(LogSession) << "Store shot: no sentence" << PinnedId << "in the dictionary";
+        }
+        else
+        {
+            qCInfo(LogSession) << "Store shot: sentence" << PinnedId << "replaces sentence" << Picked.back().Id;
+            Picked.back() = std::move(Pinned.front());
+        }
     }
 
     SaveCheckpoint();
@@ -669,6 +746,27 @@ void SentenceTrainingController::AddStage(ExerciseControllerBase* Controller,
     auto Stage = std::make_unique<FMasteryLoopStage>(std::move(Candidates), std::vector<int>{0},
                                                      Params, 1);
 
+    if (const uint32_t PinnedId = StoreShotSentenceId(); PinnedId != 0)
+    {
+        Stage->SetFirstCard(MakeSentenceCardId(PinnedId));
+    }
+
+    MasteryStages.push_back(Stage.get());
+    Stages.push_back(std::move(Stage));
+}
+
+void SentenceTrainingController::AddSoundStage(ExerciseControllerBase* WithSound, ExerciseControllerBase* Silent,
+                                               const FTSessionStartParams& Params)
+{
+    AdoptController(WithSound);
+    AdoptController(Silent);
+
+    std::vector<FMasteryStageSessionController> Candidates;
+    Candidates.push_back(FMasteryStageSessionController{WithSound, 1.0, [WithSound] { return WithSound->IsSoundOn(); }});
+    Candidates.push_back(FMasteryStageSessionController{Silent, 1.0, [WithSound] { return !WithSound->IsSoundOn(); }});
+
+    auto Stage = std::make_unique<FMasteryLoopStage>(std::move(Candidates), std::vector<int>{0}, Params, 1);
+
     MasteryStages.push_back(Stage.get());
     Stages.push_back(std::move(Stage));
 }
@@ -693,7 +791,15 @@ void SentenceTrainingController::BuildStages()
         AddFlashcardStage(Params);
     }
 
-    if (bWholeSession || Exercise == TilesExercise)
+    if (bWholeSession)
+    {
+        auto* Tiles = new SentenceTilesController(this);
+        Tiles->SetSwapsWhenSilent(true);
+
+        AddStage(Tiles, Params);
+    }
+
+    if (Exercise == TilesExercise)
     {
         AddStage(new SentenceTilesController(this), Params);
     }
@@ -704,6 +810,14 @@ void SentenceTrainingController::BuildStages()
         Meaning->SetBuildsTranslation(true);
 
         AddStage(Meaning, Params);
+    }
+
+    if (Exercise == ComposeExercise)
+    {
+        auto* Compose = new SentenceTilesController(this);
+        Compose->SetShowsSource(true);
+
+        AddStage(Compose, Params);
     }
 
     if (bWholeSession || Exercise == GapExercise)
@@ -729,13 +843,30 @@ void SentenceTrainingController::BuildStages()
                 return IsCorrectGrade(CompareSentence(Given, Expected, Dictation->GetComparisonRules()));
             });
 
-        AddStage(Dictation, Params);
+        if (bWholeSession)
+        {
+            auto* Compose = new SentenceTilesController(this);
+            Compose->SetShowsSource(true);
+
+            AddSoundStage(Dictation, Compose, Params);
+        }
+        else
+        {
+            AddStage(Dictation, Params);
+        }
     }
 }
 
 void SentenceTrainingController::ApplyOutcomes()
 {
     FinishedElapsedMs = AccumulatedElapsedMs + (SessionTimer.isValid() ? SessionTimer.elapsed() : 0);
+
+    if (Exercise == TrainingExercise)
+    {
+        AppDatabase::Get().GetCardRepository().RecordDailyProgress(
+            GetTodayDayNumber(), 0, 0, FTSettings::Get().GetIntensiveLearningRules().GetDailyGoal(), true,
+            static_cast<int>(FinishedElapsedMs / 1000));
+    }
 
     qCInfo(LogSession) << "Sentence training completed:" << Exercise << "-" << GetSessionSentenceCount()
                        << "sentences in" << FinishedElapsedMs / 1000 << "seconds";

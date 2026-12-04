@@ -101,7 +101,7 @@ ColumnLayout
             {
                 visible: root.active
 
-                text: qsTr("Learning now")
+                text: qsTr("Current language")
                 color: AppTheme.colourAccent
                 font.pixelSize: AppMetrics.fontMeta
                 font.weight: Font.DemiBold
@@ -128,7 +128,7 @@ ColumnLayout
 
                 if (root.fetching)
                 {
-                    return qsTr("Downloading, %1%").arg(root.fetchPercent)
+                    return qsTr("Downloading · %1%").arg(root.fetchPercent)
                 }
 
                 if (root.installed)
@@ -147,7 +147,7 @@ ColumnLayout
     MobileSettingsGroup
     {
         visible: root.active && (AppMachineTranslation.installed || AppMachineTranslation.offered)
-        title: qsTr("SENTENCE TRANSLATION")
+        title: qsTr("Sentence translation")
 
         MobileSettingsRow
         {
@@ -162,7 +162,7 @@ ColumnLayout
 
                 if (AppMachineTranslation.downloading)
                 {
-                    return qsTr("Downloading, %1%").arg(Math.round(AppMachineTranslation.progress * 100))
+                    return qsTr("Downloading · %1%").arg(Math.round(AppMachineTranslation.progress * 100))
                 }
 
                 return AppMachineTranslation.bytes > 0

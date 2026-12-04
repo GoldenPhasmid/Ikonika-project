@@ -17,7 +17,7 @@ ColumnLayout
         DesktopSettingsRow
         {
             text: qsTr("Speech")
-            description: root.store.audioAvailable ? qsTr("Words are read aloud") : qsTr("No voice is installed for this language")
+            description: root.store.audioAvailable ? qsTr("Hear each word aloud.") : qsTr("Install a voice to hear words in this language.")
 
             DesktopToggle
             {
@@ -31,11 +31,11 @@ ColumnLayout
 
         DesktopSettingsRow
         {
-            text: qsTr("Speak automatically")
+            text: qsTr("Play pronunciation automatically")
 
             DesktopToggle
             {
-                accessibleName: qsTr("Speak automatically")
+                accessibleName: qsTr("Play pronunciation automatically")
                 on: root.store.autoSpeak
                 enabled: root.store.audioAvailable && root.store.audioEnabled
 
@@ -68,13 +68,13 @@ ColumnLayout
                 && AppPackageDownloader.queue.indexOf(speechModelRow.packageId) >= 0
 
             visible: root.store.speechModels.length > 1
-            text: qsTr("Text to speech model")
+            text: qsTr("Read-aloud voice pack")
             description:
             {
                 if (speechModelRow.downloading)
                 {
                     return AppPackageDownloader.totalBytes > 0
-                        ? qsTr("Downloading, %1%").arg(Math.round(AppPackageDownloader.receivedBytes * 100 / AppPackageDownloader.totalBytes))
+                        ? qsTr("Downloading · %1%").arg(Math.round(AppPackageDownloader.receivedBytes * 100 / AppPackageDownloader.totalBytes))
                         : qsTr("Downloading")
                 }
 
@@ -85,7 +85,7 @@ ColumnLayout
 
                 if (speechModelRow.selected !== undefined && !speechModelRow.selected.installed)
                 {
-                    return qsTr("Not downloaded, %1 MB").arg(Math.round(speechModelRow.selected.bytes / (1024 * 1024)))
+                    return qsTr("Download available · %1 MB").arg(Math.round(speechModelRow.selected.bytes / (1024 * 1024)))
                 }
 
                 return ""
@@ -97,7 +97,7 @@ ColumnLayout
 
                 Layout.fillWidth: false
                 Layout.preferredWidth: AppMetrics.settingsControlWidth
-                heading: qsTr("Text to speech model")
+                heading: qsTr("Read-aloud voice pack")
                 options: root.store.speechModels.map(entry => entry.name)
                 currentIndex: root.store.speechModelIndex
 
@@ -140,7 +140,7 @@ ColumnLayout
 
         DesktopSettingsSlider
         {
-            title: qsTr("Speech rate")
+            title: qsTr("Pronunciation speed")
             value: Math.round(root.store.speechSpeed * 100)
             from: Math.round(root.store.minimumSpeechSpeed * 100)
             to: Math.round(root.store.maximumSpeechSpeed * 100)
@@ -157,20 +157,33 @@ ColumnLayout
 
         DesktopSettingsSlider
         {
-            title: qsTr("Sentence speech rate")
+            title: qsTr("Read-aloud speed")
             value: Math.round(root.store.sentenceSpeechSpeed * 100)
             from: Math.round(root.store.minimumSpeechSpeed * 100)
             to: Math.round(root.store.maximumSpeechSpeed * 100)
             step: 5
             suffix: "%"
             interactive: root.store.audioAvailable
-            lastRow: true
 
             onEdited: function(newValue)
             {
                 root.store.sentenceSpeechSpeed = newValue / 100
                 root.store.playSentenceVoiceSample()
             }
+        }
+
+        DesktopSettingsSlider
+        {
+            title: qsTr("Pause between sentences")
+            value: Math.round(root.store.sentencePause * 100)
+            from: 0
+            to: Math.round(root.store.maximumSentencePause * 100)
+            step: 5
+            valueText: qsTr("%1 s").arg((value / 100).toFixed(2))
+            interactive: root.store.audioAvailable
+            lastRow: true
+
+            onEdited: function(newValue) { root.store.sentencePause = newValue / 100 }
         }
     }
 }

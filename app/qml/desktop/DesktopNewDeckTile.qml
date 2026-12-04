@@ -8,7 +8,7 @@ Button
 
     implicitHeight: Math.round(width / AppMetrics.readerTileAspect)
     padding: 0
-    hoverEnabled: true
+    hoverEnabled: !AppMetrics.touchInput
     focusPolicy: Qt.StrongFocus
 
     text: qsTr("New deck")

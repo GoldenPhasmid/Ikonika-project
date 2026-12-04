@@ -216,7 +216,7 @@ Item
                 objectName: "reader_book_cancel"
 
                 visible: root.transferring
-                text: root.uploading ? qsTr("Cancel the upload") : qsTr("Cancel the download")
+                text: root.uploading ? qsTr("Cancel upload") : qsTr("Cancel download")
 
                 onClicked: root.cancelRequested()
 
@@ -416,7 +416,7 @@ Item
                     iconName: "close"
                     iconSize: root.rowIconSize
                     iconColour: AppTheme.colourSubtle
-                    text: root.uploading ? qsTr("Cancel the upload") : qsTr("Cancel the download")
+                    text: root.uploading ? qsTr("Cancel upload") : qsTr("Cancel download")
 
                     onClicked: root.cancelRequested()
                 }

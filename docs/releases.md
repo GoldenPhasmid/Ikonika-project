@@ -157,7 +157,9 @@ to it must not stop app updates or dictionary downloads. The app also reads it o
 being learned.
 
 The app reads the book catalog for the language being learned when the workspace opens, after every
-main catalog read, when the language changes, and when the Free books filter is picked.
+main catalog read, when the language changes, and when the Free books filter is picked. Until one
+read succeeds, it reads again each time the app comes to the front. A main catalog read that fails
+on the network does the same instead of waiting out the four-hour pause between reads.
 
 Top level: `schema` (1), `target`, the language code, and a `books` array. A file for another
 schema or with no `target` is refused whole, and one whose `target` is not the language being

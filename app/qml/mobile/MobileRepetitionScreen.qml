@@ -8,16 +8,9 @@ Item
 
     required property RepetitionController controller
 
-    readonly property bool hasActiveSession: root.controller.hasActiveSession
-
     signal done()
     signal editCardRequested(var exercise)
     signal lookupRequested(string word, string sentence, var place)
-
-    function startDueToday()
-    {
-        return root.controller.startDueToday()
-    }
 
     function endActiveSession()
     {
@@ -182,7 +175,7 @@ Item
         MobileWrittenProductionScreen
         {
             store: root.store
-            exerciseName: qsTr("Compile word")
+            exerciseName: qsTr("Type the word")
         }
     }
     Component { id: audioComponent; MobileAudioTranscriptionScreen { store: root.store } }
@@ -196,7 +189,7 @@ Item
         exerciseName: qsTr("Review")
 
         wordCount: root.controller.cardCount
-        countLabel: qsTr("words trained")
+        countLabel: qsTr("words practiced")
         elapsedSeconds: root.controller.elapsedSeconds
         doneText: root.controller.followUpPending ? qsTr("Continue") : qsTr("Done")
 

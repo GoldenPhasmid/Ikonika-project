@@ -3,6 +3,7 @@
 #include "core/FTLog.h"
 #include "core/FTSettings.h"
 
+#include <QGuiApplication>
 #include <QSettings>
 #include <QThreadPool>
 #include <QtCore/qcoreapplication_platform.h>
@@ -42,10 +43,11 @@ namespace
         QJniObject::callStaticMethod<void>(PlatformSpeechClass, "setRate", "(F)V", Rate);
     }
 
-    void PlatformNarrate(int Id, const QString& Text, const QString& Language, float RateScale, const QString& VoiceId)
+    void PlatformNarrate(int Id, const QString& Text, const QString& Language, float RateScale, const QString& VoiceId,
+                         int PauseMilliseconds)
     {
         QJniObject::callStaticMethod<void>(PlatformSpeechClass, "narrate",
-            static_cast<jint>(Id), Text, Language, RateScale, VoiceId);
+            static_cast<jint>(Id), Text, Language, RateScale, VoiceId, static_cast<jint>(PauseMilliseconds));
     }
 
     void PlatformStopNarration()
@@ -61,6 +63,19 @@ namespace
     bool PlatformResumeNarration()
     {
         return QJniObject::callStaticMethod<jboolean>(PlatformSpeechClass, "resumeNarration", "()Z") == JNI_TRUE;
+    }
+
+    bool PlatformOpenVoiceSettings()
+    {
+        QJniObject Context = QNativeInterface::QAndroidApplication::context();
+
+        return QJniObject::callStaticMethod<jboolean>(PlatformSpeechClass, "openVoiceSettings",
+            "(Landroid/content/Context;)Z", Context.object<jobject>()) == JNI_TRUE;
+    }
+
+    void PlatformRefreshVoices()
+    {
+        QJniObject::callStaticMethod<void>(PlatformSpeechClass, "refreshVoices", "()V");
     }
 
     void PlatformUpdateNarrationSession(const QString& Title, bool bStarted, bool bPlaying)
@@ -161,6 +176,21 @@ AppPlatformSpeech::AppPlatformSpeech()
 
     RegisterSpeakingBridge();
     ApplyStoredSettings();
+
+    // Every change to the engine's voice list arrives as ready, ahead of the listeners that re-read it.
+    connect(this, &AppSpeech::ready, this, [this]()
+    {
+        VoiceCache.clear();
+    });
+
+    // Voices installed in the system settings appear once the user comes back.
+    connect(qGuiApp, &QGuiApplication::applicationStateChanged, this, [](Qt::ApplicationState State)
+    {
+        if (State == Qt::ApplicationActive)
+        {
+            PlatformRefreshVoices();
+        }
+    });
 }
 
 void AppPlatformSpeech::ApplyStoredSettings()
@@ -250,6 +280,13 @@ float AppPlatformSpeech::GetSpeed() const
 
 QList<FTPlatformVoice> AppPlatformSpeech::GetPlatformVoices(const QString& LanguageCode) const
 {
+    const auto Cached = VoiceCache.constFind(LanguageCode);
+
+    if (Cached != VoiceCache.constEnd())
+    {
+        return *Cached;
+    }
+
     const auto Options = QJniObject::callStaticMethod<QJniArray<QString>>(
         PlatformSpeechClass, "getVoiceOptions", LanguageCode);
     const qsizetype Count{Options.size()};
@@ -261,7 +298,21 @@ QList<FTPlatformVoice> AppPlatformSpeech::GetPlatformVoices(const QString& Langu
         Voices.append(FTPlatformVoice{Options.at(Index), Options.at(Index + 1)});
     }
 
+    VoiceCache.insert(LanguageCode, Voices);
+
     return Voices;
+}
+
+bool AppPlatformSpeech::OpenVoiceSettings()
+{
+    if (!PlatformOpenVoiceSettings())
+    {
+        qCWarning(LogSpeech) << "No system screen could be opened to install voices";
+
+        return false;
+    }
+
+    return true;
 }
 
 bool AppPlatformSpeech::CanNarrate() const
@@ -273,10 +324,11 @@ void AppPlatformSpeech::QueueNarration(int Id, const QString& Text, const QStrin
 {
     const float RateScale{GetSentenceSpeed()};
     const QString VoiceId{GetPlatformVoiceId(LanguageCode)};
+    const int PauseMilliseconds{qRound(GetNarrationPause() * 1000.0f)};
 
-    NarrationPool.start([Id, Text, LanguageCode, RateScale, VoiceId]()
+    NarrationPool.start([Id, Text, LanguageCode, RateScale, VoiceId, PauseMilliseconds]()
     {
-        PlatformNarrate(Id, Text, LanguageCode, RateScale, VoiceId);
+        PlatformNarrate(Id, Text, LanguageCode, RateScale, VoiceId, PauseMilliseconds);
     });
 }
 

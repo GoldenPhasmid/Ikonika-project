@@ -24,7 +24,7 @@ Button
 
     padding: 0
     opacity: root.enabled ? 1.0 : AppTheme.opacityDisabled
-    hoverEnabled: true
+    hoverEnabled: !AppMetrics.touchInput
     focusPolicy: Qt.StrongFocus
 
     Accessible.name: root.count.length > 0 ? qsTr("%1, %2").arg(root.text).arg(root.count) : root.text

@@ -8,6 +8,7 @@
 
 #include "core/FCardSelectorBase.h"
 #include "core/FTSentenceCards.h"
+#include "core/FTSettings.h"
 
 #include <algorithm>
 #include <memory>
@@ -605,4 +606,155 @@ TEST_CASE("A lone sentence gets translation tiles with no distractors", "[senten
     Expected.sort();
 
     CHECK(Sorted == Expected);
+}
+
+TEST_CASE("Building from the translation shows the translation and deals foreign tiles with distractors", "[sentencetiles]")
+{
+    FAppSpeechGuard SpeechGuard;
+
+    SentenceTilesController Controller;
+    Controller.SetShowsSource(true);
+    Controller.Start(MakeAppleAmongOthers());
+
+    const QStringList Answer = WordsOf(Controller.GetAnswer());
+    const QStringList Distractors = TranslationTiles(Controller, Answer);
+
+    CHECK_FALSE(Controller.IsBuildingTranslation());
+    CHECK(Controller.GetSourceText() == Controller.GetPrompt());
+    CHECK(Distractors.size() == SentenceTilesController::DistractorCount);
+
+    for (const QString& Distractor : Distractors)
+    {
+        CHECK_FALSE(Answer.contains(Distractor, Qt::CaseInsensitive));
+    }
+
+    CHECK(SpeechGuard.Mock.SpeakCount == 0);
+}
+
+TEST_CASE("Building from the translation keeps the sentence unspoken until it is answered", "[sentencetiles]")
+{
+    FAppSpeechGuard SpeechGuard;
+
+    const bool bPreviousAutoSpeak = FTSettings::Get().GetSpeechRules().bAutoSpeak;
+    FTSettings::Get().SetAutoSpeak(true);
+
+    SentenceTilesController Controller;
+    Controller.SetShowsSource(true);
+    Controller.Start(MakeAppleAmongOthers());
+
+    Controller.replay();
+    Controller.speakSlowly();
+
+    CHECK(SpeechGuard.Mock.SpeakCount == 0);
+
+    PlaceAndSubmit(Controller, WordsOf(Controller.GetAnswer()));
+
+    CHECK(Controller.WasLastAnswerCorrect());
+    CHECK(SpeechGuard.Mock.SpeakCount == 1);
+    CHECK(SpeechGuard.Mock.LastText == Controller.GetLastRevealedAnswer());
+
+    FTSettings::Get().SetAutoSpeak(bPreviousAutoSpeak);
+}
+
+TEST_CASE("Building from the translation needs the foreign words in order", "[sentencetiles]")
+{
+    FAppSpeechGuard SpeechGuard;
+
+    SentenceTilesController Controller;
+    Controller.SetShowsSource(true);
+    Controller.Start(MakeAppleAmongOthers());
+
+    QStringList Answer = WordsOf(Controller.GetAnswer());
+    std::reverse(Answer.begin(), Answer.end());
+
+    PlaceAndSubmit(Controller, Answer);
+
+    CHECK(Controller.IsAnswered());
+    CHECK_FALSE(Controller.WasLastAnswerCorrect());
+}
+
+TEST_CASE("A session phase keeps listening while the sound is on", "[sentencetiles]")
+{
+    FAppSpeechGuard SpeechGuard;
+
+    SentenceTilesController Controller;
+    Controller.SetTypingAllowed(true);
+    Controller.SetSwapsWhenSilent(true);
+    Controller.Start(MakeAppleAmongOthers());
+
+    CHECK_FALSE(Controller.IsBuildingTranslation());
+    CHECK_FALSE(Controller.IsShowingSource());
+    CHECK(Controller.IsTypingAllowed());
+    CHECK(SpeechGuard.Mock.SpeakCount == 1);
+}
+
+TEST_CASE("Without sound the foreign-building phase builds the translation of the written sentence", "[sentencetiles]")
+{
+    FAppSpeechGuard SpeechGuard;
+    AppSpeech::Get().SetEnabled(false);
+
+    SentenceTilesController Controller;
+    Controller.SetTypingAllowed(true);
+    Controller.SetSwapsWhenSilent(true);
+    Controller.Start(MakeAppleAmongOthers());
+
+    CHECK(Controller.IsBuildingTranslation());
+    CHECK(Controller.IsShowingSource());
+    CHECK_FALSE(Controller.IsTypingAllowed());
+    CHECK(Controller.GetSourceText() == Controller.GetAnswer());
+    CHECK(SpeechGuard.Mock.SpeakCount == 0);
+
+    const QStringList Answer = WordsOf(Controller.GetPrompt());
+
+    CHECK(TranslationTiles(Controller, Answer).size() == SentenceTilesController::DistractorCount);
+}
+
+TEST_CASE("Without sound the translation-building phase builds the foreign sentence from the translation", "[sentencetiles]")
+{
+    FAppSpeechGuard SpeechGuard;
+    AppSpeech::Get().SetEnabled(false);
+
+    SentenceTilesController Controller;
+    Controller.SetTypingAllowed(true);
+    Controller.SetBuildsTranslation(true);
+    Controller.SetSwapsWhenSilent(true);
+    Controller.Start(MakeAppleAmongOthers());
+
+    CHECK_FALSE(Controller.IsBuildingTranslation());
+    CHECK(Controller.IsShowingSource());
+    CHECK(Controller.IsTypingAllowed());
+    CHECK(Controller.GetSourceText() == Controller.GetPrompt());
+
+    PlaceAndSubmit(Controller, WordsOf(Controller.GetAnswer()));
+
+    CHECK(Controller.WasLastAnswerCorrect());
+}
+
+TEST_CASE("A silent phase resumes silent after the sound comes back", "[sentencetiles]")
+{
+    FAppSpeechGuard SpeechGuard;
+    AppSpeech::Get().SetEnabled(false);
+
+    SentenceTilesController Saved;
+    Saved.SetSwapsWhenSilent(true);
+    Saved.Start(MakeAppleAmongOthers());
+
+    const std::optional<FExerciseCheckpoint> Checkpoint = Saved.TakeSession();
+    REQUIRE(Checkpoint.has_value());
+
+    AppSpeech::Get().SetEnabled(true);
+
+    SentenceTilesController Restored;
+    Restored.SetSwapsWhenSilent(true);
+    REQUIRE(Restored.RestoreSession(MakeAppleAmongOthers(), Checkpoint));
+
+    CHECK(Restored.IsBuildingTranslation());
+    CHECK(Restored.IsShowingSource());
+
+    QStringList SavedTiles = Saved.GetTiles();
+    QStringList RestoredTiles = Restored.GetTiles();
+    SavedTiles.sort();
+    RestoredTiles.sort();
+
+    CHECK(RestoredTiles == SavedTiles);
 }

@@ -14,9 +14,9 @@ Button
     implicitHeight: AppMetrics.waveformButtonHeight
 
     padding: 0
-    hoverEnabled: true
+    hoverEnabled: !AppMetrics.touchInput
     focusPolicy: Qt.NoFocus
-    text: qsTr("Play the word")
+    text: qsTr("Listen to the word")
 
     Accessible.name: root.keyHint.length > 0 ? qsTr("%1 (%2)").arg(root.text).arg(root.keyHint) : root.text
 

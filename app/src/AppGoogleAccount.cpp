@@ -14,6 +14,7 @@
 #include <QFileInfo>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QLocale>
 #include <QNetworkAccessManager>
 #include <QNetworkReply>
 #include <QSettings>
@@ -172,7 +173,7 @@ AppGoogleAccount::AppGoogleAccount(AppAccountRegistry& Registry, AppCredentialSt
                 {
                     qCWarning(LogSync) << "The sign-in was never finished in the browser";
 
-                    FailSignIn(tr("Google sign-in was not finished. Try again."));
+                    FailSignIn(tr("Sign-in didn't finish. Try again."));
                 }
             });
 
@@ -199,7 +200,7 @@ AppGoogleAccount::AppGoogleAccount(AppAccountRegistry& Registry, AppCredentialSt
 
     if (!Env.registerNativeMethods(AndroidBridgeClass, Methods, 2))
     {
-        SetLastError(tr("Could not register the Android sign-in bridge."));
+        SetLastError(tr("Couldn't start Google sign-in on this device."));
 
         return;
     }
@@ -300,7 +301,7 @@ void AppGoogleAccount::FinishSignIn(const QString& AccessToken, const QString& C
                  {
                      if (!Account.has_value())
                      {
-                         FailSignIn(tr("Google did not say which account signed in. Try again."));
+                         FailSignIn(tr("Couldn't verify which Google account signed in. Try again."));
 
                          return;
                      }
@@ -518,7 +519,7 @@ void AppGoogleAccount::HandleAndroidAuthorizationFailed(const QString& Message, 
 
     bInteractivePending = false;
 
-    FailSignIn(tr("Google sign-in failed (%1).").arg(Message));
+    FailSignIn(tr("Couldn't sign in with Google. %1").arg(Message));
 }
 
 void AppGoogleAccount::DeliverToken(const std::optional<AppCloudFailure>& Failure, const QString& Token)
@@ -540,7 +541,7 @@ void AppGoogleAccount::SignIn(const QString& AccountEmail)
 {
     if (!bConfigured)
     {
-        SetLastError(tr("Sync is not configured. Add the Google client file."));
+        SetLastError(tr("Set up the Google client file to turn on sync."));
 
         return;
     }
@@ -551,10 +552,12 @@ void AppGoogleAccount::SignIn(const QString& AccountEmail)
 
     if (ReplyHandler == nullptr || !ReplyHandler->isListening())
     {
-        SetLastError(tr("Could not listen for Google's answer on port %1.").arg(LoopbackPort));
+        SetLastError(tr("Couldn't receive Google's sign-in response on port %1.").arg(LoopbackPort));
 
         return;
     }
+
+    ReplyHandler->setCallbackText(MakeBrowserCallbackPage());
 
     qCInfo(LogSync) << "The user asked to sign in, opening the browser, preselected account" << LoginHint;
 
@@ -563,6 +566,74 @@ void AppGoogleAccount::SignIn(const QString& AccountEmail)
     SignInTimeout.start();
 
     Flow->grant();
+}
+
+QString AppGoogleAccount::MakeBrowserCallbackPage()
+{
+    QFile IconFile{QStringLiteral(":/icons/AppIcon.png")};
+    QString Icon;
+    if (IconFile.open(QIODevice::ReadOnly))
+    {
+        Icon = QStringLiteral(R"html(<img src="data:image/png;base64,%1" width="68" height="68" alt="">)html")
+            .arg(QString::fromLatin1(IconFile.readAll().toBase64()));
+    }
+
+    return QStringLiteral(R"html(
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <style>
+            :root {
+                color-scheme: light dark;
+                --page: #e4e1d7;
+                --card: #f8f6ef;
+                --text: #2e2a25;
+                --subtle: #57534b;
+                --border: #cbc6b8;
+                --glow: #f5f2ea;
+            }
+            @media (prefers-color-scheme: dark) {
+                :root {
+                    --page: #262624;
+                    --card: #30302e;
+                    --text: #f2f0e9;
+                    --subtle: #c2c0b6;
+                    --border: #4a4744;
+                    --glow: #363a42;
+                }
+            }
+            body {
+                box-sizing: border-box;
+                min-height: 100vh;
+                margin: 0;
+                padding: 20px;
+                display: grid;
+                align-items: center;
+                justify-items: center;
+                background: radial-gradient(ellipse at 50% 0%, var(--glow), var(--page) 65%);
+                color: var(--text);
+                font: 1rem/1.5 system-ui, sans-serif;
+            }
+            main {
+                box-sizing: border-box;
+                width: min(100%, 440px);
+                padding: clamp(24px, 6vw, 48px);
+                border: 1px solid var(--border);
+                border-radius: 24px;
+                background: var(--card);
+                box-shadow: 0 16px 40px rgb(0 0 0 / 9%);
+                text-align: center;
+                overflow-wrap: anywhere;
+            }
+            img { display: block; margin: 0 auto 24px; }
+            h1 { margin: 0; font: 600 clamp(1.75rem, 4vw, 2.375rem)/1.12 Georgia, serif; }
+            p { margin: 12px 0 0; color: var(--subtle); }
+        </style>
+        <main lang="%1">
+            %2
+            <h1>%3</h1>
+            <p>%4</p>
+        </main>
+    )html").arg(QLocale{}.bcp47Name(), Icon, tr("Return to Ikonika").toHtmlEscaped(),
+                tr("You can close this tab now.").toHtmlEscaped());
 }
 
 void AppGoogleAccount::PrepareFlow()
@@ -603,7 +674,7 @@ void AppGoogleAccount::PrepareFlow()
                 {
                     qCWarning(LogSync) << "Google granted only" << Flow->grantedScopeTokens();
 
-                    FailSignIn(tr("Google did not give Ikonika permission to store your data in Google Drive. Sign in again and tick every permission box."));
+                    FailSignIn(tr("Sign in again and allow Ikonika to access Google Drive."));
 
                     return;
                 }
@@ -612,7 +683,7 @@ void AppGoogleAccount::PrepareFlow()
 
                 if (RefreshToken.isEmpty())
                 {
-                    FailSignIn(tr("Google did not allow this device to stay signed in. Try again."));
+                    FailSignIn(tr("Google didn't let Ikonika keep you signed in. Try signing in again."));
 
                     return;
                 }
@@ -634,7 +705,7 @@ void AppGoogleAccount::PrepareFlow()
                                                                  : LastServerError;
                 LastServerError.clear();
 
-                FailSignIn(tr("Google sign-in failed (%1).").arg(Reason));
+                FailSignIn(tr("Couldn't sign in with Google. %1").arg(Reason));
             });
 
     connect(Flow.get(), &QAbstractOAuth::authorizeWithBrowser, this, [](const QUrl& Url)
@@ -690,7 +761,7 @@ bool AppGoogleAccount::LoadClient()
         return true;
     }
 
-    SetLastError(tr("No Google client file found. Expected google-oauth.json beside the application."));
+    SetLastError(tr("Google sign-in needs the google-oauth.json file next to Ikonika."));
 
     return false;
 }
@@ -737,7 +808,7 @@ void AppGoogleAccount::SignIn(const QString& AccountEmail)
 {
     if (!bConfigured)
     {
-        SetLastError(tr("Sync is not configured in this build."));
+        SetLastError(tr("This version of Ikonika doesn't support sync."));
 
         return;
     }
@@ -803,14 +874,14 @@ void AppGoogleAccount::SignIn(const QString& AccountEmail)
         {
             const QString Reason{Error.isEmpty() ? Answer.queryItemValue(QStringLiteral("error")) : Error};
 
-            FailSignIn(tr("Google sign-in failed (%1).").arg(Reason));
+            FailSignIn(tr("Couldn't sign in with Google. %1").arg(Reason));
 
             return;
         }
 
         if (Answer.queryItemValue(QStringLiteral("state")) != PkceState)
         {
-            FailSignIn(tr("Google sign-in answered for another request. Try again."));
+            FailSignIn(tr("Couldn't verify the Google sign-in response. Try again."));
 
             return;
         }
@@ -820,7 +891,7 @@ void AppGoogleAccount::SignIn(const QString& AccountEmail)
 
     if (!bStarted)
     {
-        FailSignIn(tr("Could not open the Google sign-in page."));
+        FailSignIn(tr("Couldn't open Google's sign-in page."));
     }
 }
 
@@ -851,7 +922,7 @@ void AppGoogleAccount::ExchangeCode(const QString& Code)
                 {
                     const QString Reason{Answer.value(QStringLiteral("error_description")).toString()};
 
-                    FailSignIn(tr("Google sign-in failed (%1).").arg(Reason.isEmpty() ? Reply->errorString() : Reason));
+                    FailSignIn(tr("Couldn't sign in with Google. %1").arg(Reason.isEmpty() ? Reply->errorString() : Reason));
 
                     return;
                 }
@@ -860,7 +931,7 @@ void AppGoogleAccount::ExchangeCode(const QString& Code)
 
                 if (RefreshToken.isEmpty())
                 {
-                    FailSignIn(tr("Google did not allow this device to stay signed in. Try again."));
+                    FailSignIn(tr("Google didn't let Ikonika keep you signed in. Try signing in again."));
 
                     return;
                 }

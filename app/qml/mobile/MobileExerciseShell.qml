@@ -93,6 +93,14 @@ Rectangle
         root.leave(change, -1)
     }
 
+    function holdSwipe(ratio)
+    {
+        settleMotion.stop()
+        root.tiltActive = root.swipeHints
+        root.contentShift = ratio * root.width
+        console.info("Store shot: swipe held at", ratio, "of the width")
+    }
+
     function swipeOut(change, direction)
     {
         const releasedTilt = root.swipeTilt

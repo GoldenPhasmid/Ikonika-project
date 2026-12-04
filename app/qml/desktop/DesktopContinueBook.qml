@@ -23,7 +23,7 @@ Button
 
     padding: AppMetrics.gapCompact
 
-    hoverEnabled: true
+    hoverEnabled: !AppMetrics.touchInput
     focusPolicy: Qt.StrongFocus
 
     z: root.hovered ? 1 : 0
@@ -38,8 +38,8 @@ Button
             return root.text
         }
 
-        return root.starting ? qsTr("Start %1, %2").arg(root.text).arg(root.level)
-                             : qsTr("Continue %1, %2% read").arg(root.text).arg(root.percent)
+        return root.starting ? qsTr("Start reading %1 (%2)").arg(root.text).arg(root.level)
+                             : qsTr("Continue reading %1 (%2% read)").arg(root.text).arg(root.percent)
     }
     Accessible.description: root.author
 

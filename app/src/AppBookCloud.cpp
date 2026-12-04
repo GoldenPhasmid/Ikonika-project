@@ -129,7 +129,7 @@ void AppBookCloud::Upload(const QString& DocumentId)
             {
                 qCWarning(LogSync) << "Uploading the book" << Title << "failed:" << Failure->Message;
 
-                emit failed(tr("Could not upload %1").arg(Title));
+                emit failed(tr("Couldn't upload %1.").arg(Title));
 
                 return;
             }
@@ -145,7 +145,7 @@ void AppBookCloud::Upload(const QString& DocumentId)
 
                 Store->DeleteBook(DriveFileId, [](const std::optional<AppCloudFailure>&) {});
 
-                emit failed(tr("Could not upload %1").arg(Title));
+                emit failed(tr("Couldn't upload %1.").arg(Title));
 
                 return;
             }
@@ -228,7 +228,7 @@ void AppBookCloud::Download(const QString& CloudId)
             {
                 qCWarning(LogSync) << "Downloading the book" << Title << "failed:" << Failure->Message;
 
-                emit failed(tr("Could not download %1").arg(Title));
+                emit failed(tr("Couldn't download %1.").arg(Title));
 
                 return;
             }
@@ -285,13 +285,13 @@ void AppBookCloud::RemoveFromCloud(const QString& CloudId)
             {
                 qCWarning(LogSync) << "Deleting the book" << Title << "from the cloud failed:" << Failure->Message;
 
-                emit failed(tr("Could not delete %1 from the cloud").arg(Title));
+                emit failed(tr("Couldn't delete %1 from the cloud.").arg(Title));
 
                 return;
             }
 
             AppDatabase::Get().GetCloudBooks().RemoveBook(CloudId.toStdString());
-            ForgetDeletedBooks();
+            UnlinkDeletedBooks();
 
             qCInfo(LogSync) << "Deleted the book" << Title << "from the cloud";
 
@@ -315,7 +315,7 @@ void AppBookCloud::Cancel(const QString& Key)
 
 void AppBookCloud::ForgetLocalCopy(const FTReaderDocumentRow& Row) const
 {
-    if (Row.CloudId.empty() || Host->GetActive() == nullptr)
+    if (Host->GetActive() == nullptr)
     {
         return;
     }
@@ -338,7 +338,7 @@ void AppBookCloud::ForgetLocalCopy(const FTReaderDocumentRow& Row) const
     qCInfo(LogSync) << "Deleted the downloaded book" << Path;
 }
 
-void AppBookCloud::ForgetDeletedBooks() const
+void AppBookCloud::UnlinkDeletedBooks() const
 {
     if (!AppDatabase::Get().IsReady())
     {
@@ -363,10 +363,21 @@ void AppBookCloud::ForgetDeletedBooks() const
         }
 
         qCInfo(LogSync) << "The book" << QString::fromStdString(Row.Title)
-                        << "was deleted from the cloud, removing it from this device";
+                        << "was deleted from the cloud, keeping it on this device";
 
-        ForgetLocalCopy(Row);
-        Library.RemoveDocument(Row.Id);
+        if (!Library.SetCloudId(Row.Id, std::string()) || !Library.SetCloudTitle(Row.Id, std::string()))
+        {
+            qCWarning(LogSync) << "Could not unlink the book" << QString::fromStdString(Row.Title)
+                               << "from the cloud:" << QString::fromStdString(Library.GetLastError());
+
+            continue;
+        }
+
+        if (!AppDatabase::Get().GetBookShelf().RenameBookKey("cloud:" + Row.CloudId, "local:" + Row.Id))
+        {
+            qCWarning(LogSync) << "Could not move the marks of" << QString::fromStdString(Row.Title)
+                               << "back to its local copy:" << AppDatabase::Get().GetBookShelf().GetLastError();
+        }
     }
 }
 

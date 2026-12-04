@@ -7,38 +7,10 @@ Item
     property var store: null
 
     required property IntensiveLearningController controller
-    required property DailySessionController session
-
-    readonly property bool hasActiveSession: root.controller.hasActiveSession
 
     signal done()
     signal editCardRequested(var exercise)
     signal lookupRequested(string word, string sentence, var place)
-
-    function resume(sessionKey)
-    {
-        return root.controller.resume(sessionKey)
-    }
-
-    function start()
-    {
-        if (root.controller.resume(root.controller.vocabularyKey))
-        {
-            return true
-        }
-
-        return root.controller.startCards(root.controller.vocabularyKey, root.session.collectSessionCards())
-    }
-
-    function startWithCards(sessionKey, cardIds)
-    {
-        if (root.controller.resume(sessionKey))
-        {
-            return true
-        }
-
-        return root.controller.startCards(sessionKey, cardIds)
-    }
 
     function endActiveSession()
     {
@@ -251,7 +223,7 @@ Item
         {
             store: root.store
             manualAdvance: root.controller.formsSession
-            exerciseName: qsTr("Compile word")
+            exerciseName: qsTr("Type the word")
         }
     }
     Component { id: audioComponent; MobileAudioTranscriptionScreen { store: root.store } }
@@ -265,7 +237,7 @@ Item
         exerciseName: qsTr("Training")
 
         wordCount: root.controller.sessionWordCount
-        countLabel: qsTr("words trained")
+        countLabel: qsTr("words practiced")
         elapsedSeconds: root.controller.elapsedSeconds
 
         onDoneClicked: root.done()

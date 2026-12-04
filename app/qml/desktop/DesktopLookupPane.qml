@@ -130,7 +130,7 @@ Rectangle
             Layout.fillWidth: true
             visible: root.missing && !root.lookup.translating && root.lookup.machineTranslation.length === 0
             iconName: "plus"
-            text: qsTr("Add as a word")
+            text: qsTr("Add to My Vocabulary")
 
             onClicked: root.addWordRequested(root.term, "", "", root.sourceSentence)
         }

@@ -17,6 +17,7 @@ Item
     property bool compact: false
     property bool actionsButtonShown: true
     property var selectionPicker: null
+    property bool shellHeader: false
 
     readonly property bool unsaved: root.card !== null && form.canCommit && form.changed
     readonly property bool typing: form.typing
@@ -57,7 +58,7 @@ Item
             return qsTr("Not started")
         }
 
-        return qsTr("Learning, stage %1 of %2").arg(Math.min(root.card.box, root.stageCount)).arg(root.stageCount)
+        return qsTr("Learning · stage %1 of %2").arg(Math.min(root.card.box, root.stageCount)).arg(root.stageCount)
     }
 
     function show(card, force)
@@ -210,11 +211,19 @@ Item
             phonetic: root.entry.phonetic || ""
             frequencyBucket: root.entry.frequencyBucket || ""
             cefrLevel: root.entry.cefrLevel || ""
-            speakShown: !root.portraitForm
+            speakShown: !root.shellHeader
             webSearchShown: !root.compact
 
             onSpeakRequested: root.speak()
             onWebSearchRequested: root.searchWeb()
+
+            toolItems: DesktopProgressRing
+            {
+                visible: root.shellHeader && root.inVocabulary
+                stage: root.card ? root.card.box : -1
+                stageCount: root.stageCount
+                completed: root.card ? root.card.completed : false
+            }
 
             actions: [
                 DesktopIconButton
@@ -254,6 +263,7 @@ Item
         RowLayout
         {
             Layout.fillWidth: true
+            visible: !root.shellHeader
             spacing: AppMetrics.gapSmall
 
             DesktopProgressRing
@@ -294,17 +304,6 @@ Item
                 text: qsTr("Reset progress")
 
                 onClicked: root.resetProgress()
-            }
-
-            DesktopButton
-            {
-                objectName: "card_pane_manage"
-
-                visible: root.portraitForm && (root.canComplete || root.canReset || root.canRemove)
-                tone: "ghost"
-                text: qsTr("Manage card")
-
-                onClicked: root.actionsRequested()
             }
         }
 

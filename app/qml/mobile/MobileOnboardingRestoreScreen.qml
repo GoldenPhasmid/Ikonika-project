@@ -27,7 +27,7 @@ Rectangle
             {
                 Layout.fillWidth: true
 
-                text: qsTr("Restoring your words")
+                text: qsTr("Restoring your vocabulary")
                 font.pixelSize: AppMetrics.fontHeadline
                 font.weight: Font.Medium
                 font.family: AppMetrics.fontFamily
@@ -40,7 +40,7 @@ Rectangle
             {
                 Layout.fillWidth: true
 
-                text: qsTr("Your cards and progress are coming from %1.").arg(AppSyncController.accountEmail)
+                text: qsTr("We're restoring your cards and progress from %1.").arg(AppSyncController.accountEmail)
                 font.pixelSize: AppMetrics.fontBody
                 font.family: AppMetrics.fontFamily
                 color: AppTheme.colourSubtle

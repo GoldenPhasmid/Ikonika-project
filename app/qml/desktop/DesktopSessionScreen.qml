@@ -15,7 +15,7 @@ FocusScope
     property int wordCount: 0
     property int elapsedSeconds: 0
     property string completeHeadline: qsTr("Session complete")
-    property string countLabel: qsTr("words trained")
+    property string countLabel: qsTr("words practiced")
 
     property bool suspended: false
 
@@ -580,6 +580,7 @@ FocusScope
         {
             store: root.store
             sentenceText: root.sentenceMode
+            manualAdvance: root.formsMode
 
             onWordClicked: function(word, sentence, wordRect) { root.explainWord(word, sentence, wordRect) }
         }
@@ -657,7 +658,7 @@ FocusScope
             objectName: "session_complete_stage"
 
             visible: root.multiStage
-            text: qsTr("Skip to the next stage")
+            text: qsTr("Skip to next stage")
             iconName: "arrow_right"
 
             onClicked:
@@ -715,8 +716,8 @@ FocusScope
         id: endDialog
 
         title: qsTr("End this session?")
-        message: root.kind === "discovery" ? qsTr("The round ends. Answers already given are kept.")
-                                           : qsTr("Progress in this session is lost and its words go back to the pool.")
+        message: root.kind === "discovery" ? qsTr("Your answers so far will be saved.")
+                                           : qsTr("You'll lose your progress for this session. You can learn these words again from My Vocabulary.")
         confirmLabel: qsTr("End session")
         action: function() { root.endRequested() }
 

@@ -30,6 +30,8 @@ DesktopFormPage
 
     readonly property int retryInterval: 15000
 
+    readonly property bool practiceFollows: AppOnboarding.steps.indexOf("quickadd") >= 0
+
     readonly property var items:
     {
         const result = []
@@ -208,10 +210,10 @@ DesktopFormPage
         },
         DesktopFormButton
         {
-            objectName: "onboarding_start"
+            objectName: root.practiceFollows ? "onboarding_continue" : "onboarding_start"
 
             tone: "primary"
-            text: qsTr("Start learning")
+            text: root.practiceFollows ? qsTr("Continue") : qsTr("Start learning")
             keyHint: qsTr("Enter")
             shortcutKeys: ["Return", "Enter"]
             enabled: AppOnboarding.dictionaryReady
@@ -219,6 +221,14 @@ DesktopFormPage
             onClicked:
             {
                 root.store.selectLanguagePair(AppOnboarding.chosenLanguage, AppOnboarding.chosenNative)
+
+                if (root.practiceFollows)
+                {
+                    AppOnboarding.next()
+
+                    return
+                }
+
                 root.done()
             }
         }

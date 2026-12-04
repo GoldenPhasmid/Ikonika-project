@@ -77,7 +77,10 @@ ReaderTranslationBase
         readonly property real padding: box.bare ? 0 : AppMetrics.gapMedium
 
         visible: root.open && root.onScreen && !root.searching
-        width: box.bare ? download.fullWidth : root.popupWidth
+        width: box.bare ? download.fullWidth
+             : dictionaryDownload.item ? Math.min(root.width - AppMetrics.gapMedium * 2,
+                                                  Math.max(root.popupWidth, dictionaryDownload.item.fullWidth + box.padding * 2))
+             : root.popupWidth
         height: content.implicitHeight + box.padding * 2
         x: Math.max(AppMetrics.gapMedium, Math.min(root.width - box.width - AppMetrics.gapMedium, root.geometry ? root.geometry.left : 0))
         y: box.below + box.height <= root.height - AppMetrics.gapMedium || box.above < AppMetrics.gapMedium ? box.below : box.above
@@ -173,14 +176,29 @@ ReaderTranslationBase
                 objectName: "reader_translation_text"
 
                 Layout.fillWidth: true
-                visible: !root.cardShown && !root.downloadShown
+                visible: !root.cardShown && !root.downloadShown && !root.dictionaryDownloadShown
                 text: root.lookup.translating ? qsTr("Translating")
                     : root.translated ? root.lookup.machineTranslation
-                    : root.brief ? qsTr("Not in the dictionary") : qsTr("No translation")
+                    : root.brief ? qsTr("Not in the dictionary") : qsTr("No translation available")
                 color: root.translated ? AppTheme.colourText : AppTheme.colourMuted
                 font.pixelSize: AppMetrics.fontLead
                 wrapMode: Text.WordWrap
                 textFormat: Text.PlainText
+            }
+
+            Loader
+            {
+                id: dictionaryDownload
+
+                Layout.fillWidth: true
+                active: root.dictionaryDownloadShown
+                visible: active
+
+                sourceComponent: DesktopDictionaryDownload
+                {
+                    entry: root.missingLanguage
+                    store: root.store
+                }
             }
 
             DesktopTranslationDownload
@@ -275,7 +293,7 @@ ReaderTranslationBase
                     focusPolicy: Qt.NoFocus
                     iconName: root.known ? "circle_check" : "check"
                     iconColour: root.known ? AppTheme.colourAccent : AppTheme.colourMuted
-                    text: root.known ? qsTr("Known. Click to undo") : qsTr("I know this word")
+                    text: root.known ? qsTr("Marked as known. Click to undo.") : qsTr("I know this word")
 
                     onClicked: root.toggleKnown()
                 }

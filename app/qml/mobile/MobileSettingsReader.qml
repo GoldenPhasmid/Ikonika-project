@@ -81,7 +81,7 @@ ColumnLayout
 
         objectName: "reader_sentence_speed"
 
-        title: qsTr("Sentence speech rate")
+        title: qsTr("Read-aloud speed")
         value: sentenceSpeedSlider.readAloud !== null ? Math.round(sentenceSpeedSlider.readAloud.speed * 100) : 100
         from: sentenceSpeedSlider.readAloud !== null ? Math.round(sentenceSpeedSlider.readAloud.minimumSpeed * 100) : 50
         to: sentenceSpeedSlider.readAloud !== null ? Math.round(sentenceSpeedSlider.readAloud.maximumSpeed * 100) : 150
@@ -89,6 +89,42 @@ ColumnLayout
         suffix: "%"
 
         onEdited: function(newValue) { sentenceSpeedSlider.readAloud.speed = newValue / 100 }
+    }
+
+    component VoiceRow: MobileSettingsRow
+    {
+        id: voiceRow
+
+        required property ReaderReadAloud readAloud
+        required property var optionPicker
+        property bool shown: true
+
+        readonly property var voices: voiceRow.readAloud !== null ? voiceRow.readAloud.voices : []
+        readonly property int voiceIndex: voiceRow.voices.findIndex(function(voice) { return voice.selected })
+
+        objectName: "reader_voice"
+        visible: voiceRow.shown && voiceRow.voiceIndex >= 0
+        title: qsTr("Voice")
+
+        MobileSettingsSelect
+        {
+            width: Math.min(implicitWidth, voiceRow.width * 0.62)
+            label: voiceRow.voiceIndex >= 0 ? voiceRow.voices[voiceRow.voiceIndex].name : ""
+
+            Accessible.role: Accessible.Button
+            Accessible.name: voiceRow.title
+            Accessible.description: label
+            Accessible.onPressAction: clicked()
+
+            onClicked:
+            {
+                const voices = voiceRow.voices
+                const readAloud = voiceRow.readAloud
+
+                voiceRow.optionPicker.open(voiceRow.title, voices.map(function(voice) { return voice.name }),
+                                           voiceRow.voiceIndex, function(index) { readAloud.selectVoice(voices[index].id) })
+            }
+        }
     }
 
     component HighlightPill: MobileSegmentedPill
@@ -150,6 +186,13 @@ ColumnLayout
 
                 onToggled: AppReaderSettings.cropMargins = !AppReaderSettings.cropMargins
             }
+        }
+
+        VoiceRow
+        {
+            readAloud: root.readAloud
+            optionPicker: root.optionPicker
+            shown: !root.showText
         }
 
         SentenceSpeedSlider
@@ -230,6 +273,13 @@ ColumnLayout
         MobileSettingsWideRow
         {
             HighlightPill {}
+        }
+
+        VoiceRow
+        {
+            readAloud: root.readAloud
+            optionPicker: root.optionPicker
+            shown: root.showText
         }
 
         SentenceSpeedSlider

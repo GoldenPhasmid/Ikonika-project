@@ -93,6 +93,10 @@ SettingsStore::SettingsStore(QObject* Parent)
             &SettingsStore::audioSettingsChanged);
     connect(&AppSpeech::Get(), &AppSpeech::sentenceSpeedChanged, this,
             &SettingsStore::audioSettingsChanged);
+    connect(&AppSpeech::Get(), &AppSpeech::sentencePauseChanged, this,
+            &SettingsStore::audioSettingsChanged);
+    connect(&AppSpeech::Get(), &AppSpeech::platformVoiceChanged, this,
+            &SettingsStore::audioSettingsChanged);
     connect(&AppCatalog::Get(), &AppCatalog::catalogChanged, this,
             &SettingsStore::audioSettingsChanged);
     connect(&AppCatalog::Get(), &AppCatalog::catalogChanged, this,
@@ -206,7 +210,28 @@ void SettingsStore::OnSettingsApplied()
 
 QVariantList SettingsStore::GetPlatformSpeechVoices() const
 {
-    const QString LanguageCode{GetTargetLanguageCode()};
+    return ListPlatformVoices(GetTargetLanguageCode());
+}
+
+void SettingsStore::selectPlatformSpeechVoice(const QString& LanguageCode, const QString& Id)
+{
+    if (LanguageCode != GetTargetLanguageCode() || !StorePlatformVoice(LanguageCode, Id))
+    {
+        return;
+    }
+
+    playVoiceSampleNow();
+}
+
+void SettingsStore::openVoiceSettings()
+{
+    qCInfo(LogApp) << "Opening the system voice settings";
+
+    AppSpeech::Get().OpenVoiceSettings();
+}
+
+QVariantList SettingsStore::ListPlatformVoices(const QString& LanguageCode)
+{
     const AppSpeech& Speech{AppSpeech::Get()};
     const QList<FTPlatformVoice> Voices{Speech.GetPlatformVoices(LanguageCode)};
 
@@ -235,25 +260,27 @@ QVariantList SettingsStore::GetPlatformSpeechVoices() const
     return Options;
 }
 
-void SettingsStore::selectPlatformSpeechVoice(const QString& LanguageCode, const QString& Id)
+bool SettingsStore::StorePlatformVoice(const QString& LanguageCode, const QString& Id)
 {
-    if (LanguageCode != GetTargetLanguageCode())
-    {
-        return;
-    }
-
     AppSpeech& Speech{AppSpeech::Get()};
     const QList<FTPlatformVoice> Voices{Speech.GetPlatformVoices(LanguageCode)};
 
     if (!Id.isEmpty() && std::ranges::find(Voices, Id, &FTPlatformVoice::Id) == Voices.end())
     {
-        return;
+        qCWarning(LogApp) << "No platform voice" << Id << "for" << LanguageCode;
+
+        return false;
     }
 
     Speech.SetPlatformVoiceId(LanguageCode, Id);
     qCInfo(LogApp) << "Setting changed: platform voice for" << LanguageCode << "->" << Id;
-    emit audioSettingsChanged();
-    playVoiceSampleNow();
+
+    return true;
+}
+
+QString SettingsStore::GetVoiceSampleLine(const std::string& LanguageCode)
+{
+    return VoiceSampleLine(LanguageCode);
 }
 
 int SettingsStore::GetSpeakerCount() const
@@ -463,6 +490,28 @@ void SettingsStore::SetSentenceSpeechSpeed(qreal Value)
     emit audioSettingsChanged();
 }
 
+qreal SettingsStore::GetSentencePause() const
+{
+    return AppSpeech::Get().GetSentencePause();
+}
+
+void SettingsStore::SetSentencePause(qreal Value)
+{
+    if (qFuzzyCompare(AppSpeech::Get().GetSentencePause() + 1.0f, static_cast<float>(Value) + 1.0f))
+    {
+        return;
+    }
+
+    qCInfo(LogApp) << "Setting changed: pause between sentences ->" << Value << "s";
+
+    AppSpeech::Get().SetSentencePause(static_cast<float>(Value));
+}
+
+qreal SettingsStore::GetMaximumSentencePause() const
+{
+    return AppSpeech::MaximumSentencePause;
+}
+
 qreal SettingsStore::GetMinimumSpeechSpeed() const
 {
     return MinimumSpeechSpeed;
@@ -525,7 +574,7 @@ bool SettingsStore::nukeDatabase()
 
     if (!AppDatabase::Get().GetCardRepository().DeleteEverything())
     {
-        SetLastError(tr("Could not clear the database."));
+        SetLastError(tr("Couldn't delete your learning data."));
 
         qCWarning(LogApp) << "Failed to clear the database";
 
@@ -726,7 +775,7 @@ void SettingsStore::SetAutoSpeak(bool bValue)
         return;
     }
 
-    FTSettings::Get().SetAutoSpeak(bValue);
+    AppSpeech::Get().SetAutoSpeak(bValue);
 
     qCInfo(LogApp) << "Setting changed: auto speak ->" << bValue;
 
@@ -1063,7 +1112,7 @@ void SettingsStore::ApplyLanguagePair(const std::string& TargetLanguage,
 
     if (!FTSettings::Get().SetLanguagePair(TargetLanguage, NativeLanguage))
     {
-        SetLastError(tr("No dictionary is installed for that language."));
+        SetLastError(tr("Install a dictionary for this language first."));
 
         return;
     }
@@ -1086,7 +1135,7 @@ void SettingsStore::ApplyLanguagePair(const std::string& TargetLanguage,
                           << QString::fromStdString(After.NativeLanguage);
 
         FTSettings::Get().SetLanguagePair(Before.TargetLanguage, Before.NativeLanguage);
-        SetLastError(tr("That dictionary could not be opened."));
+        SetLastError(tr("Couldn't open this dictionary."));
 
         return;
     }

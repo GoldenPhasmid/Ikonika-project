@@ -83,6 +83,7 @@ public:
 
     void SetCardGroup(FCardGroup InCardGroup);
     void SetBatchGroups(std::vector<std::vector<int>> InBatchGroups);
+    void SetFirstCard(std::string InCardId);
 
     int GetCurrent() override;
     int GetMax() override;
@@ -142,6 +143,7 @@ private:
     FCardGroup CardGroup;
     std::vector<std::vector<int>> BatchGroups;
     std::string LastAnsweredGroup;
+    std::string FirstCardId;
     std::shared_ptr<const FGapSentences> GapSentences = std::make_shared<const FGapSentences>();
     /** number of picked exercise controllers */
     int ExerciseNumber = 0;

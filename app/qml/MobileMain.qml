@@ -10,12 +10,10 @@ Page
     anchors.fill: parent
     focus: true
 
-    readonly property bool readingBook: window.screen === "reader" && readerMobile.reading
-
-    topPadding: window.readingBook ? 0 : window.SafeArea.margins.top
-    bottomPadding: window.readingBook ? 0 : window.SafeArea.margins.bottom
-    leftPadding: window.readingBook ? 0 : window.SafeArea.margins.left
-    rightPadding: window.readingBook ? 0 : window.SafeArea.margins.right
+    topPadding: window.SafeArea.margins.top
+    bottomPadding: window.SafeArea.margins.bottom
+    leftPadding: window.SafeArea.margins.left
+    rightPadding: window.SafeArea.margins.right
 
     /** The dictionary update is offered once a run, so a catalog reread does not raise it again. */
     property bool offeredDictionaryUpdate: false
@@ -82,6 +80,11 @@ Page
             return true
         }
 
+        if (window.closeTopOverlay(window))
+        {
+            return true
+        }
+
         if (window.screen === "onboarding")
         {
             const placementIntro = window.onboardingStep !== "placement"
@@ -117,8 +120,20 @@ Page
             return true
         }
 
-        if (window.screen === "dictionaryaddword" && dictionaryAddWordDialogMobile.item?.dismissPortraitSheet())
+        if (window.screen === "dictionaryaddword" && dictionaryAddWordDialogMobile.item?.dismissSheet())
         {
+            return true
+        }
+
+        if (window.screen === "addword" && addWordDialogMobile.item?.dismissSheet())
+        {
+            return true
+        }
+
+        if (window.screen === "vocabulary" && window.splitLayout && vocabularySplit.item?.cardPicker.visible)
+        {
+            vocabularySplit.item.cardPicker.close()
+
             return true
         }
 
@@ -130,12 +145,56 @@ Page
         return window.popScreen()
     }
 
+    function closeTopOverlay(item)
+    {
+        const layers = []
+
+        for (let index = 0; index < item.children.length; ++index)
+        {
+            layers.push({ child: item.children[index], index: index })
+        }
+
+        layers.sort(function(first, second) { return first.child.z - second.child.z || first.index - second.index })
+
+        for (let position = layers.length - 1; position >= 0; --position)
+        {
+            const child = layers[position].child
+
+            if (!child.visible)
+            {
+                continue
+            }
+
+            if (window.closeTopOverlay(child))
+            {
+                return true
+            }
+
+            if (typeof child.closeOnBack === "function" && child.closeOnBack())
+            {
+                console.info("Android Back closed the overlay", child)
+
+                return true
+            }
+        }
+
+        return false
+    }
+
     property var screenStack: [screenWalk.requested
         ? screenWalk.screens[0]
         : (AppOnboarding.required ? "onboarding" : "today")]
 
     readonly property string screen: window.screenStack.length > 0
         ? window.screenStack[window.screenStack.length - 1] : ""
+
+    onScreenStackChanged:
+    {
+        if (window.training && !window.screenStack.includes("intensive"))
+        {
+            window.training.endWordSession()
+        }
+    }
 
     property int transitionDirection: 0
 
@@ -573,6 +632,40 @@ Page
         screenWalk.start()
         navigationWalk.start()
 
+        if (snapshotProbe.environmentVariable("IKONIKA_STORE_SHOT_BOOK").length > 0)
+        {
+            window.resetTo("reader")
+        }
+
+        const storeShotWord = snapshotProbe.environmentVariable("IKONIKA_STORE_SHOT_WORD").split(":")
+
+        if (storeShotWord[0].length > 0)
+        {
+            console.info("Store shot: dictionary word", storeShotWord[0], storeShotWord[1] || "")
+            window.resetTo("dictionary")
+            window.openDictionaryWord(storeShotWord[0], storeShotWord[1] || "")
+        }
+
+        storeShotSentence.begin()
+
+        const storeShotScreen = snapshotProbe.environmentVariable("IKONIKA_STORE_SHOT_SCREEN")
+
+        if (storeShotScreen.length > 0)
+        {
+            console.info("Store shot: screen", storeShotScreen)
+            window.resetTo(storeShotScreen.split(":")[0])
+        }
+
+        const storeShotPractice = snapshotProbe.environmentVariable("IKONIKA_STORE_SHOT_PRACTICE")
+
+        if (storeShotPractice.length > 0)
+        {
+            console.info("Store shot: practice", storeShotPractice)
+            window.resetTo("today")
+            window.openPractice("")
+            window.startExercise(storeShotPractice)
+        }
+
         const snapshotDirectory = snapshotProbe.environmentVariable("IKONIKA_SNAPSHOT_DIR")
 
         if (snapshotDirectory.length > 0)
@@ -711,6 +804,23 @@ Page
         }
     }
 
+    function startWordTraining(kind, headword, tense)
+    {
+        const trainingId = window.daily.wordTrainingId(kind, headword, tense)
+
+        if (trainingId.length === 0)
+        {
+            console.warn("No forms training for", kind, headword, tense)
+
+            return
+        }
+
+        if (intensiveMobile.startWithCards(trainingId, window.daily.collectWordCards(kind, headword, tense)))
+        {
+            window.pushScreen("intensive")
+        }
+    }
+
     function startDeckTraining(userDeckId)
     {
         const key = UserDecksController.sessionKey(userDeckId)
@@ -722,7 +832,7 @@ Page
             return
         }
 
-        toast.show(qsTr("There are not enough words to start a session. Add more words first."))
+        toast.show(qsTr("Add more words to start a session."))
     }
 
     function openPractice(userDeckId)
@@ -953,33 +1063,6 @@ Page
         }
     }
 
-    Component
-    {
-        id: wordListMobileComponent
-
-        MobileWordListScreen
-        {
-            controller: window.controllers.wordList
-
-            anchors.fill: parent
-
-            store: window.store
-
-            onDone: window.popScreen()
-
-            onWordOpened: function(headword, partOfSpeech)
-            {
-                dictionaryWordMobile.open(headword, partOfSpeech)
-                window.pushScreen("dictionaryword")
-            }
-
-            onTabSelected: function(key)
-            {
-                window.resetTo(key)
-            }
-        }
-    }
-
     Loader
     {
         id: wordListMobile
@@ -988,7 +1071,7 @@ Page
         visible: false
         active: false
         asynchronous: false
-        sourceComponent: wordListMobileComponent
+        source: "mobile/MobileMainWordList.qml"
 
         function open(source)
         {
@@ -1005,32 +1088,6 @@ Page
         }
     }
 
-    Component
-    {
-        id: settingsMobileComponent
-
-        MobileSettingsScreen
-        {
-            anchors.fill: parent
-
-            store: window.store
-            triageController: window.triage
-
-            onDone: window.popScreen()
-
-            onTabSelected: function(key)
-            {
-                window.resetTo(key)
-            }
-
-            onPlacementRequested:
-            {
-                window.placementRetake = true
-                window.pushScreen("placement")
-            }
-        }
-    }
-
     MobileScreenLoader
     {
         id: settingsMobile
@@ -1039,7 +1096,7 @@ Page
         visible: false
         active: false
         asynchronous: true
-        sourceComponent: settingsMobileComponent
+        source: "mobile/MobileMainSettings.qml"
 
         onVisibleChanged: if (visible) active = true
 
@@ -1048,100 +1105,6 @@ Page
             if (settingsMobile.item)
             {
                 settingsMobile.item.refresh()
-            }
-        }
-    }
-
-    Component
-    {
-        id: dictionaryMobileComponent
-
-        MobileDictionaryScreen
-        {
-            controller: window.controllers.dictionary("words")
-
-            anchors.fill: parent
-
-            store: window.store
-
-            onDone: window.popScreen()
-
-            onAddWordRequested: function(word, translation, partOfSpeech, customAdd)
-            {
-                dictionaryAddWordDialogMobile.openWith(word, translation, partOfSpeech, "", "", "", customAdd)
-                window.pushScreen("dictionaryaddword")
-            }
-
-            onEntryOpened: function(headword, partOfSpeech, searchText)
-            {
-                dictionaryWordMobile.open(headword, partOfSpeech, searchText)
-                window.pushScreen("dictionaryword")
-            }
-
-            onTabSelected: function(key)
-            {
-                window.resetTo(key)
-            }
-        }
-    }
-
-    Component
-    {
-        id: dictionarySplitComponent
-
-        Rectangle
-        {
-            readonly property alias words: wordsSplit
-
-            color: AppTheme.colourPanel
-
-            ColumnLayout
-            {
-                anchors.fill: parent
-                spacing: 0
-
-                DesktopWordsScreen
-                {
-                    id: wordsSplit
-
-                    Layout.fillWidth: true
-                    Layout.fillHeight: true
-
-                    dictionary: window.controllers.dictionary("words")
-                    entryDictionary: window.controllers.dictionary("wordEntry")
-                    translationLookup: window.controllers.dictionary("wordsTranslation")
-                    contextLookup: window.controllers.dictionary("wordsContext")
-                    wordList: window.controllers.wordList
-                    store: window.store
-
-                    onAddWordRequested: function(word, translation, partOfSpeech, meaningGist, hint)
-                    {
-                        dictionaryAddWordDialogMobile.openWith(word, translation, partOfSpeech, meaningGist, hint)
-                        window.pushScreen("dictionaryaddword")
-                    }
-
-                    onDeckOpenRequested: function(deckId, word, partOfSpeech)
-                    {
-                        deckMobile.open(deckId, word)
-                        window.pushScreen("deck")
-                    }
-
-                    onEditWordRequested: function(cardId, word, translation, gender, partOfSpeech, box)
-                    {
-                        dictionaryAddWordDialogMobile.openForEdit(cardId, word, translation, gender, partOfSpeech, box,
-                                                                  window.controllers.dictionary("wordEntry").language)
-                        window.pushScreen("dictionaryaddword")
-                    }
-                }
-
-                MobileBottomTabBar
-                {
-                    Layout.bottomMargin: parent.SafeArea.margins.bottom
-
-                    activeTab: "dictionary"
-
-                    onTabSelected: function(key) { window.resetTo(key) }
-                }
             }
         }
     }
@@ -1161,7 +1124,7 @@ Page
             visible: window.splitLayout
             active: false
             asynchronous: false
-            sourceComponent: dictionarySplitComponent
+            source: "mobile/MobileMainDictionarySplit.qml"
 
             onVisibleChanged: if (visible) active = true
         }
@@ -1174,7 +1137,7 @@ Page
             visible: !window.splitLayout
             active: false
             asynchronous: false
-            sourceComponent: dictionaryMobileComponent
+            source: "mobile/MobileMainDictionary.qml"
 
             function reset()
             {
@@ -1288,41 +1251,6 @@ Page
         }
     }
 
-    Component
-    {
-        id: readerMobileComponent
-
-        MobileReaderScreen
-        {
-            lookupDictionary: window.controllers.dictionary("readerLookup")
-            translationDictionary: window.controllers.dictionary("readerTranslation")
-            contextDictionary: window.controllers.dictionary("readerContext")
-
-            reader: window.controllers.reader
-            stageCount: window.store.stageCount
-
-            anchors.fill: parent
-
-            onAddWordRequested: function(word, translation, partOfSpeech, hint, customAdd)
-            {
-                dictionaryAddWordDialogMobile.openWith(word, translation, partOfSpeech, "", hint,
-                                                       window.controllers.reader.bookLanguage.code, customAdd)
-                window.pushScreen("dictionaryaddword")
-            }
-
-            onEntryOpened: function(headword, partOfSpeech, hint)
-            {
-                dictionaryWordMobile.open(headword, partOfSpeech, "", hint, window.controllers.reader.bookLanguage.code)
-                window.pushScreen("dictionaryword")
-            }
-
-            onTabSelected: function(key)
-            {
-                window.resetTo(key)
-            }
-        }
-    }
-
     Binding
     {
         target: AppReaderIntake
@@ -1348,10 +1276,14 @@ Page
         id: readerMobile
 
         anchors.fill: parent
+        anchors.topMargin: readerMobile.status === Loader.Ready ? -window.topPadding : 0
+        anchors.bottomMargin: readerMobile.status === Loader.Ready ? -window.bottomPadding : 0
+        anchors.leftMargin: readerMobile.status === Loader.Ready ? -window.leftPadding : 0
+        anchors.rightMargin: readerMobile.status === Loader.Ready ? -window.rightPadding : 0
         visible: false
         active: false
         asynchronous: true
-        sourceComponent: readerMobileComponent
+        source: "mobile/MobileMainReader.qml"
 
         onVisibleChanged: if (visible) active = true
 
@@ -1395,35 +1327,6 @@ Page
         }
     }
 
-    Component
-    {
-        id: practiceMobileComponent
-
-        MobilePracticeScreen
-        {
-            id: practiceScreen
-
-            anchors.fill: parent
-
-            vocabulary: practiceScreen.userDeckId.length > 0 && deckMobile.item ? deckMobile.item.vocabulary : vocabularyMobile.vocabulary
-            daily: window.daily
-            intensive: intensiveMobile
-
-            onDone: window.popScreen()
-            onFormsTrainingRequested: function(training) { window.startFormsTraining(training) }
-
-            onExerciseRequested: function(exercise, reverse, cardCount, repetitionCount, filterKeys)
-            {
-                window.startExercise(exercise, reverse, cardCount, repetitionCount, filterKeys, practiceScreen.userDeckId)
-            }
-
-            onTabSelected: function(key)
-            {
-                window.resetTo(key)
-            }
-        }
-    }
-
     Loader
     {
         id: practiceMobile
@@ -1432,50 +1335,13 @@ Page
         visible: false
         active: false
         asynchronous: false
-        sourceComponent: practiceMobileComponent
+        source: "mobile/MobileMainPractice.qml"
 
         onVisibleChanged:
         {
             if (practiceMobile.visible)
             {
                 practiceMobile.active = true
-            }
-        }
-    }
-
-    Component
-    {
-        id: dictionaryWordMobileComponent
-
-        MobileDictionaryWordScreen
-        {
-            controller: window.controllers.dictionary("wordEntry")
-
-            anchors.fill: parent
-
-            stageCount: window.store.stageCount
-            onDone: window.popScreen()
-
-            onAddWordRequested: function(word, translation, partOfSpeech, meaningGist)
-            {
-                dictionaryAddWordDialogMobile.openWith(word, translation, partOfSpeech, meaningGist, dictionaryWordMobile.sourceHint,
-                                                       dictionaryWordMobile.sourceLanguage)
-                window.pushScreen("dictionaryaddword")
-            }
-
-            onEditWordRequested: function(cardId, word, translation, gender, partOfSpeech, box)
-            {
-                dictionaryAddWordDialogMobile.openForEdit(
-                    cardId, word, translation, gender, partOfSpeech, box, dictionaryWordMobile.sourceLanguage)
-                window.pushScreen("dictionaryaddword")
-            }
-
-            onSearchRequested: window.lookUpWord("")
-
-            onDeckOpenRequested: function(deckId, word, partOfSpeech)
-            {
-                deckMobile.open(deckId, word)
-                window.pushScreen("deck")
             }
         }
     }
@@ -1488,7 +1354,7 @@ Page
         visible: false
         active: false
         asynchronous: false
-        sourceComponent: dictionaryWordMobileComponent
+        source: "mobile/MobileMainDictionaryWord.qml"
 
         property string sourceHint: ""
         property string sourceLanguage: ""
@@ -1511,67 +1377,6 @@ Page
         }
     }
 
-    Component
-    {
-        id: vocabularySplitComponent
-
-        Rectangle
-        {
-            readonly property alias screen: vocabularySplitScreen
-
-            color: AppTheme.colourPanel
-
-            ColumnLayout
-            {
-                anchors.fill: parent
-                spacing: 0
-
-                DesktopVocabularyScreen
-                {
-                    id: vocabularySplitScreen
-
-                    Layout.fillWidth: true
-                    Layout.fillHeight: true
-
-                    cardDictionary: window.controllers.dictionary("vocabularyCard")
-                    controller: window.controllers.vocabulary
-                    store: window.store
-                    compact: true
-
-                    onAddCardRequested: window.lookUpWord("")
-                    onDictionaryRequested: function(word, partOfSpeech) { window.openDictionaryWord(word, partOfSpeech) }
-                    onRemoveCardRequested: function(cardId, word) { vocabularySplitScreen.removeCard(cardId) }
-                    onCardRemoved: function(cardId) { window.forgetRemovedCard(cardId) }
-                    onCardActionsRequested: vocabularyActions.open = true
-                }
-
-                MobileBottomTabBar
-                {
-                    Layout.bottomMargin: parent.SafeArea.margins.bottom
-
-                    activeTab: "vocabulary"
-
-                    onTabSelected: function(key) { window.resetTo(key) }
-                }
-            }
-
-            MobileSheetLoader
-            {
-                id: vocabularyActions
-
-                anchors.fill: parent
-                z: 10
-
-                sourceComponent: MobileCardActionsSheet
-                {
-                    pane: vocabularySplitScreen.pane
-
-                    onDismissed: vocabularyActions.open = false
-                }
-            }
-        }
-    }
-
     Item
     {
         id: vocabularyHost
@@ -1587,7 +1392,7 @@ Page
             visible: window.splitLayout
             active: false
             asynchronous: false
-            sourceComponent: vocabularySplitComponent
+            source: "mobile/MobileMainVocabularySplit.qml"
 
             onVisibleChanged: if (visible) active = true
             onLoaded: item.screen.resetView()
@@ -1634,106 +1439,34 @@ Page
         }
     }
 
-    Component
-    {
-        id: triageMobileComponent
-
-        MobileTriageScreen
-        {
-            id: triageScreen
-
-            controller: window.triage
-
-            anchors.fill: parent
-
-            store: window.store
-
-            onDone: window.popScreen()
-            onWordTapped: function(word, sentence, place) { window.openLookup(word, sentence, place) }
-
-            onCompleted:
-            {
-                todayMobile.refresh()
-
-                if (triageScreen.controller.deckMode)
-                {
-                    deckMobile.refresh()
-                    decksMobile.refresh()
-                    window.popScreen()
-
-                    return
-                }
-
-                window.startCollectedTraining()
-            }
-        }
-    }
-
-    MobileDecksScreen
+    MobileScreenLoader
     {
         id: decksMobile
 
         anchors.fill: parent
         visible: false
+        active: false
+        asynchronous: true
+        source: "mobile/MobileMainDecks.qml"
 
-        onDeckOpened: function(deckId)
+        onVisibleChanged: if (visible) active = true
+
+        function refresh()
         {
-            deckMobile.open(deckId)
-            window.pushScreen("deck")
+            if (decksMobile.item)
+            {
+                decksMobile.item.refresh()
+
+                return
+            }
+
+            DecksController.refresh()
+            UserDecksController.refresh()
         }
 
-        onUserDeckOpened: function(deckId)
+        function dismissSheet()
         {
-            deckMobile.openUser(deckId)
-            window.pushScreen("deck")
-        }
-
-        onMessageRequested: function(message) { toast.show(message) }
-        onTabSelected: function(key) { window.resetTo(key) }
-    }
-
-    Component
-    {
-        id: deckMobileComponent
-
-        MobileDeckScreen
-        {
-            controller: window.controllers.deckVocabulary
-            cardDictionary: window.controllers.dictionary("deckCard")
-            store: window.store
-            splitLayout: window.splitLayout
-
-            anchors.fill: parent
-
-            onBackRequested: window.popScreen()
-            onTabSelected: function(key) { window.resetTo(key) }
-            onSearchRequested: window.lookUpWord("")
-            onDiscoverRequested: function(deckId) { window.startDeckDiscovery(deckId) }
-            onLearnRequested: function(userDeckId) { window.startDeckTraining(userDeckId) }
-            onPracticeRequested: function(userDeckId) { window.openPractice(userDeckId) }
-            onAddCardRequested: dictionaryAddWordDialogMobile.openInDeck()
-            onMessageRequested: function(message) { toast.show(message) }
-            onDictionaryRequested: function(word, partOfSpeech) { window.openDictionaryWord(word, partOfSpeech) }
-
-            onWordOpened: function(word, partOfSpeech)
-            {
-                dictionaryWordMobile.open(word, partOfSpeech)
-                window.pushScreen("dictionaryword")
-            }
-
-            onEditWordRequested: function(cardId, word, translation, gender, partOfSpeech, box)
-            {
-                addWordDialogMobile.openForEdit(cardId, word, translation, gender, partOfSpeech, box)
-                window.pushScreen("addword")
-            }
-
-            onCardRemoved: function(cardId) { window.forgetRemovedCard(cardId) }
-
-            onDeckDeleted:
-            {
-                decksMobile.refresh()
-                window.popScreen()
-            }
+            return decksMobile.item ? decksMobile.item.dismissSheet() : false
         }
     }
 
@@ -1745,7 +1478,7 @@ Page
         visible: false
         active: false
         asynchronous: false
-        sourceComponent: deckMobileComponent
+        source: "mobile/MobileMainDeck.qml"
 
         function open(deckId, word)
         {
@@ -1798,7 +1531,7 @@ Page
         visible: false
         active: false
         asynchronous: false
-        sourceComponent: triageMobileComponent
+        source: "mobile/MobileMainTriage.qml"
 
         function start(wantedCount)
         {
@@ -1815,16 +1548,23 @@ Page
         }
     }
 
-    MobileRepetitionScreen
+    // A session starts on the controller; the screen is built only once it is shown.
+    Loader
     {
         id: repetitionMobile
 
-        controller: window.review
+        readonly property RepetitionController controller: window.review
+        readonly property bool hasActiveSession: window.review.hasActiveSession
+
+        signal done()
 
         anchors.fill: parent
         visible: false
+        active: false
+        asynchronous: false
+        source: "mobile/MobileMainRepetition.qml"
 
-        store: window.store
+        onVisibleChanged: if (visible) active = true
 
         onDone:
         {
@@ -1833,28 +1573,9 @@ Page
             window.popScreen()
         }
 
-        onEditCardRequested: function(exercise) { window.editSessionCard(exercise) }
-
-        onLookupRequested: function(word, sentence, place) { window.openLookup(word, sentence, place) }
-    }
-
-    Component
-    {
-        id: addWordDialogComponent
-
-        MobileCardDetailsScreen
+        function startDueToday()
         {
-            dictionary: window.controllers.dictionary("addWord")
-
-            anchors.fill: parent
-
-            controller: vocabularyMobile.vocabulary
-            store: window.store
-
-            onDone: window.popScreen()
-            onAdded: vocabularyMobile.refresh()
-            onRemoved: function(cardId) { window.forgetRemovedCard(cardId) }
-            onDictionaryRequested: function(word, partOfSpeech) { window.openDictionaryWord(word, partOfSpeech) }
+            return window.review.startDueToday()
         }
     }
 
@@ -1867,39 +1588,12 @@ Page
         z: 50
         active: false
         asynchronous: false
-        sourceComponent: addWordDialogComponent
+        source: "mobile/MobileMainAddWordDialog.qml"
 
         function openForEdit(cardId, word, translation, gender, partOfSpeech, box)
         {
             addWordDialogMobile.active = true
             addWordDialogMobile.item.openForEdit(cardId, word, translation, gender, partOfSpeech, box)
-        }
-    }
-
-    Component
-    {
-        id: dictionaryAddWordDialogComponent
-
-        MobileCardDetailsScreen
-        {
-            dictionary: window.controllers.dictionary("dictionaryAddWord")
-
-            anchors.fill: parent
-
-            store: window.store
-            controller: vocabularyMobile.vocabulary
-
-            onDone: window.popScreen()
-            onRemoved: function(cardId) { window.forgetRemovedCard(cardId) }
-            onDictionaryRequested: function(word, partOfSpeech) { window.openDictionaryWord(word, partOfSpeech) }
-
-            onAdded:
-            {
-                vocabularyMobile.refresh()
-                deckMobile.refresh()
-                dictionaryMobile.refreshLearnedMarks()
-                dictionaryWordMobile.refreshLearnedMarks()
-            }
         }
     }
 
@@ -1912,12 +1606,11 @@ Page
         z: 50
         active: false
         asynchronous: false
-        sourceComponent: dictionaryAddWordDialogComponent
+        source: "mobile/MobileMainDictionaryAddWordDialog.qml"
 
         function openWith(word, translation, partOfSpeech, meaningGist, hint, language, customAdd)
         {
             dictionaryAddWordDialogMobile.active = true
-            dictionaryAddWordDialogMobile.item.dictionaryForm = window.screen === "dictionary" || window.screen === "dictionaryword"
             dictionaryAddWordDialogMobile.item.controller = vocabularyMobile.vocabulary
             dictionaryAddWordDialogMobile.item.openWith(word, translation, partOfSpeech || "", meaningGist || "", hint || "",
                                                         language || "", !!customAdd)
@@ -1926,7 +1619,6 @@ Page
         function openInDeck()
         {
             dictionaryAddWordDialogMobile.active = true
-            dictionaryAddWordDialogMobile.item.dictionaryForm = false
             dictionaryAddWordDialogMobile.item.controller = deckMobile.item.vocabulary
             dictionaryAddWordDialogMobile.item.openWith("", "", "", "", "", "")
             window.pushScreen("dictionaryaddword")
@@ -1935,7 +1627,6 @@ Page
         function openForCard(exercise, cardId, word, translation, gender, partOfSpeech, box)
         {
             dictionaryAddWordDialogMobile.active = true
-            dictionaryAddWordDialogMobile.item.dictionaryForm = false
             dictionaryAddWordDialogMobile.item.controller = exercise
             dictionaryAddWordDialogMobile.item.openForEdit(
                 cardId, word, translation, gender, partOfSpeech, box)
@@ -1944,35 +1635,9 @@ Page
         function openForEdit(cardId, word, translation, gender, partOfSpeech, box, language)
         {
             dictionaryAddWordDialogMobile.active = true
-            dictionaryAddWordDialogMobile.item.dictionaryForm = window.screen === "dictionary" || window.screen === "dictionaryword"
             dictionaryAddWordDialogMobile.item.controller = vocabularyMobile.vocabulary
             dictionaryAddWordDialogMobile.item.openForEdit(
                 cardId, word, translation, gender, partOfSpeech, box, language)
-        }
-    }
-
-    Component
-    {
-        id: flashcardsMobileComponent
-
-        MobileFlashcardScreen
-        {
-            store: window.store
-
-            Binding on controller
-            {
-                value: window.exerciseLauncher.activeController
-                when: window.exerciseLauncher.activeController instanceof FlashcardController
-                restoreMode: Binding.RestoreNone
-            }
-
-            onDone:
-            {
-                AppReminder.syncDailyProgress()
-                window.popScreen()
-            }
-
-            onWordTapped: function(word, sentence, place) { window.openLookup(word, sentence, place) }
         }
     }
 
@@ -1984,34 +1649,9 @@ Page
         visible: false
         active: false
         asynchronous: true
-        sourceComponent: flashcardsMobileComponent
+        source: "mobile/MobileMainFlashcards.qml"
 
         onVisibleChanged: if (visible) active = true
-    }
-
-    Component
-    {
-        id: flipMobileComponent
-
-        MobileFlipScreen
-        {
-            store: window.store
-
-            Binding on controller
-            {
-                value: window.exerciseLauncher.activeController
-                when: window.exerciseLauncher.activeController instanceof FlipRecallController
-                restoreMode: Binding.RestoreNone
-            }
-
-            onDone:
-            {
-                AppReminder.syncDailyProgress()
-                window.popScreen()
-            }
-
-            onWordTapped: function(word, sentence, place) { window.openLookup(word, sentence, place) }
-        }
     }
 
     MobileScreenLoader
@@ -2022,34 +1662,9 @@ Page
         visible: false
         active: false
         asynchronous: true
-        sourceComponent: flipMobileComponent
+        source: "mobile/MobileMainFlip.qml"
 
         onVisibleChanged: if (visible) active = true
-    }
-
-    Component
-    {
-        id: correctIncorrectMobileComponent
-
-        MobileFlipScreen
-        {
-            store: window.store
-
-            Binding on controller
-            {
-                value: window.exerciseLauncher.activeController
-                when: window.exerciseLauncher.activeController instanceof CorrectIncorrectController
-                restoreMode: Binding.RestoreNone
-            }
-
-            onDone:
-            {
-                AppReminder.syncDailyProgress()
-                window.popScreen()
-            }
-
-            onWordTapped: function(word, sentence, place) { window.openLookup(word, sentence, place) }
-        }
     }
 
     MobileScreenLoader
@@ -2060,32 +1675,9 @@ Page
         visible: false
         active: false
         asynchronous: true
-        sourceComponent: correctIncorrectMobileComponent
+        source: "mobile/MobileMainCorrectIncorrect.qml"
 
         onVisibleChanged: if (visible) active = true
-    }
-
-    Component
-    {
-        id: choiceMobileComponent
-
-        MobileMultipleChoiceScreen
-        {
-            store: window.store
-
-            Binding on controller
-            {
-                value: window.exerciseLauncher.activeController
-                when: window.exerciseLauncher.activeController instanceof MultipleChoiceController
-                restoreMode: Binding.RestoreNone
-            }
-
-            onDone:
-            {
-                AppReminder.syncDailyProgress()
-                window.popScreen()
-            }
-        }
     }
 
     MobileScreenLoader
@@ -2096,34 +1688,9 @@ Page
         visible: false
         active: false
         asynchronous: true
-        sourceComponent: choiceMobileComponent
+        source: "mobile/MobileMainChoice.qml"
 
         onVisibleChanged: if (visible) active = true
-    }
-
-    Component
-    {
-        id: writtenMobileComponent
-
-        MobileWrittenProductionScreen
-        {
-            store: window.store
-
-            Binding on controller
-            {
-                value: window.exerciseLauncher.activeController
-                when: window.exerciseLauncher.activeController instanceof WrittenProductionController
-                restoreMode: Binding.RestoreNone
-            }
-
-            onDone:
-            {
-                AppReminder.syncDailyProgress()
-                window.popScreen()
-            }
-
-            onWordTapped: function(word, sentence, place) { window.openLookup(word, sentence, place) }
-        }
     }
 
     MobileScreenLoader
@@ -2134,7 +1701,7 @@ Page
         visible: false
         active: false
         asynchronous: true
-        sourceComponent: writtenMobileComponent
+        source: "mobile/MobileMainWritten.qml"
 
         onVisibleChanged:
         {
@@ -2154,31 +1721,6 @@ Page
         onLoaded: if (writtenMobile.visible) item.focusAnswer()
     }
 
-    Component
-    {
-        id: audioMobileComponent
-
-        MobileAudioTranscriptionScreen
-        {
-            store: window.store
-
-            Binding on controller
-            {
-                value: window.exerciseLauncher.activeController
-                when: window.exerciseLauncher.activeController instanceof AudioTranscriptionController
-                restoreMode: Binding.RestoreNone
-            }
-
-            onDone:
-            {
-                AppReminder.syncDailyProgress()
-                window.popScreen()
-            }
-
-            onWordTapped: function(word, sentence, place) { window.openLookup(word, sentence, place) }
-        }
-    }
-
     MobileScreenLoader
     {
         id: audioMobile
@@ -2187,7 +1729,7 @@ Page
         visible: false
         active: false
         asynchronous: true
-        sourceComponent: audioMobileComponent
+        source: "mobile/MobileMainAudio.qml"
 
         onVisibleChanged:
         {
@@ -2207,29 +1749,6 @@ Page
         onLoaded: if (audioMobile.visible) item.focusAnswer()
     }
 
-    Component
-    {
-        id: speedmatchMobileComponent
-
-        MobileSpeedMatchScreen
-        {
-            store: window.store
-
-            Binding on controller
-            {
-                value: window.exerciseLauncher.activeController
-                when: window.exerciseLauncher.activeController instanceof SpeedMatchController
-                restoreMode: Binding.RestoreNone
-            }
-
-            onDone:
-            {
-                AppReminder.syncDailyProgress()
-                window.popScreen()
-            }
-        }
-    }
-
     MobileScreenLoader
     {
         id: speedmatchMobile
@@ -2238,7 +1757,7 @@ Page
         visible: false
         active: false
         asynchronous: true
-        sourceComponent: speedmatchMobileComponent
+        source: "mobile/MobileMainSpeedmatch.qml"
 
         onVisibleChanged: if (visible) active = true
     }
@@ -2270,7 +1789,7 @@ Page
 
         if (!window.discovery.startDecks(deckIds))
         {
-            toast.show(qsTr("Every word of these decks is already in My Vocabulary or known."))
+            toast.show(qsTr("You've already saved or marked as known every word in these decks."))
 
             return
         }
@@ -2282,27 +1801,12 @@ Page
     {
         if (!window.discovery.startDeck(deckId))
         {
-            toast.show(qsTr("Every word of this deck is already in My Vocabulary or known."))
+            toast.show(qsTr("You've already saved or marked as known every word in this deck."))
 
             return
         }
 
         window.pushScreen("discovery")
-    }
-
-    Component
-    {
-        id: discoverPickMobileComponent
-
-        MobileDiscoverPickScreen
-        {
-            anchors.fill: parent
-
-            controller: window.discovery
-
-            onStartRequested: function(deckIds) { window.startDiscoveryDecks(deckIds) }
-            onDone: window.popScreen()
-        }
     }
 
     Loader
@@ -2313,7 +1817,7 @@ Page
         visible: false
         active: false
         asynchronous: false
-        sourceComponent: discoverPickMobileComponent
+        source: "mobile/MobileMainDiscoverPick.qml"
 
         onVisibleChanged:
         {
@@ -2327,35 +1831,6 @@ Page
         }
     }
 
-    Component
-    {
-        id: discoveryMobileComponent
-
-        MobileDiscoveryScreen
-        {
-            anchors.fill: parent
-
-            controller: window.discovery
-            store: window.store
-
-            onWordTapped: function(word, sentence, place) { window.openLookup(word, sentence, place) }
-
-            onEditRequested: function(card)
-            {
-                dictionaryAddWordDialogMobile.openForCard(window.discovery, card.id, card.targetWord, card.translation,
-                                                          card.gender, card.partOfSpeech, card.box)
-                window.pushScreen("dictionaryaddword")
-            }
-
-            onDone:
-            {
-                todayMobile.refresh()
-                decksMobile.refresh()
-                window.popScreen()
-            }
-        }
-    }
-
     Loader
     {
         id: discoveryMobile
@@ -2364,36 +1839,9 @@ Page
         visible: false
         active: false
         asynchronous: false
-        sourceComponent: discoveryMobileComponent
+        source: "mobile/MobileMainDiscovery.qml"
 
         onVisibleChanged: if (visible) active = true
-    }
-
-    Component
-    {
-        id: sentenceTrainingMobileComponent
-
-        MobileSentenceTrainingScreen
-        {
-            anchors.fill: parent
-
-            controller: window.sentenceTraining
-
-            onDone: window.popScreen()
-
-            onExerciseRequested: function(exercise)
-            {
-                if (window.sentenceTraining.start(exercise))
-                {
-                    window.pushScreen("sentencesession")
-                }
-            }
-
-            onTabSelected: function(key)
-            {
-                window.resetTo(key)
-            }
-        }
     }
 
     Loader
@@ -2404,38 +1852,78 @@ Page
         visible: false
         active: false
         asynchronous: false
-        sourceComponent: sentenceTrainingMobileComponent
+        source: "mobile/MobileMainSentenceTraining.qml"
 
         onVisibleChanged: if (visible) active = true
     }
 
-    MobileSentenceSessionScreen
+    Timer
+    {
+        id: storeShotSentence
+
+        readonly property string exercise: snapshotProbe.environmentVariable("IKONIKA_STORE_SHOT_SENTENCE").split(":")[0]
+        property int attempts: 0
+
+        interval: 500
+        repeat: true
+
+        function begin()
+        {
+            if (storeShotSentence.exercise.length > 0)
+            {
+                storeShotSentence.running = true
+            }
+        }
+
+        onTriggered:
+        {
+            storeShotSentence.attempts += 1
+
+            if (window.sentenceTraining.canStart && window.sentenceTraining.start(storeShotSentence.exercise))
+            {
+                console.info("Store shot: sentence exercise", storeShotSentence.exercise)
+                storeShotSentence.running = false
+                window.resetTo("sentences")
+                window.pushScreen("sentencesession")
+            }
+            else if (storeShotSentence.attempts >= 60)
+            {
+                console.warn("Store shot: sentence exercise", storeShotSentence.exercise, "never became ready")
+                storeShotSentence.running = false
+            }
+        }
+    }
+
+    Loader
     {
         id: sentenceSessionMobile
 
-        explainLookup: window.controllers.dictionary("sentenceExplain")
-
         anchors.fill: parent
         visible: false
+        active: false
+        asynchronous: false
+        source: "mobile/MobileMainSentenceSession.qml"
 
-        store: window.store
-        controller: window.sentenceTraining
-
-        onDone: window.popScreen()
-        onLookupRequested: function(word, sentence, place) { window.openLookup(word, sentence, place) }
+        onVisibleChanged: if (visible) active = true
     }
 
-    MobileIntensiveLearningScreen
+    // A session starts on the controller; the screen is built only once it is shown.
+    Loader
     {
         id: intensiveMobile
 
-        controller: window.training
-        session: window.daily
+        readonly property IntensiveLearningController controller: window.training
+        readonly property bool hasActiveSession: window.training.hasActiveSession
+
+        signal done()
 
         anchors.fill: parent
         visible: false
+        active: false
+        asynchronous: false
+        source: "mobile/MobileMainIntensive.qml"
 
-        store: window.store
+        onVisibleChanged: if (visible) active = true
 
         onDone:
         {
@@ -2445,9 +1933,30 @@ Page
             window.popScreen()
         }
 
-        onEditCardRequested: function(exercise) { window.editSessionCard(exercise) }
+        function resume(sessionKey)
+        {
+            return window.training.resume(sessionKey)
+        }
 
-        onLookupRequested: function(word, sentence, place) { window.openLookup(word, sentence, place) }
+        function start()
+        {
+            if (window.training.resume(window.training.vocabularyKey))
+            {
+                return true
+            }
+
+            return window.training.startCards(window.training.vocabularyKey, window.daily.collectSessionCards())
+        }
+
+        function startWithCards(sessionKey, cardIds)
+        {
+            if (window.training.resume(sessionKey))
+            {
+                return true
+            }
+
+            return window.training.startCards(sessionKey, cardIds)
+        }
     }
 
     MobileScreenMotion { target: todayMobile; screenName: "today"; router: window }
@@ -2483,32 +1992,6 @@ Page
         id: snapshotProbe
     }
 
-    Component
-    {
-        id: placementMobileComponent
-
-        MobileOnboardingPlacementScreen
-        {
-            anchors.fill: parent
-
-            controller: window.placementTest
-            targetLanguage: window.store.targetLanguageCode
-            retake: window.placementRetake
-
-            onFinished:
-            {
-                if (window.placementRetake)
-                {
-                    window.popScreen()
-
-                    return
-                }
-
-                window.resetTo("today")
-            }
-        }
-    }
-
     Loader
     {
         id: placementMobile
@@ -2517,7 +2000,7 @@ Page
         visible: false
         active: false
         asynchronous: false
-        sourceComponent: placementMobileComponent
+        source: "mobile/MobileMainPlacement.qml"
 
         onVisibleChanged: if (visible) active = true
     }
@@ -2525,33 +2008,16 @@ Page
     readonly property bool onboardingActive: window.screen === "onboarding"
     readonly property string onboardingStep: AppSyncController.restoring ? "restore" : AppOnboarding.step
 
-    Component
-    {
-        id: onboardingSpeakComponent
-
-        MobileOnboardingSpeakScreen {}
-    }
-
     Loader
     {
         anchors.fill: parent
         z: 60
         active: false
         visible: window.onboardingActive && window.onboardingStep === "speak"
-        sourceComponent: onboardingSpeakComponent
+        source: "mobile/MobileMainOnboardingSpeak.qml"
 
         onVisibleChanged: if (visible) active = true
         Component.onCompleted: if (visible) active = true
-    }
-
-    Component
-    {
-        id: onboardingSignInComponent
-
-        MobileOnboardingSignInScreen
-        {
-            onContinued: AppOnboarding.next()
-        }
     }
 
     Loader
@@ -2560,17 +2026,10 @@ Page
         z: 60
         active: false
         visible: window.onboardingActive && window.onboardingStep === "signin"
-        sourceComponent: onboardingSignInComponent
+        source: "mobile/MobileMainOnboardingSignIn.qml"
 
         onVisibleChanged: if (visible) active = true
         Component.onCompleted: if (visible) active = true
-    }
-
-    Component
-    {
-        id: onboardingLearnComponent
-
-        MobileOnboardingLearnScreen {}
     }
 
     Loader
@@ -2579,20 +2038,10 @@ Page
         z: 60
         active: false
         visible: window.onboardingActive && window.onboardingStep === "learn"
-        sourceComponent: onboardingLearnComponent
+        source: "mobile/MobileMainOnboardingLearn.qml"
 
         onVisibleChanged: if (visible) active = true
         Component.onCompleted: if (visible) active = true
-    }
-
-    Component
-    {
-        id: onboardingDailyComponent
-
-        MobileOnboardingDailyScreen
-        {
-            store: window.store
-        }
     }
 
     Loader
@@ -2601,20 +2050,10 @@ Page
         z: 60
         active: false
         visible: window.onboardingActive && window.onboardingStep === "daily"
-        sourceComponent: onboardingDailyComponent
+        source: "mobile/MobileMainOnboardingDaily.qml"
 
         onVisibleChanged: if (visible) active = true
         Component.onCompleted: if (visible) active = true
-    }
-
-    Component
-    {
-        id: onboardingIntensityComponent
-
-        MobileOnboardingIntensityScreen
-        {
-            store: window.store
-        }
     }
 
     Loader
@@ -2623,26 +2062,10 @@ Page
         z: 60
         active: false
         visible: window.onboardingActive && window.onboardingStep === "intensity"
-        sourceComponent: onboardingIntensityComponent
+        source: "mobile/MobileMainOnboardingIntensity.qml"
 
         onVisibleChanged: if (visible) active = true
         Component.onCompleted: if (visible) active = true
-    }
-
-    Component
-    {
-        id: onboardingPlacementComponent
-
-        MobileOnboardingPlacementScreen
-        {
-            controller: window.placementTest
-            targetLanguage: AppOnboarding.chosenLanguage
-            nativeLanguage: AppOnboarding.chosenNative
-            showsBack: AppOnboarding.canGoBack
-
-            onFinished: AppOnboarding.next()
-            onBackRequested: AppOnboarding.back()
-        }
     }
 
     Loader
@@ -2653,7 +2076,7 @@ Page
         z: 60
         active: false
         visible: window.onboardingActive && window.onboardingStep === "placement"
-        sourceComponent: onboardingPlacementComponent
+        source: "mobile/MobileMainOnboardingPlacement.qml"
 
         onVisibleChanged: if (visible) active = true
         Component.onCompleted: if (visible) active = true
@@ -2669,29 +2092,13 @@ Page
         sourceComponent: MobileOnboardingRestoreScreen {}
     }
 
-    Component
-    {
-        id: onboardingDownloadComponent
-
-        MobileOnboardingDownloadScreen
-        {
-            store: window.store
-
-            onDone:
-            {
-                AppOnboarding.finish()
-                window.resetTo("today")
-            }
-        }
-    }
-
     Loader
     {
         anchors.fill: parent
         z: 60
         active: false
         visible: window.onboardingActive && window.onboardingStep === "download"
-        sourceComponent: onboardingDownloadComponent
+        source: "mobile/MobileMainOnboardingDownload.qml"
 
         onVisibleChanged: if (visible) active = true
         Component.onCompleted: if (visible) active = true
@@ -2727,16 +2134,6 @@ Page
         }
     }
 
-    Component
-    {
-        id: dictionaryUpdateSheetComponent
-
-        MobileDictionaryUpdateSheet
-        {
-            anchors.fill: parent
-        }
-    }
-
     Loader
     {
         id: dictionaryUpdateSheet
@@ -2745,7 +2142,7 @@ Page
         z: 70
         active: false
         asynchronous: false
-        sourceComponent: dictionaryUpdateSheetComponent
+        source: "mobile/MobileMainDictionaryUpdateSheet.qml"
 
         function offer()
         {
@@ -2881,7 +2278,7 @@ Page
                 return
             }
 
-            toast.show(qsTr("%1 could not be installed.").arg(AppCatalog.describePackage(id)))
+            toast.show(qsTr("Couldn't install %1.").arg(AppCatalog.describePackage(id)))
         }
     }
 

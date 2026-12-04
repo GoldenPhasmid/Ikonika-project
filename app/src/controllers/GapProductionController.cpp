@@ -42,7 +42,7 @@ const FTTreeSentence* GapProductionController::FindCurrentSentence() const
 WordGapController::WordGapController(QObject* Parent)
     : GapProductionController(Parent)
 {
-    AnswerHint = QCoreApplication::translate("FMasteryLoopStage", "Type the missing word...");
+    AnswerHint = QCoreApplication::translate("FMasteryLoopStage", "Type the missing word");
 }
 
 std::optional<FWrittenContent> WordGapController::BuildCardContent(const FTCard& Card) const
@@ -96,7 +96,7 @@ FExerciseSpeech WordGapController::GetRevealSpeech() const
 SentenceGapController::SentenceGapController(QObject* Parent)
     : GapProductionController(Parent)
 {
-    AnswerHint = QCoreApplication::translate("SentenceTrainingController", "Type the missing word...");
+    AnswerHint = QCoreApplication::translate("SentenceTrainingController", "Type the missing word");
 }
 
 std::optional<FWrittenContent> SentenceGapController::BuildCardContent(const FTCard& Card) const
@@ -141,7 +141,7 @@ FExerciseSpeech SentenceGapController::GetRevealSpeech() const
 FormGapController::FormGapController(QObject* Parent)
     : GapProductionController(Parent)
 {
-    AnswerHint = QCoreApplication::translate("FormsStages", "Type the form...");
+    AnswerHint = QCoreApplication::translate("FormsStages", "Type the form");
 }
 
 std::optional<FWrittenContent> FormGapController::BuildCardContent(const FTCard& Card) const

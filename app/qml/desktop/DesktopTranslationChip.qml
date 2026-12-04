@@ -26,7 +26,7 @@ Button
     topPadding: 0
     bottomPadding: 0
 
-    hoverEnabled: true
+    hoverEnabled: !AppMetrics.touchInput
     focusPolicy: Qt.StrongFocus
 
     Accessible.name: root.learned ? qsTr("%1, already in My Vocabulary").arg(root.text) : root.text
@@ -34,7 +34,7 @@ Button
     Accessible.checked: root.inUse
 
     ToolTip.visible: root.hovered && !root.inUse
-    ToolTip.text: root.learned ? qsTr("Edit this card") : qsTr("Add with this translation")
+    ToolTip.text: root.learned ? qsTr("Edit this card") : qsTr("Use this translation")
     ToolTip.delay: AppMetrics.tooltipDelay
 
     contentItem: RowLayout

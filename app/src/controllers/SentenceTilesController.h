@@ -24,9 +24,11 @@ class SentenceTilesController : public ExerciseControllerBase
     Q_PROPERTY(QStringList tiles READ GetTiles NOTIFY stateChanged)
     Q_PROPERTY(QVariantList placed READ GetPlaced NOTIFY stateChanged)
     Q_PROPERTY(QString lastTranslation READ GetLastTranslation NOTIFY stateChanged)
-    Q_PROPERTY(bool typingAllowed READ IsTypingAllowed CONSTANT)
+    Q_PROPERTY(bool typingAllowed READ IsTypingAllowed NOTIFY stateChanged)
     Q_PROPERTY(bool typing READ IsTyping WRITE SetTyping NOTIFY typingChanged)
-    Q_PROPERTY(bool buildsTranslation READ IsBuildingTranslation CONSTANT)
+    Q_PROPERTY(bool buildsTranslation READ IsBuildingTranslation NOTIFY stateChanged)
+    Q_PROPERTY(bool showsSource READ IsShowingSource NOTIFY stateChanged)
+    Q_PROPERTY(QString sourceText READ GetSourceText NOTIFY stateChanged)
     Q_PROPERTY(bool canSubmit READ CanSubmit NOTIFY stateChanged)
 
 public:
@@ -37,6 +39,13 @@ public:
     void SetSentenceSource(FSentenceSource InSentenceSource);
     void SetTypingAllowed(bool bAllowed);
     void SetBuildsTranslation(bool bBuilds);
+    /** The sentence to work from is written on screen instead of spoken, and the foreign tiles get distractors. */
+    void SetShowsSource(bool bShows);
+    /**
+     * Session phases: each batch checks the sound, and without it the phase works from the written
+     * sentence in the other direction, since nothing can be heard.
+     */
+    void SetSwapsWhenSilent(bool bSwaps);
 
     Q_INVOKABLE void startSession();
     Q_INVOKABLE void placeTile(int TileIndex);
@@ -47,6 +56,7 @@ public:
     Q_INVOKABLE void advance() override;
     Q_INVOKABLE void replay();
     Q_INVOKABLE void submitTyped(const QString& Given);
+    void speakSlowly() override;
 
     QString GetPrompt() const override;
     QString GetAnswer() const override;
@@ -57,6 +67,8 @@ public:
     QString GetLastTranslation() const;
     bool IsTypingAllowed() const;
     bool IsBuildingTranslation() const;
+    bool IsShowingSource() const;
+    QString GetSourceText() const;
     bool CanSubmit() const;
     bool IsTyping() const;
     void SetTyping(bool bTyping);
@@ -75,6 +87,11 @@ private:
     QJsonObject SaveExtraState() const override;
     void RestoreExtraState(const QJsonObject& Json) override;
 
+    void CheckSound();
+    bool HasDistractors() const;
+    bool SpeakingGivesAnswerAway() const;
+    QString GetTileSentence() const;
+
     std::vector<std::string> PickDistractors() const;
     void BuildTiles(const std::vector<std::string>& InDistractors);
     bool IsPlacedAnswerCorrect() const;
@@ -88,4 +105,7 @@ private:
     QString LastTranslation;
     bool bTypingAllowed = false;
     bool bBuildsTranslation = false;
+    bool bShowsSource = false;
+    bool bSwapsWhenSilent = false;
+    bool bSilent = false;
 };

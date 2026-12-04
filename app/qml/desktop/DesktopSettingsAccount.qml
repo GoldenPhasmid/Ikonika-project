@@ -8,6 +8,7 @@ ColumnLayout
 
     required property var store
     property var triage: null
+    property var progress: null
 
     signal placementRequested()
 
@@ -26,6 +27,11 @@ ColumnLayout
         }
 
         root.wordCounts = counts
+
+        if (root.progress)
+        {
+            root.progress.refresh()
+        }
     }
 
     function wordCount(code)
@@ -37,8 +43,8 @@ ColumnLayout
     {
         const count = root.wordCount(entry.code)
 
-        deleteDialog.ask(qsTr("Delete your %1 words?").arg(entry.name),
-                         qsTr("%n words and their progress are deleted here and on every device that syncs with your Google account. This cannot be undone.", "", count),
+        deleteDialog.ask(qsTr("Delete your %1 vocabulary?").arg(entry.name),
+                         qsTr("This permanently deletes %n words and their progress from this device and every device that syncs with your Google account.", "", count),
                          qsTr("Delete"),
                          () => AppSyncController.deleteLanguage(entry.code))
     }
@@ -66,7 +72,7 @@ ColumnLayout
     DesktopAccountProfile
     {
         onSignOutRequested: deleteDialog.ask(qsTr("Sign out?"),
-                                             qsTr("Your words and progress stay in your Google account. Sign in again to pick up where you left off."),
+                                             qsTr("Your words and progress stay in your Google account. Sign in again to continue where you left off."),
                                              qsTr("Sign out"),
                                              () => AppSyncController.signOut())
 
@@ -78,6 +84,7 @@ ColumnLayout
         store: root.store
         words: root.wordCount(root.store.targetLanguageCode)
         triage: root.triage
+        progress: root.progress
         onPlacementRequested: root.placementRequested()
         onDeleteRequested: root.askToDelete({code: root.store.targetLanguageCode, name: root.store.targetLanguageName})
     }
@@ -96,7 +103,7 @@ ColumnLayout
         {
             Layout.fillWidth: true
             visible: AppCatalog.languages.length === 0
-            text: AppCatalog.busy ? qsTr("Looking for languages...") : qsTr("Ikonika cannot reach the language list.")
+            text: AppCatalog.busy ? qsTr("Loading languages") : qsTr("Couldn't load the language list.")
             color: AppTheme.colourMuted
             wrapMode: Text.WordWrap
         }
@@ -135,7 +142,7 @@ ColumnLayout
 
         DesktopSettingsRow
         {
-            text: qsTr("Export database")
+            text: qsTr("Export backup")
             clickable: true
 
             onClicked:
@@ -147,7 +154,7 @@ ColumnLayout
 
         DesktopSettingsRow
         {
-            text: qsTr("Import database")
+            text: qsTr("Import backup")
             clickable: true
             lastRow: true
 
@@ -180,8 +187,8 @@ ColumnLayout
         {
             objectName: "account_delete_everything"
 
-            text: qsTr("Delete everything")
-            description: qsTr("Every language, here and in your Google account")
+            text: qsTr("Delete all learning data")
+            description: qsTr("All languages on this device and in your Google account")
             lastRow: true
 
             DesktopButton
@@ -199,9 +206,9 @@ ColumnLayout
     {
         id: exportDialog
 
-        title: qsTr("Save the Ikonika database")
+        title: qsTr("Save Ikonika backup")
         fileMode: FileDialog.SaveFile
-        nameFilters: [qsTr("Ikonika database (*.db)")]
+        nameFilters: [qsTr("Ikonika backup (*.db)")]
         defaultSuffix: "db"
 
         onAccepted: AppSyncController.exportDatabase(exportDialog.selectedFile)
@@ -211,8 +218,8 @@ ColumnLayout
     {
         id: importDialog
 
-        title: qsTr("Choose an Ikonika database")
-        nameFilters: [qsTr("Ikonika database (*.db)")]
+        title: qsTr("Choose an Ikonika backup")
+        nameFilters: [qsTr("Ikonika backup (*.db)")]
 
         onAccepted: AppSyncController.importDatabase(importDialog.selectedFile)
     }

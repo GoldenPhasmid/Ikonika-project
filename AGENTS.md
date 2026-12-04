@@ -231,6 +231,7 @@ You should read [docs/releases.md](docs/releases.md) and [docs/google-play-relea
   screen patterns, where mobile sheets go. Read before touching desktop QML.
 - [docs/releases.md](docs/releases.md) — what ships, how an install updates itself, where the downloadable data lives. Read when preparing a new release, together with the Google Play checklist.
 - [docs/google-play-release-checklist.md](docs/google-play-release-checklist.md) — the steps to ship a new Android release to Play Console. Read when preparing a new release, together with releases.md.
+- [docs/store-screenshots.md](docs/store-screenshots.md) — the eight-screen listing set for every store, the launch settings that pose each screen, store size rules, and the encrypted history the captures run on. Read before retaking or changing store screenshots.
 - [docs/trainer-schema.md](docs/trainer-schema.md) — the app's own database (cards and their progress).
 - [docs/book-reader.md](docs/book-reader.md) — the reader: two pipelines (PDF rendered, other
   formats reflowed), one add-word popup.

@@ -183,12 +183,12 @@ Item
     {
         const inCloud = document.cloudId.length > 0
 
-        cloudDeleteDialog.ask(inCloud ? qsTr("Remove \"%1\" from this device?").arg(document.title)
-                                      : qsTr("Remove \"%1\" from the library?").arg(document.title),
-                              inCloud ? qsTr("The book stays in the cloud, and you can download it again.")
-                                      : document.free ? qsTr("You can download it again from Free books.")
-                                      : document.exists ? qsTr("The file stays where it is on your computer.")
-                                                        : qsTr("The file was not found."),
+        cloudDeleteDialog.ask(inCloud ? qsTr("Remove “%1” from this device?").arg(document.title)
+                                      : qsTr("Remove “%1” from your library?").arg(document.title),
+                              inCloud ? qsTr("You can download the cloud copy again whenever you need it.")
+                                      : document.free ? qsTr("You can get it again from Free books.")
+                                      : document.exists ? qsTr("The original file will stay on your computer.")
+                                                        : qsTr("The file is already missing."),
                               qsTr("Remove"),
                               function() { root.reader.removeDocument(document.id) })
     }
@@ -759,8 +759,8 @@ Item
             }
             onDeleteCollectionRequested: function(collectionId, name)
             {
-                cloudDeleteDialog.ask(qsTr("Delete the collection \"%1\"?").arg(name),
-                                      qsTr("The books stay in your library."),
+                cloudDeleteDialog.ask(qsTr("Delete the “%1” collection?").arg(name),
+                                      qsTr("Your books will stay in the library."),
                                       qsTr("Delete"),
                                       function() { root.reader.deleteCollection(collectionId) })
             }
@@ -807,7 +807,7 @@ Item
                     Layout.fillWidth: true
                     Layout.preferredWidth: AppMetrics.searchWidth
                     Layout.maximumWidth: AppMetrics.searchWidth
-                    placeholderText: qsTr("Search title or author")
+                    placeholderText: qsTr("Search by title or author")
                 }
 
                 DesktopButton
@@ -1202,8 +1202,8 @@ Item
                 anchors.topMargin: AppMetrics.gapLarge
                 width: root.shelfColumnWidth
                 visible: root.shelf.length === 0
-                text: root.searchTerm.length > 0 ? qsTr("No books match \"%1\"").arg(root.searchTerm)
-                    : Shelf.filterCount(root.filter) > 0 ? qsTr("No books match the filter.")
+                text: root.searchTerm.length > 0 ? qsTr("No books match “%1”.").arg(root.searchTerm)
+                    : Shelf.filterCount(root.filter) > 0 ? qsTr("No books match this filter.")
                     : qsTr("No books here yet.")
                 color: AppTheme.colourMuted
             }
@@ -1252,8 +1252,8 @@ Item
         onRemoveRequested: function(book) { root.confirmRemove(book) }
         onCloudDeleteRequested: function(book)
         {
-            cloudDeleteDialog.ask(qsTr("Delete \"%1\" from the cloud?").arg(book.title),
-                                  qsTr("Other devices can no longer download it."),
+            cloudDeleteDialog.ask(qsTr("Delete “%1” from the cloud?").arg(book.title),
+                                  qsTr("You won't be able to download this copy on your other devices."),
                                   qsTr("Delete"),
                                   function() { root.reader.deleteCloudBook(book.cloudId) })
         }
@@ -1486,6 +1486,7 @@ Item
                     opacity: pageTransition.chromeShown
 
                     lookup: root.translationLookup
+                    store: root.store
                     maxStage: root.store.stageCount
                     selecting: root.reader.isPdf ? pdfView.selecting : textView.selecting
                     darkPaper: !root.reader.isPdf && root.textPaper.hslLightness < 0.5
@@ -1623,7 +1624,7 @@ Item
         DesktopLabel
         {
             Layout.fillWidth: true
-            text: qsTr("Cannot read this book")
+            text: qsTr("Couldn't open this book.")
             font.pixelSize: AppMetrics.fontTitle
             font.weight: Font.DemiBold
             horizontalAlignment: Text.AlignHCenter
@@ -1632,7 +1633,7 @@ Item
         DesktopLabel
         {
             Layout.fillWidth: true
-            text: qsTr("It may be corrupt, or protected in a way this reader cannot open.")
+            text: qsTr("The file may be damaged or protected by a system Ikonika can't read.")
             color: AppTheme.colourMuted
             horizontalAlignment: Text.AlignHCenter
             wrapMode: Text.WordWrap

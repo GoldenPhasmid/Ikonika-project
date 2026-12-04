@@ -7,6 +7,7 @@
 AppControllers::AppControllers(QObject* Parent)
     : QObject(Parent)
     , Daily{new DailySessionController(this)}
+    , Progress{new ProgressStatsController(this)}
     , Training{new IntensiveLearningController(this)}
     , Review{new RepetitionController(this)}
     , Triage{new TriageController(this)}
@@ -25,6 +26,11 @@ AppControllers::AppControllers(QObject* Parent)
 DailySessionController* AppControllers::GetDaily() const
 {
     return Daily;
+}
+
+ProgressStatsController* AppControllers::GetProgress() const
+{
+    return Progress;
 }
 
 IntensiveLearningController* AppControllers::GetTraining() const

@@ -68,8 +68,23 @@ instead of "worked more". Int8 was also about 16% faster.
 ### Shared failures
 
 Both engines translate idioms word for word. "Il pleut des cordes" became "raining ropes" and
-"raining strings". "J'ai le cafard" became "I've been in the cockroach" and "I have been afoil".
+"raining strings". "J'ai le cafard" became "I've had the cockroach" and "I have been afoil".
 Both misread "mémoire" (a thesis) as "memories" and "brief".
+
+## Decoding
+
+Desktop decodes with a beam search 4 wide, the width the models are published with. Until
+2026-12-04 it took the best token at each step. "a fait le mur" then came out as 128 music notes,
+from the int8 export and from the original model alike. It now comes out as "made the wall". The
+idiom, to sneak out, is still lost.
+
+The change altered 59 of the 230 benchmark translations across French, Spanish, Italian, German
+and English to Ukrainian, mostly for the better. Two clear losses: Italian dropped "you" from
+"I've been waiting for you", and "Break a leg tonight!" came out in Russian. The mean time per
+sentence in a Debug build rose from 80-245 ms to 165-377 ms, depending on the model.
+
+The error counts, the timings in the table above and the int8 comparison were all measured before
+the change.
 
 ## Benchmark
 

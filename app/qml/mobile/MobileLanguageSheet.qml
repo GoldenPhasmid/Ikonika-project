@@ -85,8 +85,8 @@ MobileBottomSheet
                 visible: !root.installedOnly && AppCatalog.languages.length === 0
 
                 text: AppCatalog.busy
-                    ? qsTr("Looking for languages...")
-                    : qsTr("Ikonika cannot reach the language list.")
+                    ? qsTr("Loading languages")
+                    : qsTr("Couldn't load the language list.")
                 color: AppTheme.colourMuted
                 font.pixelSize: AppMetrics.fontSmall
                 font.family: AppMetrics.fontFamily
@@ -135,8 +135,8 @@ MobileBottomSheet
                                 if (!languageRow.modelData.compatible)
                                 {
                                     return languageRow.modelData.outdated
-                                        ? qsTr("update not available yet")
-                                        : qsTr("needs a newer app version")
+                                        ? qsTr("No update available yet")
+                                        : qsTr("Update Ikonika first")
                                 }
 
                                 return languageRow.modelData.outdated ? qsTr("update") : ""

@@ -333,8 +333,8 @@ namespace
         }
 
         static const std::array<std::pair<int, const char*>, 8> Buckets{{
-            {100, "TOP 100"}, {500, "TOP 500"}, {1000, "TOP 1000"}, {2000, "TOP 2000"},
-            {5000, "TOP 5000"}, {10000, "TOP 10000"}, {20000, "TOP 20000"}, {50000, "TOP 50000"}
+            {100, "Top 100"}, {500, "Top 500"}, {1000, "Top 1,000"}, {2000, "Top 2,000"},
+            {5000, "Top 5,000"}, {10000, "Top 10,000"}, {20000, "Top 20,000"}, {50000, "Top 50,000"}
         }};
 
         for (const auto& [Ceiling, Label] : Buckets)
@@ -586,7 +586,7 @@ namespace
                 const auto Trained = std::find_if(TrainedTenses.begin(), TrainedTenses.end(),
                     [Mood = Mood, Tense = Tense](const FTFormsTenseInfo& Info)
                     {
-                        return !Info.bCompound && Info.Mood == Mood && Info.Tense == Tense;
+                        return Info.Mood == Mood && (Info.bCompound ? Tense == FormsCompoundTense : Info.Tense == Tense);
                     });
                 const bool bDisplayed = TrainedTenses.empty() || Trained != TrainedTenses.end();
 
@@ -595,7 +595,9 @@ namespace
                 QVariantList MatchesByCell;
                 bool bTenseMatched = false;
 
-                const QString TenseName = Tense >= 0 && Tense < TenseNames.size() ? TenseNames[Tense] : QString{};
+                const QString TenseName = Tense == FormsCompoundTense && Trained != TrainedTenses.end()
+                    ? QString::fromStdString(Trained->Label)
+                    : Tense >= 0 && Tense < TenseNames.size() ? TenseNames[Tense] : QString{};
                 const QString Description = Mood == 3 ? QObject::tr("Present conditional")
                     : Mood == 4 ? QObject::tr("Present imperative")
                     : Mood == 2 ? TenseName + " " + QObject::tr("subjunctive") : TenseName;
@@ -645,6 +647,8 @@ namespace
                 {
                     TenseRow[QStringLiteral("label")] = TrainedTenses.empty()
                         ? QString{} : QString::fromStdString(Trained->Label);
+                    TenseRow[QStringLiteral("name")] = TrainedTenses.empty()
+                        ? QString{} : QString::fromStdString(Trained->Name);
                     Displayed.push_back({TrainedTenses.empty() ? static_cast<int>(Displayed.size())
                                                                : static_cast<int>(Trained - TrainedTenses.begin()),
                                          Mood, TenseRow});
@@ -804,6 +808,9 @@ namespace
 
         QVariantMap Result;
         Result[QStringLiteral("kind")] = QStringLiteral("agreement");
+        Result[QStringLiteral("headword")] = QString::fromStdString(Entry.Headword);
+        Result[QStringLiteral("wordKind")] = QString::fromStdString(Kind);
+        Result[QStringLiteral("trainable")] = SupportsFormsTraining(FormsTrainingAgreement, TargetLanguage);
         Result[QStringLiteral("cues")] = ListCues(TargetLanguage, Entry.PartOfSpeech == FormsKindNoun ? FormsKindNoun : FormsKindAdjective);
         Result[QStringLiteral("cells")] = Rows;
         Result[QStringLiteral("marked")] = MarkedRows;
@@ -819,9 +826,30 @@ namespace
             return Result;
         }
 
-        return IsVerbShaped(Entry.Forms)
-            ? BuildVerbForms(TargetLanguage, ListConjugationForms(Entry, TargetLanguage), Entry.Headword, SearchText)
-            : BuildAgreementForms(TargetLanguage, Entry);
+        if (!IsVerbShaped(Entry.Forms))
+        {
+            return BuildAgreementForms(TargetLanguage, Entry);
+        }
+
+        QVariantMap Result = BuildVerbForms(TargetLanguage, ListConjugationForms(Entry, TargetLanguage), Entry.Headword,
+                                            SearchText);
+        QStringList TrainableTenses;
+
+        if (Entry.PartOfSpeech == FormsKindVerb && SupportsFormsTraining(FormsTrainingConjugation, TargetLanguage))
+        {
+            for (const FTFormsTenseInfo& Tense : ListFormsTenseInfos(TargetLanguage))
+            {
+                if (MakeFormsCard(FormsKindVerb, Entry, TargetLanguage, {}, Tense.Name).has_value())
+                {
+                    TrainableTenses << QString::fromStdString(Tense.Name);
+                }
+            }
+        }
+
+        Result[QStringLiteral("headword")] = QString::fromStdString(Entry.Headword);
+        Result[QStringLiteral("trainableTenses")] = TrainableTenses;
+
+        return Result;
     }
 
     QVariantList FindMatchedForms(const std::string& TargetLanguage, const std::vector<FTDictionaryEntry>& Entries,
@@ -1031,8 +1059,8 @@ namespace
             Result[QStringLiteral("irregular")] = IsIrregularVerb(VerbLanguage, Entry);
             const QString Group = QString::fromStdString(GetVerbGroup(VerbLanguage, Entry));
             Result[QStringLiteral("verbGroup")] = Group;
-            const QMap<QString, QString> GroupNames{{"first", QObject::tr("1st group")},
-                {"second", QObject::tr("2nd group")}, {"third", QObject::tr("3rd group")},
+            const QMap<QString, QString> GroupNames{{"first", QObject::tr("Group 1")},
+                {"second", QObject::tr("Group 2")}, {"third", QObject::tr("Group 3")},
                 {"irregular", QObject::tr("Irregular")}};
             const QString VerbEnding = VerbLanguage == "it" ? Headword.right(3).toLower() : Ending;
             Result[QStringLiteral("verbGroupLabel")] = GroupNames.value(Group)
@@ -1487,6 +1515,16 @@ namespace
         Row[QStringLiteral("partOfSpeechLabel")] = PartOfSpeechName(QString::fromStdString(Match.PartOfSpeech));
         Row[QStringLiteral("translation")] = QString::fromStdString(Match.Translation);
         Row[QStringLiteral("cefrLevel")] = CefrLetter(Match.CefrLevel);
+        Row[QStringLiteral("cefrEstimated")] = false;
+
+        if (!Match.CefrLevel.has_value() && Match.TeachingRank.has_value() && Language.GetDictionary().IsReady())
+        {
+            const QString Estimated = CefrLetter(
+                Language.GetDictionary().GetRepository().EstimateCefrLevel(*Match.TeachingRank));
+            Row[QStringLiteral("cefrLevel")] = Estimated;
+            Row[QStringLiteral("cefrEstimated")] = !Estimated.isEmpty();
+        }
+
         Row[QStringLiteral("exact")] = Match.bExactMatch;
 
         if (Match.FrequencyRank.has_value())

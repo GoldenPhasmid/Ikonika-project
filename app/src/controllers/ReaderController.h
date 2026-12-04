@@ -42,7 +42,7 @@ class ReaderController : public QObject
     Q_PROPERTY(QString currentId READ GetCurrentId NOTIFY currentDocumentChanged)
 
     /** The open document's title, or empty when none is open. */
-    Q_PROPERTY(QString currentTitle READ GetCurrentTitle NOTIFY currentDocumentChanged)
+    Q_PROPERTY(QString currentTitle READ GetCurrentTitle NOTIFY currentTitleChanged)
 
     /** The open document's file path, so QML can load it (PDFs render themselves). */
     Q_PROPERTY(QString currentPath READ GetCurrentPath NOTIFY currentDocumentChanged)
@@ -132,6 +132,7 @@ public:
     Q_INVOKABLE void removeDocument(const QString& Id);
 
     Q_INVOKABLE void showOnDevice(const QString& Id);
+    Q_INVOKABLE void exportDocument(const QString& Id);
 
     Q_INVOKABLE void savePosition(int Position);
     Q_INVOKABLE void saveZoom(qreal Zoom);
@@ -205,6 +206,7 @@ signals:
     void documentsChanged();
     void detailsChanged();
     void currentDocumentChanged();
+    void currentTitleChanged();
     void importedDocumentOpening();
     void fullScreenChanged();
     void readingSettingsChanged();
@@ -235,6 +237,7 @@ private:
     void SaveReadAloudPlace();
     void OnPdfNarrationChanged();
     bool ReadPdfDetailsOnOpen();
+    void RenamePdfFromItsTitleInBackground(const FTReaderDocumentRow& Row);
 
     void UpdateVolumeKeys();
 
@@ -261,7 +264,7 @@ private:
 
 #if defined(Q_OS_ANDROID)
     void AndroidPickAndOpen();
-    void AndroidShowOnDevice(const QString& Uri);
+    void AndroidOfferDocument(const char* Method, const QString& Location);
 #endif
 
     QVariantList Documents;

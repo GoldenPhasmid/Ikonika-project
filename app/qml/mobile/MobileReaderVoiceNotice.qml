@@ -32,7 +32,7 @@ Rectangle
 
         Text
         {
-            text: root.readAloud.voiceInstalled ? qsTr("Speech is turned off") : qsTr("No voice is installed")
+            text: root.readAloud.voiceInstalled ? qsTr("Speech is turned off") : qsTr("Install a voice to read aloud.")
             color: AppTheme.colourMuted
             font.pixelSize: AppMetrics.fontBody
             font.family: AppMetrics.fontFamily
@@ -46,7 +46,7 @@ Rectangle
             visible: root.readAloud.voiceInstalled
             leftPadding: AppMetrics.gapSmall
             rightPadding: AppMetrics.gapSmall
-            text: qsTr("Turn on")
+            text: qsTr("Turn on speech")
             color: AppTheme.colourAccent
             font.pixelSize: AppMetrics.fontBody
             font.weight: Font.DemiBold

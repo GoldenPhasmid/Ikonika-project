@@ -153,7 +153,7 @@ Item
                 flickableDirection: Flickable.VerticalFlick
                 boundsBehavior: Flickable.StopAtBounds
                 interactive: contentHeight > height
-                clip: true
+                clip: interactive
 
                 onContentHeightChanged: contentY = Math.max(0, contentHeight - height)
                 onHeightChanged: contentY = Math.max(0, contentHeight - height)
@@ -219,7 +219,7 @@ Item
                 flickableDirection: Flickable.VerticalFlick
                 boundsBehavior: Flickable.StopAtBounds
                 interactive: contentHeight > height
-                clip: true
+                clip: interactive
 
                 ScrollBar.vertical: DesktopScrollBar {}
 

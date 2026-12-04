@@ -14,7 +14,7 @@ Button
     implicitHeight: AppMetrics.iconTapSize
 
     padding: 0
-    hoverEnabled: true
+    hoverEnabled: !AppMetrics.touchInput
     focusPolicy: Qt.StrongFocus
 
     text: qsTr("Appearance")

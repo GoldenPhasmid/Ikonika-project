@@ -1,5 +1,6 @@
 #include "ReaderPdfDocument.h"
 
+#include "FTPdfFile.h"
 #include "FTPdfRenderWorker.h"
 
 #include "core/FTLog.h"
@@ -60,10 +61,12 @@ void ReaderPdfDocument::SetSource(const QString& NewSource)
     DocumentLeft = 0;
     DocumentRight = 1;
     Links.setDocument(nullptr);
-    Text.reset();
+    DeletePdfDocumentInBackground(Text.release());
 
     emit sourceChanged();
     emit documentChanged();
+
+    Worker->NoteSourceChange();
 
     if (Source.isEmpty())
     {
@@ -242,7 +245,7 @@ QPdfDocument* ReaderPdfDocument::TextDocument()
 
     Text = std::make_unique<QPdfDocument>();
 
-    if (Text->load(Source) != QPdfDocument::Error::None)
+    if (LoadPdfDocument(*Text, Source) != QPdfDocument::Error::None)
     {
         qCWarning(LogApp) << "Reader: could not open the text layer of" << Source;
 
@@ -284,7 +287,7 @@ void ReaderPdfDocument::LoadTextDocumentInBackground()
         Timer.start();
 
         QPdfDocument* const Loaded = new QPdfDocument;
-        const bool bLoaded = Loaded->load(Path) == QPdfDocument::Error::None;
+        const bool bLoaded = LoadPdfDocument(*Loaded, Path) == QPdfDocument::Error::None;
         Loaded->moveToThread(InterfaceThread);
 
         qCDebug(LogApp) << "Reader: text layer of" << Path << "loaded in" << Timer.elapsed()
@@ -294,7 +297,7 @@ void ReaderPdfDocument::LoadTextDocumentInBackground()
         {
             if (!Guard || Guard->Source != Path || Guard->Text || !bLoaded)
             {
-                delete Loaded;
+                DeletePdfDocumentInBackground(Loaded);
 
                 return;
             }

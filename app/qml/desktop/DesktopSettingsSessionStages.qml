@@ -10,8 +10,8 @@ ColumnLayout
 
     readonly property var exerciseTypes: [
         { key: "audio", label: qsTr("Write what you hear"), icon: "speaker_on", on: root.session.audioExercise },
-        { key: "word", label: qsTr("Write the word"), icon: "edit", on: root.session.typeWord },
-        { key: "gap", label: qsTr("Fill the gap"), icon: "edit", on: root.session.gapExercise }
+        { key: "word", label: qsTr("Type the word"), icon: "edit", on: root.session.typeWord },
+        { key: "gap", label: qsTr("Fill in the blank"), icon: "edit", on: root.session.gapExercise }
     ]
 
     readonly property int exerciseTypesOn: root.exerciseTypes.filter(Type => Type.on).length
@@ -25,7 +25,7 @@ ColumnLayout
         { key: "choice", label: qsTr("Multiple choice"), icon: "exercise_choice" },
         { key: "typing", label: qsTr("Typing"), icon: "exercise_written" },
         { key: "sentences", label: qsTr("Sentences"), icon: "session_sentences" },
-        { key: "match", label: qsTr("Speed match"), icon: "exercise_speedmatch" }
+        { key: "match", label: qsTr("Timed matching"), icon: "exercise_speedmatch" }
     ]
 
     property string selectedStage: root.session.review ? "choice" : "flip"
@@ -88,7 +88,7 @@ ColumnLayout
 
         DesktopSettingsSlider
         {
-            title: qsTr("Words per training")
+            title: qsTr("Words per learning session")
             value: root.store.trainingWordCount
             from: 10
             to: 25
@@ -99,8 +99,8 @@ ColumnLayout
 
         DesktopSettingsSlider
         {
-            title: qsTr("Trainings per day")
-            description: qsTr("Daily goal: %1 words, %2 trainings of %3")
+            title: qsTr("Learning sessions per day")
+            description: qsTr("Daily goal · %1 words in %2 sessions of %3")
                 .arg(root.store.dailyGoal).arg(root.store.sessionsPerDay).arg(root.store.trainingWordCount)
             value: root.store.sessionsPerDay
             from: 0
@@ -255,7 +255,7 @@ ColumnLayout
                 DesktopSettingsSlider
                 {
                     visible: root.selectedStage === "flip"
-                    title: qsTr("Times known per word")
+                    title: qsTr("Correct recalls per word")
                     value: root.session.flipCount
                     from: 1
                     to: root.session.maximumFlipCount
@@ -298,13 +298,13 @@ ColumnLayout
 
                     DesktopSettingsRow
                     {
-                        text: qsTr("Ask with")
+                        text: qsTr("Prompt format")
 
                         DesktopSelect
                         {
                             Layout.fillWidth: false
                             Layout.preferredWidth: AppMetrics.settingsControlWidth
-                            heading: qsTr("Ask with")
+                            heading: qsTr("Prompt format")
                             options: root.store.questionSideNames
                             currentIndex: root.session.choiceSide
                             enabled: root.session.choiceStage && !root.session.choiceVoice
@@ -315,13 +315,13 @@ ColumnLayout
 
                     DesktopSettingsRow
                     {
-                        text: qsTr("Ask by voice")
-                        description: qsTr("The word is played, not shown")
+                        text: qsTr("Play the prompt aloud")
+                        description: qsTr("You hear the word and choose its match.")
                         lastRow: true
 
                         DesktopToggle
                         {
-                            accessibleName: qsTr("Ask by voice")
+                            accessibleName: qsTr("Play the prompt aloud")
                             on: root.session.choiceVoice
                             enabled: root.session.choiceStage && root.store.audioAvailable
 
@@ -339,7 +339,7 @@ ColumnLayout
                     DesktopSettingsRow
                     {
                         text: qsTr("Exercises")
-                        description: root.exerciseTypesOn <= 1 ? qsTr("At least one stays on") : ""
+                        description: root.exerciseTypesOn <= 1 ? qsTr("Keep at least one option on.") : ""
                         stacked: true
 
                         RowLayout
@@ -400,11 +400,11 @@ ColumnLayout
                     DesktopSettingsRow
                     {
                         text: qsTr("Enabled")
-                        description: qsTr("Build sentences that use the session's words")
+                        description: qsTr("Use words from this session to build sentences.")
 
                         DesktopToggle
                         {
-                            accessibleName: qsTr("Sentence stage")
+                            accessibleName: qsTr("Sentence practice")
                             on: root.session.sentenceStage
 
                             onClicked: root.session.sentenceStage = !root.session.sentenceStage
@@ -414,7 +414,7 @@ ColumnLayout
                     DesktopSettingsRow
                     {
                         text: qsTr("Hard mode")
-                        description: qsTr("No word tiles, the sentence is typed in full")
+                        description: qsTr("Type the whole sentence without word tiles.")
                         lastRow: true
 
                         DesktopToggle
@@ -440,7 +440,7 @@ ColumnLayout
 
                         DesktopToggle
                         {
-                            accessibleName: qsTr("Speed match stage")
+                            accessibleName: qsTr("Timed matching stage")
                             on: root.session.matchStage
 
                             onClicked: root.session.matchStage = !root.session.matchStage
@@ -461,13 +461,13 @@ ColumnLayout
 
                     DesktopSettingsRow
                     {
-                        text: qsTr("Match by voice")
-                        description: qsTr("Words are played, not shown")
+                        text: qsTr("Match by sound")
+                        description: qsTr("You hear the words and match them to their translations.")
                         lastRow: true
 
                         DesktopToggle
                         {
-                            accessibleName: qsTr("Match by voice")
+                            accessibleName: qsTr("Match by sound")
                             on: root.session.matchVoice
                             enabled: root.session.matchStage && root.store.audioAvailable
 
@@ -482,18 +482,18 @@ ColumnLayout
     DesktopSettingsGroup
     {
         visible: root.session.review
-        title: qsTr("Spaced Repetition Scheduling")
+        title: qsTr("Review schedule")
 
         DesktopSettingsRow
         {
-            text: qsTr("Learning Intensity")
-            description: qsTr("Higher intensity: more reviews and shorter breaks in between.")
+            text: qsTr("Review intensity")
+            description: qsTr("Higher intensity means more reviews, closer together.")
 
             DesktopSegmentedPill
             {
                 objectName: "learning_intensity"
 
-                accessibleName: qsTr("Learning Intensity")
+                accessibleName: qsTr("Review intensity")
                 options: [qsTr("Light"), qsTr("Normal"), qsTr("Hard"), qsTr("Custom")]
                 currentIndex: root.store.learningIntensity
 
@@ -504,7 +504,7 @@ ColumnLayout
         DesktopSettingsSlider
         {
             visible: root.store.learningIntensity === 3
-            title: qsTr("Recall target")
+            title: qsTr("Target recall rate")
             value: root.store.customTargetRetention
             from: root.store.minimumTargetRetention
             to: root.store.maximumTargetRetention
@@ -516,7 +516,7 @@ ColumnLayout
         DesktopSettingsSlider
         {
             visible: root.store.learningIntensity === 3
-            title: qsTr("Learned at stability")
+            title: qsTr("Days of recall to mark a word learned")
             value: root.store.customLearnedStability
             from: root.store.minimumLearnedStability
             to: root.store.maximumLearnedStability
@@ -528,7 +528,7 @@ ColumnLayout
         DesktopSettingsSlider
         {
             visible: root.store.learningIntensity === 3
-            title: qsTr("Quick review at stability")
+            title: qsTr("Days of recall to switch to quick reviews")
             value: root.store.customQuickReviewStability
             from: 1
             to: root.store.maximumQuickReviewStability

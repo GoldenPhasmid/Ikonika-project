@@ -886,3 +886,28 @@ TEST_CASE("Known marks migrate to whole-reading marks with an empty meaning", "[
     REQUIRE(Target.Execute("INSERT INTO TriagedWords (TargetWord, TargetLanguage, PartOfSpeech, Gender, MeaningGist, MarkedDate) "
                            "VALUES ('pêche', 'fr', 'noun', 1, 'fruit', 6)"));
 }
+
+TEST_CASE("Migrating from the version before study time keeps the days and starts them at zero seconds", "[schema][stats]")
+{
+    FTDatabase Target = MakeDatabase();
+    REQUIRE(MigrateSchema(Target));
+
+    REQUIRE(Target.Execute("ALTER TABLE DailyStats DROP COLUMN StudySeconds"));
+    REQUIRE(Target.Execute(
+        "INSERT INTO DailyStats (Day, TargetLanguage, NativeLanguage, DeviceId, LearnedCount, ReviewedCount, "
+        "                        LastUpdatedDate) "
+        "VALUES (20000, 'fr', 'en', 'device', 12, 30, 1)"));
+    REQUIRE(Target.Execute("PRAGMA user_version = 41"));
+
+    REQUIRE(MigrateSchema(Target));
+
+    CHECK(ReadSchemaVersion(Target) == CurrentSchemaVersion);
+    REQUIRE(ColumnExists(Target, "DailyStats", "StudySeconds"));
+
+    FTStatement Query = Target.Prepare("SELECT LearnedCount, ReviewedCount, StudySeconds FROM DailyStats");
+    REQUIRE(Query.IsValid());
+    REQUIRE(Query.Step());
+    CHECK(Query.GetInt(0) == 12);
+    CHECK(Query.GetInt(1) == 30);
+    CHECK(Query.GetInt(2) == 0);
+}

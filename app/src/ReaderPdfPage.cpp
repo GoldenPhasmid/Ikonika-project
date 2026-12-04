@@ -9,6 +9,7 @@
 #include <QQuickWindow>
 #include <QSGSimpleTextureNode>
 #include <QSGTexture>
+#include <QThreadPool>
 
 #include <algorithm>
 #include <cmath>
@@ -144,6 +145,15 @@ void ReaderPdfPage::ResetPage()
 {
     Page = 0;
     bWasReady = false;
+
+    // Freeing page-sized bitmaps hands their memory back to the system, which stalls a phone for
+    // milliseconds, so the last references go on a pool thread.
+    QThreadPool::globalInstance()->start(
+        [BackdropImage = std::move(Backdrop.Image), DetailImage = std::move(Detail.Image),
+         Pages = std::move(WholePages)]()
+        {
+        });
+
     Backdrop = FRenderedLayer{};
     Detail = FRenderedLayer{};
     WholePages.clear();

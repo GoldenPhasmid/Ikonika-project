@@ -7,6 +7,7 @@
 #include "AppReaderSettings.h"
 #include "AppSyncController.h"
 #include "FTPdfDocumentExtractor.h"
+#include "FTPdfFile.h"
 
 #include "core/FTBookShelfRepository.h"
 #include "core/FTCard.h"
@@ -229,7 +230,7 @@ namespace
     std::optional<FTReaderDocumentDetails> ReadPdfDetails(const QString& FilePath)
     {
         QPdfDocument Document;
-        Document.load(FilePath);
+        LoadPdfDocument(Document, FilePath);
 
         if (Document.status() != QPdfDocument::Status::Ready)
         {
@@ -395,7 +396,7 @@ namespace
         if (Format == EFTDocumentFormat::Pdf)
         {
             QPdfDocument Document;
-            Document.load(FilePath);
+            LoadPdfDocument(Document, FilePath);
 
             if (Document.status() != QPdfDocument::Status::Ready || Document.pageCount() == 0)
             {
@@ -502,6 +503,8 @@ ReaderController::ReaderController(QObject* Parent)
     , ReadAloud(ParagraphModel)
 {
     AppDatabase::Get().Initialise();
+
+    connect(this, &ReaderController::currentDocumentChanged, this, &ReaderController::currentTitleChanged);
 
     connect(this, &ReaderController::currentDocumentChanged, this, [this]()
     {
@@ -765,7 +768,7 @@ void ReaderController::refresh()
 
     if (AppBookCloud* Cloud = AppBookCloud::GetInstance())
     {
-        Cloud->ForgetDeletedBooks();
+        Cloud->UnlinkDeletedBooks();
     }
 
     std::unordered_map<std::string, FTCloudBookRow> CloudBooks;
@@ -1250,14 +1253,14 @@ void ReaderController::AndroidPickAndOpen()
         "(Landroid/app/Activity;)V", Activity.object<jobject>());
 }
 
-void ReaderController::AndroidShowOnDevice(const QString& Uri)
+void ReaderController::AndroidOfferDocument(const char* Method, const QString& Location)
 {
     QJniObject Activity = QNativeInterface::QAndroidApplication::context();
-    QJniObject UriJni = QJniObject::fromString(Uri);
+    QJniObject LocationJni = QJniObject::fromString(Location);
 
-    QJniObject::callStaticMethod<void>(AndroidBridgeClass, "showDocument",
+    QJniObject::callStaticMethod<void>(AndroidBridgeClass, Method,
         "(Landroid/app/Activity;Ljava/lang/String;)V", Activity.object<jobject>(),
-        UriJni.object<jstring>());
+        LocationJni.object<jstring>());
 }
 
 void ReaderController::HandleAndroidPicked(const QString& Uri, const QString& DisplayName)
@@ -1357,26 +1360,10 @@ bool ReaderController::openDocument(const QString& Id)
 
         if (ParseDocumentFormat(Row.Format) == EFTDocumentFormat::Pdf)
         {
-#if defined(Q_OS_ANDROID)
-            const std::optional<FTReaderDocument> Named = FTPdfDocumentExtractor().Extract(Row.FilePath);
-#else
-            const std::optional<FTReaderDocument> Named{std::nullopt};
-#endif
-            const bool bRenamed = !Row.bTitleEdited && Named.has_value() && !Named->Title.empty()
-                                  && Named->Title != Row.Title;
-
-            if (bRenamed)
-            {
-                AppDatabase::Get().GetReaderLibrary().AddDocument(Row.FilePath, Named->Title, Row.Format);
-
-                qCInfo(LogApp) << "Reader: book renamed from its own title:"
-                               << QString::fromStdString(Named->Title);
-            }
-
             ++PendingGeneration;
             CurrentId = QString::fromStdString(Row.Id);
             CurrentCloudId = QString::fromStdString(Row.CloudId);
-            CurrentTitle = QString::fromStdString(bRenamed ? Named->Title : Row.Title);
+            CurrentTitle = QString::fromStdString(Row.Title);
             CurrentPath = QString::fromStdString(Row.FilePath);
             CurrentPosition = static_cast<int>(Place.Position);
             CurrentZoom = Place.Zoom;
@@ -1389,6 +1376,13 @@ bool ReaderController::openDocument(const QString& Id)
             bUnreadable = false;
 
             emit currentDocumentChanged();
+
+#if defined(Q_OS_ANDROID)
+            if (!Row.bTitleEdited)
+            {
+                RenamePdfFromItsTitleInBackground(Row);
+            }
+#endif
 
             return true;
         }
@@ -1575,6 +1569,47 @@ void ReaderController::loadDetails(const QString& Id)
     });
 }
 
+void ReaderController::RenamePdfFromItsTitleInBackground(const FTReaderDocumentRow& Row)
+{
+    const QPointer<ReaderController> Self{this};
+    const quint64 Generation{PendingGeneration};
+    const std::string FilePath{Row.FilePath};
+    const std::string Title{Row.Title};
+    const std::string Format{Row.Format};
+
+    QThreadPool::globalInstance()->start([Self, Generation, FilePath, Title, Format]()
+    {
+        const std::optional<FTReaderDocument> Named{FTPdfDocumentExtractor().Extract(FilePath)};
+
+        if (!Named.has_value() || Named->Title.empty() || Named->Title == Title)
+        {
+            return;
+        }
+
+        QMetaObject::invokeMethod(qGuiApp, [Self, Generation, FilePath, Named, Format]()
+        {
+            if (Self.isNull() || !AppDatabase::Get().IsReady())
+            {
+                return;
+            }
+
+            AppDatabase::Get().GetReaderLibrary().AddDocument(FilePath, Named->Title, Format);
+
+            qCInfo(LogApp) << "Reader: book renamed from its own title:" << QString::fromStdString(Named->Title);
+
+            if (Self->PendingGeneration != Generation)
+            {
+                return;
+            }
+
+            Self->CurrentTitle = QString::fromStdString(Named->Title);
+            Self->ReadAloud.SetTitle(Self->CurrentTitle);
+
+            emit Self->currentTitleChanged();
+        }, Qt::QueuedConnection);
+    });
+}
+
 void ReaderController::recordAddedCard(const QString& CardId)
 {
     if (!bReading || CurrentId.isEmpty() || CardId.isEmpty() || !AppDatabase::Get().IsReady())
@@ -1613,7 +1648,24 @@ void ReaderController::recordAddedCard(const QString& CardId)
 
     qCInfo(LogApp) << "Reader: card" << CardId << "added while reading" << Key;
 
-    refresh();
+    const std::unordered_map<std::string, int> CardCounts{AppDatabase::Get().GetBookShelf().CountBookCards()};
+
+    const auto Recount = [&CardCounts](QVariantList& Entries)
+    {
+        for (QVariant& Item : Entries)
+        {
+            QVariantMap Entry{Item.toMap()};
+            const auto Count{CardCounts.find(Entry.value(QStringLiteral("key")).toString().toStdString())};
+
+            Entry[QStringLiteral("addedWords")] = Count != CardCounts.end() ? Count->second : 0;
+            Item = Entry;
+        }
+    };
+
+    Recount(Documents);
+    Recount(FreeBooks);
+
+    emit documentsChanged();
 }
 
 QVariantList ReaderController::bookWords(const QString& Key) const
@@ -1820,27 +1872,9 @@ void ReaderController::OpenFile(const QString& FilePath, const QString& DisplayN
     const QString NameForDetection = DisplayName.isEmpty() ? FilePath : DisplayName;
     const EFTDocumentFormat Format = DetectDocumentFormat(NameForDetection.toStdString());
 
-    QString Title = QFileInfo(NameForDetection).completeBaseName();
+    const QString Title = QFileInfo(NameForDetection).completeBaseName();
 
     const bool bPdf = Format == EFTDocumentFormat::Pdf;
-
-#if defined(Q_OS_ANDROID)
-    if (bPdf)
-    {
-        QElapsedTimer TitleTimer;
-        TitleTimer.start();
-
-        const std::optional<FTReaderDocument> Extracted = FTPdfDocumentExtractor().Extract(PathStd);
-
-        qCDebug(LogApp) << "Reader: opened" << FilePath << "PDF title read"
-                        << TitleTimer.elapsed() << "ms";
-
-        if (Extracted.has_value() && !Extracted->Title.empty())
-        {
-            Title = QString::fromStdString(Extracted->Title);
-        }
-    }
-#endif
 
     const std::vector<FTReaderDocumentRow> Existing{AppDatabase::Get().GetReaderLibrary().ListDocuments()};
     const bool bNew{std::none_of(Existing.begin(), Existing.end(), [&PathStd](const FTReaderDocumentRow& Row)
@@ -1892,6 +1926,13 @@ void ReaderController::OpenFile(const QString& FilePath, const QString& DisplayN
 
         emit currentDocumentChanged();
 
+#if defined(Q_OS_ANDROID)
+        if (Recorded.has_value() && !Recorded->bTitleEdited)
+        {
+            RenamePdfFromItsTitleInBackground(*Recorded);
+        }
+#endif
+
         return;
     }
 
@@ -1921,11 +1962,6 @@ void ReaderController::removeDocument(const QString& Id)
 
     const std::optional<FTReaderDocumentRow> Row{AppDatabase::Get().GetReaderLibrary().FindDocument(Id.toStdString())};
 
-    if (Row.has_value() && AppBookCloud::GetInstance() != nullptr)
-    {
-        AppBookCloud::GetInstance()->ForgetLocalCopy(*Row);
-    }
-
     const QString FilePath{Row.has_value() ? QString::fromStdString(Row->FilePath) : QString()};
 
     if (AppFreeBooks::GetInstance() != nullptr && AppFreeBooks::GetInstance()->OwnsFile(FilePath))
@@ -1938,6 +1974,10 @@ void ReaderController::removeDocument(const QString& Id)
         {
             qCWarning(LogApp) << "Reader: could not delete the free book file" << FilePath;
         }
+    }
+    else if (Row.has_value() && AppBookCloud::GetInstance() != nullptr)
+    {
+        AppBookCloud::GetInstance()->ForgetLocalCopy(*Row);
     }
 
     AppDatabase::Get().GetReaderLibrary().RemoveDocument(Id.toStdString());
@@ -2110,7 +2150,7 @@ void ReaderController::showOnDevice(const QString& Id)
         const QString FilePath = QString::fromStdString(Row.FilePath);
 
 #if defined(Q_OS_ANDROID)
-        AndroidShowOnDevice(FilePath);
+        AndroidOfferDocument("showDocument", FilePath);
 #elif defined(Q_OS_IOS)
         qCInfo(LogApp) << "Reader: offering the book to other apps:" << FilePath;
 
@@ -2130,6 +2170,33 @@ void ReaderController::showOnDevice(const QString& Id)
     }
 
     qCWarning(LogApp) << "Reader: cannot show a document that is not in the library" << Id;
+}
+
+void ReaderController::exportDocument(const QString& Id)
+{
+    if (!AppDatabase::Get().IsReady())
+    {
+        return;
+    }
+
+    const std::optional<FTReaderDocumentRow> Row{AppDatabase::Get().GetReaderLibrary().FindDocument(Id.toStdString())};
+
+    if (!Row.has_value())
+    {
+        qCWarning(LogApp) << "Reader: cannot export a document that is not in the library" << Id;
+
+        return;
+    }
+
+    const QString FilePath{QString::fromStdString(Row->FilePath)};
+
+    qCInfo(LogApp) << "Reader: sending the book to another app:" << FilePath;
+
+#if defined(Q_OS_ANDROID)
+    AndroidOfferDocument("shareDocument", FilePath);
+#elif defined(Q_OS_IOS)
+    AppIosShare::ShareFile(FilePath);
+#endif
 }
 
 void ReaderController::StartReflowLoad(quint64 Generation, const QString& FilePath,

@@ -25,7 +25,7 @@ MobileBottomSheet
     {
         Layout.fillWidth: true
 
-        text: qsTr("Your words and progress stay in your Google account. Sign in again to pick up where you left off.")
+        text: qsTr("Your words and progress stay in your Google account. Sign in again to continue where you left off.")
         color: AppTheme.colourSubtle
         font.pixelSize: AppMetrics.fontBody
         font.family: AppMetrics.fontFamily

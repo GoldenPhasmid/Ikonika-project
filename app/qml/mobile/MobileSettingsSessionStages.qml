@@ -18,7 +18,7 @@ ColumnLayout
         { key: "choice", label: qsTr("Multiple choice"), icon: "exercise_choice" },
         { key: "typing", label: qsTr("Typing"), icon: "exercise_written" },
         { key: "sentences", label: qsTr("Sentences"), icon: "session_sentences" },
-        { key: "match", label: qsTr("Speed match"), icon: "exercise_speedmatch" }
+        { key: "match", label: qsTr("Timed matching"), icon: "exercise_speedmatch" }
     ]
 
     property string selectedStage: root.session.review ? "choice" : "flip"
@@ -67,7 +67,7 @@ ColumnLayout
 
         MobileSettingsSlider
         {
-            title: qsTr("Words per training")
+            title: qsTr("Words per learning session")
             value: root.store.trainingWordCount
             from: 10
             to: 25
@@ -78,8 +78,8 @@ ColumnLayout
 
         MobileSettingsSlider
         {
-            title: qsTr("Trainings per day")
-            description: qsTr("Daily goal: %1 words, %2 trainings of %3")
+            title: qsTr("Learning sessions per day")
+            description: qsTr("Daily goal · %1 words in %2 sessions of %3")
                 .arg(root.store.dailyGoal).arg(root.store.sessionsPerDay).arg(root.store.trainingWordCount)
             value: root.store.sessionsPerDay
             from: 0
@@ -250,7 +250,7 @@ ColumnLayout
                 MobileSettingsSlider
                 {
                     visible: root.selectedStage === "flip"
-                    title: qsTr("Times known per word")
+                    title: qsTr("Correct recalls per word")
                     value: root.session.flipCount
                     from: 1
                     to: root.session.maximumFlipCount
@@ -292,22 +292,22 @@ ColumnLayout
 
                     MobileSettingsRow
                     {
-                        title: qsTr("Ask with")
+                        title: qsTr("Prompt format")
 
                         MobileSettingsSelect
                         {
                             label: root.store.questionSideNames[root.session.choiceSide]
                             interactive: root.session.choiceStage && !root.session.choiceVoice
 
-                            onClicked: root.pick(qsTr("Ask with"), root.store.questionSideNames, root.session.choiceSide,
+                            onClicked: root.pick(qsTr("Prompt format"), root.store.questionSideNames, root.session.choiceSide,
                                                  function(index) { root.session.choiceSide = index })
                         }
                     }
 
                     MobileSettingsRow
                     {
-                        title: qsTr("Ask by voice")
-                        description: qsTr("The word is played, not shown")
+                        title: qsTr("Play the prompt aloud")
+                        description: qsTr("You hear the word and choose its match.")
                         lastRow: true
 
                         MobileSettingsToggle
@@ -333,7 +333,7 @@ ColumnLayout
 
                     MobileSettingsSlider
                     {
-                        title: qsTr("Answers to master a word")
+                        title: qsTr("Correct answers to master a word")
                         value: root.session.repeatsToMaster
                         from: 1
                         to: 10
@@ -344,7 +344,7 @@ ColumnLayout
                     MobileSettingsRow
                     {
                         title: qsTr("Require exact accents")
-                        description: qsTr("Marks missing or wrong accents as incorrect")
+                        description: qsTr("Missing or incorrect accents count as mistakes.")
                         lastRow: true
 
                         MobileSettingsToggle
@@ -365,7 +365,7 @@ ColumnLayout
                     MobileSettingsRow
                     {
                         title: qsTr("Enabled")
-                        description: qsTr("Build sentences that use the session's words")
+                        description: qsTr("Use words from this session to build sentences.")
 
                         MobileSettingsToggle
                         {
@@ -378,7 +378,7 @@ ColumnLayout
                     MobileSettingsRow
                     {
                         title: qsTr("Hard mode")
-                        description: qsTr("No word tiles, the sentence is typed in full")
+                        description: qsTr("Type the whole sentence without word tiles.")
                         lastRow: true
 
                         MobileSettingsToggle
@@ -423,8 +423,8 @@ ColumnLayout
 
                     MobileSettingsRow
                     {
-                        title: qsTr("Match by voice")
-                        description: qsTr("Words are played, not shown")
+                        title: qsTr("Match by sound")
+                        description: qsTr("You hear the words and match them to their translations.")
                         lastRow: true
 
                         MobileSettingsToggle
@@ -443,7 +443,7 @@ ColumnLayout
     MobileSettingsGroup
     {
         visible: root.session.review
-        title: qsTr("SPACED REPETITION SCHEDULING")
+        title: qsTr("Review schedule")
 
         MobileSettingsWideRow
         {
@@ -455,7 +455,7 @@ ColumnLayout
                 Text
                 {
                     Layout.fillWidth: true
-                    text: qsTr("Learning Intensity")
+                    text: qsTr("Review intensity")
                     font.pixelSize: AppMetrics.fontLabel
                     font.weight: Font.Medium
                     font.family: AppMetrics.fontFamily
@@ -466,7 +466,7 @@ ColumnLayout
                 Text
                 {
                     Layout.fillWidth: true
-                    text: qsTr("Higher intensity: more reviews and shorter breaks in between.")
+                    text: qsTr("Higher intensity means more reviews, closer together.")
                     font.pixelSize: AppMetrics.fontMeta
                     font.family: AppMetrics.fontFamily
                     color: AppTheme.colourSubtle
@@ -490,7 +490,7 @@ ColumnLayout
         MobileSettingsSlider
         {
             visible: root.store.learningIntensity === 3
-            title: qsTr("Recall target")
+            title: qsTr("Target recall rate")
             value: root.store.customTargetRetention
             from: root.store.minimumTargetRetention
             to: root.store.maximumTargetRetention
@@ -502,7 +502,7 @@ ColumnLayout
         MobileSettingsSlider
         {
             visible: root.store.learningIntensity === 3
-            title: qsTr("Learned at stability")
+            title: qsTr("Days of recall to mark a word learned")
             value: root.store.customLearnedStability
             from: root.store.minimumLearnedStability
             to: root.store.maximumLearnedStability
@@ -514,7 +514,7 @@ ColumnLayout
         MobileSettingsSlider
         {
             visible: root.store.learningIntensity === 3
-            title: qsTr("Quick review at stability")
+            title: qsTr("Days of recall to switch to quick reviews")
             value: root.store.customQuickReviewStability
             from: 1
             to: root.store.maximumQuickReviewStability

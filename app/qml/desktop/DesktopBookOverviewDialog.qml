@@ -526,8 +526,8 @@ Popup
 
                         model: [
                             { "value": root.count(root.details.pages), "label": qsTr("Pages") },
-                            { "value": root.addedWords.toString(), "label": qsTr("Added words") },
-                            { "value": "—", "label": qsTr("Known vocabulary") }
+                            { "value": root.addedWords.toString(), "label": qsTr("Words you've added") },
+                            { "value": "—", "label": qsTr("Words you know") }
                         ]
 
                         delegate: Item
@@ -651,7 +651,7 @@ Popup
                                 DesktopLabel
                                 {
                                     Layout.fillWidth: true
-                                    text: root.loading ? "" : (root.details.description || qsTr("This book has no description."))
+                                    text: root.loading ? "" : (root.details.description || qsTr("No description available."))
                                     color: root.details.description ? AppTheme.colourText : AppTheme.colourMuted
                                     wrapMode: Text.Wrap
                                     lineHeight: 1.4
@@ -756,7 +756,7 @@ Popup
 
                                 width: contentsList.width - AppMetrics.scrollBarWidth - AppMetrics.gapSmall
                                 implicitHeight: AppMetrics.listRowHeight
-                                hoverEnabled: true
+                                hoverEnabled: !AppMetrics.touchInput
 
                                 Accessible.name: modelData.title
 
@@ -796,7 +796,7 @@ Popup
                         {
                             anchors.horizontalCenter: parent.horizontalCenter
                             visible: root.chapters.length === 0 && !root.loading
-                            text: qsTr("This book has no table of contents.")
+                            text: qsTr("No table of contents available.")
                             color: AppTheme.colourMuted
                         }
                     }
@@ -843,7 +843,7 @@ Popup
                             width: parent.width
                             visible: root.words.length === 0
                             horizontalAlignment: Text.AlignHCenter
-                            text: qsTr("Words you add while reading this book will appear here.")
+                            text: qsTr("Words you add from this book will appear here.")
                             color: AppTheme.colourMuted
                             wrapMode: Text.Wrap
                         }
@@ -889,7 +889,7 @@ Popup
 
         DesktopMenuItem
         {
-            text: qsTr("New collection…")
+            text: qsTr("New collection")
             iconName: "plus"
 
             onTriggered: root.newCollectionRequested(root.book.key)

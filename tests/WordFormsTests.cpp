@@ -1107,7 +1107,7 @@ TEST_CASE("French has four tenses and every later one opens from the present", "
 
     CHECK(GetFormsTenseLabel("fr", "present") == "présent");
     CHECK(GetFormsTenseLabel("fr", "imperfect") == "imparfait");
-    CHECK(GetFormsTenseLabel("fr", "future") == "futur");
+    CHECK(GetFormsTenseLabel("fr", "future") == "futur simple");
     CHECK(GetFormsTenseLabel("fr", "perfect") == "passé composé");
     CHECK(GetFormsTenseLabel("fr", "pluperfect").empty());
 
@@ -1245,6 +1245,27 @@ TEST_CASE("A verb of movement takes être and its participle agrees in the plura
     CHECK(Last->Form == "sont venus");
     CHECK(Last->Stem == "sont ven");
     CHECK(Last->Ending == "us");
+}
+
+TEST_CASE("The dictionary table lists the passé composé built the same way", "[conjugation][tenses][dictionary]")
+{
+    FTDictionaryEntry Venir = MakeVerb("venir", {"viens", "viens", "vient", "venons", "venez", "viennent"});
+    AddParticiple(Venir, "venu");
+
+    const std::vector<FTDictionaryForm> Forms = ListConjugationForms(Venir, "fr");
+
+    const auto Compound = std::find_if(Forms.begin(), Forms.end(), [](const FTDictionaryForm& Form)
+    {
+        return Form.Tense == FormsCompoundTense && Form.Person == 1 && Form.Number == 2;
+    });
+    REQUIRE(Compound != Forms.end());
+    CHECK(Compound->Text == "sommes venus");
+    CHECK(Compound->Mood == 1);
+    CHECK(std::count_if(Forms.begin(), Forms.end(), [](const FTDictionaryForm& Form)
+    {
+        return Form.Tense == FormsCompoundTense;
+    }) == 6);
+    CHECK(FindFormEnding("fr", "venir", 1, FormsCompoundTense, 3, "sommes venus") == "us");
 }
 
 TEST_CASE("A tense the dictionary lacks is not offered, and a second participle is an alternative",

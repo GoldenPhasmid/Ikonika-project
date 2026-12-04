@@ -24,7 +24,7 @@ MobileBottomSheet
             objectName: "card_action_dictionary"
 
             visible: root.showLookupActions
-            title: root.height > root.width ? qsTr("Open in Dictionary") : qsTr("Open in Words")
+            title: root.height > root.width ? qsTr("Open in dictionary") : qsTr("Open in Words")
 
             onClicked: root.run(root.pane.openInWords)
 

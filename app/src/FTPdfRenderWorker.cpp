@@ -1,5 +1,7 @@
 #include "FTPdfRenderWorker.h"
 
+#include "FTPdfFile.h"
+
 #include "core/FTLog.h"
 
 #include <QElapsedTimer>
@@ -116,12 +118,14 @@ FTPdfRenderWorker::FTPdfRenderWorker(QObject* Parent)
 
 void FTPdfRenderWorker::Load(const QString& FilePath)
 {
+    --QueuedSourceChanges;
+
     QElapsedTimer Timer;
     Timer.start();
 
     Document = std::make_unique<QPdfDocument>();
 
-    const QPdfDocument::Error Result = Document->load(FilePath);
+    const QPdfDocument::Error Result = LoadPdfDocument(*Document, FilePath);
 
     if (Result != QPdfDocument::Error::None)
     {
@@ -140,6 +144,8 @@ void FTPdfRenderWorker::Load(const QString& FilePath)
 
 void FTPdfRenderWorker::Close()
 {
+    --QueuedSourceChanges;
+
     if (!Document)
     {
         return;
@@ -175,6 +181,16 @@ bool FTPdfRenderWorker::IsSuperseded(quint64 Owner, quint64 RequestId)
     return RequestId < LatestRequests.value(Owner, 0);
 }
 
+void FTPdfRenderWorker::NoteSourceChange()
+{
+    ++QueuedSourceChanges;
+}
+
+bool FTPdfRenderWorker::IsSourceChanging() const
+{
+    return QueuedSourceChanges.load() > 0;
+}
+
 void FTPdfRenderWorker::SetWantedPage(quint64 Owner, int Page)
 {
     const QMutexLocker Locker(&LatestMutex);
@@ -203,6 +219,11 @@ void FTPdfRenderWorker::Render(quint64 Owner, quint64 RequestId, int Page, QSize
     }
 
     if (RequestId == 0 && IsUnwantedPage(Owner, Page))
+    {
+        return;
+    }
+
+    if (IsSourceChanging())
     {
         return;
     }
@@ -250,6 +271,11 @@ void FTPdfRenderWorker::MeasureContent(QList<int> Pages)
 
     for (const int Page : Pages)
     {
+        if (IsSourceChanging())
+        {
+            return;
+        }
+
         if (Page < 0 || Page >= Document->pageCount())
         {
             continue;

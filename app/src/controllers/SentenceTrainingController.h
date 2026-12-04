@@ -114,6 +114,8 @@ private:
                                              int InDifficultyMask, int InSentenceCount);
 
     void ApplyAvailability(const FAvailability& Result, const std::string& Revision);
+    void DropAvailability(const std::string& Scope);
+    void FinishWithoutAnswer(const std::string& Revision, bool bRetryLater);
 
     void FinishRefresh(quint64 Serial, const std::string& TreeLanguage, uint64_t Generation, bool bOpened,
                        const FAvailability& Result,
@@ -122,6 +124,8 @@ private:
     void AdoptController(ExerciseControllerBase* Controller);
     void AddFlashcardStage(const FTSessionStartParams& Params);
     void AddStage(ExerciseControllerBase* Controller, const FTSessionStartParams& Params);
+    /** Each batch runs WithSound while sound is on and Silent without it. */
+    void AddSoundStage(ExerciseControllerBase* WithSound, ExerciseControllerBase* Silent, const FTSessionStartParams& Params);
     void DestroyControllers();
     void ReleaseSession();
     void ForgetCheckpoint(const QString& InExercise);
@@ -142,6 +146,7 @@ private:
     bool bUnlocked = false;
     int UnlockedDifficultyMask = 0;
     int ReadyCount = 0;
+    std::string AvailabilityScope;
     std::string RefreshedRevision;
     std::string PendingRevision;
     quint64 RefreshSerial = 0;

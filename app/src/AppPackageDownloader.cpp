@@ -322,7 +322,7 @@ bool AppPackageDownloader::Begin(const QString& Id)
 
     if (!Package.has_value())
     {
-        LastError = tr("No package called %1 is published.").arg(Id);
+        LastError = tr("%1 isn't available to download.").arg(Id);
 
         emit lastErrorChanged();
         emit packageFailed(Id, LastError);
@@ -332,7 +332,7 @@ bool AppPackageDownloader::Begin(const QString& Id)
 
     if (!Package->IsCompatible())
     {
-        LastError = tr("%1 was built for a dictionary layout this version cannot read.").arg(Id);
+        LastError = tr("Update Ikonika to install this version of %1.").arg(Id);
 
         emit lastErrorChanged();
         emit packageFailed(Id, LastError);
@@ -344,7 +344,7 @@ bool AppPackageDownloader::Begin(const QString& Id)
 
     if (Destination.isEmpty())
     {
-        LastError = tr("%1 names a destination outside the download directory.").arg(Id);
+        LastError = tr("%1 can't be saved outside the download folder.").arg(Id);
 
         emit lastErrorChanged();
         emit packageFailed(Id, LastError);
@@ -361,7 +361,7 @@ bool AppPackageDownloader::Begin(const QString& Id)
 
     if (Storage.isValid() && Available >= 0 && Available < Needed)
     {
-        LastError = tr("%1 needs %2 MB free and there is %3 MB.")
+        LastError = tr("%1 needs %2 MB of free space. You have %3 MB.")
                         .arg(Id)
                         .arg(Needed / (1024 * 1024))
                         .arg(Available / (1024 * 1024));
@@ -647,7 +647,7 @@ void AppPackageDownloader::OnDownloaded(const QString& InArchivePath)
     if (!Package.has_value())
     {
         QFile::remove(InArchivePath);
-        Fail(tr("%1 is no longer published.").arg(Id));
+        Fail(tr("%1 is no longer available.").arg(Id));
 
         return;
     }
@@ -658,7 +658,7 @@ void AppPackageDownloader::OnDownloaded(const QString& InArchivePath)
 
     if (!bUnpacked)
     {
-        Fail(tr("%1 downloaded but could not be unpacked.").arg(Id));
+        Fail(tr("%1 finished downloading, but couldn't be unpacked.").arg(Id));
 
         return;
     }
@@ -678,7 +678,7 @@ void AppPackageDownloader::installFromFile(const QUrl& FileUrl)
 
     if (!Archive.open(QIODevice::ReadOnly))
     {
-        FailImport(QString(), tr("%1 cannot be read.").arg(Path));
+        FailImport(QString(), tr("Couldn't read %1.").arg(Path));
 
         return;
     }
@@ -687,7 +687,7 @@ void AppPackageDownloader::installFromFile(const QUrl& FileUrl)
 
     if (!Digest.addData(&Archive))
     {
-        FailImport(QString(), tr("%1 cannot be read.").arg(Path));
+        FailImport(QString(), tr("Couldn't read %1.").arg(Path));
 
         return;
     }
@@ -699,7 +699,7 @@ void AppPackageDownloader::installFromFile(const QUrl& FileUrl)
 
     if (Catalog == nullptr)
     {
-        FailImport(QString(), tr("Ikonika has not read the list of packages yet."));
+        FailImport(QString(), tr("Load the download list first."));
 
         return;
     }
@@ -715,7 +715,7 @@ void AppPackageDownloader::installFromFile(const QUrl& FileUrl)
 
         if (!Package.IsCompatible())
         {
-            FailImport(Id, tr("%1 was built for a dictionary layout this version cannot read.")
+            FailImport(Id, tr("Update Ikonika to install this version of %1.")
                                .arg(Id));
 
             return;
@@ -725,7 +725,7 @@ void AppPackageDownloader::installFromFile(const QUrl& FileUrl)
 
         if (!Unpack(Package, Path))
         {
-            FailImport(Id, tr("%1 could not be unpacked.").arg(Id));
+            FailImport(Id, tr("Couldn't unpack %1.").arg(Id));
 
             return;
         }
@@ -738,7 +738,7 @@ void AppPackageDownloader::installFromFile(const QUrl& FileUrl)
         return;
     }
 
-    FailImport(QString(), tr("That file is not one of Ikonika's downloads."));
+    FailImport(QString(), tr("Choose a file downloaded by Ikonika."));
 }
 
 void AppPackageDownloader::FailImport(const QString& Id, const QString& Message)

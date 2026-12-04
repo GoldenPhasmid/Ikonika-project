@@ -36,22 +36,22 @@ QtObject
         if (root.fetching)
         {
             return root.entry.outdated
-                ? qsTr("Updating, %1%").arg(Math.round(root.fetchProgress * 100))
-                : qsTr("Downloading, %1%").arg(Math.round(root.fetchProgress * 100))
+                ? qsTr("Updating · %1%").arg(Math.round(root.fetchProgress * 100))
+                : qsTr("Downloading · %1%").arg(Math.round(root.fetchProgress * 100))
         }
 
         if (!root.entry.compatible)
         {
             return root.entry.outdated
-                ? qsTr("Update not available yet")
-                : qsTr("Needs a newer app version")
+                ? qsTr("No update available yet")
+                : qsTr("Update Ikonika first")
         }
 
         if (!root.entry.installed)
         {
             return root.entry.outdated
-                ? qsTr("Update, %1 MB").arg(root.megabytes(root.entry.bytes))
-                : qsTr("Download, %1 MB").arg(root.megabytes(root.entry.bytes))
+                ? qsTr("Update · %1 MB").arg(root.megabytes(root.entry.bytes))
+                : qsTr("Download · %1 MB").arg(root.megabytes(root.entry.bytes))
         }
 
         return ""

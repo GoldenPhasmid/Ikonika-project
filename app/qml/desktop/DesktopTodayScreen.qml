@@ -124,10 +124,10 @@ Item
     readonly property var formsTrainingKinds: [
         { key: "conjugation", icon: "session_conjugation", label: qsTr("Conjugations"),
           lockedCaption: qsTr("Learn more verbs"),
-          blockedReason: qsTr("Learn more verbs to unlock conjugations") },
+          blockedReason: qsTr("Learn more verbs to unlock conjugation practice.") },
         { key: "forms", icon: "session_forms", label: qsTr("Forms"),
           lockedCaption: qsTr("Learn more nouns"),
-          blockedReason: qsTr("Learn more irregular nouns and adjectives to unlock forms") }
+          blockedReason: qsTr("Learn more words with irregular forms to unlock this practice.") }
     ]
 
     function listFormsTrainings()
@@ -265,7 +265,7 @@ Item
             return root.sentences.available || root.sentences.refreshing ? qsTr("Learn more words") : qsTr("No sentences yet")
         }
 
-        return qsTr("%L1 ready").arg(root.sentences.readyCount)
+        return qsTr("%L1 available").arg(root.sentences.readyCount)
     }
 
     function dayLabel(daysFromToday)
@@ -460,7 +460,7 @@ Item
                         {
                             anchors.verticalCenter: parent.verticalCenter
                             width: parent.width
-                            text: qsTr("Coming up")
+                            text: qsTr("Upcoming reviews")
                         }
                     }
 
@@ -563,8 +563,8 @@ Item
                         blocked: root.reviewDone
 
                         onActivated: root.reviewRequested()
-                        onBlockedClicked: root.messageRequested(root.daily.reviewedToday > 0 ? qsTr("All reviewed for today")
-                                                                                        : qsTr("Nothing is due for review yet"))
+                        onBlockedClicked: root.messageRequested(root.daily.reviewedToday > 0 ? qsTr("Today's reviews are complete")
+                                                                                        : qsTr("You have no reviews due yet."))
                     }
 
                     DesktopSessionTile
@@ -658,8 +658,8 @@ Item
 
                             onActivated: root.sentencesRequested()
                             onBlockedClicked: root.messageRequested(root.sentences && !root.sentences.available
-                                                                    ? qsTr("This dictionary has no sentences yet")
-                                                                    : qsTr("Learn more words to unlock sentences"))
+                                                                    ? qsTr("This dictionary doesn't have example sentences yet.")
+                                                                    : qsTr("Learn more words to unlock sentence practice."))
                         }
 
                         Repeater
@@ -705,12 +705,12 @@ Item
                             iconName: "exercise_flashcards"
                             text: qsTr("Practice")
                             caption: root.vocabularyTotal > 0 ? qsTr("%n words", "", root.vocabularyTotal)
-                                                              : qsTr("Learn some words")
+                                                              : qsTr("Start learning words")
                             count: root.vocabularyTotal > 0 ? root.vocabularyTotal.toString() : ""
                             blocked: root.vocabularyTotal === 0
 
                             onActivated: root.practiceRequested()
-                            onBlockedClicked: root.messageRequested(qsTr("Learn some words to practise them"))
+                            onBlockedClicked: root.messageRequested(qsTr("Learn a few words to start practising them."))
                         }
                     }
                 }

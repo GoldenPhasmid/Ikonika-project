@@ -518,6 +518,99 @@ TEST_CASE("Discover lists every card added to My Vocabulary during the round", "
     CHECK(Controller.GetAddedCards().isEmpty());
 }
 
+TEST_CASE("Discover speaks the word first, then a foreign sentence the moment it shows, never a native one",
+          "[decks][discovery]")
+{
+    FDeckFixture Fixture;
+
+    if (!Fixture.HasDeck())
+    {
+        SKIP("The built dictionary has no decks");
+    }
+
+    if (!AppSpeech::Get().AllowsAutomaticSpeech())
+    {
+        SKIP("Automatic speech is off");
+    }
+
+    FMockAppSpeech& Speech = Fixture.SpeechGuard.Mock;
+
+    for (const int CutoffRank : {100, FTDiscoveryPlanner::BeginnerWordCount})
+    {
+        CAPTURE(CutoffRank);
+
+        REQUIRE(AppDatabase::Get().GetCardRepository().SetPlacementCutoff("en", CutoffRank));
+
+        Speech.SpokenTexts.clear();
+        Speech.FollowUpTexts.clear();
+
+        DiscoveryController Controller;
+        REQUIRE(Controller.startDeck(Fixture.Deck.Id));
+
+        std::vector<QString> NativeTexts;
+
+        while (!Controller.IsRoundOver())
+        {
+            const QString Word = Controller.GetDisplayWord();
+            const QString Example = Controller.GetExample();
+            const bool bSentence = Controller.IsSentencePrompt();
+            const bool bBeginner = Controller.IsBeginnerPrompt();
+
+            CAPTURE(Word, Example, bSentence, bBeginner);
+
+            NativeTexts.push_back(Controller.GetExampleTranslation());
+            NativeTexts.push_back(Controller.GetBeginnerSentence());
+
+            REQUIRE_FALSE(Speech.SpokenTexts.empty());
+            CHECK(Speech.SpokenTexts.back() == Word);
+
+            if (bSentence)
+            {
+                CHECK(Speech.FollowUpText == Example);
+            }
+            else
+            {
+                CHECK(Speech.FollowUpText.isEmpty());
+            }
+
+            if (!bSentence && !bBeginner)
+            {
+                Controller.askClue();
+
+                CHECK(Speech.SpokenTexts.back() == Example);
+            }
+
+            const std::size_t SpokenBeforeAnswer = Speech.SpokenTexts.size();
+
+            Controller.choose(Controller.GetCorrectOptionIndex());
+            REQUIRE(Controller.IsAnswered());
+
+            if (bBeginner)
+            {
+                REQUIRE(Speech.SpokenTexts.size() == SpokenBeforeAnswer + 1);
+                CHECK(Speech.SpokenTexts.back() == Example);
+            }
+            else
+            {
+                CHECK(Speech.SpokenTexts.size() == SpokenBeforeAnswer);
+            }
+
+            Controller.commit(false);
+        }
+
+        for (const QString& Native : NativeTexts)
+        {
+            if (Native.isEmpty())
+            {
+                continue;
+            }
+
+            CHECK(std::find(Speech.SpokenTexts.begin(), Speech.SpokenTexts.end(), Native) == Speech.SpokenTexts.end());
+            CHECK(std::find(Speech.FollowUpTexts.begin(), Speech.FollowUpTexts.end(), Native) == Speech.FollowUpTexts.end());
+        }
+    }
+}
+
 TEST_CASE("Discover is blocked while the dictionary has no deck categories", "[decks][discovery]")
 {
     FTestDeckFixture Fixture;

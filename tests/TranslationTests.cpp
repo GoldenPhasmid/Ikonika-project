@@ -92,7 +92,7 @@ TEST_CASE("Common French sentences translate to English", "[translation]")
     }
 
     const std::vector<std::pair<std::string, std::string>> Cases = {
-        {"Je mange une pomme verte.", "I eat a green apple."},
+        {"Je mange une pomme verte.", "I'm eating a green apple."},
         {"Bonjour, comment allez-vous aujourd'hui ?", "Hello, how are you today?"},
         {"Le chat dort sur le canapé.", "The cat sleeps on the couch."},
         {"Nous allons au cinéma ce soir.", "We're going to the movies tonight."},
@@ -101,7 +101,7 @@ TEST_CASE("Common French sentences translate to English", "[translation]")
         {"À bientôt !", "See you soon!"},
         {"Ça va bien, merci.", "It's okay, thanks."},
         {"Hôtel de ville.", "Town hall."},
-        {"Qu'est-ce que c'est ?", "What is it?"},
+        {"Qu'est-ce que c'est ?", "What's that?"},
         {"Le café était servi à midi.", "Coffee was served at noon."},
     };
 
@@ -137,6 +137,16 @@ TEST_CASE("Common Spanish sentences translate to English", "[translation][slow]"
     }
 }
 
+TEST_CASE("A fragment without punctuation does not decode into a run of music notes", "[translation]")
+{
+    if (!Loaded().has_value())
+    {
+        return;
+    }
+
+    CHECK(Loaded()->Translate("a fait le mur") == "made the wall");
+}
+
 TEST_CASE("Each sentence of a passage is translated", "[translation]")
 {
     if (!Loaded().has_value())
@@ -146,7 +156,7 @@ TEST_CASE("Each sentence of a passage is translated", "[translation]")
 
     const std::vector<std::pair<std::string, std::string>> Cases = {
         {"Tu as vu Marie ? Oui, je l'ai vue hier.", "Did you see Marie? Yeah, I saw her yesterday."},
-        {"Il pleut. Je reste à la maison. Et toi ?", "It's raining. I'll stay home. What about you?"},
+        {"Il pleut. Je reste à la maison. Et toi ?", "It's raining. I'm staying home. What about you?"},
         {"M. Dupont est arrivé. Il est fatigué.", "Mr. Dupont has arrived. He's tired."},
         {"Le prix est de 3.5 euros... C'est cher !", "The price is 3.5 euros... It's expensive!"},
         {"Pommes ? J'en ai acheté trois.", "Apples? I bought three."},

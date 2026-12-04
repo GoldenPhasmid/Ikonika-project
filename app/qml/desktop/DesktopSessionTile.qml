@@ -48,7 +48,7 @@ Button
     topPadding: root.compact ? AppMetrics.gapCompact : AppMetrics.gapWide
     bottomPadding: root.compact ? AppMetrics.gapCompact : AppMetrics.gapWide
 
-    hoverEnabled: true
+    hoverEnabled: !AppMetrics.touchInput
     focusPolicy: Qt.StrongFocus
 
     z: root.hovered ? 1 : 0
@@ -60,7 +60,7 @@ Button
     {
         if (root.completed)
         {
-            return qsTr("%1, done for today").arg(root.text)
+            return qsTr("%1, today's goal complete").arg(root.text)
         }
 
         return root.count.length > 0 ? qsTr("%1, %2").arg(root.text).arg(root.count) : root.text

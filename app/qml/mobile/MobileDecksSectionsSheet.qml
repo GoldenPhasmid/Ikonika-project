@@ -79,7 +79,7 @@ MobileSectionsDrawer
             {
                 key: "mine"
                 visible: Decks.customDecksShown()
-                label: qsTr("My Decks")
+                label: qsTr("My decks")
                 dotColour: AppTheme.colourMuted
                 count: root.myDecksCount
             }

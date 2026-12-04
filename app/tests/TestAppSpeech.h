@@ -15,6 +15,16 @@ namespace
             LastText = Text;
             LastLanguage = LanguageCode;
             LastRateScale = RateScale;
+            FollowUpText.clear();
+            SpokenTexts.push_back(Text);
+        }
+
+        void SpeakAfterCurrent(const QString& Text, const QString& LanguageCode) override
+        {
+            Q_UNUSED(LanguageCode);
+
+            FollowUpText = Text;
+            FollowUpTexts.push_back(Text);
         }
 
         void SetEnabled(bool bValue) override
@@ -55,6 +65,9 @@ namespace
         int SpeakCount = 0;
         QString LastText;
         QString LastLanguage;
+        QString FollowUpText;
+        std::vector<QString> SpokenTexts;
+        std::vector<QString> FollowUpTexts;
         float LastRateScale = 0.0f;
         float SentenceSpeed = 1.0f;
     };

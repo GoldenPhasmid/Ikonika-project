@@ -20,6 +20,7 @@ ColumnLayout
     property var decks: []
 
     property alias actions: actionRow.data
+    property alias toolItems: tools.data
     property alias status: statusRow.data
 
     signal speakRequested()
@@ -98,7 +99,7 @@ ColumnLayout
                 id: speakButton
 
                 visible: root.speakShown
-                text: qsTr("Pronounce (Ctrl+Space)")
+                text: qsTr("Play pronunciation (Ctrl+Space)")
 
                 onSpeakRequested: root.speakRequested()
             }

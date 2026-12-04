@@ -142,6 +142,9 @@ CREATE TABLE DailyStats
 
     LastUpdatedDate INTEGER NOT NULL,
     CompletedSessions INTEGER NOT NULL DEFAULT 0,
+
+    -- Seconds spent in sessions that day, added to like the counts. Zero before schema 42.
+    StudySeconds    INTEGER NOT NULL DEFAULT 0,
     PRIMARY KEY (Day, TargetLanguage, NativeLanguage, DeviceId)
 );
 

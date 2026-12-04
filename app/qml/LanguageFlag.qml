@@ -20,6 +20,7 @@ Item
     })
 
     readonly property var flag: root.flags[root.code] || null
+    readonly property color outline: Qt.alpha(AppTheme.colourText, 0.18)
 
     implicitWidth: AppMetrics.flagWidth
     implicitHeight: AppMetrics.flagWidth * 3 / 4
@@ -122,6 +123,30 @@ Item
         context.fillRect(centreX - sphereRadius * 0.32, centreY - sphereRadius * 0.42, sphereRadius * 0.64, sphereRadius * 0.74)
     }
 
+    // Cut after painting rather than clipped before: a canvas clip leaves stair-stepped corners,
+    // while a fill is antialiased. The outline goes on the same curve. The cut reaches past the item,
+    // since a fractional pixel ratio leaves the canvas a part pixel larger and the bands spill into it.
+    function roundCorners(context)
+    {
+        context.globalCompositeOperation = "destination-out"
+        context.fillRule = Qt.OddEvenFill
+        context.fillStyle = "#000000"
+        context.beginPath()
+        context.rect(-1, -1, width + 2, height + 2)
+        context.roundedRect(0, 0, width, height, root.radius, root.radius)
+        context.fill()
+
+        const inset = AppMetrics.borderWidth / 2
+        const radius = Math.max(0, root.radius - inset)
+
+        context.globalCompositeOperation = "source-over"
+        context.lineWidth = AppMetrics.borderWidth
+        context.strokeStyle = root.outline
+        context.beginPath()
+        context.roundedRect(inset, inset, width - inset * 2, height - inset * 2, radius, radius)
+        context.stroke()
+    }
+
     Canvas
     {
         id: canvas
@@ -149,25 +174,20 @@ Item
                 return
             }
 
-            context.beginPath()
-            context.roundedRect(0, 0, width, height, root.radius, root.radius)
-            context.clip()
-
             if (root.flag.kind === "us")
             {
                 root.paintUnitedStates(context)
-
-                return
             }
-
-            if (root.flag.kind === "portugal")
+            else if (root.flag.kind === "portugal")
             {
                 root.paintPortugal(context)
-
-                return
+            }
+            else
+            {
+                root.paintBands(context, root.flag)
             }
 
-            root.paintBands(context, root.flag)
+            root.roundCorners(context)
         }
 
         Connections
@@ -175,6 +195,7 @@ Item
             target: root
 
             function onFlagChanged() { canvas.requestPaint() }
+            function onOutlineChanged() { canvas.requestPaint() }
         }
     }
 
@@ -184,6 +205,8 @@ Item
         visible: root.flag === null
         radius: root.radius
         color: AppTheme.colourWell
+        border.width: AppMetrics.borderWidth
+        border.color: AppTheme.colourBorder
 
         Text
         {
@@ -194,14 +217,5 @@ Item
             font.weight: Font.DemiBold
             color: AppTheme.colourMuted
         }
-    }
-
-    Rectangle
-    {
-        anchors.fill: parent
-        radius: root.radius
-        color: "transparent"
-        border.width: AppMetrics.borderWidth
-        border.color: AppTheme.colourBorder
     }
 }
