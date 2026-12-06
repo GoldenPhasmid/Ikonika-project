@@ -70,7 +70,7 @@ object ReminderScheduler {
         val lastStudiedDay = prefs.getInt(KEY_LAST_STUDIED_DAY, -1)
 
         if (lastStudiedDay != currentDayNumber()) {
-            val message = prefs.getString(KEY_MESSAGE, null) ?: "Time for a quick review."
+            val message = prefs.getString(KEY_MESSAGE, null) ?: "Ready for a quick review?"
             PlatformNotification.notify(context, "Ikonika", message)
         }
 

@@ -12,7 +12,7 @@ Item
     property bool showComplete: true
     property bool inSession: false
     property bool cardEditable: false
-    property string exerciseName: qsTr("Compile word audio")
+    property string exerciseName: qsTr("Write what you hear")
     property bool sentenceText: false
     property bool manualAdvance: false
 
@@ -298,7 +298,7 @@ Item
                 {
                     id: answerField
 
-                    placeholderText: qsTr("Type what you hear...")
+                    placeholderText: qsTr("Type what you hear")
 
                     focus: root.visible && !root.controller.finished
                     locked: !root.typing

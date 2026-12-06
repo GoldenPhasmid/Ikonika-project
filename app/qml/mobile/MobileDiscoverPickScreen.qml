@@ -236,7 +236,7 @@ Rectangle
 
                     Layout.fillWidth: true
                     Layout.fillHeight: true
-                    heading: qsTr("Pick a category")
+                    heading: qsTr("Choose a category")
 
                     Accessible.role: Accessible.List
                     Accessible.name: qsTr("Categories")
@@ -296,7 +296,7 @@ Rectangle
 
                     Layout.fillWidth: true
                     Layout.fillHeight: true
-                    heading: qsTr("Pick up to two decks")
+                    heading: qsTr("Choose up to two decks")
 
                     Accessible.role: Accessible.List
                     Accessible.name: root.deckCategory

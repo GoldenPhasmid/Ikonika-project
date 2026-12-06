@@ -157,12 +157,12 @@ Rectangle
         implicitHeight: AppMetrics.navItemHeight
 
         padding: 0
-        hoverEnabled: true
+        hoverEnabled: !AppMetrics.touchInput
         focusPolicy: Qt.StrongFocus
 
         text: qsTr("Ikonika, %1").arg(root.store.languagePairLabel)
         Accessible.name: text
-        Accessible.description: qsTr("Switch the language you learn")
+        Accessible.description: qsTr("Change learning language")
 
         ToolTip.visible: brand.hovered
         ToolTip.text: root.store.languagePairLabel
@@ -286,7 +286,7 @@ Rectangle
                     bottomPadding: 0
 
                     enabled: !crumb.last
-                    hoverEnabled: true
+                    hoverEnabled: !AppMetrics.touchInput
                     focusPolicy: crumb.last ? Qt.NoFocus : Qt.StrongFocus
                     text: crumb.modelData
 

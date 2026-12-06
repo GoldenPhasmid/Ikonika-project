@@ -13,6 +13,7 @@ AppSpeech* AppSpeech::CurrentInstance = nullptr;
 AppSpeech::AppSpeech()
 {
     connect(this, &AppSpeech::speechReleased, this, &AppSpeech::SpeakPending);
+    connect(this, &AppSpeech::speakingChanged, this, &AppSpeech::SpeakFollowUp);
 }
 
 AppSpeech& AppSpeech::Get()
@@ -60,6 +61,8 @@ void AppSpeech::SetPlatformVoiceId(const QString& LanguageCode, const QString& I
     {
         Settings.setValue(Key, Id);
     }
+
+    emit platformVoiceChanged(LanguageCode);
 }
 
 float AppSpeech::GetSentenceSpeed() const
@@ -76,7 +79,50 @@ void AppSpeech::SetSentenceSpeed(float Value)
     emit sentenceSpeedChanged();
 }
 
+float AppSpeech::GetSentencePause() const
+{
+    const QSettings Settings(FTSettings::Get().OpenStore());
+
+    return std::clamp(Settings.value(SentencePauseKey, DefaultSentencePause).toFloat(), 0.0f, MaximumSentencePause);
+}
+
+void AppSpeech::SetSentencePause(float Value)
+{
+    FTSettings::Get().Write(SentencePauseKey, std::clamp(Value, 0.0f, MaximumSentencePause));
+
+    emit sentencePauseChanged();
+}
+
+float AppSpeech::GetNarrationPause() const
+{
+    return GetSentencePause() / GetSentenceSpeed();
+}
+
 void AppSpeech::SpeakAtRate(const QString& Text, const QString& LanguageCode, float RateScale)
+{
+    FollowUpRequest.reset();
+
+    Enqueue(FSpeechRequest{Text, LanguageCode, RateScale});
+}
+
+void AppSpeech::SpeakAfterCurrent(const QString& Text, const QString& LanguageCode)
+{
+    if (Text.isEmpty() || LanguageCode.isEmpty())
+    {
+        return;
+    }
+
+    if (!PendingRequest.has_value() && !IsSpeaking())
+    {
+        qCInfo(LogSpeech) << "no speech to follow, dropped:" << Text;
+
+        return;
+    }
+
+    FollowUpRequest = FSpeechRequest{Text, LanguageCode, IsSentence(Text) ? GetSentenceSpeed() : 1.0f};
+}
+
+void AppSpeech::Enqueue(const FSpeechRequest& Request)
 {
 #if defined(IKONIKA_DESKTOP)
     if (FTAudioPlayer::IsPlaybackSuspended())
@@ -85,19 +131,34 @@ void AppSpeech::SpeakAtRate(const QString& Text, const QString& LanguageCode, fl
     }
 #endif
 
-    if (Text.isEmpty() || LanguageCode.isEmpty())
+    if (Request.Text.isEmpty() || Request.LanguageCode.isEmpty())
     {
         return;
     }
 
     const bool bDispatchQueued = PendingRequest.has_value();
 
-    PendingRequest = FSpeechRequest{Text, LanguageCode, RateScale};
+    PendingRequest = Request;
 
     if (!bDispatchQueued)
     {
         QMetaObject::invokeMethod(this, &AppSpeech::SpeakPending, Qt::QueuedConnection);
     }
+}
+
+void AppSpeech::SpeakFollowUp(bool bSpeakingNow)
+{
+    if (bSpeakingNow || !FollowUpRequest.has_value())
+    {
+        return;
+    }
+
+    const FSpeechRequest Request = *FollowUpRequest;
+    FollowUpRequest.reset();
+
+    qCInfo(LogSpeech) << "speaking the follow-up:" << Request.Text;
+
+    Enqueue(Request);
 }
 
 void AppSpeech::SpeakPending()
@@ -195,6 +256,7 @@ void AppSpeech::releaseSpeech()
 void AppSpeech::stopSpeech()
 {
     PendingRequest.reset();
+    FollowUpRequest.reset();
 
     qCInfo(LogSpeech) << "Learner stopped the speech";
 
@@ -238,4 +300,11 @@ bool AppSpeech::AllowsAutomaticSpeech() const
     qCInfo(LogSpeech) << "automatic speech skipped, turned off in settings";
 
     return false;
+}
+
+void AppSpeech::SetAutoSpeak(bool bValue)
+{
+    FTSettings::Get().SetAutoSpeak(bValue);
+
+    emit autoSpeakChanged(bValue);
 }

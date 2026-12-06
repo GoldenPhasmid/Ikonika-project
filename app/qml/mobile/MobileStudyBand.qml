@@ -108,7 +108,7 @@ Item
     }
 
     Accessible.role: Accessible.Button
-    Accessible.name: root.finished ? qsTr("%1, done").arg(root.label)
+    Accessible.name: root.finished ? qsTr("%1, complete").arg(root.label)
                                    : root.counted ? qsTr("%1, %2").arg(root.label).arg(root.count) : root.label
     Accessible.onPressAction: root.clicked()
 

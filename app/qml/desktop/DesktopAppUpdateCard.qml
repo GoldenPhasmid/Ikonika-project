@@ -20,7 +20,7 @@ DesktopUpdateCard
 
         visible: AppUpdater.ready
         enabled: !root.status.packagesPending
-        text: root.status.packagesPending ? qsTr("Finish downloads first") : qsTr("Restart and update")
+        text: root.status.packagesPending ? qsTr("Wait for downloads to finish") : qsTr("Restart and update")
         tone: "primary"
 
         onClicked: root.status.start()

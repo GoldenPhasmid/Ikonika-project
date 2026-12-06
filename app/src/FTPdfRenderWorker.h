@@ -11,6 +11,7 @@
 #include <QSizeF>
 #include <QString>
 #include <QVariantList>
+#include <atomic>
 #include <memory>
 
 /**
@@ -30,6 +31,12 @@ public:
 
     void SetLatestRequest(quint64 Owner, quint64 RequestId);
     void SetWantedPage(quint64 Owner, int Page);
+
+    /**
+     * Called from the interface thread before it queues Load or Close. Until that call runs, the
+     * requests ahead of it belong to the document being left, and are dropped instead of rendered.
+     */
+    void NoteSourceChange();
 
 public slots:
     /**
@@ -69,10 +76,12 @@ signals:
 private:
     bool IsSuperseded(quint64 Owner, quint64 RequestId);
     bool IsUnwantedPage(quint64 Owner, int Page);
+    bool IsSourceChanging() const;
 
     std::unique_ptr<QPdfDocument> Document;
 
     QMutex LatestMutex;
     QHash<quint64, quint64> LatestRequests;
     QHash<quint64, int> WantedPages;
+    std::atomic<int> QueuedSourceChanges{0};
 };

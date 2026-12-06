@@ -53,6 +53,24 @@ TEST_CASE("A grouped row is completed when any reading is, and keeps a known CEF
     CHECK(Fier.value(QStringLiteral("translation")).toString() == QStringLiteral("to trust"));
 }
 
+TEST_CASE("A grouped row shows a graded CEFR level over an easier estimated one", "[wordrows]")
+{
+    QVariantMap Estimated = MakeRow(QStringLiteral("cours"), QStringLiteral("noun"), QStringLiteral("course"),
+                                    QStringLiteral("A1"), -1, false);
+    Estimated[QStringLiteral("cefrEstimated")] = true;
+
+    const QVariantList Grouped = GroupRowsByHeadword({
+        Estimated,
+        MakeRow(QStringLiteral("cours"), QStringLiteral("verb"), QStringLiteral("run"), QStringLiteral("A2"), -1, false)
+    });
+
+    REQUIRE(Grouped.size() == 1);
+
+    const QVariantMap Cours = Grouped[0].toMap();
+    CHECK(Cours.value(QStringLiteral("cefrLevel")).toString() == QStringLiteral("A2"));
+    CHECK_FALSE(Cours.value(QStringLiteral("cefrEstimated")).toBool());
+}
+
 TEST_CASE("Card rows group by their headword, not their display word", "[wordrows]")
 {
     QVariantMap Noun = MakeRow(QStringLiteral("le livre"), QStringLiteral("noun"), QStringLiteral("book"), QString(), 1, false);

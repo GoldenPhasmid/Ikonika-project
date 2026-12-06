@@ -15,6 +15,9 @@ Item
     property int holdDuration: 600
     property real fillProgress: 0
 
+    readonly property bool atTop: root.y <= 0
+    readonly property bool atBottom: root.parent !== null && root.y + root.height >= root.parent.height
+
     default property alias control: controlHolder.data
     property alias leading: leadingHolder.data
 
@@ -99,18 +102,20 @@ Item
         color: AppTheme.colourBorder
     }
 
-    Rectangle
+    MobileCornerFill
     {
         anchors.fill: parent
 
         color: AppTheme.colourFaint
         opacity: !root.holdToConfirm && rowPress.pressed ? 1.0 : 0.0
         z: -2
+        roundTop: root.atTop
+        roundBottom: root.atBottom
 
         Behavior on opacity { NumberAnimation { duration: AppMetrics.motionFast } }
     }
 
-    Rectangle
+    MobileCornerFill
     {
         anchors.left: parent.left
         anchors.top: parent.top
@@ -120,6 +125,8 @@ Item
         color: AppTheme.colourFaint
         visible: root.holdToConfirm
         z: -2
+        roundTop: root.atTop
+        roundBottom: root.atBottom
     }
 
     NumberAnimation

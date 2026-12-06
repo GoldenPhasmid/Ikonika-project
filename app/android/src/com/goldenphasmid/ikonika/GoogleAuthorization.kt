@@ -49,7 +49,7 @@ object GoogleAuthorization {
 
         if (result.hasResolution() && pendingIntent != null) {
             if (silent) {
-                nativeOnAuthorizationFailed("access was not previously granted", true)
+                nativeOnAuthorizationFailed("Google hasn't granted Ikonika access.", true)
                 return
             }
 
@@ -118,7 +118,7 @@ object GoogleAuthorization {
         val token = result.accessToken
 
         if (token == null) {
-            nativeOnAuthorizationFailed("no access token granted", false)
+            nativeOnAuthorizationFailed("Google didn't provide the credentials Ikonika needs.", false)
             return
         }
 

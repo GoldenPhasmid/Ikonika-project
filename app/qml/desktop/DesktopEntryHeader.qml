@@ -20,6 +20,7 @@ ColumnLayout
     property var decks: []
 
     property alias actions: actionRow.data
+    property alias toolItems: tools.data
     property alias status: statusRow.data
 
     signal speakRequested()
@@ -32,6 +33,8 @@ ColumnLayout
     }
 
     readonly property bool stacked: root.width > 0 && root.width < AppMetrics.twoColumnMinimumWidth
+    readonly property bool badgesBelow: root.stacked
+                                        || details.implicitWidth + AppMetrics.gapSmall + root.badgesWidth > root.width
 
     readonly property real badgesWidth:
     {
@@ -91,14 +94,14 @@ ColumnLayout
 
             Layout.fillWidth: false
             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-            spacing: AppMetrics.gapSmall
+            spacing: AppMetrics.mobileLayout ? 0 : AppMetrics.gapSmall
 
             DesktopSpeakButton
             {
                 id: speakButton
 
                 visible: root.speakShown
-                text: qsTr("Pronounce (Ctrl+Space)")
+                text: qsTr("Play pronunciation (Ctrl+Space)")
 
                 onSpeakRequested: root.speakRequested()
             }
@@ -117,6 +120,7 @@ ColumnLayout
         {
             id: actionRow
 
+            visible: actionRow.implicitWidth > 0
             Layout.columnSpan: root.stacked ? 2 : 1
             Layout.fillWidth: root.stacked
             spacing: AppMetrics.gapSmall
@@ -126,20 +130,20 @@ ColumnLayout
     GridLayout
     {
         Layout.fillWidth: true
-        columns: root.stacked ? 1 : 3
+        columns: root.badgesBelow ? 1 : 3
         columnSpacing: AppMetrics.gapSmall
         rowSpacing: AppMetrics.gapSmall
 
         Item
         {
-            visible: root.centred && !root.stacked
+            visible: root.centred && !root.badgesBelow
             Layout.preferredWidth: root.badgesWidth
         }
 
         Item
         {
             Layout.fillWidth: true
-            visible: !root.stacked || details.implicitWidth > 0
+            visible: !root.badgesBelow || details.implicitWidth > 0
             implicitHeight: details.implicitHeight
 
             Row
@@ -179,8 +183,8 @@ ColumnLayout
         {
             id: badges
 
-            Layout.fillWidth: root.stacked
-            Layout.preferredWidth: root.stacked ? -1 : root.badgesWidth
+            Layout.fillWidth: root.badgesBelow
+            Layout.preferredWidth: root.badgesBelow ? -1 : root.badgesWidth
             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
             spacing: AppMetrics.gapSmall
 

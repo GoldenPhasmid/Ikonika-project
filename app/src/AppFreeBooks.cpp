@@ -15,6 +15,7 @@
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QGuiApplication>
 #include <QNetworkAccessManager>
 #include <QNetworkReply>
 #include <QNetworkRequest>
@@ -69,6 +70,17 @@ AppFreeBooks::AppFreeBooks(AppWorkspaceHost& Host, QObject* Parent)
     connect(&Host, &AppWorkspaceHost::workspaceOpened, this, &AppFreeBooks::Refresh);
     connect(&AppCatalog::Get(), &AppCatalog::catalogChanged, this, &AppFreeBooks::Refresh);
     connect(&AppDictionary::Notifier(), &AppDictionaryNotifier::languagesChanged, this, &AppFreeBooks::Refresh);
+
+    if (const QGuiApplication* Application = qobject_cast<QGuiApplication*>(QCoreApplication::instance()))
+    {
+        connect(Application, &QGuiApplication::applicationStateChanged, this, [this](Qt::ApplicationState State)
+        {
+            if (State == Qt::ApplicationActive && !Catalog.has_value())
+            {
+                Refresh();
+            }
+        });
+    }
 }
 
 AppFreeBooks::~AppFreeBooks()
@@ -250,7 +262,7 @@ void AppFreeBooks::AddToLibrary(const FTCatalogBook& Book, const QString& Path)
 
         QFile::remove(Path);
 
-        emit failed(tr("Could not add %1 to your books").arg(Title));
+        emit failed(tr("Couldn't add %1 to your library.").arg(Title));
 
         return;
     }
@@ -334,7 +346,7 @@ void AppFreeBooks::Download(const QString& Id)
 
         FinishTransfer(Id);
 
-        emit failed(tr("Could not download %1").arg(Title));
+        emit failed(tr("Couldn't download %1.").arg(Title));
     });
 
     qCInfo(LogUpdate) << "Downloading the free book" << QString::fromStdString(Book.Title);

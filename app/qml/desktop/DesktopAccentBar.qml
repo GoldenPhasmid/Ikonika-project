@@ -38,7 +38,7 @@ Row
             implicitWidth: AppMetrics.chipHeight
             focusPolicy: Qt.NoFocus
 
-            Accessible.name: qsTr("Insert %1").arg(modelData)
+            Accessible.name: qsTr("Type %1").arg(modelData)
 
             onClicked: root.field.typeCharacter(modelData)
         }

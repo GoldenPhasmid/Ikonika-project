@@ -69,7 +69,7 @@ GridLayout
             leftPadding: AppMetrics.gapMedium + (hintBox.visible ? hintBox.implicitWidth + AppMetrics.gapCompact : 0)
             rightPadding: AppMetrics.gapMedium + AppMetrics.keyHintSize
 
-            hoverEnabled: true
+            hoverEnabled: !AppMetrics.touchInput
             focusPolicy: Qt.NoFocus
             enabled: root.interactive
             opacity: cell.index < root.cellOpacities.length ? root.cellOpacities[cell.index] : 1.0

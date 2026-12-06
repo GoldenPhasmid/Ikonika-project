@@ -42,7 +42,7 @@ class ReaderController : public QObject
     Q_PROPERTY(QString currentId READ GetCurrentId NOTIFY currentDocumentChanged)
 
     /** The open document's title, or empty when none is open. */
-    Q_PROPERTY(QString currentTitle READ GetCurrentTitle NOTIFY currentDocumentChanged)
+    Q_PROPERTY(QString currentTitle READ GetCurrentTitle NOTIFY currentTitleChanged)
 
     /** The open document's file path, so QML can load it (PDFs render themselves). */
     Q_PROPERTY(QString currentPath READ GetCurrentPath NOTIFY currentDocumentChanged)
@@ -133,6 +133,11 @@ public:
 
     Q_INVOKABLE void showOnDevice(const QString& Id);
 
+    /** Asks for the file of a document whose file went missing and points the document at it.
+        On Android and iOS the picker answers later, so the call returns false and documentLocated follows. */
+    Q_INVOKABLE bool locateDocument(const QString& Id);
+    Q_INVOKABLE void exportDocument(const QString& Id);
+
     Q_INVOKABLE void savePosition(int Position);
     Q_INVOKABLE void saveZoom(qreal Zoom);
     Q_INVOKABLE void saveScroll(QPointF Scroll);
@@ -205,6 +210,7 @@ signals:
     void documentsChanged();
     void detailsChanged();
     void currentDocumentChanged();
+    void currentTitleChanged();
     void importedDocumentOpening();
     void fullScreenChanged();
     void readingSettingsChanged();
@@ -213,6 +219,8 @@ signals:
     void transfersChanged();
     void cloudFailed(const QString& Message);
     void freeBookFailed(const QString& Message);
+    void locateFailed(const QString& Message);
+    void documentLocated(const QString& Id);
 
 private:
     void OpenFile(const QString& FilePath, const QString& DisplayName = QString());
@@ -235,6 +243,7 @@ private:
     void SaveReadAloudPlace();
     void OnPdfNarrationChanged();
     bool ReadPdfDetailsOnOpen();
+    void RenamePdfFromItsTitleInBackground(const FTReaderDocumentRow& Row);
 
     void UpdateVolumeKeys();
 
@@ -259,9 +268,11 @@ private:
                            bool bRecordTitle, std::optional<FTReaderDocument> Extracted,
                            const std::optional<FTReaderDocumentDetails>& Details);
 
+    bool ApplyLocated(const QString& Id, const QString& FilePath, const QString& DisplayName);
+
 #if defined(Q_OS_ANDROID)
     void AndroidPickAndOpen();
-    void AndroidShowOnDevice(const QString& Uri);
+    void AndroidOfferDocument(const char* Method, const QString& Location);
 #endif
 
     QVariantList Documents;
@@ -275,6 +286,7 @@ private:
     QVariantMap Details;
     QString DetailsId;
     QString CurrentId;
+    QString PendingLocateId;
     QString CurrentCloudId;
     QString CurrentTitle;
     ReaderBookLanguage BookLanguage;

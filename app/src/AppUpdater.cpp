@@ -241,7 +241,7 @@ void AppUpdater::Download()
 
     if (Catalog == nullptr || !Catalog->App.has_value())
     {
-        Fail(tr("No application build is published."));
+        Fail(tr("There's no Ikonika update to download."));
 
         return;
     }
@@ -304,12 +304,12 @@ void AppUpdater::ApplyAndRestart()
     if (!QProcess::startDetached(InstallerPath, SilentArguments,
                                  QFileInfo(InstallerPath).absolutePath()))
     {
-        Fail(tr("The installer could not be started."));
+        Fail(tr("Couldn't open the installer."));
 
         return;
     }
 #else
-    Fail(tr("The installer could not be started."));
+    Fail(tr("Couldn't open the installer."));
 
     return;
 #endif

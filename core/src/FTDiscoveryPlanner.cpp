@@ -603,6 +603,16 @@ void FTDiscoveryPlanner::Choose(int OptionIndex)
 
     Current->Chosen = OptionIndex;
 
+    if (Current->Options[static_cast<std::size_t>(OptionIndex)].bOtherMeaning)
+    {
+        for (FTDiscoveryOption& Option : Current->Options)
+        {
+            Option.bCorrect = false;
+        }
+
+        Current->Options[static_cast<std::size_t>(OptionIndex)].bCorrect = true;
+    }
+
     if (!Current->Options[static_cast<std::size_t>(OptionIndex)].bCorrect)
     {
         const bool bLastChance = IsDiscoveryBeginnerQuestion(*Current)
@@ -664,7 +674,7 @@ void FTDiscoveryPlanner::AskClue()
 
     for (std::size_t Index = 0; Index < Current->Options.size(); ++Index)
     {
-        if (!Current->Options[Index].bCorrect && !Current->Struck[Index])
+        if (!Current->Options[Index].bCorrect && !Current->Options[Index].bOtherMeaning && !Current->Struck[Index])
         {
             Wrong.push_back(Index);
         }

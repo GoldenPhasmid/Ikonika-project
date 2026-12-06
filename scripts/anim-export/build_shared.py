@@ -11,6 +11,7 @@ import numpy as np
 Root = Path(__file__).resolve().parent
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Root))
+from shared_eye_closures import restore_eye_styles
 from animation_paths import Work, Assets, ClipId
 Parser = argparse.ArgumentParser()
 Parser.add_argument('--input', type=Path, default=Work / 'preserved.json')
@@ -27,6 +28,8 @@ Visibility = json.loads((Arguments.metadata / 'visibility.json').read_text())
 Depths = json.loads((Arguments.metadata / 'depths.json').read_text())
 FrameCount = int(Data['op'] - Data['ip'])
 Previous = json.loads(Arguments.character.read_text()) if Arguments.reuse else None
+if Previous:
+    restore_eye_styles(Previous)
 CompatibleRigidParts = set(json.loads(Arguments.rigid_layout.read_text())['rigidParts']) if Arguments.rigid_layout else None
 PreviousLayers = {Layer['nm']: Layer for Layer in Previous['layers']} if Previous else {}
 if Previous and any(Previous['composition'][Key] != Data[Key] for Key in ('w', 'h')):

@@ -72,8 +72,8 @@ ColumnLayout
         ? [{ label: qsTr("Neuter"), value: 3 }] : []).concat([
         { label: qsTr("Masculine"), value: 0 },
         { label: qsTr("Feminine"), value: 1 },
-        { label: qsTr("Either (m/f)"), value: 2 },
-        { label: qsTr("None (no article)"), value: -1 }
+        { label: qsTr("Masculine or feminine"), value: 2 },
+        { label: qsTr("No article"), value: -1 }
     ])
 
     Layout.fillWidth: true
@@ -122,6 +122,7 @@ ColumnLayout
     {
         root.openWith(word, translation, partOfSpeech, "", "", language)
 
+        root.dictionaryWord = false
         root.editingCardId = cardId
         root.editingStage = box
         root.editingGender = gender
@@ -427,7 +428,7 @@ ColumnLayout
     DesktopFormField
     {
         parent: root.portrait ? portraitFields : standardFields
-        Layout.row: root.portrait ? 4 : root.stacked ? 2 : 1
+        Layout.row: root.portrait || root.stacked ? 4 : 3
         Layout.column: 0
         Layout.columnSpan: root.portrait && !root.genderApplies ? portraitFields.columns : 1
         Layout.preferredWidth: 1
@@ -468,7 +469,7 @@ ColumnLayout
     DesktopFormField
     {
         parent: root.portrait ? portraitFields : standardFields
-        Layout.row: root.portrait ? 4 : root.stacked ? 3 : 1
+        Layout.row: root.portrait ? 4 : root.stacked ? 5 : 3
         Layout.column: root.portrait || !root.stacked ? 1 : 0
         Layout.preferredWidth: 1
         Layout.alignment: Qt.AlignTop
@@ -496,10 +497,10 @@ ColumnLayout
 
     DesktopFormField
     {
-        parent: root.portrait ? portraitFields : root
-        Layout.row: 3
+        parent: root.portrait ? portraitFields : standardFields
+        Layout.row: root.portrait || root.stacked ? 3 : 2
         Layout.column: 0
-        Layout.columnSpan: portraitFields.columns
+        Layout.columnSpan: root.portrait ? portraitFields.columns : standardFields.columns
         visible: root.meanings.length > 0
         label: qsTr("Meaning")
 
@@ -515,7 +516,7 @@ ColumnLayout
             {
                 const found = root.meanings.find(Meaning => Meaning.gist === Gist)
 
-                return found ? found.translations.join(", ") : qsTr("The card covers multiple meanings")
+                return found ? found.translations.join(", ") : qsTr("This card covers more than one meaning")
             })
             trailingTexts: root.meaningOptions.map(Gist =>
             {
@@ -577,7 +578,7 @@ ColumnLayout
             {
                 anchors.centerIn: parent
                 visible: !root.hasMeaning
-                text: qsTr("The card covers multiple meanings")
+                text: qsTr("This card covers more than one meaning")
                 color: AppTheme.colourMuted
             }
         }
@@ -585,10 +586,10 @@ ColumnLayout
 
     DesktopFormField
     {
-        parent: root.portrait ? portraitFields : root
-        Layout.row: 5
+        parent: root.portrait ? portraitFields : standardFields
+        Layout.row: root.portrait ? 5 : root.stacked ? 6 : 4
         Layout.column: 0
-        Layout.columnSpan: portraitFields.columns
+        Layout.columnSpan: root.portrait ? portraitFields.columns : standardFields.columns
         label: qsTr("Hint")
 
         DesktopTextField
@@ -607,12 +608,11 @@ ColumnLayout
 
         readonly property int reservedRows: 3
 
-        parent: root.portrait ? portraitFields : root
-        Layout.row: 2
+        parent: root.portrait ? portraitFields : standardFields
+        Layout.row: root.portrait || root.stacked ? 2 : 1
         Layout.column: 0
-        Layout.columnSpan: portraitFields.columns
-        visible: (!root.expanded && !root.portrait) || root.suggestions.length > 0
-        opacity: root.suggestions.length > 0 ? 1 : 0
+        Layout.columnSpan: root.portrait ? portraitFields.columns : standardFields.columns
+        visible: root.suggestions.length > 0
         showLabel: !root.portrait
         label: qsTr("Translations")
         trailingLabel: root.suggestions.length
@@ -637,9 +637,10 @@ ColumnLayout
             Layout.preferredHeight: root.portrait ? Math.min(suggestionFlick.contentHeight, suggestionFlick.mobileHeight)
                 : root.expanded
                 ? suggestionFlick.contentHeight
-                : AppMetrics.buttonHeightLarge * suggestionSection.reservedRows
-                  + suggestionGrid.spacing * (suggestionSection.reservedRows - 1)
-                  + suggestionFlick.ringMargin * 2
+                : Math.min(suggestionFlick.contentHeight,
+                           AppMetrics.buttonHeightLarge * suggestionSection.reservedRows
+                           + suggestionGrid.spacing * (suggestionSection.reservedRows - 1)
+                           + suggestionFlick.ringMargin * 2)
             contentWidth: width
             contentHeight: suggestionGrid.implicitHeight + suggestionFlick.ringMargin * 2
             interactive: root.portrait || !root.expanded

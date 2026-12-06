@@ -1,0 +1,426 @@
+<title>Ikonika Desktop Account and Progress</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root {
+  --page: #e4e1d7; --page-ink: #2e2a25; --page-muted: #75716a; --page-line: #d6d2c5; --page-panel: #efede5;
+  --font: "Inter", "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --page: #1d1d1b; --page-ink: #f2f0e9; --page-muted: #9c9a8f; --page-line: #3a3937; --page-panel: #262624; color-scheme: dark } }
+
+.frame {
+  --text: #f2f0e9; --muted: #9c9a8f; --accent: #5b9cf8; --accent-text: #000000; --panel: #262624; --faint: #30302e;
+  --sunken: #2b2b29; --subtle: #c2c0b6; --outline: #8a887e; --border: #3a3937; --hover: rgba(242, 240, 233, .06);
+  --correct: #4caf7d; --wrong: #d9695f;
+}
+.frame[data-t="light"] {
+  --text: #2e2a25; --muted: #75716a; --accent: #3d63b0; --accent-text: #ffffff; --panel: #efede5; --faint: #e4e1d7;
+  --sunken: #e9e6dd; --subtle: #57534b; --outline: #857f72; --border: #d6d2c5; --hover: rgba(46, 42, 37, .06);
+  --correct: #3b7a53; --wrong: #a23a37;
+}
+
+* { box-sizing: border-box }
+body {
+  background: var(--page); color: var(--page-ink); font-family: var(--font); margin: 0;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 28px 48px;
+}
+.wrap { max-width: 1320px; margin: 0 auto; display: grid; gap: 18px }
+.controls { display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: center }
+.seg { display: inline-flex; border: 1px solid var(--page-line); border-radius: 8px; overflow: hidden; background: var(--page-panel) }
+.seg button { font: 500 13px var(--font); color: var(--page-muted); background: none; border: 0; padding: 8px 13px; cursor: pointer }
+.seg button + button { border-left: 1px solid var(--page-line) }
+.seg button[aria-pressed="true"] { color: var(--page-ink); background: var(--page-line) }
+.seg button:focus-visible { outline: 2px solid #5b9cf8; outline-offset: -2px }
+.ctl-label { font: 600 11px var(--font); letter-spacing: .08em; text-transform: uppercase; color: var(--page-muted); margin-right: 8px }
+
+.stage { position: relative; width: 100%; overflow: hidden }
+.frame {
+  position: absolute; top: 0; left: 0; width: 1280px; height: 800px; transform-origin: 0 0; display: flex; flex-direction: column;
+  background: var(--sunken); color: var(--text); border-radius: 10px; overflow: hidden;
+  box-shadow: 0 0 0 1px var(--border), 0 24px 60px -20px rgba(0,0,0,.45);
+  font: 400 14px var(--font); font-variant-numeric: tabular-nums;
+}
+.topbar { height: 64px; flex: none; background: var(--panel); border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 16px; padding: 0 16px }
+.badge { width: 36px; height: 36px; border-radius: 8px; display: grid; place-items: center; background: var(--text); color: var(--panel); font: 700 13px var(--font) }
+.topbar-title { font-size: 18px; font-weight: 600 }
+.body { flex: 1; display: flex; min-height: 0 }
+
+.icon { width: 18px; height: 18px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round }
+
+/* Settings rail: categories at the top, the account pinned to the bottom. */
+.categories { width: 260px; flex: none; background: var(--panel); border-right: 1px solid var(--border); padding: 16px 8px 8px; display: flex; flex-direction: column; gap: 1px }
+.category, .account-item {
+  position: relative; display: flex; align-items: center; border-radius: 8px; cursor: pointer; border: 0; background: none;
+  color: var(--text); font-family: inherit; text-align: left; width: 100%
+}
+.category { height: 40px; padding: 0 8px 0 16px; font-weight: 500; font-size: 14px }
+.category:hover, .account-item:hover { background: var(--hover) }
+.category.selected, .account-item.selected { background: var(--faint) }
+.category.selected { font-weight: 600 }
+.category.selected::before, .account-item.selected::before { content: ""; position: absolute; left: 0; top: calc(50% - 12px); width: 3px; height: 24px; border-radius: 2px; background: var(--accent) }
+.rail-spacer { flex: 1 }
+.rail-divider { height: 1px; background: var(--border); margin: 8px 8px }
+.account-item { min-height: 56px; gap: 12px; padding: 8px 8px 8px 12px }
+.account-item .who { flex: 1; min-width: 0; display: grid; gap: 2px }
+.account-item .name { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.account-item .mail { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.account-item .icon { width: 16px; height: 16px; color: var(--muted) }
+
+.avatar { flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: var(--accent-text); font-weight: 700 }
+.avatar.small { width: 32px; height: 32px; font-size: 12px }
+.avatar.large { width: 48px; height: 48px; font-size: 15px }
+.avatar.out { background: var(--faint); color: var(--muted) }
+
+.page { flex: 1; overflow-y: auto; padding: 32px }
+.column { max-width: 720px; margin: 0 auto; display: grid; gap: 24px }
+.empty { color: var(--muted); padding-top: 120px; text-align: center }
+
+.section-label { font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--muted) }
+.group { display: grid; gap: 8px }
+.panel { background: var(--panel); border: 1px solid var(--border); border-radius: 12px }
+.card { padding: 24px; display: flex; align-items: center; gap: 16px }
+.card .who { flex: 1; min-width: 0; display: grid; gap: 4px }
+.card .name { font-size: 15px; font-weight: 600 }
+.card .mail { font-size: 13px; color: var(--muted) }
+.card .status { font-size: 13px; color: var(--subtle) }
+
+.button { height: 36px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--border); background: var(--sunken); color: var(--text); font: 500 14px var(--font); cursor: pointer; white-space: nowrap }
+.button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-text) }
+.button.danger { background: none; border-color: color-mix(in srgb, var(--wrong) 60%, transparent); color: var(--wrong) }
+.button.wide { width: 220px }
+
+.row { min-height: 56px; display: flex; align-items: center; gap: 16px; padding: 16px 24px; position: relative }
+.row:not(:last-child)::after { content: ""; position: absolute; left: 24px; right: 24px; bottom: 0; height: 1px; background: var(--border) }
+.row-text { flex: 1; display: grid; gap: 4px }
+.row-title { font-weight: 500 }
+.row-description { font-size: 13px; color: var(--muted) }
+.row-value { color: var(--muted) }
+.row.stacked { flex-direction: column; align-items: stretch; gap: 12px }
+
+.language { padding: 24px }
+.flag { width: 40px; height: 40px; border-radius: 50%; flex: none; overflow: hidden; display: flex }
+.flag i { flex: 1 }
+.language-name { font-size: 22px; font-weight: 600 }
+
+/* Progress block: figures, calendar, retention. */
+.figures { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px }
+.figure { background: var(--sunken); border-radius: 8px; padding: 12px 14px; display: grid; gap: 2px; justify-items: center; text-align: center }
+.figure strong { font-size: 22px; font-weight: 600; letter-spacing: -.01em }
+.figure span { font-size: 12px; color: var(--muted) }
+
+.calendar-head { display: flex; align-items: center; gap: 8px }
+.calendar-head .row-title { flex: 1 }
+.nav { width: 28px; height: 28px; border-radius: 6px; border: 0; background: none; color: var(--muted); display: grid; place-items: center; cursor: pointer }
+.nav:hover { background: var(--hover); color: var(--text) }
+.nav:disabled { opacity: .35; cursor: default; background: none }
+
+/* Six months as a week grid: one column per week, Monday at the top. */
+.grid { display: grid; grid-template-columns: 28px 1fr; column-gap: 8px; row-gap: 6px }
+.months { grid-column: 2; position: relative; height: 14px; font-size: 11px; color: var(--muted) }
+.months span { position: absolute; top: 0; white-space: nowrap }
+.weekdays { display: grid; grid-template-rows: repeat(7, 20px); row-gap: 4px; font-size: 11px; color: var(--muted); line-height: 20px }
+.weeks { display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, 20px); grid-auto-columns: 20px; gap: 4px }
+.cell { border-radius: 4px; background: var(--faint); font-style: normal }
+.cell.l1 { background: color-mix(in srgb, var(--accent) 30%, var(--faint)) }
+.cell.l2 { background: color-mix(in srgb, var(--accent) 55%, var(--faint)) }
+.cell.l3 { background: color-mix(in srgb, var(--accent) 78%, var(--faint)) }
+.cell.l4 { background: var(--accent) }
+.cell.goal { box-shadow: inset 0 0 0 2px var(--correct) }
+.cell.before { background: none }
+.cell.future { background: none; box-shadow: inset 0 0 0 1px var(--border) }
+.cell.today { outline: 2px solid var(--text); outline-offset: 1px }
+
+.legend { display: flex; align-items: center; gap: 4px; font-size: 11px; color: var(--muted) }
+.legend .cell { width: 12px; height: 12px; border-radius: 3px }
+.legend .gap { width: 14px }
+
+.retention-head { display: flex; align-items: baseline; gap: 16px }
+.retention-head .row-title { flex: 1 }
+.retention-value { font-weight: 600 }
+.meter { position: relative; height: 6px; border-radius: 3px; background: var(--faint) }
+.meter .fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; background: var(--correct) }
+.meter .target { position: absolute; top: -4px; width: 2px; height: 14px; margin-left: -1px; border-radius: 1px; background: var(--text) }
+.meter-scale { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted) }
+
+.slider { position: relative; height: 20px }
+.slider .track { position: absolute; left: 0; right: 0; top: 8px; height: 4px; border-radius: 2px; background: var(--faint) }
+.slider .fill { position: absolute; left: 0; top: 8px; height: 4px; border-radius: 2px; background: var(--text) }
+.slider .handle { position: absolute; top: 0; width: 20px; height: 20px; margin-left: -10px; border-radius: 50%; background: var(--panel); border: 2px solid var(--text) }
+
+.tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px }
+.tile { display: flex; align-items: center; gap: 12px; padding: 12px 14px }
+.tile .flag { width: 28px; height: 28px }
+.tile div { display: grid; gap: 2px }
+.tile strong { font-weight: 600 }
+.tile span { font-size: 12px; color: var(--muted) }
+</style>
+
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+  <symbol id="i-person" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6"/></symbol>
+  <symbol id="i-sync" viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5.3L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.3L4 15M4 20v-5h5"/></symbol>
+</svg>
+
+<div class="wrap">
+  <div class="controls">
+    <div><span class="ctl-label">Account</span><span class="seg" id="seg-signed">
+      <button data-v="in">Signed in</button><button data-v="out">Signed out</button>
+    </span></div>
+    <div><span class="ctl-label">History</span><span class="seg" id="seg-history">
+      <button data-v="long">Since March</button><button data-v="short">Five weeks</button>
+    </span></div>
+    <div><span class="ctl-label">Theme</span><span class="seg" id="seg-theme">
+      <button data-v="dark">Dark</button><button data-v="light">Light</button>
+    </span></div>
+  </div>
+
+  <div class="stage" id="stage">
+    <div class="frame" id="frame" data-t="dark">
+      <div class="topbar"><div class="badge">FR</div><div class="topbar-title">Settings</div></div>
+      <div class="body">
+        <nav class="categories" id="categories"></nav>
+        <div class="page" id="page"><div class="column" id="column"></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const CATEGORIES = ['General', 'Training', 'Review', 'Sound', 'Reader', 'Reminders', 'About'];
+const ACCOUNT = { name: 'Oleksandr Kushnirenko', mail: 'oleksandr@example.com', initials: 'OK' };
+const FLAGS = { fr: ['#3a5ba0', '#f2f0e9', '#c8423b'], es: ['#c8423b', '#e8b833', '#c8423b'], de: ['#2e2a25', '#c8423b', '#e8b833'], it: ['#3b7a53', '#f2f0e9', '#c8423b'] };
+const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+const view = { signed: 'in', history: 'long', theme: 'dark', category: 'account', windowStart: null };
+
+const WINDOW_WEEKS = 26;
+const DAY_MS = 86400000;
+const TODAY = new Date(2026, 11, 4);
+
+// Made-up daily stats ending today, 4 December 2026. Learning started in March, or five weeks ago.
+function makeDays(startedDaysAgo) {
+  let seed = 7;
+  const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const days = new Map();
+  for (let offset = startedDaysAgo; offset >= 0; --offset) {
+    const date = new Date(TODAY); date.setDate(TODAY.getDate() - offset);
+    const streak = offset < 12;
+    const active = offset === startedDaysAgo || streak || random() < 0.72;
+    const learned = active ? Math.round(random() * 18) : 0;
+    const reviewed = active && offset < startedDaysAgo ? 5 + Math.round(random() * 45) : 0;
+    days.set(+date, { date, learned, reviewed, goal: 15, minutes: active ? 6 + Math.round(random() * 22) : 0,
+                      met: active && learned >= 15 || (streak && offset % 3 === 0) });
+  }
+  return days;
+}
+let DAYS = makeDays(254);
+const FIRST_DAY = () => new Date(Math.min(...DAYS.keys()));
+
+function mondayOf(date) {
+  const monday = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+  monday.setDate(monday.getDate() - (monday.getDay() + 6) % 7);
+  return monday;
+}
+
+function addWeeks(date, weeks) {
+  const moved = new Date(date); moved.setDate(moved.getDate() + weeks * 7);
+  return moved;
+}
+
+// The window starts at the first week of learning until there are more than six months of it.
+// After that the latest window ends with this week, and stepping back stops at the first week.
+function windowRange() {
+  const first = mondayOf(FIRST_DAY());
+  const latest = new Date(Math.max(+first, +addWeeks(mondayOf(TODAY), 1 - WINDOW_WEEKS)));
+  const start = view.windowStart ? new Date(Math.min(Math.max(+view.windowStart, +first), +latest)) : latest;
+  return { first, latest, start, canPrevious: +start > +first, canNext: +start < +latest };
+}
+
+function level(day) {
+  const words = day.learned + day.reviewed;
+  if (words === 0) return '';
+  return words < 15 ? 'l1' : words < 30 ? 'l2' : words < 45 ? 'l3' : 'l4';
+}
+
+function figures() {
+  const ordered = [...DAYS.values()];
+  let streak = 0;
+  for (let i = ordered.length - 1; i >= 0 && ordered[i].learned + ordered[i].reviewed > 0; --i) ++streak;
+  const goalDays = ordered.filter(day => day.met).length;
+  const minutes = ordered.reduce((sum, day) => sum + day.minutes, 0);
+  const hours = minutes < 60 ? minutes + ' min' : Math.round(minutes / 60) + ' h';
+  return [
+    [streak, 'day streak'],
+    [goalDays, 'goals reached'],
+    [hours, 'studied'],
+    [view.history === 'long' ? '1,012' : '164', 'active vocabulary']
+  ].map(([value, label]) => `<div class="figure"><strong>${value}</strong><span>${label}</span></div>`).join('');
+}
+
+function weekGrid() {
+  const { start } = windowRange();
+  const firstDay = FIRST_DAY();
+  const cells = [];
+  const months = [];
+  let lastLabelColumn = -4;
+  for (let column = 0; column < WINDOW_WEEKS; ++column) {
+    const monday = addWeeks(start, column);
+    const opensMonth = column === 0 ? monday.getDate() <= 21 : [...Array(7).keys()].some(index => new Date(+monday + index * DAY_MS).getDate() === 1);
+    if (opensMonth && column - lastLabelColumn >= 3) {
+      const labelled = column === 0 ? monday : new Date(monday.getFullYear(), monday.getMonth() + (monday.getDate() === 1 ? 0 : 1), 1);
+      months.push(`<span style="left:${column * 24}px">${MONTH_NAMES[labelled.getMonth()]}</span>`);
+      lastLabelColumn = column;
+    }
+    for (let index = 0; index < 7; ++index) {
+      const date = new Date(monday); date.setDate(monday.getDate() + index);
+      if (+date < +firstDay) { cells.push('<i class="cell before"></i>'); continue; }
+      if (+date > +TODAY) { cells.push('<i class="cell future"></i>'); continue; }
+      const day = DAYS.get(+date);
+      const classes = ['cell', level(day), day.met ? 'goal' : '', +date === +TODAY ? 'today' : ''].join(' ');
+      cells.push(`<i class="${classes}" title="${date.toDateString()}: ${day.learned} learned, ${day.reviewed} reviewed"></i>`);
+    }
+  }
+  return `
+    <div class="grid">
+      <div class="months">${months.join('')}</div>
+      <div class="weekdays"><span>Mon</span><span></span><span>Wed</span><span></span><span>Fri</span><span></span><span>Sun</span></div>
+      <div class="weeks">${cells.join('')}</div>
+    </div>`;
+}
+
+function calendarTitle() {
+  const { start: windowStart } = windowRange();
+  const start = new Date(Math.max(+windowStart, +FIRST_DAY()));
+  const end = addWeeks(windowStart, WINDOW_WEEKS); end.setDate(end.getDate() - 1);
+  const startText = `${MONTH_NAMES[start.getMonth()]}${start.getFullYear() !== end.getFullYear() ? ' ' + start.getFullYear() : ''}`;
+  return `${startText} – ${MONTH_NAMES[end.getMonth()]} ${end.getFullYear()}`;
+}
+
+function flag(code) {
+  return `<span class="flag">${FLAGS[code].map(colour => `<i style="background:${colour}"></i>`).join('')}</span>`;
+}
+
+function rail() {
+  const signedIn = view.signed === 'in';
+  const items = CATEGORIES.map(name =>
+    `<button class="category${view.category === name ? ' selected' : ''}" data-name="${name}">${name}</button>`).join('');
+  const avatar = signedIn
+    ? `<span class="avatar small">${ACCOUNT.initials}</span>`
+    : `<span class="avatar small out"><svg class="icon"><use href="#i-person"/></svg></span>`;
+  const who = signedIn
+    ? `<span class="who"><span class="name">${ACCOUNT.name}</span><span class="mail">${ACCOUNT.mail}</span></span>`
+    : `<span class="who"><span class="name">Not signed in</span></span>`;
+  return `${items}<div class="rail-spacer"></div><div class="rail-divider"></div>
+    <button class="account-item${view.category === 'account' ? ' selected' : ''}" data-name="account">${avatar}${who}</button>`;
+}
+
+function profileCard() {
+  if (view.signed === 'out') {
+    return `<div class="panel card"><span class="avatar large out"><svg class="icon"><use href="#i-person"/></svg></span>
+      <div class="who"><div class="name">Not signed in</div></div>
+      <button class="button primary">Sign in with Google</button></div>`;
+  }
+  return `<div class="panel card"><span class="avatar large">${ACCOUNT.initials}</span>
+    <div class="who"><div class="name">${ACCOUNT.name}</div><div class="mail">${ACCOUNT.mail}</div><div class="status">Synced 2 minutes ago</div></div>
+    <button class="button">Sync now</button><button class="button">Switch account</button><button class="button danger">Sign out</button></div>`;
+}
+
+function accountPage() {
+  const range = windowRange();
+  return `
+    ${profileCard()}
+
+    <div class="group">
+      <div class="section-label">Learning French</div>
+      <div class="panel">
+        <div class="row language">${flag('fr')}<div class="row-text"><div class="language-name">French</div><div class="row-description">1,240 words in My Vocabulary</div></div></div>
+
+        <div class="row stacked"><div class="figures">${figures()}</div></div>
+
+        <div class="row stacked">
+          <div class="calendar-head">
+            <div class="row-title">${calendarTitle()}</div>
+            <button class="nav" data-step="-1" ${range.canPrevious ? '' : 'disabled'}><svg class="icon"><use href="#i-left"/></svg></button>
+            <button class="nav" data-step="1" ${range.canNext ? '' : 'disabled'}><svg class="icon"><use href="#i-right"/></svg></button>
+          </div>
+          ${weekGrid()}
+          <div class="legend">Less <i class="cell"></i><i class="cell l1"></i><i class="cell l2"></i><i class="cell l3"></i><i class="cell l4"></i> More
+            <span class="gap"></span><i class="cell goal"></i> Goal reached</div>
+        </div>
+
+        <div class="row stacked">
+          <div class="retention-head"><div class="row-title">Recall rate, last 30 days</div><div class="retention-value">88%</div></div>
+          <div class="meter"><div class="fill" style="width:88%"></div><div class="target" style="left:90%"></div></div>
+          <div class="meter-scale"><span>0%</span><span>Target 90%</span></div>
+        </div>
+
+        <div class="row"><div class="row-text"><div class="row-title">Dictionary</div><div class="row-description">84,312 words in the dictionary</div></div><span class="row-value">Installed</span></div>
+        <div class="row"><div class="row-text"><div class="row-title">Offline translation</div><div class="row-description">French → English</div></div><span class="row-value">Installed</span></div>
+        <div class="row stacked"><div class="row-title">Daily learning suggests words above this rank.</div>
+          <div class="slider"><div class="track"></div><div class="fill" style="width:22%"></div><div class="handle" style="left:22%"></div></div></div>
+        <div class="row"><div class="row-text"><div class="row-title">Placement test</div></div><button class="button wide">Retake</button></div>
+        <div class="row"><div class="row-text"><div class="row-title">Delete French words</div><div class="row-description">Saved words and learning progress</div></div><button class="button wide danger">Delete</button></div>
+      </div>
+    </div>
+
+    <div class="group">
+      <div class="section-label">Other languages</div>
+      <div class="tiles">
+        <div class="panel tile">${flag('es')}<div><strong>Spanish</strong><span>Switch · 86 words</span></div></div>
+        <div class="panel tile">${flag('de')}<div><strong>German</strong><span>Download</span></div></div>
+        <div class="panel tile">${flag('it')}<div><strong>Italian</strong><span>Download</span></div></div>
+      </div>
+    </div>
+
+    <div class="group">
+      <div class="section-label">Your data</div>
+      <div class="panel">
+        <div class="row"><div class="row-text"><div class="row-title">Export backup</div></div><button class="button wide">Export</button></div>
+        <div class="row"><div class="row-text"><div class="row-title">Import backup</div></div><button class="button wide">Import</button></div>
+      </div>
+    </div>`;
+}
+
+function render() {
+  document.documentElement.dataset.theme = view.theme;
+  $('frame').dataset.t = view.theme;
+  for (const [segId, key] of [['seg-signed', 'signed'], ['seg-history', 'history'], ['seg-theme', 'theme']])
+    for (const button of $(segId).querySelectorAll('button')) button.setAttribute('aria-pressed', button.dataset.v === view[key]);
+  $('categories').innerHTML = rail();
+  $('column').innerHTML = view.category === 'account' ? accountPage() : `<div class="empty">${view.category}</div>`;
+  fit();
+}
+
+function fit() {
+  const scale = Math.min(1, $('stage').clientWidth / 1280);
+  $('frame').style.transform = `scale(${scale})`;
+  $('stage').style.height = (800 * scale) + 'px';
+}
+
+$('frame').addEventListener('click', event => {
+  const item = event.target.closest('[data-name]');
+  if (item) { view.category = item.dataset.name; $('page').scrollTop = 0; return render(); }
+  const step = event.target.closest('[data-step]');
+  if (step && !step.disabled) {
+    const range = windowRange();
+    view.windowStart = addWeeks(range.start, Number(step.dataset.step) * WINDOW_WEEKS);
+    const scroll = $('page').scrollTop; render(); $('page').scrollTop = scroll;
+  }
+});
+
+for (const [segId, key] of [['seg-signed', 'signed'], ['seg-history', 'history'], ['seg-theme', 'theme']])
+  $(segId).addEventListener('click', event => {
+    const button = event.target.closest('button');
+    if (!button) return;
+    view[key] = button.dataset.v;
+    if (key === 'history') { DAYS = makeDays(view.history === 'long' ? 254 : 33); view.windowStart = null; }
+    const scroll = $('page').scrollTop; render(); $('page').scrollTop = scroll;
+  });
+addEventListener('resize', fit);
+document.fonts && document.fonts.ready.then(render);
+render();
+</script>

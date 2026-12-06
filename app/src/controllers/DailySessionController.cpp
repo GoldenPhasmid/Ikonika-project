@@ -257,6 +257,40 @@ QString DailySessionController::formsTrainingId(const QString& Training) const
         MakeFormsTrainingId(Training.toStdString(), Languages.TargetLanguage, Languages.NativeLanguage));
 }
 
+QString DailySessionController::wordTrainingId(const QString& Kind, const QString& Headword, const QString& Tense) const
+{
+    for (const std::string& Training : ListFormsTrainings())
+    {
+        const std::vector<std::string> Kinds = ListFormsTrainingKinds(Training);
+
+        if (std::find(Kinds.begin(), Kinds.end(), Kind.toStdString()) == Kinds.end())
+        {
+            continue;
+        }
+
+        const QString TrainingId = formsTrainingId(QString::fromStdString(Training));
+
+        return QString::fromStdString(
+            MakeWordTrainingId(TrainingId.toStdString(), Headword.toStdString(), Tense.toStdString()));
+    }
+
+    return {};
+}
+
+QStringList DailySessionController::collectWordCards(const QString& Kind, const QString& Headword,
+                                                     const QString& Tense) const
+{
+    const std::string CardId = AppCards::PrepareWordFormsCard(Kind.toStdString(), Headword.toStdString(),
+                                                              Tense.toStdString());
+
+    if (CardId.empty())
+    {
+        return {};
+    }
+
+    return {QString::fromStdString(CardId)};
+}
+
 int DailySessionController::formsTrainingSize(const QString& TrainingId) const
 {
     return GetFormsTrainingSize(GetFormsTraining(TrainingId.toStdString()));
@@ -271,9 +305,19 @@ void DailySessionController::DropStaleFormsCache() const
         return;
     }
 
+    const FTLanguageRules& Languages = FTSettings::Get().GetLanguageRules();
+    const std::string Scope = Languages.TargetLanguage + "|" + Languages.NativeLanguage;
+
+    if (FormsCacheRevision.empty() || Scope != FormsCacheScope)
+    {
+        FormsWordCounts.clear();
+        FormsTenses.clear();
+    }
+
     FormsCacheRevision = Revision;
-    FormsWordCounts.clear();
-    FormsTenses.clear();
+    FormsCacheScope = Scope;
+    FormsFresh.clear();
+    FormsTensesFresh.clear();
     FormsPending.clear();
     ++FormsSerial;
 }
@@ -368,14 +412,16 @@ int DailySessionController::formsWordCount(const QString& TrainingId) const
     const std::string Id = TrainingId.toStdString();
     const auto Cached = FormsWordCounts.find(Id);
 
-    if (Cached != FormsWordCounts.end())
+    if (Cached != FormsWordCounts.end() && FormsFresh.count(Id) != 0)
     {
         return Cached->second;
     }
 
+    const int LastKnown = Cached != FormsWordCounts.end() ? Cached->second : PendingFormsWordCount;
+
     if (FormsPending.count(Id) != 0)
     {
-        return PendingFormsWordCount;
+        return LastKnown;
     }
 
     const std::string Training = GetFormsTraining(Id);
@@ -387,7 +433,8 @@ int DailySessionController::formsWordCount(const QString& TrainingId) const
             AppCards::LoadWaitingFormsCards(AppDatabase::Get().GetCardRepository(), Training).size()
             + AppCards::ListFormsCandidates(Training).size());
 
-        FormsWordCounts.emplace(Id, Count);
+        FormsWordCounts[Id] = Count;
+        FormsFresh.insert(Id);
 
         return Count;
     }
@@ -430,7 +477,7 @@ int DailySessionController::formsWordCount(const QString& TrainingId) const
                                   Qt::QueuedConnection);
     });
 
-    return PendingFormsWordCount;
+    return LastKnown;
 }
 
 void DailySessionController::FinishFormsCount(const std::string& Id, int Count,
@@ -449,11 +496,17 @@ void DailySessionController::FinishFormsCount(const std::string& Id, int Count,
                               << "could not count its words in the background";
     }
 
-    FormsWordCounts[Id] = std::max(Count, 0);
+    if (Count >= 0 || FormsWordCounts.count(Id) == 0)
+    {
+        FormsWordCounts[Id] = std::max(Count, 0);
+    }
+
+    FormsFresh.insert(Id);
 
     if (Tenses.has_value())
     {
         FormsTenses[Id] = *Tenses;
+        FormsTensesFresh.insert(Id);
     }
 
     emit formsCountsChanged();
@@ -560,9 +613,10 @@ QVariantList DailySessionController::LoadTenseEntries(const QString& TrainingId)
 
     DropStaleFormsCache();
 
-    const auto Cached = FormsTenses.find(TrainingId.toStdString());
+    const std::string Id = TrainingId.toStdString();
+    const auto Cached = FormsTenses.find(Id);
 
-    if (Cached != FormsTenses.end())
+    if (Cached != FormsTenses.end() && FormsTensesFresh.count(Id) != 0)
     {
         return Cached->second;
     }
@@ -571,12 +625,13 @@ QVariantList DailySessionController::LoadTenseEntries(const QString& TrainingId)
     {
         formsWordCount(TrainingId);
 
-        return Result;
+        return Cached != FormsTenses.end() ? Cached->second : Result;
     }
 
     Result = BuildTenseEntries(AppCards::ListTenseOffers(), formsWordCount(TrainingId), formsTrainingSize(TrainingId));
 
-    FormsTenses.emplace(TrainingId.toStdString(), Result);
+    FormsTenses[Id] = Result;
+    FormsTensesFresh.insert(Id);
 
     return Result;
 }

@@ -48,7 +48,7 @@ DesktopSidePane
     {
         visible: root.freeShown
         key: "free"
-        text: qsTr("Free library")
+        text: qsTr("Free books")
         iconName: "globe"
     }
 

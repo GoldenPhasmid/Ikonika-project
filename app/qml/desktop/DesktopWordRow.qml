@@ -27,7 +27,7 @@ ItemDelegate
     topPadding: 0
     bottomPadding: 0
 
-    hoverEnabled: true
+    hoverEnabled: !AppMetrics.touchInput
     focusPolicy: Qt.NoFocus
     highlighted: root.selected
 

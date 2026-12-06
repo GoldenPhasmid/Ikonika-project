@@ -5,6 +5,7 @@
 #include "core/FTTypes.h"
 
 #include "core/FTLanguagePairScope.h"
+#include "core/FTStudyStats.h"
 
 #include <cstdint>
 #include <functional>
@@ -23,6 +24,7 @@ struct FTDailyStats
     int ReviewedCount = 0;
     int DueCount = 0;
     int GoalCount = 0;
+    int StudySeconds = 0;
 };
 
 struct FTDueCountForDay
@@ -227,10 +229,12 @@ public:
     std::vector<FTSearchHistoryEntry> LoadRecentSearches(int Limit) const;
 
     bool RecordDailyProgress(FTDayNumber Day, int LearnedCount, int ReviewedCount, int DailyGoal,
-                             bool bSessionCompleted = false);
+                             bool bSessionCompleted = false, int StudySeconds = 0);
     int CountCompletedSessions(FTDayNumber Day) const;
 
     std::vector<FTDailyStats> LoadDailyStats(FTDayNumber FirstDay, FTDayNumber LastDay) const;
+
+    FTRecallCount CountRecall(FTDayNumber FirstDay, FTDayNumber LastDay) const;
 
     std::vector<FTDueCountForDay> CountDueCardsByDay(FTDayNumber FirstDay, FTDayNumber LastDay) const;
 

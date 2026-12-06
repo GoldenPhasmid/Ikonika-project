@@ -34,8 +34,8 @@ Rectangle
         DesktopLabel
         {
             text: root.readAloud.voiceInstalled ? qsTr("Speech is turned off")
-                : root.downloading ? qsTr("Downloading the voice, %1%").arg(root.percent)
-                : qsTr("No voice is installed")
+                : root.downloading ? qsTr("Downloading voice · %1%").arg(root.percent)
+                : qsTr("Install a voice to read aloud.")
             color: AppTheme.colourMuted
         }
 
@@ -45,7 +45,7 @@ Rectangle
 
             visible: root.readAloud.voiceInstalled
             tone: "primary"
-            text: qsTr("Turn on")
+            text: qsTr("Turn on speech")
 
             onClicked: root.readAloud.enableSpeech()
         }

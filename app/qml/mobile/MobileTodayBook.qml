@@ -20,7 +20,7 @@ Item
     readonly property real barProgress: root.downloading ? root.downloadProgress : (root.book ? root.book.progress : 0)
     readonly property int percent: Math.ceil(Math.max(0, root.barProgress) * 100)
     readonly property string title: root.opener ? qsTr("Open a book") : root.book.title
-    readonly property string author: root.opener ? qsTr("PDF, EPUB or FB2 from your phone") : root.book.author || ""
+    readonly property string author: root.opener ? qsTr("PDF, EPUB or FB2 from your device") : root.book.author || ""
 
     Layout.fillWidth: true
     Layout.preferredHeight: 134
@@ -34,8 +34,8 @@ Item
 
     Accessible.role: Accessible.Button
     Accessible.name: root.opener ? root.title
-                                 : root.starting ? qsTr("Start %1, %2").arg(root.title).arg(root.level)
-                                                 : qsTr("Continue %1, %2% read").arg(root.title).arg(root.percent)
+                                 : root.starting ? qsTr("Start reading %1 (%2)").arg(root.title).arg(root.level)
+                                                 : qsTr("Continue reading %1 (%2% read)").arg(root.title).arg(root.percent)
     Accessible.description: root.author
     Accessible.onPressAction: root.clicked()
 
@@ -188,12 +188,10 @@ Item
         }
     }
 
-    MouseArea
+    TapHandler
     {
         id: tap
 
-        anchors.fill: parent
-
-        onClicked: root.clicked()
+        onTapped: root.clicked()
     }
 }

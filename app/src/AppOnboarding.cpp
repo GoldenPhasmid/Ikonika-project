@@ -16,6 +16,7 @@
 #include "core/FTSettings.h"
 
 #include <QCoreApplication>
+#include <QHash>
 #include <QLocale>
 
 #include <algorithm>
@@ -30,6 +31,9 @@ namespace
     const QString StepIntensity{QStringLiteral("intensity")};
     const QString StepPlacement{QStringLiteral("placement")};
     const QString StepDownload{QStringLiteral("download")};
+    const QString StepQuickAdd{QStringLiteral("quickadd")};
+
+    const QString QuickAddPracticedKey = QStringLiteral("onboarding/quickAddPracticed");
 
     bool IsSignInOffered()
     {
@@ -52,16 +56,9 @@ namespace
         return Localization.FindLanguageIndex(SystemLanguage) >= 0 ? SystemLanguage : Localization.GetLanguageCode();
     }
 
-    const QString TodayTourSeenKey = QStringLiteral("onboarding/todayTourSeen");
-
     bool IsForced()
     {
         return QCoreApplication::arguments().contains(QStringLiteral("-onboarding"));
-    }
-
-    bool IsTodayTourForced()
-    {
-        return IsForced() || QCoreApplication::arguments().contains(QStringLiteral("-tour"));
     }
 
     bool IsActiveLanguageSetUp()
@@ -158,9 +155,6 @@ AppOnboarding::AppOnboarding(QObject* Parent)
     : QObject(Parent)
 {
     bRequired = IsForced() || IsSetupNeeded();
-    bTodayTourPending = IsTodayTourForced()
-        || (!AppPaths::IsHeadless() && !FTSettings::Get().OpenStore().value(TodayTourSeenKey, false).toBool());
-
     qCInfo(LogApp) << "Setup screens" << (bRequired ? "needed" : "not needed") << ": forced" << IsForced()
                    << ", dictionaries" << AppDictionary::Get().GetPackages().size() << ", language"
                    << QString::fromStdString(FTSettings::Get().GetLanguageRules().TargetLanguage);
@@ -172,6 +166,8 @@ AppOnboarding::AppOnboarding(QObject* Parent)
             &AppOnboarding::spokenLanguageChanged);
 
     connect(this, &AppOnboarding::spokenLanguageChanged, this, &AppOnboarding::learnableLanguagesChanged);
+
+    connect(this, &AppOnboarding::chosenLanguageChanged, this, &AppOnboarding::stepChanged);
 
     connect(&AppCatalog::Get(), &AppCatalog::languagesChanged, this, &AppOnboarding::learnableLanguagesChanged);
 
@@ -513,7 +509,7 @@ QVariantList AppOnboarding::GetLearnableLanguages() const
 
         if (!Language.value(QStringLiteral("compatible")).toBool())
         {
-            Detail = tr("Needs a newer app version");
+            Detail = tr("Update Ikonika first");
         }
         else if (Language.value(QStringLiteral("installed")).toBool())
         {
@@ -561,12 +557,18 @@ QStringList AppOnboarding::GetSteps() const
 
     Steps.append(StepDownload);
 
+    if (bQuickAddAvailable && !GetPracticeSentence().isEmpty())
+    {
+        Steps.append(StepQuickAdd);
+    }
+
     return Steps;
 }
 
 bool AppOnboarding::CanGoBack() const
 {
-    return !bResumingLanguage && CurrentStep != StepDownload && GetSteps().indexOf(CurrentStep) > 0;
+    return !bResumingLanguage && CurrentStep != StepDownload && CurrentStep != StepQuickAdd
+        && GetSteps().indexOf(CurrentStep) > 0;
 }
 
 void AppOnboarding::OnPackageInstalled(const QString& Id)
@@ -635,39 +637,54 @@ void AppOnboarding::finish()
     emit requiredChanged();
 }
 
-bool AppOnboarding::IsTodayTourPending() const
+void AppOnboarding::SetQuickAddAvailable(bool bAvailable)
 {
-    return bTodayTourPending;
-}
+    const bool bOffered = bAvailable
+        && (IsForced() || !FTSettings::Get().OpenStore().value(QuickAddPracticedKey, false).toBool());
 
-void AppOnboarding::finishTodayTour()
-{
-    if (!bTodayTourPending)
+    if (bOffered == bQuickAddAvailable)
     {
         return;
     }
 
-    bTodayTourPending = false;
-    FTSettings::Get().OpenStore().setValue(TodayTourSeenKey, true);
+    bQuickAddAvailable = bOffered;
 
-    qCInfo(LogApp) << "Today tour finished";
+    qCInfo(LogApp) << "Setup" << (bQuickAddAvailable ? "offers" : "skips") << "the Quick Add practice";
 
-    emit todayTourChanged();
+    emit stepChanged();
 }
 
-void AppOnboarding::replayTodayTour()
+void AppOnboarding::NoteQuickAddUsed()
 {
-    if (bTodayTourPending)
+    if (!bRequired || CurrentStep != StepQuickAdd || bQuickAddPracticed)
     {
         return;
     }
 
-    bTodayTourPending = true;
-    FTSettings::Get().OpenStore().setValue(TodayTourSeenKey, false);
+    bQuickAddPracticed = true;
+    FTSettings::Get().OpenStore().setValue(QuickAddPracticedKey, true);
 
-    qCInfo(LogApp) << "Today tour requested again";
+    qCInfo(LogApp) << "Setup saw Quick Add opened from the shortcut";
 
-    emit todayTourChanged();
+    emit quickAddPracticedChanged();
+}
+
+bool AppOnboarding::IsQuickAddPracticed() const
+{
+    return bQuickAddPracticed;
+}
+
+QString AppOnboarding::GetPracticeSentence() const
+{
+    static const QHash<QString, QString> Sentences{
+        {QStringLiteral("fr"), QStringLiteral("Le soir, ma voisine arrose ses tomates avant de lire un roman au jardin.")},
+        {QStringLiteral("es"), QStringLiteral("Por la tarde, mi vecina riega sus tomates antes de leer una novela en el jardín.")},
+        {QStringLiteral("it"), QStringLiteral("La sera, la mia vicina innaffia i pomodori prima di leggere un romanzo in giardino.")},
+        {QStringLiteral("pt"), QStringLiteral("À tarde, a minha vizinha rega os tomates antes de ler um romance no jardim.")},
+        {QStringLiteral("de"), QStringLiteral("Abends gießt meine Nachbarin ihre Tomaten, bevor sie im Garten einen Roman liest.")},
+        {QStringLiteral("en"), QStringLiteral("In the evening, my neighbour waters her tomatoes before reading a novel in the garden.")}};
+
+    return Sentences.value(ChosenLanguage);
 }
 
 void AppOnboarding::refresh()

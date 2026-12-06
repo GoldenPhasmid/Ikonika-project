@@ -10,6 +10,9 @@
 #include <QHash>
 #include <QMetaObject>
 
+#include <algorithm>
+#include <iterator>
+
 #if defined(Q_OS_ANDROID)
 #include <QtCore/qjnienvironment.h>
 #include <QtCore/qjniobject.h>
@@ -24,6 +27,8 @@ namespace
         bool bOffered = false;
         bool bDownloaded = false;
         bool bDownloading = false;
+        qint64 Bytes = 0;
+        qint64 ReceivedBytes = 0;
     };
 
     QHash<QString, FPairState> States;
@@ -37,19 +42,42 @@ namespace
         return Source + QLatin1Char('-') + Target;
     }
 
-    void HandleModelState(const QString& Pair, bool bOffered, bool bDownloaded)
+    void HandleModelState(const QString& Pair, bool bOffered, bool bDownloaded, qint64 MissingBytes)
     {
-        QMetaObject::invokeMethod(&AppTranslator::Notifier(), [Pair, bOffered, bDownloaded]()
+        QMetaObject::invokeMethod(&AppTranslator::Notifier(), [Pair, bOffered, bDownloaded, MissingBytes]()
         {
             FPairState& State = States[Pair];
 
             State.bOffered = bOffered;
             State.bDownloaded = bDownloaded;
 
+            if (!State.bDownloading)
+            {
+                State.Bytes = MissingBytes;
+            }
+
             qCInfo(LogTranslate) << "Translation model for" << Pair
                                  << (bDownloaded ? "is downloaded" : bOffered ? "is not downloaded" : "is not offered");
 
             emit AppTranslator::Notifier().modelsChanged();
+        }, Qt::QueuedConnection);
+    }
+
+    void HandleDownloadProgress(const QString& Pair, qint64 ReceivedBytes, qint64 TotalBytes)
+    {
+        QMetaObject::invokeMethod(&AppTranslator::Notifier(), [Pair, ReceivedBytes, TotalBytes]()
+        {
+            FPairState& State = States[Pair];
+
+            if (!State.bDownloading)
+            {
+                return;
+            }
+
+            State.Bytes = TotalBytes;
+            State.ReceivedBytes = ReceivedBytes;
+
+            emit AppTranslator::Notifier().downloadProgressChanged();
         }, Qt::QueuedConnection);
     }
 
@@ -61,6 +89,7 @@ namespace
 
             State.bDownloading = false;
             State.bDownloaded = bSuccess;
+            State.ReceivedBytes = 0;
 
             if (bSuccess)
             {
@@ -99,11 +128,19 @@ namespace
         return QJniObject(Value).toString();
     }
 
-    void NativeOnModelState(JNIEnv*, jclass, jstring Source, jstring Target, jboolean Downloaded)
+    void NativeOnModelState(JNIEnv*, jclass, jstring Source, jstring Target, jboolean Downloaded, jlong MissingBytes)
     {
         const bool bDownloaded = Downloaded == JNI_TRUE;
 
-        HandleModelState(PairKey(ToString(Source), ToString(Target)), bDownloaded, bDownloaded);
+        HandleModelState(PairKey(ToString(Source), ToString(Target)), bDownloaded, bDownloaded,
+                         static_cast<qint64>(MissingBytes));
+    }
+
+    void NativeOnDownloadProgress(JNIEnv*, jclass, jstring Source, jstring Target, jlong ReceivedBytes,
+                                  jlong TotalBytes)
+    {
+        HandleDownloadProgress(PairKey(ToString(Source), ToString(Target)), static_cast<qint64>(ReceivedBytes),
+                               static_cast<qint64>(TotalBytes));
     }
 
     void NativeOnDownloadFinished(JNIEnv*, jclass, jstring Source, jstring Target, jboolean Success,
@@ -129,8 +166,10 @@ namespace
         bRegistered = true;
 
         static const JNINativeMethod Methods[] = {
-            { "nativeOnModelState", "(Ljava/lang/String;Ljava/lang/String;Z)V",
+            { "nativeOnModelState", "(Ljava/lang/String;Ljava/lang/String;ZJ)V",
               reinterpret_cast<void*>(&NativeOnModelState) },
+            { "nativeOnDownloadProgress", "(Ljava/lang/String;Ljava/lang/String;JJ)V",
+              reinterpret_cast<void*>(&NativeOnDownloadProgress) },
             { "nativeOnDownloadFinished", "(Ljava/lang/String;Ljava/lang/String;ZLjava/lang/String;)V",
               reinterpret_cast<void*>(&NativeOnDownloadFinished) },
             { "nativeOnTranslated", "(JLjava/lang/String;Ljava/lang/String;)V",
@@ -139,7 +178,7 @@ namespace
 
         QJniEnvironment Env;
 
-        if (!Env.registerNativeMethods(PlatformTranslationClass, Methods, 3))
+        if (!Env.registerNativeMethods(PlatformTranslationClass, Methods, std::size(Methods)))
         {
             qCWarning(LogTranslate) << "Could not register the ML Kit translation bridge";
         }
@@ -155,8 +194,11 @@ namespace
 
     void PlatformDownload(const QString& Source, const QString& Target)
     {
+        QJniObject Context = QNativeInterface::QAndroidApplication::context();
+
         QJniObject::callStaticMethod<void>(PlatformTranslationClass, "download",
-            "(Ljava/lang/String;Ljava/lang/String;)V",
+            "(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;)V",
+            Context.object<jobject>(),
             QJniObject::fromString(Source).object<jstring>(),
             QJniObject::fromString(Target).object<jstring>());
     }
@@ -178,7 +220,7 @@ namespace
     {
         HandleModelState(PairKey(QString::fromUtf8(Source), QString::fromUtf8(Target)),
                          Status == AppleStatusSupported || Status == AppleStatusInstalled,
-                         Status == AppleStatusInstalled);
+                         Status == AppleStatusInstalled, 0);
     }
 
     void OnAppleDownload(const char* Source, const char* Target, bool bSuccess, const char* Error)
@@ -371,6 +413,7 @@ namespace AppTranslator
         }
 
         State.bDownloading = true;
+        State.ReceivedBytes = 0;
 
         emit Notifier().downloadingChanged();
 
@@ -381,21 +424,31 @@ namespace AppTranslator
 
     qint64 GetDownloadBytes()
     {
-        return 0;
+        return GetDownloadBytes(FTSettings::Get().GetLanguageRules().TargetLanguage,
+                                FTSettings::Get().GetLanguageRules().NativeLanguage);
     }
 
-    qint64 GetDownloadBytes(const std::string&, const std::string&)
+    qint64 GetDownloadBytes(const std::string& LearnedLanguage, const std::string& NativeLanguage)
     {
-        return 0;
+        return StateFor(QString::fromStdString(LearnedLanguage), QString::fromStdString(NativeLanguage)).Bytes;
     }
 
     double GetDownloadProgress()
     {
-        return 0.0;
+        return GetDownloadProgress(FTSettings::Get().GetLanguageRules().TargetLanguage,
+                                   FTSettings::Get().GetLanguageRules().NativeLanguage);
     }
 
-    double GetDownloadProgress(const std::string&, const std::string&)
+    double GetDownloadProgress(const std::string& LearnedLanguage, const std::string& NativeLanguage)
     {
-        return 0.0;
+        const FPairState& State = StateFor(QString::fromStdString(LearnedLanguage),
+                                           QString::fromStdString(NativeLanguage));
+
+        if (State.Bytes <= 0)
+        {
+            return 0.0;
+        }
+
+        return std::clamp(static_cast<double>(State.ReceivedBytes) / static_cast<double>(State.Bytes), 0.0, 1.0);
     }
 }

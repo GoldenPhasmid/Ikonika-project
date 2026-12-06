@@ -73,7 +73,7 @@ Rectangle
 
                 MobileWideButton
                 {
-                    label: qsTr("Continue signed out")
+                    label: qsTr("Continue without signing in")
                     filled: false
 
                     onClicked: root.continued()

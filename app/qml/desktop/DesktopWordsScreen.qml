@@ -20,6 +20,7 @@ Item
 
     signal addWordRequested(string word, string translation, string partOfSpeech, string meaningGist, string hint)
     signal deckOpenRequested(int deckId, string word, string partOfSpeech)
+    signal wordTrainingRequested(string kind, string headword, string tense)
     signal editWordRequested(string cardId, string word, string translation, int gender,
                              string partOfSpeech, int box)
 
@@ -384,7 +385,7 @@ Item
 
             objectName: "words_list"
 
-            emptyText: root.searching && !root.phraseTranslated && !AppMachineTranslation.offered ? qsTr("Nothing found") : ""
+            emptyText: root.searching && !root.phraseTranslated && !AppMachineTranslation.offered ? qsTr("No results found") : ""
 
             Accessible.name: root.searching ? qsTr("Search results") : root.sourceTitle
 
@@ -428,6 +429,7 @@ Item
         onAddWordRequested: function(word, translation, partOfSpeech, meaningGist) { root.addWordRequested(word, translation, partOfSpeech, meaningGist, "") }
         onWordClicked: function(word) { root.showWord(word, "") }
         onDeckOpenRequested: function(deckId, word, partOfSpeech) { root.deckOpenRequested(deckId, word, partOfSpeech) }
+        onWordTrainingRequested: function(kind, headword, tense) { root.wordTrainingRequested(kind, headword, tense) }
         onEditWordRequested: function(cardId, word, translation, gender, partOfSpeech, box)
         {
             root.editWordRequested(cardId, word, translation, gender, partOfSpeech, box)

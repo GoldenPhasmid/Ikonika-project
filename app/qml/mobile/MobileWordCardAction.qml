@@ -21,9 +21,14 @@ Rectangle
 
     property real fillProgress: 0
 
-    color: root.tint
+    property real cornerRadius: AppMetrics.radiusMedium
+    readonly property real endRadius: root.parent && root.x + root.width >= root.parent.width ? root.cornerRadius : 0
 
-    Rectangle
+    color: root.tint
+    topRightRadius: root.endRadius
+    bottomRightRadius: root.endRadius
+
+    MobileCornerFill
     {
         anchors.left: parent.left
         anchors.top: parent.top
@@ -31,6 +36,10 @@ Rectangle
         width: parent.width * root.fillProgress
         color: Qt.rgba(1, 1, 1, 0.28)
         visible: root.holdToConfirm
+
+        cornerRadius: root.cornerRadius
+        roundLeft: false
+        roundRight: root.endRadius > 0
     }
 
     MobileVectorIcon

@@ -20,7 +20,7 @@ Slider
     value: root.index
     enabled: root.count > 1
     focusPolicy: Qt.NoFocus
-    hoverEnabled: true
+    hoverEnabled: !AppMetrics.touchInput
     padding: 0
 
     Accessible.name: qsTr("Position in the book")

@@ -7,8 +7,8 @@ MobileChipSelectRow
 
     property var session: null
 
-    title: qsTr("Allowed exercises")
-    blockedHint: qsTr("At least one exercise must stay on")
+    title: qsTr("Exercise types")
+    blockedHint: qsTr("Keep at least one exercise on.")
 
     options:
     [
@@ -20,13 +20,13 @@ MobileChipSelectRow
         },
         {
             key: "word",
-            label: qsTr("Type word"),
+            label: qsTr("Type the word"),
             icon: Icons.Icons.edit.path,
             enabled: root.session ? root.session.typeWord : true
         },
         {
             key: "gap",
-            label: qsTr("Fill the gap"),
+            label: qsTr("Fill in the blank"),
             icon: Icons.Icons.edit.path,
             enabled: root.session ? root.session.gapExercise : true
         }

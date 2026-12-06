@@ -96,7 +96,7 @@ Rectangle
         DesktopLabel
         {
             Layout.fillWidth: true
-            text: qsTr("File not found")
+            text: qsTr("Book file is missing")
             horizontalAlignment: Text.AlignHCenter
             font.pixelSize: AppMetrics.fontSmall
             color: AppTheme.colourWarn

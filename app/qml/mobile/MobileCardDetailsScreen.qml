@@ -12,22 +12,11 @@ Item
 
     property var card: null
     property bool actionsOpen: false
-    property bool dictionaryForm: false
-
-    readonly property bool portraitDictionaryForm: root.dictionaryForm && root.height > root.width
 
     signal done()
     signal added()
     signal removed(string cardId)
     signal dictionaryRequested(string word, string partOfSpeech)
-
-    onPortraitDictionaryFormChanged:
-    {
-        if (!root.portraitDictionaryForm && cardSelectionSheet.visible)
-        {
-            cardSelectionSheet.close()
-        }
-    }
 
     function openForEdit(cardId, word, translation, gender, partOfSpeech, box, language)
     {
@@ -74,13 +63,8 @@ Item
         cardPane.show(root.card, true)
     }
 
-    function dismissPortraitSheet()
+    function dismissSheet()
     {
-        if (!root.portraitDictionaryForm)
-        {
-            return false
-        }
-
         if (cardSelectionSheet.visible)
         {
             cardSelectionSheet.close()
@@ -105,15 +89,15 @@ Item
         activeTab: "dictionary"
         headerTitle: ""
         showBack: true
-        showOptions: !root.portraitDictionaryForm && root.card !== null && root.card.word.length > 0
         showTabBar: false
+        showOptions: cardPane.canComplete || cardPane.canReset || cardPane.canRemove
 
         onBackRequested: root.done()
         onOptionsRequested: root.actionsOpen = true
 
         headerStatus: RowLayout
         {
-            visible: root.portraitDictionaryForm && cardPane.actionWord.length > 0
+            visible: cardPane.actionWord.length > 0
             spacing: 0
 
             DesktopSpeakButton
@@ -128,7 +112,7 @@ Item
             {
                 objectName: "word_dialog_dictionary"
                 iconName: "nav_words"
-                text: qsTr("Open in Dictionary")
+                text: qsTr("Open in dictionary")
 
                 onClicked: cardPane.openInWords()
             }
@@ -155,7 +139,8 @@ Item
             stageCount: root.store ? root.store.stageCount : 1
             compact: true
             actionsButtonShown: false
-            selectionPicker: root.portraitDictionaryForm ? cardSelectionSheet : null
+            selectionPicker: cardSelectionSheet
+            shellHeader: true
 
             onActionsRequested: root.actionsOpen = true
 
@@ -200,7 +185,7 @@ Item
         sourceComponent: MobileCardActionsSheet
         {
             pane: cardPane
-            showLookupActions: !root.portraitDictionaryForm
+            showLookupActions: false
 
             onDismissed: root.actionsOpen = false
         }

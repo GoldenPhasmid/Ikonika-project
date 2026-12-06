@@ -112,14 +112,19 @@ The answer shows the word, the French example and its translation.
 
 ## Options
 
-Exactly one option is right. It is the translation the example's translation uses, not the
+One option is the intended answer. It is the translation the example's translation uses, not the
 meaning's first one: "hallway" for `couloir` when the example says "hallway". When the example's
 translation uses none of them, it is the meaning's first translation.
 
 | Type | Excluded from wrong options |
 | --- | --- |
 | Word, Beginner | Every translation of the word, in any meaning |
-| Sentence | The asked meaning's translations. Up to two wrong options are the word's other meanings. |
+| Sentence | The asked meaning's translations |
+
+A Sentence question also offers up to two translations of the word's other meanings. Picking one is
+a right answer, treated like the intended one: the word's meanings are close enough that a learner
+who knows `sérieux` as "reliable" knows it. Such an answer defaults to Know, and the option is marked
+right. Clues never strike these options out.
 
 Translations compare case- and accent-folded, without a leading "to " or parentheses. No two options
 compare equal.
@@ -145,9 +150,27 @@ the word, so a clue that shows it moves nothing.
 
 | Type | First clue | Second clue |
 | --- | --- | --- |
-| Word | Example sentence, word spoken again | Two wrong options struck out |
+| Word | Example sentence, spoken | Two wrong options struck out |
 | Sentence | Two wrong options struck out | |
 | Beginner | Two wrong options struck out | |
+
+## Audio
+
+Only French is spoken: the headword with its article, and the French example. A native sentence is
+never spoken, so a Beginner question's prompt is silent apart from the word. All of it follows the
+Auto-speak setting. Tapping the word, or Ctrl+Space, plays the word again at any time.
+
+| Moment | Plays |
+| --- | --- |
+| A question shows the word alone (Word) | The word |
+| A question shows the word and a French sentence at once (Sentence) | The word, then the sentence, one after the other |
+| A question shows a native sentence (Beginner) | The word |
+| A clue shows the example on a Word question | The sentence |
+| The answer shows a French example that was not on screen yet (Word without a clue, Beginner) | The sentence |
+| The answer, when the French example was already on screen | Nothing |
+| The reveal, the results | Nothing |
+
+A new question, a new sound request or leaving the screen cuts off a sentence still waiting to play.
 
 ## Picking the next word
 
@@ -190,8 +213,8 @@ and place, and Continue or Enter opens the reveal.
 The reveal replaces the options. Above the divider: the word with its article, the phonetic, and the
 card's translation in a field, set to the right option. Below it: the meaning as triage shows it, with
 its definition, example and translation chips; a chip adds or removes a translation. Under the card,
-Know on the left and Learn on the right, the default filled. Either one moves on. Only the word is
-spoken. No other sound. On desktop, moving on to the next question fades the card out and back in.
+Know on the left and Learn on the right, the default filled. Either one moves on. The reveal plays no
+sound of its own; see Audio. On desktop, moving on to the next question fades the card out and back in.
 
 The round runs in the session screen, so it has what every exercise has: a word in a sentence opens
 the translation popup, Ctrl+F opens the lookup pane, Ctrl+Space plays the word, and the forms popover
@@ -267,6 +290,8 @@ opens category and deck selection, as the Discover tile does. Nothing starts tri
 - No option set has two right answers or two equal options, against the real French and English
   dictionaries.
 - Word and Beginner questions never offer another meaning of the asked word.
+- A Sentence answer that picks another meaning is right and defaults to Know; clues never strike it out.
+- Discover speaks the word, then a French sentence when it shows, and never a native one.
 - Right answers after a clue and Beginner questions leave the estimate unchanged.
 - Nothing at or below the placement cutoff is asked.
 - A Beginner question whose example is known apart from the word asks the French example.
@@ -309,9 +334,10 @@ A meaning the learner cannot pick out of four is a meaning to learn. Production 
 Training's job. Multiple choice can guarantee one right answer; typing cannot.
 
 Without a sentence, another meaning of the word is a right answer: a learner who picks "fishing" for
-`la pêche` knows the word. So Word questions never offer one. In a Sentence question the other
-meaning is plainly wrong, and it is the trap that catches the learner who knows only one meaning.
-Difficulty comes from close neighbours: `la pêche` against apricot, plum and raspberry.
+`la pêche` knows the word. So Word questions never offer one. A Sentence question does offer them,
+and counts them right for the same reason: the learner knows the word, and the meanings of one
+entry are often synonyms. Difficulty comes from close neighbours: `la pêche` against apricot, plum
+and raspberry.
 
 Not sure replaces "I don't know". A clue turns a dead answer into inference, the same skill reading
 asks for. A right answer after a clue marks a partly known word, the quickest to learn.

@@ -99,6 +99,8 @@ namespace AppCards
 
     std::vector<FTCardHandle> LoadWaitingFormsCards(const FTCardRepository& CardRepository, const std::string& Training);
 
+    std::string PrepareWordFormsCard(const std::string& Kind, const std::string& Headword, const std::string& Tense);
+
     int CountFormsWords(const std::string& Training, const FFormsCountSources& Sources);
 
     void PrioritizeIrregularVerbs(std::vector<FTCard>& Cards);

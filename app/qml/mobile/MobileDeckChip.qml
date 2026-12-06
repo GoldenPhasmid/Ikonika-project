@@ -21,7 +21,7 @@ Rectangle
     clip: true
 
     Accessible.role: Accessible.Button
-    Accessible.name: qsTr("Open deck %1").arg(root.text)
+    Accessible.name: qsTr("Open %1 deck").arg(root.text)
 
     CoverStripe {}
 

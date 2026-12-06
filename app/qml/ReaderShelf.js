@@ -59,8 +59,8 @@ function libraryOrderDirections()
 {
     return {
         "recent": [qsTr("Newest first"), qsTr("Oldest first")],
-        "title": [qsTr("A to Z"), qsTr("Z to A")],
-        "author": [qsTr("A to Z"), qsTr("Z to A")],
+        "title": [qsTr("A–Z"), qsTr("Z–A")],
+        "author": [qsTr("A–Z"), qsTr("Z–A")],
         "level": [qsTr("Easiest first"), qsTr("Hardest first")],
         "progress": [qsTr("In progress first"), qsTr("Finished first")],
         "added": [qsTr("Newest first"), qsTr("Oldest first")],
@@ -123,7 +123,7 @@ function sectionTitle(section, collections)
         "reading": qsTr("Reading"),
         "finished": qsTr("Finished"),
         "favorites": qsTr("Favorites"),
-        "free": qsTr("Free library")
+        "free": qsTr("Free books")
     }
 
     if (titles[section] !== undefined)
@@ -279,7 +279,7 @@ function group(books, mode)
 
     for (const book of books)
     {
-        const name = mode === "level" ? (levelLabel(book.level || "") || qsTr("No level"))
+        const name = mode === "level" ? (levelLabel(book.level || "") || qsTr("Level unknown"))
                                       : (book.author || qsTr("Unknown author"))
 
         if (byName[name] === undefined)

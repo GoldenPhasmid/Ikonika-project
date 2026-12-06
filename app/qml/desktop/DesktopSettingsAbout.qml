@@ -7,43 +7,43 @@ ColumnLayout
 
     readonly property var credits: [
         { title: qsTr("Wiktionary"),
-          description: qsTr("Words, meanings, genders and forms by the Wiktionary contributors, extracted with Wiktextract (kaikki.org). CC BY-SA and GFDL"),
+          description: qsTr("Words, meanings, genders and forms by Wiktionary contributors (CC BY-SA and GFDL), extracted with Wiktextract from kaikki.org."),
           url: "https://kaikki.org" },
         { title: qsTr("Tatoeba"),
-          description: qsTr("Example sentences and their translations by the Tatoeba contributors. CC BY 2.0 FR"),
+          description: qsTr("Example sentences and translations by Tatoeba contributors (CC BY 2.0 FR)."),
           url: "https://tatoeba.org" },
         { title: qsTr("OpenSubtitles"),
-          description: qsTr("Translation frequencies from the OpenSubtitles corpus (P. Lison and J. Tiedemann, 2016) distributed by OPUS, built from opensubtitles.org"),
+          description: qsTr("Translation frequencies come from the OpenSubtitles corpus (P. Lison and J. Tiedemann, 2016), distributed by OPUS and based on opensubtitles.org."),
           url: "http://www.opensubtitles.org" },
         { title: qsTr("spaCy"),
-          description: qsTr("Lemmas and parts of speech of the example sentences. Explosion, MIT licence"),
+          description: qsTr("Word base forms and parts of speech for example sentences, from spaCy by Explosion (MIT licence)."),
           url: "https://spacy.io" },
         { title: qsTr("Lexique"),
-          description: qsTr("French word frequency. B. New, C. Pallier et al. CC BY-SA 4.0"),
+          description: qsTr("French word frequency data by B. New, C. Pallier et al. (CC BY-SA 4.0)."),
           url: "http://www.lexique.org" },
         { title: qsTr("EsPal"),
-          description: qsTr("Spanish word frequency. A. Duchon et al., 2013"),
+          description: qsTr("Spanish word frequency data by A. Duchon et al. (2013)."),
           url: "http://www.bcbl.eu/databases/espal" },
         { title: qsTr("SUBTLEX-US"),
-          description: qsTr("English word frequency. M. Brysbaert and B. New, 2009"),
+          description: qsTr("English word frequency data by M. Brysbaert and B. New (2009)."),
           url: "https://www.ugent.be/pp/experimentele-psychologie/en/research/documents/subtlexus" },
         { title: qsTr("FLELex and ELELex"),
-          description: qsTr("French and Spanish CEFR levels. T. François et al., CENTAL, UCLouvain"),
+          description: qsTr("French and Spanish CEFR levels by T. François et al. (CENTAL, UCLouvain)."),
           url: "https://cental.uclouvain.be/cefrlex/" },
         { title: qsTr("CEFR-J"),
-          description: qsTr("The CEFR-J Wordlist Version 1.5. Compiled by Yukio Tono, Tokyo University of Foreign Studies"),
+          description: qsTr("CEFR-J Wordlist 1.5, compiled by Yukio Tono at Tokyo University of Foreign Studies."),
           url: "https://www.cefr-j.org" },
         { title: qsTr("Octanove"),
-          description: qsTr("English C1 and C2 levels, Octanove Vocabulary Profile by Octanove Labs. CC BY-SA 4.0"),
+          description: qsTr("English C1 and C2 levels from the Octanove Vocabulary Profile by Octanove Labs (CC BY-SA 4.0)."),
           url: "https://github.com/openlanguageprofiles/olp-en-cefrj" },
         { title: qsTr("Qt"),
-          description: qsTr("The app is built with Qt. LGPL v3"),
+          description: qsTr("Built with Qt (LGPL v3)."),
           url: "https://www.qt.io" },
         { title: qsTr("Inter"),
-          description: qsTr("The typeface, by Rasmus Andersson and the Inter Project Authors. SIL Open Font License 1.1"),
+          description: qsTr("The interface uses Inter by Rasmus Andersson and the Inter Project Authors (SIL Open Font License 1.1)."),
           url: "https://rsms.me/inter" },
         { title: qsTr("EB Garamond"),
-          description: qsTr("The typeface on book covers, by the EB Garamond Project Authors. SIL Open Font License 1.1"),
+          description: qsTr("Book covers use EB Garamond by the EB Garamond Project Authors (SIL Open Font License 1.1)."),
           url: "https://github.com/octaviopardo/EBGaramond12" }
     ]
 
@@ -58,7 +58,7 @@ ColumnLayout
     {
         if (AppUpdater.storePackage)
         {
-            return qsTr("The Microsoft Store delivers updates.")
+            return qsTr("Get updates through the Microsoft Store.")
         }
 
         if (AppUpdater.ready)
@@ -68,19 +68,19 @@ ColumnLayout
 
         if (AppUpdater.busy)
         {
-            return qsTr("Downloading version %1, %2 of %3 MB").arg(AppCatalog.publishedVersion)
+            return qsTr("Downloading version %1 · %2 of %3 MB").arg(AppCatalog.publishedVersion)
                 .arg(root.megabytes(AppUpdater.receivedBytes)).arg(root.megabytes(AppUpdater.totalBytes))
         }
 
         if (root.updateFailed)
         {
-            return qsTr("Version %1 could not be downloaded: %2").arg(AppCatalog.publishedVersion)
+            return qsTr("Couldn't download version %1. %2").arg(AppCatalog.publishedVersion)
                 .arg(AppUpdater.lastError)
         }
 
         if (AppCatalog.updateAvailable)
         {
-            return qsTr("Version %1 is available.").arg(AppCatalog.publishedVersion)
+            return qsTr("Version %1 is available to download.").arg(AppCatalog.publishedVersion)
         }
 
         if (AppCatalog.busy)
@@ -95,7 +95,7 @@ ColumnLayout
 
         if (AppCatalog.lastError.length > 0)
         {
-            return qsTr("Updates could not be checked: %1").arg(AppCatalog.lastError)
+            return qsTr("Couldn't check for updates. %1").arg(AppCatalog.lastError)
         }
 
         return ""

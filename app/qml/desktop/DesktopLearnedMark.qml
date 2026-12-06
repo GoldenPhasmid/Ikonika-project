@@ -17,5 +17,5 @@ Rectangle
     color: root.completed ? AppTheme.colourCorrect : AppTheme.colourAccent
 
     Accessible.role: Accessible.Indicator
-    Accessible.name: root.completed ? qsTr("Learned") : qsTr("Learning, at interval %1").arg(root.stage)
+    Accessible.name: root.completed ? qsTr("Learned") : qsTr("Learning · interval %1").arg(root.stage)
 }

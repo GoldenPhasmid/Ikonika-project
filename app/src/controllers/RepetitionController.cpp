@@ -557,7 +557,8 @@ void RepetitionController::ApplyOutcomes()
     }
 
     CardRepository.RecordDailyProgress(Today, 0, static_cast<int>(Outcomes.size()),
-                                       FTSettings::Get().GetIntensiveLearningRules().GetDailyGoal(), !bFollowUpPending);
+                                       FTSettings::Get().GetIntensiveLearningRules().GetDailyGoal(), !bFollowUpPending,
+                                       GetElapsedSeconds());
 
     qCInfo(LogSession) << (bQuickPass ? "Quick pass" : "Repetition") << "completed -" << Outcomes.size()
                        << "cards answered," << Moved << "moved," << ForgottenInQuickPass.size() << "forgotten";

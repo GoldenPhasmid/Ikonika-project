@@ -45,6 +45,7 @@ public:
 
     Q_INVOKABLE void restartSession();
     Q_INVOKABLE void endSession();
+    Q_INVOKABLE void endWordSession();
     Q_INVOKABLE bool removeCard(const QString& cardId);
 
     QString GetTitle() const;

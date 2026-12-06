@@ -157,7 +157,7 @@ ColumnLayout
 
         visible: root.readAloud !== null
         inset: root.inset
-        title: qsTr("Sentence speech rate")
+        title: qsTr("Read-aloud speed")
         value: root.readAloud !== null ? Math.round(root.readAloud.speed * 100) : 100
         from: root.readAloud !== null ? Math.round(root.readAloud.minimumSpeed * 100) : 50
         to: root.readAloud !== null ? Math.round(root.readAloud.maximumSpeed * 100) : 150

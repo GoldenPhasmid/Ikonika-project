@@ -102,7 +102,8 @@ public:
     enum class ETheme : int
     {
         Light = 0,
-        Dark = 1
+        Dark = 1,
+        System = 2
     };
 
     QVariantMap GetVerbColours() const;
@@ -183,6 +184,10 @@ signals:
     void verbColoursChanged();
 
 private:
+    void OnSystemColourSchemeChanged();
+    bool IsDark() const;
+
+    ETheme Mode = ETheme::System;
     ETheme Theme = ETheme::Dark;
     bool bColourByGender = true;
     bool bColourByVerbGroup = false;

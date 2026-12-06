@@ -19,6 +19,7 @@ Item
     signal collectionsRequested()
 
     readonly property bool local: root.book.local
+    readonly property bool missing: root.local && !root.book.exists
     readonly property bool free: root.book.free === true || root.book.freeId !== undefined
     readonly property bool catalogEntry: !root.local && root.book.freeId !== undefined
     readonly property bool transferring: root.progress >= 0
@@ -30,7 +31,7 @@ Item
     readonly property bool favorite: root.book.favorite === true
     readonly property real readProgress: Math.max(0, root.book.progress)
     readonly property int readPercent: Math.ceil(root.readProgress * 100)
-    readonly property bool detailsOffered: root.local && root.book.exists && !root.transferring
+    readonly property bool detailsOffered: root.local && !root.transferring
     readonly property int percent: Math.round(Math.max(0, root.progress) * 100)
     readonly property real coverWidth: root.compact ? Math.round(AppMetrics.readerRowCoverWidth * 1.5) : root.width
     readonly property real coverHeight: Math.round(root.coverWidth * AppMetrics.bookCoverAspect)
@@ -43,7 +44,8 @@ Item
 
     Accessible.role: Accessible.Button
     Accessible.name: [root.book.title, root.book.author || "",
-                      root.transferring ? root.transferText : root.onlyInCloud ? qsTr("Not downloaded") : "",
+                      root.transferring ? root.transferText : root.onlyInCloud ? qsTr("Not downloaded")
+                                        : root.missing ? qsTr("Book file is missing") : "",
                       root.finished ? qsTr("Finished") : root.readPercent > 0 ? qsTr("%1% read").arg(root.readPercent) : "",
                       root.favorite ? qsTr("Favorite") : "", Shelf.levelLabel(root.book.level || "")]
                          .filter(function(part) { return part.length > 0 }).join(", ")
@@ -63,6 +65,7 @@ Item
             title: root.book.title
             author: root.book.author || ""
             imageSource: root.book.cover || ""
+            missing: root.missing
             progressShown: !root.compact && !root.transferring && root.readProgress > 0 && !root.finished
             progress: root.readProgress
         }
@@ -216,7 +219,7 @@ Item
                 objectName: "reader_book_cancel"
 
                 visible: root.transferring
-                text: root.uploading ? qsTr("Cancel the upload") : qsTr("Cancel the download")
+                text: root.uploading ? qsTr("Cancel upload") : qsTr("Cancel download")
 
                 onClicked: root.cancelRequested()
 
@@ -416,7 +419,7 @@ Item
                     iconName: "close"
                     iconSize: root.rowIconSize
                     iconColour: AppTheme.colourSubtle
-                    text: root.uploading ? qsTr("Cancel the upload") : qsTr("Cancel the download")
+                    text: root.uploading ? qsTr("Cancel upload") : qsTr("Cancel download")
 
                     onClicked: root.cancelRequested()
                 }

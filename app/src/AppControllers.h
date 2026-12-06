@@ -6,6 +6,7 @@
 #include "controllers/ExerciseLauncherController.h"
 #include "controllers/IntensiveLearningController.h"
 #include "controllers/PlacementTestController.h"
+#include "controllers/ProgressStatsController.h"
 #include "controllers/ReaderController.h"
 #include "controllers/RepetitionController.h"
 #include "controllers/SentenceTrainingController.h"
@@ -25,6 +26,7 @@ class AppControllers : public QObject
     QML_UNCREATABLE("The screens are given their controllers")
 
     Q_PROPERTY(DailySessionController* daily READ GetDaily CONSTANT)
+    Q_PROPERTY(ProgressStatsController* progress READ GetProgress CONSTANT)
     Q_PROPERTY(IntensiveLearningController* training READ GetTraining CONSTANT)
     Q_PROPERTY(RepetitionController* review READ GetReview CONSTANT)
     Q_PROPERTY(TriageController* triage READ GetTriage CONSTANT)
@@ -41,6 +43,7 @@ public:
     explicit AppControllers(QObject* Parent = nullptr);
 
     DailySessionController* GetDaily() const;
+    ProgressStatsController* GetProgress() const;
     IntensiveLearningController* GetTraining() const;
     RepetitionController* GetReview() const;
     TriageController* GetTriage() const;
@@ -57,6 +60,7 @@ public:
 
 private:
     DailySessionController* Daily;
+    ProgressStatsController* Progress;
     IntensiveLearningController* Training;
     RepetitionController* Review;
     TriageController* Triage;

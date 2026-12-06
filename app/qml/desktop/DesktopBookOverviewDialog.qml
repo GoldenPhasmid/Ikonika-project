@@ -218,6 +218,26 @@ Popup
 
                         onClicked: root.controller.showOnDevice(root.documentId)
                     }
+
+                    DesktopButton
+                    {
+                        objectName: "book_overview_locate"
+
+                        Layout.fillWidth: true
+                        visible: root.book !== null && !root.exists && !root.inCloud && !root.free
+                        tone: "primary"
+                        large: true
+                        iconName: "search"
+                        text: qsTr("Locate file")
+
+                        onClicked:
+                        {
+                            if (root.controller.locateDocument(root.documentId))
+                            {
+                                root.controller.loadDetails(root.documentId)
+                            }
+                        }
+                    }
                 }
 
                 Item
@@ -651,7 +671,7 @@ Popup
                                 DesktopLabel
                                 {
                                     Layout.fillWidth: true
-                                    text: root.loading ? "" : (root.details.description || qsTr("This book has no description."))
+                                    text: root.loading ? "" : (root.details.description || qsTr("No description available."))
                                     color: root.details.description ? AppTheme.colourText : AppTheme.colourMuted
                                     wrapMode: Text.Wrap
                                     lineHeight: 1.4
@@ -756,7 +776,7 @@ Popup
 
                                 width: contentsList.width - AppMetrics.scrollBarWidth - AppMetrics.gapSmall
                                 implicitHeight: AppMetrics.listRowHeight
-                                hoverEnabled: true
+                                hoverEnabled: !AppMetrics.touchInput
 
                                 Accessible.name: modelData.title
 
@@ -796,7 +816,7 @@ Popup
                         {
                             anchors.horizontalCenter: parent.horizontalCenter
                             visible: root.chapters.length === 0 && !root.loading
-                            text: qsTr("This book has no table of contents.")
+                            text: qsTr("No table of contents available.")
                             color: AppTheme.colourMuted
                         }
                     }
@@ -843,7 +863,7 @@ Popup
                             width: parent.width
                             visible: root.words.length === 0
                             horizontalAlignment: Text.AlignHCenter
-                            text: qsTr("Words you add while reading this book will appear here.")
+                            text: qsTr("Words you add from this book will appear here.")
                             color: AppTheme.colourMuted
                             wrapMode: Text.Wrap
                         }
@@ -889,7 +909,7 @@ Popup
 
         DesktopMenuItem
         {
-            text: qsTr("New collection…")
+            text: qsTr("New collection")
             iconName: "plus"
 
             onTriggered: root.newCollectionRequested(root.book.key)

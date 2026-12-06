@@ -7,7 +7,7 @@
 
 class FTDatabase;
 
-inline constexpr int CurrentSchemaVersion = 41;
+inline constexpr int CurrentSchemaVersion = 42;
 
 /** The version stored in the file, or 0 for a database that has never been migrated. */
 int ReadSchemaVersion(FTDatabase& Target);

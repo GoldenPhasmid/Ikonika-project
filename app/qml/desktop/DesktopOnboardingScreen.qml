@@ -121,6 +121,17 @@ FocusScope
         onDone: root.finished()
     }
 
+    DesktopOnboardingQuickAdd
+    {
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.top: progressBar.bottom
+        anchors.bottom: parent.bottom
+        visible: root.step === "quickadd"
+
+        onDone: root.finished()
+    }
+
     Rectangle
     {
         id: progressBar
@@ -139,7 +150,9 @@ FocusScope
             stageProgress: root.step === "download"
                 ? (AppOnboarding.dictionaryReady ? 1 : (AppPackageDownloader.totalBytes > 0
                     ? AppPackageDownloader.receivedBytes / AppPackageDownloader.totalBytes : 0))
-                : (placementStep.item ? placementStep.item.testProgress : 0)
+                : root.step === "quickadd"
+                    ? (AppOnboarding.quickAddPracticed ? 1 : 0)
+                    : (placementStep.item ? placementStep.item.testProgress : 0)
         }
     }
 }

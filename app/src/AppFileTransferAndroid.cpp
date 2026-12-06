@@ -80,7 +80,7 @@ QString AppFileTransfer::BuildServicePayload(const QList<FTransferJob>& Jobs) co
     QJsonObject Payload;
 
     Payload.insert(QStringLiteral("channel"), tr("Downloads"));
-    Payload.insert(QStringLiteral("finished"), tr("Open Ikonika to finish setting up."));
+    Payload.insert(QStringLiteral("finished"), tr("Open Ikonika to finish setup."));
     Payload.insert(QStringLiteral("jobs"), Entries);
 
     return QString::fromUtf8(QJsonDocument(Payload).toJson(QJsonDocument::Compact));
@@ -126,7 +126,7 @@ void AppFileTransfer::StartInService(const FTransferJob& Job, const QList<FTrans
 
     if (!QDir().mkpath(QFileInfo(DestinationPath).absolutePath()))
     {
-        Fail(tr("Cannot create the download directory."));
+        Fail(tr("Couldn't create a folder for the download."));
 
         return;
     }
@@ -155,7 +155,7 @@ void AppFileTransfer::StartInService(const FTransferJob& Job, const QList<FTrans
 
     if (!PlatformStartDownload(BuildServicePayload(Jobs)))
     {
-        Fail(tr("The download service could not start."));
+        Fail(tr("Couldn't start the download."));
 
         return;
     }
@@ -202,35 +202,35 @@ QString AppFileTransfer::DescribeServiceError(const QString& Code, const QString
 {
     if (Code == QLatin1String("ended_early"))
     {
-        return tr("Download ended early: %1 of %2 bytes.").arg(Detail).arg(ExpectedBytes);
+        return tr("The download stopped at %1 of %2 bytes.").arg(Detail).arg(ExpectedBytes);
     }
 
     if (Code == QLatin1String("checksum"))
     {
-        return tr("The download does not match its published checksum.");
+        return tr("The downloaded file failed its integrity check. Try downloading it again.");
     }
 
     if (Code == QLatin1String("move"))
     {
-        return tr("Cannot move the download into place.");
+        return tr("Couldn't put the downloaded file in its destination.");
     }
 
     if (Code == QLatin1String("whole_file"))
     {
-        return tr("The server sent the whole file instead of the part that was asked for.");
+        return tr("The server doesn't support resuming this download.");
     }
 
     if (Code == QLatin1String("http"))
     {
-        return tr("The server answered with status %1.").arg(Detail);
+        return tr("The server returned an error (HTTP %1).").arg(Detail);
     }
 
     if (Code == QLatin1String("paused"))
     {
-        return tr("The system paused the download. Try again.");
+        return tr("Your device paused the download. Try again.");
     }
 
-    return Detail.isEmpty() ? tr("The download failed.") : Detail;
+    return Detail.isEmpty() ? tr("Couldn't complete the download.") : Detail;
 }
 
 void AppFileTransfer::PollService()
@@ -284,6 +284,6 @@ void AppFileTransfer::PollService()
     if (ProgressClock.hasExpired(ServiceStallMilliseconds))
     {
         StopPolling();
-        Fail(tr("The download service stopped responding."));
+        Fail(tr("The download stopped responding. Try again."));
     }
 }

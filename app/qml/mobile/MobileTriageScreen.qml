@@ -283,7 +283,7 @@ Item
 
             MobileWideButton
             {
-                label: qsTr("Learn it")
+                label: qsTr("Add to learn")
                 trailingArrow: "right"
                 interactive: root.canLearn
                 onClicked: shell.swap(function() { root.learn() })

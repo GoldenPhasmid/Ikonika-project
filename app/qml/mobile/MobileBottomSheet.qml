@@ -10,10 +10,19 @@ Item
     property real maxHeightFraction: 0.5
     property real bottomInset: 0
 
+    property real keyboardLift: root.keyboardOverlap()
+    Behavior on keyboardLift
+    {
+        NumberAnimation { duration: AppMetrics.motionBase; easing.type: AppMetrics.motionEasing }
+    }
+
+    readonly property real panelInset: root.keyboardLift > 0 ? 0 : root.bottomInset
+    readonly property real maximumPanelHeight: Math.max(0, Math.min(root.height * root.maxHeightFraction,
+                                                                     root.height - root.keyboardLift - AppMetrics.contentPadding))
     readonly property real footerSpace: footerHolder.visible ? footerHolder.implicitHeight + sheetColumn.spacing : 0
-    readonly property real maximumBodyHeight: Math.max(0, height * maxHeightFraction
+    readonly property real maximumBodyHeight: Math.max(0, root.maximumPanelHeight
         - (headingRow.visible ? headingRow.implicitHeight + sheetColumn.spacing : 0)
-        - AppMetrics.contentPadding * 3 - bottomInset - root.footerSpace)
+        - AppMetrics.contentPadding * 3 - root.panelInset - root.footerSpace)
 
     default property alias content: body.data
     property alias footer: footerHolder.data
@@ -23,9 +32,45 @@ Item
     signal hidden()
 
     property real reveal: 0
+    property real dragOffset: 0
+    Behavior on dragOffset
+    {
+        enabled: !sheetDrag.active && !root.leaving
+        NumberAnimation { duration: AppMetrics.motionBase; easing.type: AppMetrics.motionEasing }
+    }
+
+    readonly property real dismissDragRatio: 0.25
+    readonly property real dragFade: panel.height > 0 ? Math.max(0, 1 - root.dragOffset / panel.height) : 1
     property bool leaving: false
     property bool hideAfterLeaving: false
     property bool closingItself: false
+
+    function focusInPanel()
+    {
+        for (let ancestor = root.Window.activeFocusItem; ancestor; ancestor = ancestor.parent)
+        {
+            if (ancestor === panel)
+            {
+                return true
+            }
+        }
+
+        return false
+    }
+
+    function keyboardOverlap()
+    {
+        const keyboard = Qt.inputMethod.keyboardRectangle
+
+        if (!root.visible || !Qt.inputMethod.visible || keyboard.height <= 0 || !root.focusInPanel())
+        {
+            return 0
+        }
+
+        const scale = Qt.platform.os === "android" ? root.Screen.devicePixelRatio : 1
+
+        return Math.max(0, root.height - root.mapFromItem(null, 0, keyboard.y / scale).y)
+    }
 
     function conceal()
     {
@@ -75,6 +120,18 @@ Item
         }
 
         root.leave(true)
+    }
+
+    function closeOnBack()
+    {
+        if (root.leaving || root.reveal === 0)
+        {
+            return false
+        }
+
+        root.dismiss()
+
+        return true
     }
 
     function leave(hideAfterwards)
@@ -147,6 +204,7 @@ Item
 
         onFinished:
         {
+            root.dragOffset = 0
             root.leaving = false
 
             if (root.hideAfterLeaving)
@@ -165,7 +223,7 @@ Item
     {
         anchors.fill: parent
         color: AppTheme.colourText
-        opacity: 0.4 * root.reveal
+        opacity: 0.4 * root.reveal * root.dragFade
 
         MouseArea
         {
@@ -177,15 +235,51 @@ Item
 
     Rectangle
     {
+        id: panel
+
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom
-        anchors.bottomMargin: -height * (1 - root.reveal)
+        anchors.bottomMargin: -height * (1 - root.reveal) - root.dragOffset + root.keyboardLift
 
         width: Math.min(parent.width, AppMetrics.shellMaximumWidth)
         enabled: !root.leaving
 
-        height: Math.min(parent.height * root.maxHeightFraction,
-                        sheetColumn.implicitHeight + AppMetrics.contentPadding * 3 + root.bottomInset)
+        DragHandler
+        {
+            id: sheetDrag
+
+            target: null
+            xAxis.enabled: false
+
+            onActiveTranslationChanged:
+            {
+                if (sheetDrag.active)
+                {
+                    root.dragOffset = Math.max(0, sheetDrag.activeTranslation.y)
+                }
+            }
+
+            onActiveChanged:
+            {
+                if (sheetDrag.active)
+                {
+                    return
+                }
+
+                if (root.dragOffset >= panel.height * root.dismissDragRatio)
+                {
+                    console.info("Sheet dragged down to close")
+                    root.dismiss()
+
+                    return
+                }
+
+                root.dragOffset = 0
+            }
+        }
+
+        height: Math.min(root.maximumPanelHeight,
+                         sheetColumn.implicitHeight + AppMetrics.contentPadding * 3 + root.panelInset)
         topLeftRadius: AppMetrics.radiusLarge
         topRightRadius: AppMetrics.radiusLarge
         bottomLeftRadius: 0

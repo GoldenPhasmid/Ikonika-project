@@ -21,8 +21,6 @@ inline constexpr float MaximumSpeechSpeed = 1.5f;
     it at runtime. */
 inline constexpr int DefaultMaximumCacheEntries = 50;
 
-inline constexpr float NarrationSentenceGapSeconds = 0.3f;
-
 inline constexpr const char* PiperEngine = "Piper";
 inline constexpr const char* SupertonicEngine = "Supertonic";
 
@@ -209,7 +207,9 @@ public:
     void SetPreferredVoice(const std::string& LanguageCode, int Index);
     int GetPreferredVoice(const std::string& LanguageCode) const;
 
-    std::vector<int16_t> RenderNarration(int VoiceIndex, std::string_view Text, const std::string& LanguageCode) const;
+    /** Synthesizes one read-aloud sentence and follows it with PauseSeconds of silence. */
+    std::vector<int16_t> RenderNarration(int VoiceIndex, std::string_view Text, const std::string& LanguageCode,
+                                         float PauseSeconds) const;
     std::optional<FTNarrationChunk> PlayNarration(int VoiceIndex, std::vector<int16_t> Samples, bool bContinues);
     uint64_t GetNarrationPosition(int VoiceIndex) const;
     bool IsNarrationPlaying(int VoiceIndex) const;

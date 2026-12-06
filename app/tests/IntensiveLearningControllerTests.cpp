@@ -926,6 +926,41 @@ TEST_CASE("Disabling both written directions removes WrittenProductionController
     }
 }
 
+TEST_CASE("Without sound the mastery loop types the word instead of transcribing it", "[intensivelearning]")
+{
+    FIntensiveRulesGuard RulesGuard;
+    SessionSettings::Training().SetGapExercise(false);
+    SessionSettings::Training().SetTypeWord(false);
+
+    FAppDatabaseGuard DatabaseGuard;
+    FAppSpeechGuard SpeechGuard;
+    AppSpeech::Get().SetEnabled(false);
+
+    const FSeededSession Seeded = SeedSession(3);
+
+    IntensiveLearningController Controller;
+    REQUIRE(Controller.startCards(QString::fromStdString(Seeded.SessionKey), Seeded.CardIds));
+
+    CompleteFlashcardStage(Controller);
+    CompleteFlipRecallStage(Controller);
+    CompleteChoiceStage(Controller);
+    REQUIRE(Controller.GetStage() == 4);
+
+    int Steps = 0;
+
+    while (Controller.GetStage() == 4)
+    {
+        ExerciseControllerBase* Active = Controller.GetActiveController();
+        REQUIRE(Active != nullptr);
+        CHECK(qobject_cast<AudioTranscriptionController*>(Active) == nullptr);
+        CHECK(qobject_cast<WrittenProductionController*>(Active) != nullptr);
+
+        AnswerMasteryLoopController(Active);
+
+        REQUIRE(++Steps < 1000);
+    }
+}
+
 TEST_CASE("The flip recall stage shows each card's word first and its translation second whatever QuestionSide is",
          "[intensivelearning]")
 {

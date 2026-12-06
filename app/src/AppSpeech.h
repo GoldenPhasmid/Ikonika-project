@@ -39,6 +39,8 @@ public:
     static constexpr float SlowRateScale = 0.6f;
     static constexpr int MinimumSentenceWords = 4;
     static constexpr float DefaultSentenceSpeed = 0.85f;
+    static constexpr float DefaultSentencePause = 0.25f;
+    static constexpr float MaximumSentencePause = 1.0f;
 
     ~AppSpeech() override = default;
 
@@ -55,6 +57,8 @@ public:
 
     virtual void SpeakAtRate(const QString& Text, const QString& LanguageCode, float RateScale);
 
+    virtual void SpeakAfterCurrent(const QString& Text, const QString& LanguageCode);
+
     virtual void SetActiveVoice(int Index) { Q_UNUSED(Index); }
     virtual void SetSpeed(float Value) { Q_UNUSED(Value); }
     virtual void SetSpeakerId(int Value) { Q_UNUSED(Value); }
@@ -70,6 +74,7 @@ public:
     virtual int GetSpeakerId() const { return 0; }
     virtual QString GetPreferredVoiceName(const QString& LanguageCode) const { Q_UNUSED(LanguageCode); return {}; }
     virtual QList<FTPlatformVoice> GetPlatformVoices(const QString& LanguageCode) const { Q_UNUSED(LanguageCode); return {}; }
+    virtual bool OpenVoiceSettings() { return false; }
     virtual float GetSpeed() const { return 1.0f; }
 
     QString GetPlatformVoiceId(const QString& LanguageCode) const;
@@ -79,6 +84,13 @@ public:
         beside the speech rate, so it follows the open workspace. */
     virtual float GetSentenceSpeed() const;
     virtual void SetSentenceSpeed(float Value);
+
+    /** Silence between two read-aloud sentences, in seconds, at the plain sentence speed. */
+    float GetSentencePause() const;
+    void SetSentencePause(float Value);
+
+    /** The sentence pause as read aloud plays it: longer at a slower sentence speed, shorter at a faster one. */
+    float GetNarrationPause() const;
 
     virtual QMutex& Lock() { return DefaultLock; }
 
@@ -124,11 +136,13 @@ public:
     bool IsSpeechSilenced() const;
 
     bool AllowsAutomaticSpeech() const;
+    void SetAutoSpeak(bool bValue);
 
 signals:
     void ready();
     void speakingChanged(bool bSpeaking);
     void enabledChanged(bool bEnabled);
+    void autoSpeakChanged(bool bAutoSpeak);
     void speechReleased();
     void narrationStarted(int Id);
     void narrationFinished(int Id);
@@ -137,6 +151,8 @@ signals:
     void narrationPauseRequested();
     void narrationStopRequested();
     void sentenceSpeedChanged();
+    void sentencePauseChanged();
+    void platformVoiceChanged(const QString& LanguageCode);
 
 protected:
     AppSpeech();
@@ -150,14 +166,18 @@ protected:
     static constexpr const char* SpeedKey = IKONIKA_AUDIO_GROUP "speed";
     static constexpr const char* EnabledKey = "audio/enabled";
     static constexpr const char* SentenceSpeedKey = IKONIKA_AUDIO_GROUP "sentenceSpeed";
+    static constexpr const char* SentencePauseKey = IKONIKA_AUDIO_GROUP "sentencePause";
 
     virtual void SpeakNow(const FSpeechRequest& Request) { Q_UNUSED(Request); }
     virtual void StopSpeaking() {}
 
 private:
+    void Enqueue(const FSpeechRequest& Request);
     void SpeakPending();
+    void SpeakFollowUp(bool bSpeakingNow);
 
     std::optional<FSpeechRequest> PendingRequest;
+    std::optional<FSpeechRequest> FollowUpRequest;
     QMutex DefaultLock;
     QAtomicInteger<int> bSpeaking{0};
     int HoldCount = 0;

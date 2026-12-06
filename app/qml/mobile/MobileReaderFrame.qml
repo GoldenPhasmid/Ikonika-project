@@ -39,7 +39,7 @@ Item
         anchors.top: parent.top
         anchors.left: parent.left
         anchors.right: parent.right
-        height: topControls.implicitHeight + root.SafeArea.margins.top + AppMetrics.contentPadding
+        height: topControls.implicitHeight + root.SafeArea.margins.top
         z: 1
         visible: root.controlsVisible
         color: AppTheme.colourPanel

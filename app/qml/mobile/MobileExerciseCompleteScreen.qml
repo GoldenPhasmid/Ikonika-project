@@ -8,8 +8,8 @@ MobileExerciseShell
     required property int wordCount
     required property int elapsedSeconds
 
-    property string headline: qsTr("Training complete")
-    property string countLabel: qsTr("words trained")
+    property string headline: qsTr("Learning session complete")
+    property string countLabel: qsTr("words practiced")
     property string doneText: qsTr("Done")
 
     signal doneClicked()

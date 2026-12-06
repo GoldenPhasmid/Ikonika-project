@@ -84,7 +84,7 @@ MobileReaderOptionsDrawer
         key: "storage"
         title: qsTr("Storage")
         values: ["downloaded", "cloud"]
-        labels: [qsTr("On this phone"), qsTr("In the cloud")]
+        labels: [qsTr("On this device"), qsTr("In the cloud")]
     }
 
     FilterGroup

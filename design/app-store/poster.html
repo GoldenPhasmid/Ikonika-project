@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<!-- App Store art, poster variant: one giant flashcard, Lufi as its picture. -->
+<style>
+@font-face { font-family: Inter; font-weight: 600; src: url("../../app/fonts/Inter-SemiBold.ttf"); }
+@font-face { font-family: Inter; font-weight: 700; src: url("../../app/fonts/Inter-Bold.ttf"); }
+html, body { margin: 0; padding: 0; overflow: hidden; }
+#canvas { position: relative; overflow: hidden; background: #558CDB; font-family: Inter, sans-serif; }
+.block { position: absolute; }
+.word { position: absolute; font-weight: 700; color: #1F2A3D; letter-spacing: -0.02em; line-height: 1; white-space: nowrap; }
+.word span { color: #558CDB; }
+.ipa { position: absolute; font-weight: 600; color: #8A97AD; white-space: nowrap; line-height: 1; }
+.speaker { position: absolute; fill: none; stroke: #558CDB; stroke-linecap: round; stroke-linejoin: round; }
+.bar { position: absolute; border-radius: 999px; }
+</style>
+</head>
+<body>
+<div id="canvas"></div>
+<script src="common.js"></script>
+<script>
+const Grid = FitGrid(2000, 1000);
+const { X, Y, S } = Grid;
+
+// Card geometry in grid units.
+const Card = { x: 120, y: 240, w: 1760, h: 720 };
+const Panel = { w: 700 };
+const HeadCenterX = Card.x + Panel.w / 2;
+
+// Background: flat blue, a dark band low across the canvas, an orange sun behind Lufi's head.
+AddElement("div", "block", {
+  left: "0", top: Px(Y(760)), width: Px(W), height: Px(H - Y(760)), background: "#3D6FC4",
+});
+const SunRadius = S(520);
+AddElement("div", "block", {
+  left: Px(X(HeadCenterX) - SunRadius), top: Px(Y(330) - SunRadius),
+  width: Px(SunRadius * 2), height: Px(SunRadius * 2), borderRadius: "50%", background: "#F0A63A",
+});
+const RingRadius = S(900);
+AddElement("div", "block", {
+  left: Px(X(HeadCenterX) - RingRadius), top: Px(Y(330) - RingRadius),
+  width: Px(RingRadius * 2), height: Px(RingRadius * 2), borderRadius: "50%",
+  boxSizing: "border-box", border: Px(S(40)) + " solid rgba(255,255,255,0.12)",
+});
+
+// The card.
+AddElement("div", "block", {
+  left: Px(X(Card.x)), top: Px(Y(Card.y)), width: Px(S(Card.w)), height: Px(S(Card.h)),
+  background: "#FFFFFF", borderRadius: Px(S(56)),
+  boxShadow: "0 " + Px(S(24)) + " 0 rgba(20, 40, 90, 0.28)",
+});
+AddElement("div", "block", {
+  left: Px(X(Card.x + 28)), top: Px(Y(Card.y + 28)), width: Px(S(Panel.w - 28)), height: Px(S(Card.h - 56)),
+  background: "#E3ECFA", borderRadius: Px(S(36)),
+});
+
+// Lufi rises out of the picture panel: clipped at the panel's sides and bottom, free above it.
+const Rise = 300;
+const Window = AddElement("div", "block", {
+  left: Px(X(Card.x + 28)), top: Px(Y(Card.y - Rise)), width: Px(S(Panel.w - 28)), height: Px(S(Card.h - 28 + Rise)),
+  overflow: "hidden", borderRadius: "0 0 " + Px(S(36)) + " " + Px(S(36)),
+});
+const LufiScale = 1.32;
+const Lufi = AddElement("img", "", {
+  position: "absolute",
+  height: Px(S(1214 * LufiScale)),
+  left: Px(S((Panel.w - 28) / 2 - 338 * LufiScale)),
+  top: Px(S(Rise - 230)),
+});
+Lufi.src = LufiSource;
+Window.appendChild(Lufi);
+
+// The word side.
+const TextX = Card.x + Panel.w + 110;
+const Word = AddElement("div", "word", {
+  left: Px(X(TextX)), top: Px(Y(Card.y + 200)), fontSize: Px(S(230)),
+});
+Word.innerHTML = "<span>le </span>chat";
+const Ipa = AddElement("div", "ipa", {
+  left: Px(X(TextX + 6)), top: Px(Y(Card.y + 470)), fontSize: Px(S(84)),
+});
+Ipa.textContent = "/lə ʃa/";
+const BarColors = ["#F0A63A", "#F0A63A", "#F0A63A", "#D5DEEC", "#D5DEEC"];
+BarColors.forEach((Color, Index) => {
+  AddElement("div", "bar", {
+    left: Px(X(TextX + 10 + Index * 120)), top: Px(Y(Card.y + 610)),
+    width: Px(S(96)), height: Px(S(26)), background: Color,
+  });
+});
+const Speaker = AddElement("div", "", {
+  position: "absolute", left: Px(X(Card.x + Card.w - 190)), top: Px(Y(Card.y + 70)),
+  width: Px(S(110)), height: Px(S(110)),
+});
+Speaker.innerHTML = SpeakerSvg.replace("<svg", '<svg width="100%" height="100%" fill="none" stroke="#558CDB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"');
+
+ShowGuide();
+</script>
+</body>
+</html>

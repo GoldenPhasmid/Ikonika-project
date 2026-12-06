@@ -194,6 +194,8 @@ public:
     void SetVoicePrompt(bool bValue);
     virtual bool IsVoicePrompt() const;
     bool IsVoicePromptRequested() const;
+    /** Speech is on and plays without a tap. Without it, exercises that are only heard step aside. */
+    bool IsSoundOn() const;
     virtual bool SupportsVoicePrompt() const;
 
     void SetProgressPolicy(IExerciseProgressPolicy* Policy)

@@ -3,6 +3,7 @@
 #include "core/FTLog.h"
 #include "core/FTSettings.h"
 
+#include <QGuiApplication>
 #include <QHash>
 #include <QLocale>
 #include <QSettings>
@@ -314,7 +315,8 @@ struct AppIosSpeech::Impl
         [Synthesizer speakUtterance:Utterance];
     }
 
-    bool Narrate(int Id, const QString& Text, const QString& LanguageCode, float Rate, const QString& VoiceId)
+    bool Narrate(int Id, const QString& Text, const QString& LanguageCode, float Rate, const QString& VoiceId,
+                 float PauseSeconds)
     {
         AVSpeechUtterance* Utterance = MakeUtterance(Text, LanguageCode, Rate, VoiceId);
 
@@ -322,6 +324,8 @@ struct AppIosSpeech::Impl
         {
             return false;
         }
+
+        Utterance.postUtteranceDelay = PauseSeconds;
 
         [NarrationDelegate track:Utterance as:Id];
         [Narrator speakUtterance:Utterance];
@@ -356,6 +360,15 @@ AppIosSpeech::AppIosSpeech()
 {
     ConfigureAudioSession();
     ApplyStoredSettings();
+
+    // Voices downloaded in the Settings app appear once the user comes back.
+    connect(qGuiApp, &QGuiApplication::applicationStateChanged, this, [this](Qt::ApplicationState State)
+    {
+        if (State == Qt::ApplicationActive)
+        {
+            emit ready();
+        }
+    });
 }
 
 AppIosSpeech::~AppIosSpeech() = default;
@@ -477,7 +490,8 @@ bool AppIosSpeech::CanNarrate() const
 
 void AppIosSpeech::QueueNarration(int Id, const QString& Text, const QString& LanguageCode)
 {
-    if (!Native->Narrate(Id, Text, LanguageCode, Speed * GetSentenceSpeed(), GetPlatformVoiceId(LanguageCode)))
+    if (!Native->Narrate(Id, Text, LanguageCode, Speed * GetSentenceSpeed(), GetPlatformVoiceId(LanguageCode),
+                         GetNarrationPause()))
     {
         ReportNarrationFailed();
     }

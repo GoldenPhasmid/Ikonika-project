@@ -34,7 +34,7 @@ Item
         {
             if (root.dueDaysFromToday <= 0)
             {
-                return qsTr("Due Today")
+                return qsTr("Due today")
             }
 
             const date = new Date()
@@ -43,7 +43,7 @@ Item
             return qsTr("Due %1").arg(Qt.locale(AppLocalization.localeName).toString(date, "ddd, MMM d"))
         }
 
-        return root.source === "studied" ? qsTr("Recently Studied") : qsTr("Search History")
+        return root.source === "studied" ? qsTr("Recently studied") : qsTr("Recent searches")
     }
 
     readonly property var filteredEntries:

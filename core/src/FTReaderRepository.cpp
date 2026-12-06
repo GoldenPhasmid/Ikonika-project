@@ -362,6 +362,43 @@ bool FTReaderRepository::SetTitle(const std::string& Id, const std::string& Titl
     return true;
 }
 
+bool FTReaderRepository::SetFilePath(const std::string& Id, const std::string& FilePath)
+{
+    FTStatement Taken = Target.Prepare(
+        "SELECT Id FROM ReaderDocuments WHERE FilePath = ?1 AND Id <> ?2 AND Deleted = 0");
+
+    if (!Taken.IsValid())
+    {
+        LastError = Target.GetLastError();
+
+        return false;
+    }
+
+    Taken.BindText(1, FilePath);
+    Taken.BindText(2, Id);
+
+    if (Taken.Step())
+    {
+        LastError = "another document already holds this file";
+
+        return false;
+    }
+
+    FTStatement Update = Target.Prepare(
+        "UPDATE ReaderDocuments SET FilePath = ?1, MetadataRead = 0 WHERE Id = ?2 AND Deleted = 0");
+    Update.BindText(1, FilePath);
+    Update.BindText(2, Id);
+
+    if (!Update.Run())
+    {
+        LastError = Target.GetLastError();
+
+        return false;
+    }
+
+    return true;
+}
+
 bool FTReaderRepository::RenameDocument(const std::string& Id, const std::string& Title)
 {
     const FTQueryTimer Timer("FTReaderRepository::RenameDocument");

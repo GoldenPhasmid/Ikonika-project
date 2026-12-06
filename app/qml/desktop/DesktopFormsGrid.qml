@@ -62,7 +62,7 @@ GridLayout
             required property string modelData
             required property int index
 
-            visible: root.cells.some(cell => cell.column === index)
+            visible: modelData.length > 0 && root.cells.some(cell => cell.column === index)
             Layout.row: 0
             Layout.column: index
             Layout.fillWidth: true
@@ -105,7 +105,7 @@ GridLayout
 
                 z: 1
                 anchors.fill: parent
-                hoverEnabled: true
+                hoverEnabled: !AppMetrics.touchInput
                 enabled: root.speakable
                 cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
 

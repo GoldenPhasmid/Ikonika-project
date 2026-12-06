@@ -77,6 +77,7 @@
 
 #if defined(Q_OS_IOS)
 #include "AppIosDevice.h"
+#include "AppIosKeyboard.h"
 #include "AppIosSpeech.h"
 #include "AppIosStorage.h"
 #endif
@@ -453,6 +454,7 @@ int main(int ArgumentCount, char* Arguments[])
         AppIosStorage::ExcludeFromBackup(Directory);
     }
 
+    AppIosKeyboard::KeepAppInPlace();
     AppReaderIntake::Get();
 #endif
 
@@ -707,6 +709,12 @@ int main(int ArgumentCount, char* Arguments[])
                 SyncController.OnApplicationStateChanged(Qt::ApplicationHidden);
             });
 
+#if defined(Q_OS_ANDROID)
+            if (!bStartHidden)
+            {
+                Loaded->show();
+            }
+#else
             AppStartup::ReportFirstFrame(Loaded);
 
             if (!bStartHidden)
@@ -729,6 +737,7 @@ int main(int ArgumentCount, char* Arguments[])
 
                 bStartupCover = true;
             }
+#endif
         }
 
         ApplyMobileScale(*Loaded, AppliedScreenFactor);
@@ -755,6 +764,13 @@ int main(int ArgumentCount, char* Arguments[])
         }
 
         CurrentRoot = HostWindow.GetRoot();
+
+#if defined(Q_OS_ANDROID)
+        if (bFreshWindow)
+        {
+            AppStartup::ReportFirstFrame(Loaded);
+        }
+#endif
 
         if (!bForcedWindowSize)
         {
@@ -939,6 +955,23 @@ int main(int ArgumentCount, char* Arguments[])
 
         QObject::connect(&Reminder, &AppReminder::quitRequested, &Application, &QApplication::quit);
 
+#if defined(Q_OS_WIN)
+        if (QuickLookup)
+        {
+            AppQuickLookup* Lookup = QuickLookup.get();
+            AppOnboarding& Onboarding = AppOnboarding::Get();
+
+            Onboarding.SetQuickAddAvailable(Lookup->IsEnabled());
+
+            QObject::connect(Lookup, &AppQuickLookup::enabledChanged, &Onboarding, [Lookup, &Onboarding]()
+            {
+                Onboarding.SetQuickAddAvailable(Lookup->IsEnabled());
+            });
+            QObject::connect(Lookup, &AppQuickLookup::lookupRequested, &Onboarding, &AppOnboarding::NoteQuickAddUsed);
+            QObject::connect(Lookup, &AppQuickLookup::typedLookupRequested, &Onboarding, &AppOnboarding::NoteQuickAddUsed);
+        }
+#endif
+
         if (bStartHidden)
         {
             qCInfo(LogApp) << "Started minimised to the tray";
@@ -1033,7 +1066,21 @@ int main(int ArgumentCount, char* Arguments[])
         });
     }
 
-    Catalog.Refresh();
+    // The first network request loads SSL on the main thread, so the catalog is read once Today
+    // has drawn rather than in front of it.
+    if (Window->isVisible())
+    {
+        QObject::connect(Window, &QQuickWindow::frameSwapped, &Catalog, [&Catalog]()
+        {
+            qCInfo(LogApp) << "First frame after startup drawn, reading the catalog";
+
+            Catalog.Refresh();
+        }, static_cast<Qt::ConnectionType>(Qt::QueuedConnection | Qt::SingleShotConnection));
+    }
+    else
+    {
+        Catalog.Refresh();
+    }
 
     QObject::connect(&Application, &QCoreApplication::aboutToQuit, &Application, [&CloseInterface, &Controllers]()
     {

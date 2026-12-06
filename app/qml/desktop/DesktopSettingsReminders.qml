@@ -10,15 +10,15 @@ ColumnLayout
 
     DesktopSettingsGroup
     {
-        title: qsTr("Daily notification")
+        title: qsTr("Daily reminder")
 
         DesktopSettingsRow
         {
             text: qsTr("Daily reminder")
             description: !AppReminder.trayAvailable
-                ? qsTr("Needs the system tray, which is not available")
+                ? qsTr("Reminders need a system tray. This computer doesn't have one.")
                 : (AppReminder.enabled && !AppReminder.hasNotificationPermission()
-                   ? qsTr("Blocked in system notification settings") : "")
+                   ? qsTr("Allow notifications in your device settings.") : "")
 
             DesktopToggle
             {

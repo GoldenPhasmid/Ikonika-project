@@ -35,8 +35,8 @@ MobileBottomSheet
         {
             visible: root.showVoiceOption
             title: qsTr("Voice")
-            description: root.voiceAvailable ? qsTr("Play the word instead of showing it")
-                                             : qsTr("Turn the sound on to use voice")
+            description: root.voiceAvailable ? qsTr("Play the prompt aloud")
+                                             : qsTr("Turn on sound to hear voice prompts.")
 
             MobileSettingsToggle
             {
@@ -51,7 +51,7 @@ MobileBottomSheet
         {
             visible: root.showTypingOption
             title: qsTr("Hard mode")
-            description: qsTr("Write each sentence instead of building it from tiles")
+            description: qsTr("Type the whole sentence without word tiles.")
 
             MobileSettingsToggle
             {
@@ -63,7 +63,7 @@ MobileBottomSheet
 
         MobileSettingsRow
         {
-            title: qsTr("Ask with")
+            title: qsTr("Prompt format")
             visible: !root.showStageActions
             lastRow: !root.showStageActions
 
@@ -72,7 +72,7 @@ MobileBottomSheet
                 label: root.questionSideNames.length > 0
                     ? root.questionSideNames[root.questionSideIndex] : ""
 
-                onClicked: picker.open(qsTr("Ask with"),
+                onClicked: picker.open(qsTr("Prompt format"),
                     root.questionSideNames,
                     root.questionSideIndex,
                         function(index) { root.questionSideChosen(index) })
@@ -92,7 +92,7 @@ MobileBottomSheet
         MobileSettingsRow
         {
             visible: root.showStageActions
-            title: qsTr("Restart stage")
+            title: qsTr("Restart this stage")
 
             onClicked: root.restartStageRequested()
 
@@ -102,7 +102,7 @@ MobileBottomSheet
         MobileSettingsRow
         {
             visible: root.showStageActions && root.showCompleteStage
-            title: qsTr("Complete stage")
+            title: qsTr("Skip to next stage")
 
             onClicked: root.completeStageRequested()
 
@@ -112,7 +112,7 @@ MobileBottomSheet
         MobileSettingsRow
         {
             visible: root.showStageActions
-            title: qsTr("End this session")
+            title: qsTr("End session")
             destructive: true
             lastRow: true
             holdToConfirm: true

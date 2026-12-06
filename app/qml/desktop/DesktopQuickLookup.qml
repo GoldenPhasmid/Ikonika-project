@@ -160,7 +160,7 @@ Window
     {
         const hint = root.wordShown ? root.lookup.sentenceAt(root.input.text, Math.max(0, root.pickedPosition)) : ""
 
-        root.errorText = root.target.add(root.vocabulary, hint) ? "" : qsTr("Could not add this word")
+        root.errorText = root.target.add(root.vocabulary, hint) ? "" : qsTr("Couldn't add this word.")
     }
 
     function accept()
@@ -458,7 +458,7 @@ Window
                         code: root.lookup.targetLanguageCode
 
                         Accessible.name: root.lookup.targetLanguageCode
-                        Accessible.description: qsTr("Switch the Quick Add language")
+                        Accessible.description: qsTr("Change Quick Add's learning language")
 
                         onClicked: languageSwitch.visible ? languageSwitch.close() : languageSwitch.open()
 
@@ -468,7 +468,7 @@ Window
 
                             store: root.store
                             installedOnly: true
-                            heading: qsTr("Look up in")
+                            heading: qsTr("Search in")
                             switchesActive: false
                             selectedCode: root.service.language || root.store.targetLanguageCode
                             onChosen: function(code) { root.service.language = code }
@@ -509,7 +509,7 @@ Window
                         code: root.lookup.nativeLanguageCode
 
                         Accessible.name: root.store.nativeLanguageName
-                        Accessible.description: qsTr("Switch your language")
+                        Accessible.description: qsTr("Change your language")
 
                         onClicked: nativeSwitch.visible ? nativeSwitch.close() : nativeSwitch.open()
 
@@ -565,7 +565,7 @@ Window
                         active: root.pinned
                         text: root.pinned ? qsTr("Unpin (Ctrl+P)") : qsTr("Pin (Ctrl+P)")
 
-                        Accessible.description: qsTr("Keep Quick Add open when you click outside it")
+                        Accessible.description: qsTr("Keep Quick Add open when you click elsewhere")
 
                         onClicked: root.pinned = !root.pinned
                     }
@@ -715,7 +715,7 @@ Window
                                 Layout.fillWidth: true
                                 Layout.leftMargin: AppMetrics.gapCompact
                                 visible: !mainResult.searching && root.lookup.results.length === 0
-                                text: qsTr("Nothing found")
+                                text: qsTr("No results found")
                                 color: AppTheme.colourMuted
                             }
 

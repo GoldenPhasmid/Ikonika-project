@@ -5,7 +5,7 @@ MobileOnboardingPage
 {
     id: root
 
-    title: qsTr("I speak")
+    title: qsTr("What language do you speak?")
 
     onContinued: AppOnboarding.next()
 

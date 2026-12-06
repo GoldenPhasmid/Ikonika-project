@@ -8,20 +8,6 @@ ColumnLayout
     signal signOutRequested()
     signal eraseRequested()
 
-    readonly property string initials:
-    {
-        const source = AppSyncController.accountName.length > 0 ? AppSyncController.accountName
-                                                                : AppSyncController.accountEmail.split("@")[0]
-        const words = source.split(/[ ._\-]/).filter(Word => Word.length > 0)
-
-        if (words.length === 0)
-        {
-            return ""
-        }
-
-        return words.length >= 2 ? (words[0][0] + words[1][0]).toUpperCase() : words[0].substring(0, 2).toUpperCase()
-    }
-
     readonly property string displayName:
     {
         if (!AppSyncController.signedIn)
@@ -45,7 +31,7 @@ ColumnLayout
         }
 
         return AppSyncController.configured ? ""
-                                            : qsTr("Sync is not set up on this build")
+                                            : qsTr("Sync is unavailable in this version")
     }
 
     Layout.fillWidth: true
@@ -60,29 +46,8 @@ ColumnLayout
             Layout.fillWidth: true
             spacing: AppMetrics.gapMedium
 
-            Rectangle
+            DesktopAccountAvatar
             {
-                Layout.preferredWidth: AppMetrics.avatarSize
-                Layout.preferredHeight: AppMetrics.avatarSize
-                radius: width / 2
-                color: AppSyncController.signedIn ? AppTheme.colourAccent : AppTheme.colourFaint
-
-                DesktopLabel
-                {
-                    anchors.centerIn: parent
-                    text: root.initials
-                    font.pixelSize: AppMetrics.fontLabel
-                    font.weight: Font.Bold
-                    color: AppSyncController.signedIn ? AppTheme.colourAccentText : AppTheme.colourMuted
-                }
-
-                DesktopIcon
-                {
-                    anchors.centerIn: parent
-                    visible: root.initials.length === 0
-                    name: "nav_settings"
-                    color: AppTheme.colourMuted
-                }
             }
 
             ColumnLayout

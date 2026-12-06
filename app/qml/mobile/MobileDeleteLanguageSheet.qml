@@ -9,7 +9,7 @@ MobileBottomSheet
     property string languageName: ""
     property int words: 0
 
-    heading: qsTr("Delete your %1 words?").arg(root.languageName)
+    heading: qsTr("Delete your %1 vocabulary?").arg(root.languageName)
 
     visible: false
 
@@ -32,7 +32,7 @@ MobileBottomSheet
     {
         Layout.fillWidth: true
 
-        text: qsTr("%n words and their progress are deleted here and on every device that syncs with your Google account. This cannot be undone.", "", root.words)
+        text: qsTr("This permanently deletes %n words and their progress from this device and every device that syncs with your Google account.", "", root.words)
         color: AppTheme.colourSubtle
         font.pixelSize: AppMetrics.fontBody
         font.family: AppMetrics.fontFamily

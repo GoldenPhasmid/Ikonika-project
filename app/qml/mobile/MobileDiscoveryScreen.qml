@@ -187,7 +187,7 @@ Item
         anchors.fill: parent
         visible: !root.roundOver
 
-        exerciseName: root.controller.deckName.length > 0 ? qsTr("Discover · %1").arg(root.controller.deckName) : qsTr("Discover")
+        exerciseName: root.controller.deckName.length > 0 ? qsTr("Discover %1").arg(root.controller.deckName) : qsTr("Discover")
         store: root.store
         controller: root.controller
         progress: root.controller.exerciseProgress
@@ -204,7 +204,7 @@ Item
                 objectName: "discovery_clue"
 
                 visible: !root.revealed
-                label: root.answered ? qsTr("Continue") : root.controller.lastClue ? qsTr("Show me") : qsTr("Not sure")
+                label: root.answered ? qsTr("Continue") : root.controller.lastClue ? qsTr("Show the meaning") : qsTr("I'm not sure")
 
                 onClicked: root.clue()
             },
@@ -459,7 +459,7 @@ Item
                         Layout.fillWidth: true
                         Layout.bottomMargin: AppMetrics.gapLarge
                         text: root.newCards.length > 0 ? qsTr("words added to My Vocabulary")
-                                                       : qsTr("You knew every word of this round")
+                                                       : qsTr("You knew every word in this round.")
                         font.pixelSize: AppMetrics.fontBody
                         font.family: AppMetrics.fontFamily
                         color: AppTheme.colourMuted
@@ -474,7 +474,7 @@ Item
                         spacing: AppMetrics.gapSmall
 
                         Accessible.role: Accessible.List
-                        Accessible.name: qsTr("Words added in this round")
+                        Accessible.name: qsTr("Words added this round")
 
                         Repeater
                         {
@@ -619,7 +619,7 @@ Item
                 {
                     objectName: "discovery_again"
 
-                    label: qsTr("Restart")
+                    label: qsTr("Start again")
 
                     onClicked: root.controller.restartStage()
                 }

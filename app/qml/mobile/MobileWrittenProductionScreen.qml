@@ -12,7 +12,7 @@ Item
     property bool showComplete: true
     property bool inSession: false
     property bool cardEditable: false
-    property string exerciseName: qsTr("Compile word")
+    property string exerciseName: qsTr("Type the word")
     property bool sentenceText: false
     property bool manualAdvance: false
 
@@ -280,7 +280,7 @@ Item
                 {
                     visible: root.sentenceMode
                     Layout.fillWidth: true
-                    Layout.preferredHeight: Math.ceil(font.pixelSize * 1.4)
+                    Layout.preferredHeight: Math.max(implicitHeight, Math.ceil(font.pixelSize * 1.4) * 2)
                     text: root.controller.lastCardTranslation
                     opacity: root.revealed ? 1.0 : 0.0
                     font.pixelSize: AppMetrics.sessionOptionSize
@@ -288,7 +288,8 @@ Item
                     font.family: AppMetrics.fontFamily
                     color: AppTheme.colourSubtle
                     horizontalAlignment: Text.AlignHCenter
-                    elide: Text.ElideRight
+                    verticalAlignment: Text.AlignTop
+                    wrapMode: Text.WordWrap
 
                     Behavior on opacity { NumberAnimation { duration: AppMetrics.motionFast } }
                 },
@@ -340,7 +341,7 @@ Item
                     id: answerField
 
                     placeholderText: root.controller.answerHint.length > 0 ? root.controller.answerHint
-                                                                          : qsTr("Type translation...")
+                                                                          : qsTr("Type the translation")
                     focus: root.visible && !root.controller.finished
                     locked: !root.typing
 

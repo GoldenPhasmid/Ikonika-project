@@ -17,7 +17,7 @@ Slider
     stepSize: root.step
     snapMode: Slider.SnapAlways
     focusPolicy: Qt.StrongFocus
-    hoverEnabled: true
+    hoverEnabled: !AppMetrics.touchInput
     padding: 0
 
     Accessible.name: root.accessibleTitle

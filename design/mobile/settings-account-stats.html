@@ -1,0 +1,367 @@
+<title>Ikonika Mobile Account and Progress</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root {
+  --page: #e4e1d7; --page-ink: #2e2a25; --page-muted: #75716a; --page-line: #d6d2c5; --page-panel: #efede5;
+  --font: "Inter", "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --page: #1d1d1b; --page-ink: #f2f0e9; --page-muted: #9c9a8f; --page-line: #3a3937; --page-panel: #262624; color-scheme: dark } }
+
+.phone {
+  --text: #f2f0e9; --muted: #9c9a8f; --accent: #5b9cf8; --accent-text: #000000; --panel: #262624; --faint: #30302e;
+  --sunken: #2b2b29; --subtle: #c2c0b6; --border: #3a3937; --correct: #4caf7d; --wrong: #d9695f;
+}
+.phone[data-t="light"] {
+  --text: #2e2a25; --muted: #75716a; --accent: #3d63b0; --accent-text: #ffffff; --panel: #efede5; --faint: #e4e1d7;
+  --sunken: #e9e6dd; --subtle: #57534b; --border: #d6d2c5; --correct: #3b7a53; --wrong: #a23a37;
+}
+
+* { box-sizing: border-box }
+body {
+  background: var(--page); color: var(--page-ink); font-family: var(--font); margin: 0;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 28px 48px;
+}
+.wrap { max-width: 1100px; margin: 0 auto; display: grid; gap: 18px }
+.controls { display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: center }
+.seg { display: inline-flex; border: 1px solid var(--page-line); border-radius: 8px; overflow: hidden; background: var(--page-panel) }
+.seg button { font: 500 13px var(--font); color: var(--page-muted); background: none; border: 0; padding: 8px 13px; cursor: pointer }
+.seg button + button { border-left: 1px solid var(--page-line) }
+.seg button[aria-pressed="true"] { color: var(--page-ink); background: var(--page-line) }
+.seg button:focus-visible { outline: 2px solid #5b9cf8; outline-offset: -2px }
+.ctl-label { font: 600 11px var(--font); letter-spacing: .08em; text-transform: uppercase; color: var(--page-muted); margin-right: 8px }
+.phones { display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start }
+.caption { font: 500 13px var(--font); color: var(--page-muted); margin: 0 0 8px }
+
+.phone {
+  width: 360px; height: 800px; flex: none; display: flex; flex-direction: column; overflow: hidden;
+  background: var(--sunken); color: var(--text); border-radius: 28px;
+  box-shadow: 0 0 0 1px var(--border), 0 24px 60px -20px rgba(0,0,0,.45);
+  font: 400 15px var(--font); font-variant-numeric: tabular-nums;
+}
+.status { height: 28px; flex: none; display: flex; align-items: center; padding: 0 20px; font-size: 12px; color: var(--muted) }
+.header { height: 56px; flex: none; display: flex; align-items: center; gap: 16px; padding: 0 16px; border-bottom: 1px solid var(--border) }
+.header .title { font-size: 17px; font-weight: 600 }
+.scroll { flex: 1; overflow-y: auto; padding: 16px; display: grid; gap: 24px; align-content: start; scrollbar-width: none }
+.scroll::-webkit-scrollbar { display: none }
+
+.icon { width: 20px; height: 20px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round }
+
+.group { display: grid; gap: 8px }
+.label-row { display: flex; align-items: center; gap: 8px }
+.section-label { font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--muted) }
+.mini-flag { width: 20px; height: 15px; border-radius: 2px; overflow: hidden; display: flex }
+.mini-flag i { flex: 1 }
+.card { background: var(--panel); border: 1px solid var(--border); border-radius: 8px }
+
+.account { padding: 16px; display: grid; gap: 16px }
+.account .who { display: flex; align-items: center; gap: 16px }
+.avatar { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: var(--accent-text); font: 700 15px var(--font); flex: none }
+.avatar.out { background: var(--faint); color: var(--muted); border: 1px solid var(--border) }
+.account .name { font-weight: 500 }
+.account .meta { font-size: 12px; color: var(--muted) }
+.account .sub { font-size: 12px; color: var(--subtle) }
+.wide { height: 44px; border-radius: 8px; border: 1px solid var(--border); background: none; color: var(--text); font: 500 15px var(--font) }
+.wide.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-text) }
+.wide.danger { color: var(--wrong); border-color: color-mix(in srgb, var(--wrong) 60%, transparent) }
+
+.row { min-height: 60px; display: flex; align-items: center; gap: 12px; padding: 14px 16px; position: relative }
+.row::after { content: ""; position: absolute; left: 16px; right: 0; bottom: 0; height: 1px; background: var(--border) }
+.row.last::after { display: none }
+.row-text { flex: 1; min-width: 0; display: grid; gap: 2px }
+.row-title { font-weight: 500 }
+.row-description { font-size: 12px; color: var(--subtle) }
+.row-value { font-size: 13px; color: var(--muted) }
+.chev { width: 16px; height: 16px; color: var(--subtle) }
+.stacked { flex-direction: column; align-items: stretch; gap: 12px }
+
+/* Figures as a 2×2 grid: four in a row would leave 68 px a box and wrap "active vocabulary". */
+.figures { display: grid; grid-template-columns: 1fr 1fr; gap: 8px }
+.figure { background: var(--sunken); border-radius: 8px; padding: 10px 12px; display: grid; gap: 2px; justify-items: center; text-align: center }
+.figure strong { font-size: 17px; font-weight: 600 }
+.figure span { font-size: 12px; color: var(--muted) }
+
+.calendar-head { display: flex; align-items: center; gap: 4px }
+.calendar-head .row-title { flex: 1 }
+.nav { width: 40px; height: 40px; border-radius: 8px; border: 0; background: none; color: var(--text); display: grid; place-items: center; cursor: pointer; margin-right: -8px }
+.nav:disabled { opacity: .3; cursor: default }
+
+.grid { display: grid; grid-template-columns: 28px 1fr; column-gap: 8px; row-gap: 6px }
+.months { grid-column: 2; position: relative; height: 14px; font-size: 11px; color: var(--muted) }
+.months span { position: absolute; top: 0; white-space: nowrap }
+.weekdays { display: grid; font-size: 11px; color: var(--muted) }
+.weekdays span { display: flex; align-items: center }
+.weeks { display: grid; grid-auto-flow: column }
+.cell { background: var(--faint); font-style: normal; cursor: pointer }
+.cell.l1 { background: color-mix(in srgb, var(--accent) 30%, var(--faint)) }
+.cell.l2 { background: color-mix(in srgb, var(--accent) 55%, var(--faint)) }
+.cell.l3 { background: color-mix(in srgb, var(--accent) 78%, var(--faint)) }
+.cell.l4 { background: var(--accent) }
+.cell.goal { box-shadow: inset 0 0 0 var(--goal-width, 2px) var(--correct) }
+.cell.before { background: none; cursor: default }
+.cell.future { background: none; box-shadow: inset 0 0 0 1px var(--border); cursor: default }
+.cell.today, .cell.picked { outline: 2px solid var(--text); outline-offset: 1px }
+
+.day-line { font-size: 12px; color: var(--subtle); min-height: 16px }
+.legend { display: flex; align-items: center; gap: 4px; font-size: 11px; color: var(--muted) }
+.legend .cell { width: 12px; height: 12px; border-radius: 3px; cursor: default }
+.legend .gap { width: 12px }
+
+.retention-head { display: flex; align-items: baseline; gap: 12px }
+.retention-head .row-title { flex: 1 }
+.retention-value { font-weight: 600 }
+.meter { position: relative; height: 6px; border-radius: 3px; background: var(--faint) }
+.meter .fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; background: var(--correct) }
+.meter .target { position: absolute; top: -4px; width: 2px; height: 14px; margin-left: -1px; border-radius: 1px; background: var(--text) }
+.meter-scale { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted) }
+
+.rank { display: grid; gap: 10px }
+.rank .bar { height: 36px; border-radius: 6px; background: var(--faint); position: relative }
+.rank .bar::before { content: ""; position: absolute; left: 0; top: -3px; bottom: -3px; width: 4px; border-radius: 2px; background: var(--text) }
+.rank .ticks { display: flex; justify-content: space-around; font-size: 11px; color: var(--muted) }
+</style>
+
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></symbol>
+  <symbol id="i-person" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6"/></symbol>
+</svg>
+
+<div class="wrap">
+  <div class="controls">
+    <div><span class="ctl-label">Account</span><span class="seg" id="seg-signed">
+      <button data-v="in">Signed in</button><button data-v="out">Signed out</button>
+    </span></div>
+    <div><span class="ctl-label">History</span><span class="seg" id="seg-history">
+      <button data-v="long">Since March</button><button data-v="short">Five weeks</button>
+    </span></div>
+    <div><span class="ctl-label">Theme</span><span class="seg" id="seg-theme">
+      <button data-v="light">Light</button><button data-v="dark">Dark</button>
+    </span></div>
+  </div>
+
+  <div class="phones" id="phones"></div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const ACCOUNT = { name: 'Oleksandr Kushnirenko', mail: 'oleksandr@example.com', initials: 'OK' };
+const FLAG_ES = ['#c8423b', '#e8b833', '#c8423b'];
+const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const DAY_MS = 86400000;
+const TODAY = new Date(2026, 11, 4);
+const GRID_WIDTH = 360 - 16 * 2 - 2 - 16 * 2 - 28 - 8;
+
+// Two phones side by side: the same page with a three-month grid and with a six-month one.
+const VARIANTS = [
+  { key: 'a', weeks: 13, caption: 'A · 13 weeks, 16 px cells, arrows step three months' },
+  { key: 'b', weeks: 26, caption: 'B · 26 weeks as on desktop, 8 px cells' }
+];
+
+const view = { signed: 'in', history: 'long', theme: 'light', start: {}, picked: {} };
+
+function makeDays(startedDaysAgo) {
+  let seed = 7;
+  const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const days = new Map();
+  for (let offset = startedDaysAgo; offset >= 0; --offset) {
+    const date = new Date(TODAY); date.setDate(TODAY.getDate() - offset);
+    const streak = offset < 12;
+    const active = offset === startedDaysAgo || streak || random() < 0.72;
+    const learned = active ? Math.round(random() * 18) : 0;
+    const reviewed = active && offset < startedDaysAgo ? 5 + Math.round(random() * 45) : 0;
+    days.set(+date, { date, learned, reviewed, goal: 15, minutes: active ? 6 + Math.round(random() * 22) : 0,
+                      met: active && learned >= 15 || (streak && offset % 3 === 0) });
+  }
+  return days;
+}
+let DAYS = makeDays(254);
+const FIRST_DAY = () => new Date(Math.min(...DAYS.keys()));
+
+function mondayOf(date) {
+  const monday = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+  monday.setDate(monday.getDate() - (monday.getDay() + 6) % 7);
+  return monday;
+}
+
+function addWeeks(date, weeks) {
+  const moved = new Date(date); moved.setDate(moved.getDate() + weeks * 7);
+  return moved;
+}
+
+function windowRange(variant) {
+  const first = mondayOf(FIRST_DAY());
+  const latest = new Date(Math.max(+first, +addWeeks(mondayOf(TODAY), 1 - variant.weeks)));
+  const chosen = view.start[variant.key];
+  const start = chosen ? new Date(Math.min(Math.max(+chosen, +first), +latest)) : latest;
+  return { start, canPrevious: +start > +first, canNext: +start < +latest };
+}
+
+function level(day) {
+  const words = day.learned + day.reviewed;
+  if (words === 0) return '';
+  return words < 15 ? 'l1' : words < 30 ? 'l2' : words < 45 ? 'l3' : 'l4';
+}
+
+function figures() {
+  const ordered = [...DAYS.values()];
+  let streak = 0;
+  for (let i = ordered.length - 1; i >= 0 && ordered[i].learned + ordered[i].reviewed > 0; --i) ++streak;
+  const goalDays = ordered.filter(day => day.met).length;
+  const minutes = ordered.reduce((sum, day) => sum + day.minutes, 0);
+  const hours = minutes < 60 ? minutes + ' min' : Math.round(minutes / 60) + ' h';
+  return [
+    [streak, 'day streak'],
+    [goalDays, 'goals reached'],
+    [hours, 'studied'],
+    [view.history === 'long' ? '1,012' : '164', 'active vocabulary']
+  ].map(([value, label]) => `<div class="figure"><strong>${value}</strong><span>${label}</span></div>`).join('');
+}
+
+function weekGrid(variant) {
+  const { start } = windowRange(variant);
+  const firstDay = FIRST_DAY();
+  const pitch = GRID_WIDTH / variant.weeks;
+  const gap = variant.weeks > 20 ? 2 : 4;
+  const size = Math.floor(pitch - gap);
+  const radius = size >= 14 ? 4 : 2;
+  const goalWidth = size >= 14 ? 2 : 1.5;
+  const cells = [];
+  const months = [];
+  let lastLabelColumn = -4;
+  for (let column = 0; column < variant.weeks; ++column) {
+    const monday = addWeeks(start, column);
+    const opensMonth = column === 0 ? monday.getDate() <= 21 : [...Array(7).keys()].some(index => new Date(+monday + index * DAY_MS).getDate() === 1);
+    if (opensMonth && column - lastLabelColumn >= 3) {
+      const labelled = column === 0 ? monday : new Date(monday.getFullYear(), monday.getMonth() + (monday.getDate() === 1 ? 0 : 1), 1);
+      months.push(`<span style="left:${column * (size + gap)}px">${MONTH_NAMES[labelled.getMonth()]}</span>`);
+      lastLabelColumn = column;
+    }
+    for (let index = 0; index < 7; ++index) {
+      const date = new Date(monday); date.setDate(monday.getDate() + index);
+      if (+date < +firstDay) { cells.push('<i class="cell before"></i>'); continue; }
+      if (+date > +TODAY) { cells.push('<i class="cell future"></i>'); continue; }
+      const day = DAYS.get(+date);
+      const picked = view.picked[variant.key] === +date;
+      const classes = ['cell', level(day), day.met ? 'goal' : '', picked ? 'picked' : (+date === +TODAY && !view.picked[variant.key] ? 'today' : '')].join(' ');
+      cells.push(`<i class="${classes}" data-day="${+date}"></i>`);
+    }
+  }
+  const track = `repeat(7, ${size}px)`;
+  return `
+    <div class="grid" style="--goal-width:${goalWidth}px">
+      <div class="months">${months.join('')}</div>
+      <div class="weekdays" style="grid-template-rows:${track};row-gap:${gap}px"><span>Mon</span><span></span><span>Wed</span><span></span><span>Fri</span><span></span><span>Sun</span></div>
+      <div class="weeks" style="grid-template-rows:${track};grid-auto-columns:${size}px;gap:${gap}px">${cells.join('')
+        .replaceAll('<i class="cell', `<i style="border-radius:${radius}px" class="cell`)}</div>
+    </div>`;
+}
+
+// No hover on a phone, so a tap on a day writes it under the grid; today is shown until then.
+function dayLine(variant) {
+  const key = view.picked[variant.key] || +TODAY;
+  const day = DAYS.get(key);
+  const date = new Date(key);
+  const when = `${DAY_NAMES[date.getDay()].slice(0, 3)} ${date.getDate()} ${MONTH_NAMES[date.getMonth()]}`;
+  if (!day || day.learned + day.reviewed === 0) return `${when} · No study`;
+  return `${when} · ${day.learned} learned, ${day.reviewed} reviewed${day.met ? ' · Goal reached' : ''}`;
+}
+
+function calendarTitle(variant) {
+  const { start: windowStart } = windowRange(variant);
+  const start = new Date(Math.max(+windowStart, +FIRST_DAY()));
+  const end = addWeeks(windowStart, variant.weeks); end.setDate(end.getDate() - 1);
+  const startText = `${MONTH_NAMES[start.getMonth()]}${start.getFullYear() !== end.getFullYear() ? ' ' + start.getFullYear() : ''}`;
+  return `${startText} – ${MONTH_NAMES[end.getMonth()]} ${end.getFullYear()}`;
+}
+
+function accountCard() {
+  if (view.signed === 'out') {
+    return `<div class="card account"><div class="who"><span class="avatar out"><svg class="icon"><use href="#i-person"/></svg></span>
+      <div><div class="name">Not signed in</div><div class="sub">Sign in to keep your words on every device</div></div></div>
+      <button class="wide primary">Sign in with Google</button></div>`;
+  }
+  return `<div class="card account"><div class="who"><span class="avatar">${ACCOUNT.initials}</span>
+    <div><div class="name">${ACCOUNT.name}</div><div class="meta">${ACCOUNT.mail}</div><div class="sub">Synced 2 minutes ago</div></div></div>
+    <button class="wide">Switch account</button><button class="wide">Sync now</button><button class="wide danger">Sign out</button></div>`;
+}
+
+function page(variant) {
+  const range = windowRange(variant);
+  return `
+    ${accountCard()}
+    <div class="group">
+      <div class="label-row"><span class="mini-flag">${FLAG_ES.map(colour => `<i style="background:${colour}"></i>`).join('')}</span><span class="section-label">Learning Spanish</span></div>
+      <div class="card">
+        <div class="row stacked"><div class="figures">${figures()}</div></div>
+        <div class="row stacked">
+          <div class="calendar-head">
+            <div class="row-title">${calendarTitle(variant)}</div>
+            <button class="nav" data-variant="${variant.key}" data-step="-1" ${range.canPrevious ? '' : 'disabled'}><svg class="icon"><use href="#i-left"/></svg></button>
+            <button class="nav" data-variant="${variant.key}" data-step="1" ${range.canNext ? '' : 'disabled'}><svg class="icon"><use href="#i-right"/></svg></button>
+          </div>
+          <div data-variant="${variant.key}">${weekGrid(variant)}</div>
+          <div class="day-line">${dayLine(variant)}</div>
+          <div class="legend">Less <i class="cell"></i><i class="cell l1"></i><i class="cell l2"></i><i class="cell l3"></i><i class="cell l4"></i> More
+            <span class="gap"></span><i class="cell goal"></i> Goal reached</div>
+        </div>
+        <div class="row stacked">
+          <div class="retention-head"><div class="row-title">Recall rate, last 30 days</div><div class="retention-value">88%</div></div>
+          <div class="meter"><div class="fill" style="width:88%"></div><div class="target" style="left:90%"></div></div>
+          <div class="meter-scale"><span>0%</span><span>Target 90%</span></div>
+        </div>
+        <div class="row"><div class="row-text"><div class="row-title">Dictionary</div><div class="row-description">1,240 words in My Vocabulary</div></div><svg class="icon chev"><use href="#i-right"/></svg></div>
+        <div class="row"><div class="row-text"><div class="row-title">Offline translation</div><div class="row-description">Spanish → English</div></div><svg class="icon chev"><use href="#i-down"/></svg></div>
+        <div class="row stacked rank"><div class="row-title">Daily learning suggests words above this rank.</div><div class="bar"></div><div class="ticks"><span>1k</span><span>2k</span><span>5k</span><span>10k</span><span>20k</span></div></div>
+        <div class="row last"><div class="row-text"><div class="row-title">Placement test</div></div><svg class="icon chev"><use href="#i-right"/></svg></div>
+      </div>
+    </div>`;
+}
+
+function render() {
+  document.documentElement.dataset.theme = view.theme;
+  for (const [segId, key] of [['seg-signed', 'signed'], ['seg-history', 'history'], ['seg-theme', 'theme']])
+    for (const button of $(segId).querySelectorAll('button')) button.setAttribute('aria-pressed', button.dataset.v === view[key]);
+  const scrolls = [...document.querySelectorAll('.scroll')].map(element => element.scrollTop);
+  $('phones').innerHTML = VARIANTS.map(variant => `
+    <div><p class="caption">${variant.caption}</p>
+      <div class="phone" data-t="${view.theme}">
+        <div class="status">2:07</div>
+        <div class="header"><svg class="icon"><use href="#i-back"/></svg><span class="title">Account</span></div>
+        <div class="scroll">${page(variant)}</div>
+      </div></div>`).join('');
+  document.querySelectorAll('.scroll').forEach((element, index) => element.scrollTop = scrolls[index] ?? 300);
+}
+
+$('phones').addEventListener('click', event => {
+  const step = event.target.closest('[data-step]');
+  if (step && !step.disabled) {
+    const variant = VARIANTS.find(entry => entry.key === step.dataset.variant);
+    view.start[variant.key] = addWeeks(windowRange(variant).start, Number(step.dataset.step) * variant.weeks);
+    delete view.picked[variant.key];
+    return render();
+  }
+  const cell = event.target.closest('[data-day]');
+  if (cell) {
+    const key = cell.closest('[data-variant]').dataset.variant;
+    view.picked[key] = Number(cell.dataset.day);
+    render();
+  }
+});
+
+for (const [segId, key] of [['seg-signed', 'signed'], ['seg-history', 'history'], ['seg-theme', 'theme']])
+  $(segId).addEventListener('click', event => {
+    const button = event.target.closest('button');
+    if (!button) return;
+    view[key] = button.dataset.v;
+    if (key === 'history') { DAYS = makeDays(view.history === 'long' ? 254 : 33); view.start = {}; view.picked = {}; }
+    render();
+  });
+document.fonts && document.fonts.ready.then(render);
+render();
+</script>

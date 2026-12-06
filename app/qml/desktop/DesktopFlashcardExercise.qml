@@ -16,7 +16,7 @@ Item
 
     signal wordClicked(string word, string sentence, rect wordRect)
 
-    readonly property string instruction: qsTr("Study cards")
+    readonly property string instruction: qsTr("Study flashcards")
     readonly property bool voiceSupported: false
     readonly property bool voiceOn: false
 

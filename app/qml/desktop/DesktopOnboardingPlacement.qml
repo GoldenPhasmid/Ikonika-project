@@ -31,8 +31,8 @@ FocusScope
     readonly property color levelColour: AppTheme.cefrColours[root.controller.cefrLevel] || AppTheme.colourBorder
 
     readonly property var stats: [
-        { value: Number(root.controller.knownWordCount).toLocaleString(Qt.locale(), "f", 0), label: qsTr("words you know, roughly") },
-        { value: qsTr("%1 / %2").arg(root.controller.knownAnswerCount).arg(root.controller.answeredCount), label: qsTr("words you knew here") }
+        { value: Number(root.controller.knownWordCount).toLocaleString(Qt.locale(), "f", 0), label: qsTr("words you probably know") },
+        { value: qsTr("%1 / %2").arg(root.controller.knownAnswerCount).arg(root.controller.answeredCount), label: qsTr("words you knew in this test") }
     ]
 
     readonly property var levels: [
@@ -118,8 +118,8 @@ FocusScope
         DesktopLabel
         {
             Layout.fillWidth: true
-            text: root.showsResult ? qsTr("Your %1 level is %2").arg(root.languageName).arg(root.controller.cefrLevel)
-                                   : qsTr("How well do you know %1?").arg(root.languageName)
+            text: root.showsResult ? qsTr("Your estimated %1 level is %2").arg(root.languageName).arg(root.controller.cefrLevel)
+                                   : qsTr("How much %1 do you know?").arg(root.languageName)
             font.pixelSize: AppMetrics.fontHeadline
             font.weight: Font.DemiBold
             horizontalAlignment: Text.AlignHCenter
@@ -187,7 +187,7 @@ FocusScope
             spacing: AppMetrics.gapSmall
 
             Accessible.role: Accessible.StaticText
-            Accessible.name: qsTr("%1 of %2 words known, from common to rare").arg(root.controller.knownAnswerCount).arg(root.controller.answeredCount)
+            Accessible.name: qsTr("You knew %1 of %2 words, from common to rare.").arg(root.controller.knownAnswerCount).arg(root.controller.answeredCount)
 
             RowLayout
             {
@@ -226,7 +226,7 @@ FocusScope
 
                 DesktopLabel
                 {
-                    text: qsTr("Rare words")
+                    text: qsTr("Less common words")
                     font.pixelSize: AppMetrics.fontSmall
                     color: AppTheme.colourMuted
                 }
@@ -325,7 +325,7 @@ FocusScope
         controller: root.controller
         editable: false
 
-        incorrectLabel: qsTr("I did not know it")
+        incorrectLabel: qsTr("I didn't know it")
         correctLabel: qsTr("I knew it")
 
         Keys.onPressed: function(event)

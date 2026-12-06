@@ -118,6 +118,12 @@ cards picks one of the three at random, weighted 40, 20 and 40, runs it, then pi
 next batch, never the one that just ran. Training opens with one audio batch and picks at random
 from then on. Review opens with one of each.
 
+Without sound, transcription drops out of the pool: either speech is off, or pronunciation does not
+play automatically. The header's mute button turns the second off. The check runs before every
+batch, so muting partway through the stage takes effect at the next batch. With transcription out,
+two types remain and they alternate. When transcription was the only type turned on, typing the
+word takes its place.
+
 The gap exercise shows a French sentence with the card's word blanked out, and the sentence's
 translation above it. While the question is up, the sentence is spoken with a short pause where the
 word was, because hearing the word would give it away. Once the answer is in, only the missing word
@@ -164,11 +170,19 @@ answered correctly once in each phase, and each of those answers adds one to its
 missed sentence comes back later in the phase. A phase starts once every sentence of the one before
 it is done.
 
+Without sound, both phases work from the written sentence instead, and their order flips. In the
+second phase the learner reads the French sentence and builds its translation from native tiles with
+three distractors. In the third phase the learner reads the translation and builds the French sentence
+from French tiles that include three distractors taken from the other sentences, in order. Hard mode
+applies to the French sentence, so it moves to the third phase. Each phase checks the sound when its
+batch starts, and a phase restored from a checkpoint keeps the direction it was saved with.
+
 Complete stage skips the running phase, and restart stage restarts it.
 
 **Stage 5, speed match.** One exercise, a full pass over the whole session's words, target
 language always on the left, native always on the right. The exercise splits into screens of five
-pairs. The score does not matter.
+pairs. The score does not matter. Without sound, the left column shows the words even when the voice
+prompt is on. The same goes for the voice prompt in multiple choice.
 
 Multiple choice and speed match can each be turned off in settings, separately for Training and
 Review. A session started afterwards has no such stage. A session in progress keeps its stages

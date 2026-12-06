@@ -27,17 +27,19 @@ Item
     signal wordHeld(string word)
     signal wordTapped(string word, string sentence, var place)
 
+    function goNext()
+    {
+        root.controller.next()
+
+        if (!root.controller.canGoNext)
+        {
+            root.reachedEnd = true
+        }
+    }
+
     function advance()
     {
-        shell.swap(function()
-        {
-            root.controller.next()
-
-            if (!root.controller.canGoNext)
-            {
-                root.reachedEnd = true
-            }
-        })
+        shell.swap(root.goNext)
     }
 
     MobileExerciseShell
@@ -58,6 +60,24 @@ Item
         inSession: root.inSession
 
         onExitRequested: root.done()
+
+        swipeEnabled: !root.finished
+        swipeHints: true
+        onSwiped: function(direction)
+        {
+            if (direction < 0)
+            {
+                shell.swipeOut(root.goNext, direction)
+
+                return
+            }
+
+            if (root.controller.canGoPrevious)
+            {
+                shell.swipeOut(function() { root.controller.previous() }, direction)
+            }
+        }
+
         onEndSessionRequested: root.endSessionRequested()
         cardEditable: root.cardEditable
         onEditCardRequested: root.editCardRequested()

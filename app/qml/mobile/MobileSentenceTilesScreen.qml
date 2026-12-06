@@ -11,9 +11,14 @@ Item
 
     property bool showComplete: true
     property bool inSession: false
+    readonly property bool buildsTranslation: !!root.controller && root.controller.buildsTranslation
+    readonly property bool showsSource: !!root.controller && root.controller.showsSource
+
     property string exerciseName: root.typing
-        ? qsTr("Write the sentence")
-        : (root.controller && root.controller.buildsTranslation ? qsTr("Listen and translate") : qsTr("Word tiles"))
+        ? qsTr("Type the sentence")
+        : root.showsSource
+            ? (root.buildsTranslation ? qsTr("Translate the sentence") : qsTr("Build from the translation"))
+            : (root.buildsTranslation ? qsTr("Listen and translate") : qsTr("Build a sentence"))
 
     readonly property bool finished: root.controller ? root.controller.finished : false
     readonly property bool answered: root.controller ? root.controller.answered : false
@@ -265,11 +270,17 @@ Item
                 },
                 MobilePlayButton
                 {
-                    visible: !root.revealed
+                    visible: !root.revealed && !root.showsSource
                     Layout.fillWidth: true
                     playing: root.controller ? root.controller.speaking : false
 
                     onClicked: root.controller.replay()
+                },
+                MobileSentenceText
+                {
+                    visible: !root.revealed && root.showsSource
+                    sentence: root.controller ? root.controller.sourceText : ""
+                    holdEnabled: false
                 },
                 MobileSentenceText
                 {
@@ -346,7 +357,7 @@ Item
 
                     visible: root.typing
                     focus: root.visible && root.typing && !root.finished
-                    placeholderText: qsTr("Type the sentence...")
+                    placeholderText: qsTr("Type the sentence")
                     locked: !root.awaiting
                     marked: root.revealed
                     correct: !!root.controller && root.controller.lastAnswerCorrect
@@ -559,7 +570,7 @@ Item
         exerciseName: root.exerciseName
 
         wordCount: root.controller ? root.controller.currentSessionCount : 0
-        countLabel: qsTr("sentences practiced")
+        countLabel: qsTr("sentences practised")
         elapsedSeconds: root.controller ? root.controller.elapsedSeconds : 0
 
         onDoneClicked: root.done()

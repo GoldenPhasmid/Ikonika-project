@@ -64,6 +64,7 @@ private:
 #elif defined(Q_OS_IOS)
     void ExchangeCode(const QString& Code);
 #elif defined(IKONIKA_DESKTOP)
+    static QString MakeBrowserCallbackPage();
     void PrepareFlow();
 #endif
 

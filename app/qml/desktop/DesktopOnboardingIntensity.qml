@@ -12,7 +12,7 @@ DesktopFormPage
     DesktopLabel
     {
         Layout.fillWidth: true
-        text: qsTr("Learning Intensity")
+        text: qsTr("Review intensity")
         font.pixelSize: AppMetrics.fontHeadline
         font.weight: Font.DemiBold
         horizontalAlignment: Text.AlignHCenter
@@ -25,7 +25,7 @@ DesktopFormPage
     DesktopLabel
     {
         Layout.fillWidth: true
-        text: qsTr("Higher intensity: more reviews and shorter breaks in between.")
+        text: qsTr("Higher intensity means more reviews, closer together.")
         color: AppTheme.colourMuted
         horizontalAlignment: Text.AlignHCenter
         wrapMode: Text.WordWrap
@@ -36,7 +36,7 @@ DesktopFormPage
         objectName: "onboarding_intensity"
 
         Layout.alignment: Qt.AlignHCenter
-        accessibleName: qsTr("Learning Intensity")
+        accessibleName: qsTr("Review intensity")
         options: [qsTr("Light"), qsTr("Normal"), qsTr("Hard")]
         currentIndex: root.store.learningIntensity
 

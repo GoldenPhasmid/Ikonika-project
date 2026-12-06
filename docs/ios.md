@@ -344,7 +344,7 @@ The rules most likely to cause a rejection, in order of risk:
   `false` in `Info.plist`, which skips the question on every upload.
 
 App Store Connect also needs a privacy policy URL, the privacy labels, an age rating, and
-screenshots for the 6.9-inch iPhone and the 13-inch iPad. The simulator job produces the iPhone
+screenshots for the 6.3-inch iPhone and the 13-inch iPad. The simulator job produces the iPhone
 screenshots.
 
 The app runs on iPad as a native app. iPhone stays portrait only, and iPad allows all four

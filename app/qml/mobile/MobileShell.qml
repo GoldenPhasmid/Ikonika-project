@@ -35,9 +35,27 @@ Rectangle
 
     default property alias content: contentArea.data
 
+    readonly property real tabSwipeRatio: 0.2
+    property real tabSwipeShift: 0
+
     function focusSearchField()
     {
         header.focusSearchField()
+    }
+
+    function swipeToNeighbourTab(step)
+    {
+        const keys = tabBar.tabs.map(Tab => Tab.key)
+        const index = keys.indexOf(root.activeTab)
+        const next = index + step
+
+        if (index < 0 || next < 0 || next >= keys.length)
+        {
+            return
+        }
+
+        console.info("Swiped from the", root.activeTab, "tab to the", keys[next], "tab")
+        root.tabSelected(keys[next])
     }
 
     color: AppTheme.colourPanel
@@ -82,10 +100,44 @@ Rectangle
             Layout.fillHeight: true
             Layout.maximumWidth: root.contentMaximumWidth
             Layout.alignment: Qt.AlignHCenter
+
+            DragHandler
+            {
+                id: tabSwipe
+
+                target: null
+                yAxis.enabled: false
+                enabled: root.showTabBar
+
+                onActiveTranslationChanged:
+                {
+                    if (tabSwipe.active)
+                    {
+                        root.tabSwipeShift = tabSwipe.activeTranslation.x
+                    }
+                }
+
+                onActiveChanged:
+                {
+                    if (tabSwipe.active)
+                    {
+                        root.tabSwipeShift = 0
+
+                        return
+                    }
+
+                    if (Math.abs(root.tabSwipeShift) >= contentArea.width * root.tabSwipeRatio)
+                    {
+                        root.swipeToNeighbourTab(root.tabSwipeShift < 0 ? 1 : -1)
+                    }
+                }
+            }
         }
 
         MobileBottomTabBar
         {
+            id: tabBar
+
             activeTab: root.activeTab
             visible: root.showTabBar
             Layout.bottomMargin: root.SafeArea.margins.bottom

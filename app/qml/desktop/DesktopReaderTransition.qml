@@ -123,7 +123,7 @@ Item
     {
         anchors.fill: parent
         visible: root.running
-        hoverEnabled: true
+        hoverEnabled: !AppMetrics.touchInput
         acceptedButtons: Qt.AllButtons
 
         onWheel: function(wheel) { wheel.accepted = true }

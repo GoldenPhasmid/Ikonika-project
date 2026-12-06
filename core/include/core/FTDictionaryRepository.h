@@ -244,6 +244,8 @@ public:
 
     std::vector<FTLevelRank> LoadLevelTeachingRanks() const;
 
+    std::optional<int> EstimateCefrLevel(int TeachingRank) const;
+
     std::vector<FTTreeSentence> LoadTreeSentences(const std::vector<uint32_t>& SentenceIds) const;
 
     bool HasFormSentences() const;

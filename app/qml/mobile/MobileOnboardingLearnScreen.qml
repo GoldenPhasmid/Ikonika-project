@@ -11,7 +11,7 @@ MobileOnboardingPage
 
     readonly property bool hasSelection: root.languages.some(Language => Language.code === root.selectedCode && Language.compatible)
 
-    title: qsTr("I want to learn")
+    title: qsTr("What do you want to learn?")
     continueLabel: root.languages.length === 0 && !AppCatalog.busy ? qsTr("Try again") : qsTr("Continue")
     continueEnabled: root.hasSelection || (root.languages.length === 0 && !AppCatalog.busy)
 
@@ -63,9 +63,9 @@ MobileOnboardingPage
         Layout.fillWidth: true
 
         visible: root.languages.length === 0
-        text: AppCatalog.busy ? qsTr("Looking for languages")
-            : (AppCatalog.lastError.length > 0 ? qsTr("Cannot reach the language list")
-                                               : qsTr("Nothing published yet"))
+        text: AppCatalog.busy ? qsTr("Loading languages")
+            : (AppCatalog.lastError.length > 0 ? qsTr("Couldn't load the language list.")
+                                               : qsTr("No languages are available yet."))
         font.pixelSize: AppMetrics.fontSmall
         font.family: AppMetrics.fontFamily
         color: AppTheme.colourMuted

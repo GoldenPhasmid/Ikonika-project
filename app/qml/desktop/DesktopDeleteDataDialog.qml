@@ -8,8 +8,8 @@ DesktopDialog
     readonly property string confirmWord: "DELETE"
     readonly property bool armed: confirmField.text.trim().toUpperCase() === root.confirmWord
 
-    title: qsTr("Delete everything?")
-    message: qsTr("Your cards and progress are deleted on this computer and in the cloud. This cannot be undone.")
+    title: qsTr("Delete all learning data?")
+    message: qsTr("This permanently deletes your cards and progress from this computer and the cloud.")
     dismissable: false
 
     function openFresh()
@@ -32,7 +32,7 @@ DesktopDialog
 
     DesktopFormField
     {
-        label: qsTr("Type %1 to confirm").arg(root.confirmWord)
+        label: qsTr("Enter %1 to confirm").arg(root.confirmWord)
 
         DesktopTextField
         {
@@ -57,7 +57,7 @@ DesktopDialog
         {
             large: true
             tone: "danger"
-            text: qsTr("Delete everything")
+            text: qsTr("Delete all learning data")
             enabled: root.armed
 
             onClicked: root.commit()

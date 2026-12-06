@@ -1048,6 +1048,19 @@ bool MigrateSchema(FTDatabase& Target)
         Reached = 41;
     }
 
+    if (Reached < 42)
+    {
+        if (TableExists(Target, "DailyStats") && !ColumnExists(Target, "DailyStats", "StudySeconds")
+            && !Target.Execute("ALTER TABLE DailyStats ADD COLUMN StudySeconds INTEGER NOT NULL DEFAULT 0"))
+        {
+            Target.Rollback();
+
+            return false;
+        }
+
+        Reached = 42;
+    }
+
     if (Reached != CurrentSchemaVersion)
     {
         // A database sitting between a real release and the current schema, with nothing above

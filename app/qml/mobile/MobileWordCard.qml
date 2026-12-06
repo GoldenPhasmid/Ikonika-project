@@ -277,7 +277,7 @@ Rectangle
         {
             anchors.fill: parent
             anchors.leftMargin: AppMetrics.contentPadding
-            anchors.rightMargin: AppMetrics.gapCompact
+            anchors.rightMargin: AppMetrics.gapSmall
             spacing: AppMetrics.gapSmall
 
             ColumnLayout
@@ -337,9 +337,10 @@ Rectangle
                 active: root.showCefr && root.cefrLevel.length > 0
                 visible: active
 
-                sourceComponent: MobileCefrBadge
+                sourceComponent: DesktopLevelBadge
                 {
-                    level: root.cefrLevel
+                    label: root.cefrLevel
+                    fill: AppTheme.cefrColours[label] || AppTheme.colourBorder
                 }
             }
         }

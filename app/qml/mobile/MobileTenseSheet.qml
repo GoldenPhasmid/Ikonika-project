@@ -28,7 +28,7 @@ MobileBottomSheet
         if (!tense.enabled)
         {
             return tense.count === 0 ? qsTr("No verbs available")
-                                     : qsTr("%1 of %2 verbs ready").arg(tense.count).arg(tense.wanted)
+                                     : qsTr("%1 of %2 verbs available").arg(tense.count).arg(tense.wanted)
         }
 
         if (tense.fromTriage)
@@ -36,7 +36,7 @@ MobileBottomSheet
             return qsTr("New verbs")
         }
 
-        return tense.count === 1 ? qsTr("1 verb ready") : qsTr("%1 verbs ready").arg(tense.count)
+        return tense.count === 1 ? qsTr("1 verb available") : qsTr("%1 verbs available").arg(tense.count)
     }
 
     MobileOptionListPanel

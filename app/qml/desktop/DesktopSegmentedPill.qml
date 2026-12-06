@@ -82,7 +82,7 @@ Rectangle
                 width: segments.count > 0 ? (root.width - AppMetrics.gapTight * 2) / segments.count : 0
                 implicitHeight: root.height - AppMetrics.gapTight * 2
 
-                hoverEnabled: true
+                hoverEnabled: !AppMetrics.touchInput
                 focusPolicy: Qt.StrongFocus
 
                 Accessible.role: Accessible.PageTab

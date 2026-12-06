@@ -48,7 +48,7 @@ ScrollView
         font.pixelSize: root.fontSize
         wrapMode: TextEdit.Wrap
         selectByMouse: true
-        hoverEnabled: true
+        hoverEnabled: !AppMetrics.touchInput
         padding: AppMetrics.gapCompact
 
         Accessible.name: root.accessibleName

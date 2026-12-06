@@ -11,7 +11,7 @@ DesktopFormPage
     {
         Layout.fillWidth: true
         Layout.bottomMargin: AppMetrics.gapMedium
-        text: qsTr("I speak")
+        text: qsTr("What language do you speak?")
         font.pixelSize: AppMetrics.fontHeadline
         font.weight: Font.DemiBold
         horizontalAlignment: Text.AlignHCenter

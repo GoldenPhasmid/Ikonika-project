@@ -53,7 +53,7 @@ DesktopFormPage
         Layout.topMargin: -AppMetrics.gapSmall
         large: true
         tone: "ghost"
-        text: qsTr("Continue signed out")
+        text: qsTr("Continue without signing in")
 
         onClicked: root.continued()
     }

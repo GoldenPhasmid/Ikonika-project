@@ -55,7 +55,7 @@ MobileTextField
     Layout.fillWidth: true
     Layout.preferredHeight: AppMetrics.buttonHeightLarge
 
-    placeholderText: qsTr("Type translation...")
+    placeholderText: qsTr("Type the translation")
 
     font.pixelSize: AppMetrics.sessionInputSize
     horizontalAlignment: TextInput.AlignHCenter

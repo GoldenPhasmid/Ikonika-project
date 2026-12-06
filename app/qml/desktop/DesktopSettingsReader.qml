@@ -16,15 +16,15 @@ ColumnLayout
         {
             leftPadding: AppMetrics.gapLarge
             rightPadding: AppMetrics.gapLarge
-            text: qsTr("Upload imported books to the cloud")
-            description: qsTr("Books up to 15 MB, while you are signed in")
+            text: qsTr("Automatically upload imported books")
+            description: qsTr("You can upload books up to 15 MB while signed in.")
             lastRow: true
 
             DesktopToggle
             {
                 objectName: "reader_upload_imported"
 
-                accessibleName: qsTr("Upload imported books to the cloud")
+                accessibleName: qsTr("Automatically upload imported books")
                 on: AppReaderSettings.uploadImportedBooks
 
                 onClicked: AppReaderSettings.uploadImportedBooks = !AppReaderSettings.uploadImportedBooks

@@ -101,7 +101,7 @@ Rectangle
             visible: root.showSlowSpeech
             enabled: root.soundAvailable
             iconName: "turtle"
-            text: qsTr("Say it slowly")
+            text: qsTr("Listen slowly")
 
             onClicked: root.slowSpeechRequested()
         }

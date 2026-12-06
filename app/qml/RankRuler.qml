@@ -15,9 +15,9 @@ Item
     readonly property int floorRank: 500
     readonly property int shownRank: slider.pressed ? root.rankAt(slider.value) : root.rank
     readonly property string shownLevel: root.levelOf(root.shownRank)
-    readonly property string valueText: root.shownRank <= 0 ? qsTr("The top")
+    readonly property string valueText: root.shownRank <= 0 ? qsTr("Start at the beginning")
         : root.shownLevel.length > 0
-            ? qsTr("%1, about %2").arg(Qt.locale().toString(root.shownRank, "f", 0)).arg(root.shownLevel)
+            ? qsTr("Rank %1 · about %2").arg(Qt.locale().toString(root.shownRank, "f", 0)).arg(root.shownLevel)
             : Qt.locale().toString(root.shownRank, "f", 0)
     readonly property var numberMarks: [1000, 2000, 5000, 10000, 20000, 50000].filter(Mark => Mark < root.maximumRank)
     readonly property real trackLeft: AppMetrics.rankHandleSize / 2
@@ -127,7 +127,7 @@ Item
             padding: 0
             focusPolicy: Qt.NoFocus
 
-            Accessible.name: qsTr("Words from rank %1").arg(root.shownRank)
+            Accessible.name: qsTr("Start at word rank %1").arg(root.shownRank)
 
             background: Item {}
 

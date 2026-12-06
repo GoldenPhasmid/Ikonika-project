@@ -41,6 +41,8 @@ void AppMachineTranslation::ConnectSources()
             &AppMachineTranslation::changed);
     connect(&AppTranslator::Notifier(), &AppTranslatorNotifier::downloadingChanged, this,
             &AppMachineTranslation::changed);
+    connect(&AppTranslator::Notifier(), &AppTranslatorNotifier::downloadProgressChanged, this,
+            &AppMachineTranslation::changed);
     connect(&AppPackageDownloader::Get(), &AppPackageDownloader::busyChanged, this,
             &AppMachineTranslation::changed);
     connect(&AppPackageDownloader::Get(), &AppPackageDownloader::queueChanged, this,

@@ -627,8 +627,9 @@ FSessionSentenceStage BuildSessionSentenceStage(QObject* Parent, const FTSession
     for (const bool bBuildsTranslation : {false, true})
     {
         auto* Tiles = new SentenceTilesController(Parent);
-        Tiles->SetTypingAllowed(!bBuildsTranslation);
+        Tiles->SetTypingAllowed(true);
         Tiles->SetBuildsTranslation(bBuildsTranslation);
+        Tiles->SetSwapsWhenSilent(true);
         Tiles->SetSessionSettings(&Options);
         Tiles->SetSpeaksSentences(true);
         Tiles->SetSentenceSource(

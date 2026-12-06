@@ -82,8 +82,7 @@ MobileBottomSheet
     {
         Layout.fillWidth: true
 
-        text: qsTr("A newer dictionary is available, %1 MB to download. Your cards "
-            + "and progress are not affected.")
+        text: qsTr("The dictionary update is %1 MB. Your cards and progress will stay as they are.")
             .arg(root.megabytes(root.update.bytes !== undefined ? root.update.bytes : 0))
         color: AppTheme.colourSubtle
         font.pixelSize: AppMetrics.fontBody

@@ -58,6 +58,7 @@ add_executable(CoreTests
     ScheduleTests.cpp
     ScheduleOptimizerTests.cpp
     SchemaTests.cpp
+    StudyStatsTests.cpp
     SettingsDefaultsTests.cpp
     SettingsSyncTests.cpp
     SentencePieceTokenizerTests.cpp
@@ -88,6 +89,7 @@ target_link_libraries(CoreTests PRIVATE core Catch2::Catch2 Qt6::Core Qt6::Qml Q
 # database or load 140 MB of voices to check a list model.
 target_sources(CoreTests PRIVATE
     "${CMAKE_SOURCE_DIR}/app/src/FTPdfDocumentExtractor.cpp"
+    "${CMAKE_SOURCE_DIR}/app/src/FTPdfFile.cpp"
     "${CMAKE_SOURCE_DIR}/app/src/FTParagraphModel.cpp"
 )
 

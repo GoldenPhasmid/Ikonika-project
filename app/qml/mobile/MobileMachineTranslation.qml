@@ -8,7 +8,6 @@ ColumnLayout
 
     required property var lookup
     required property string term
-    property alias downloadTone: download.tone
 
     readonly property real downloadWidth: download.fullWidth
 
@@ -28,7 +27,7 @@ ColumnLayout
         word: root.lookup.formTerm
         translation: root.lookup.translating ? qsTr("Translating...")
             : root.translated ? root.lookup.machineTranslation
-            : root.lookup.machinePack.downloading ? qsTr("Downloading translation, %1%").arg(Math.round(root.lookup.machinePack.progress * 100))
+            : root.lookup.machinePack.downloading ? qsTr("Downloading translation · %1%").arg(Math.round(root.lookup.machinePack.progress * 100))
             : root.lookup.machinePack.bytes > 0 ? qsTr("Download translation · %1 MB").arg(Math.round(root.lookup.machinePack.bytes / (1024 * 1024)))
             : qsTr("Download translation")
         partOfSpeech: root.translated ? root.lookup.formReading : ""
@@ -104,7 +103,6 @@ ColumnLayout
         source: root.lookup.machinePack
         buttonName: "machine_translation_download"
         large: true
-        tone: "secondary"
 
         Layout.fillWidth: true
         visible: root.lookup.formTerm.length === 0 && root.lookup.machinePack.offered

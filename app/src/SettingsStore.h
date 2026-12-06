@@ -37,6 +37,8 @@ class SettingsStore : public QObject
 
     Q_PROPERTY(qreal speechSpeed READ GetSpeechSpeed WRITE SetSpeechSpeed NOTIFY audioSettingsChanged)
     Q_PROPERTY(qreal sentenceSpeechSpeed READ GetSentenceSpeechSpeed WRITE SetSentenceSpeechSpeed NOTIFY audioSettingsChanged)
+    Q_PROPERTY(qreal sentencePause READ GetSentencePause WRITE SetSentencePause NOTIFY audioSettingsChanged)
+    Q_PROPERTY(qreal maximumSentencePause READ GetMaximumSentencePause CONSTANT)
 
     Q_PROPERTY(int cachedLineCount READ GetCachedLineCount WRITE SetCachedLineCount
                NOTIFY audioSettingsChanged)
@@ -150,6 +152,15 @@ public:
     QVariantList GetPlatformSpeechVoices() const;
     Q_INVOKABLE void selectPlatformSpeechVoice(const QString& LanguageCode, const QString& Id);
 
+    Q_INVOKABLE void openVoiceSettings();
+
+    /** The platform voices of one language, Default first, each an id, a name and whether it is chosen. */
+    static QVariantList ListPlatformVoices(const QString& LanguageCode);
+    /** Stores the platform voice of one language. False when the id names none of its voices. */
+    static bool StorePlatformVoice(const QString& LanguageCode, const QString& Id);
+    /** A line to hear a voice by. Empty for a language without one. */
+    static QString GetVoiceSampleLine(const std::string& LanguageCode);
+
     int GetSpeakerCount() const;
     int GetSpeakerId() const;
     void SetSpeakerId(int Value);
@@ -162,6 +173,9 @@ public:
     void SetSpeechSpeed(qreal Value);
     qreal GetSentenceSpeechSpeed() const;
     void SetSentenceSpeechSpeed(qreal Value);
+    qreal GetSentencePause() const;
+    void SetSentencePause(qreal Value);
+    qreal GetMaximumSentencePause() const;
     qreal GetMinimumSpeechSpeed() const;
     qreal GetMaximumSpeechSpeed() const;
 

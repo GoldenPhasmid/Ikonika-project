@@ -11,7 +11,7 @@ Button
     rightPadding: AppMetrics.gapSmall
     topPadding: 0
     bottomPadding: 0
-    hoverEnabled: true
+    hoverEnabled: !AppMetrics.touchInput
     focusPolicy: Qt.StrongFocus
 
     text: qsTr("Add card")

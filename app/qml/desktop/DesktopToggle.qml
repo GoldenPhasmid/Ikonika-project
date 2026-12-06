@@ -15,7 +15,7 @@ AbstractButton
     implicitWidth: row.implicitWidth
     implicitHeight: AppMetrics.buttonHeight
 
-    hoverEnabled: true
+    hoverEnabled: !AppMetrics.touchInput
     focusPolicy: Qt.StrongFocus
     opacity: root.enabled ? 1.0 : AppTheme.opacityDisabled
 

@@ -100,6 +100,9 @@ public:
 
     bool SetTitle(const std::string& Id, const std::string& Title);
 
+    /** Points a document at another file. Fails when another document already holds that file. */
+    bool SetFilePath(const std::string& Id, const std::string& FilePath);
+
     bool RenameDocument(const std::string& Id, const std::string& Title);
 
     bool SetDetails(const std::string& Id, const FTReaderDocumentDetails& Details);

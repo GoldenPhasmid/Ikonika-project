@@ -14,6 +14,8 @@
 #include <QJsonObject>
 #include <QString>
 
+#include <algorithm>
+#include <cmath>
 #include <cstdint>
 #include <filesystem>
 #include <limits>
@@ -25,6 +27,74 @@
 namespace
 {
     constexpr int MaxDecodeLength = 128;
+
+    // The width the OPUS-MT models are published with. Taking only the best token at each step
+    // makes them answer some fragments, "a fait le mur" among them, with music notes until the
+    // length limit.
+    constexpr int BeamWidth = 4;
+
+    /** A translation being built. Score is the sum of its tokens' log probabilities while it
+        grows, and that sum divided by the token count once it has ended. */
+    struct FTBeam
+    {
+        std::vector<int64_t> Tokens;
+        float Score = 0.0f;
+    };
+
+    struct FTBeamStep
+    {
+        size_t Beam = 0;
+        int64_t Token = 0;
+        float Score = 0.0f;
+    };
+
+    bool IsBetterStep(const FTBeamStep& Left, const FTBeamStep& Right)
+    {
+        return Left.Score > Right.Score;
+    }
+
+    /** Adds the likeliest continuations of one beam, read from its row of logits. Twice the width,
+        so that enough remain to grow when some of them end the sentence. */
+    void AppendContinuations(const float* Logits, int64_t VocabularySize, size_t Beam, float BeamScore,
+                             std::vector<FTBeamStep>& Steps)
+    {
+        constexpr int Kept = 2 * BeamWidth;
+
+        const float Highest = *std::max_element(Logits, Logits + VocabularySize);
+        double Sum = 0.0;
+
+        // The best so far, highest first. A vocabulary is tens of thousands long and almost none
+        // of it gets past the last of these.
+        FTBeamStep Best[Kept];
+        std::fill(Best, Best + Kept, FTBeamStep{Beam, 0, -std::numeric_limits<float>::infinity()});
+
+        for (int64_t Id = 0; Id < VocabularySize; ++Id)
+        {
+            const float Logit = Logits[Id];
+            Sum += std::exp(Logit - Highest);
+
+            if (Logit <= Best[Kept - 1].Score)
+            {
+                continue;
+            }
+
+            int Slot = Kept - 1;
+
+            for (; Slot > 0 && Best[Slot - 1].Score < Logit; --Slot)
+            {
+                Best[Slot] = Best[Slot - 1];
+            }
+
+            Best[Slot] = {Beam, Id, Logit};
+        }
+
+        const float LogSum = Highest + static_cast<float>(std::log(Sum));
+
+        for (const FTBeamStep& Step : Best)
+        {
+            Steps.push_back({Beam, Step.Token, BeamScore + Step.Score - LogSum});
+        }
+    }
 
     struct FTDecoderShape
     {
@@ -750,7 +820,6 @@ std::string FTInContextTranslator::TranslateSentence(std::string_view Sentence) 
 
     const std::vector<float> EmptyPast;  // (1, 8, 0, 64), the else branch ignores it
 
-    std::vector<int64_t> Generated{Data.Tokenizer.GetDecoderStartToken()};
     std::vector<const char*> InputNames;
     InputNames.reserve(4 + PastNames.size());
     InputNames.push_back("encoder_attention_mask");
@@ -763,19 +832,37 @@ std::string FTInContextTranslator::TranslateSentence(std::string_view Sentence) 
         InputNames.push_back(Name.c_str());
     }
 
+    std::vector<FTBeam> Live{{{Data.Tokenizer.GetDecoderStartToken()}, 0.0f}};
+    std::vector<FTBeam> Finished;
+
     for (int Step = 0; Step < MaxDecodeLength; ++Step)
     {
+        // Every live beam is one row of the batch, and they are all the same length.
+        const int64_t BeamCount = static_cast<int64_t>(Live.size());
+        const int64_t Length = static_cast<int64_t>(Live.front().Tokens.size());
+
+        std::vector<int64_t> BatchMask;
+        std::vector<int64_t> BatchTokens;
+        std::vector<float> BatchHidden;
+
+        for (const FTBeam& Beam : Live)
+        {
+            BatchMask.insert(BatchMask.end(), Mask.begin(), Mask.end());
+            BatchTokens.insert(BatchTokens.end(), Beam.Tokens.begin(), Beam.Tokens.end());
+            BatchHidden.insert(BatchHidden.end(), HiddenView.begin(), HiddenView.end());
+        }
+
         FTInputSet Inputs(Api, Data.MemoryInfo.get());
-        Inputs.AddInt64(Mask, {1, EncoderLength});
-        Inputs.AddInt64(Generated, {1, static_cast<int64_t>(Generated.size())});
-        Inputs.AddFloat(HiddenView, {1, EncoderLength, HiddenSize});
+        Inputs.AddInt64(BatchMask, {BeamCount, EncoderLength});
+        Inputs.AddInt64(BatchTokens, {BeamCount, Length});
+        Inputs.AddFloat(BatchHidden, {BeamCount, EncoderLength, HiddenSize});
         Inputs.AddBool({0}, {1});
 
         for (int Layer = 0; Layer < Shape.LayerCount; ++Layer)
         {
             for (int Count = 0; Count < 4; ++Count)
             {
-                Inputs.AddFloat(EmptyPast, {1, Shape.HeadCount, 0, Shape.HeadDimension});
+                Inputs.AddFloat(EmptyPast, {BeamCount, Shape.HeadCount, 0, Shape.HeadDimension});
             }
         }
 
@@ -802,32 +889,70 @@ std::string FTInContextTranslator::TranslateSentence(std::string_view Sentence) 
         }
 
         float* Logits = static_cast<float*>(RawLogits);
-        float* LastRow = Logits + (Generated.size() - 1) * static_cast<size_t>(Data.VocabularySize);
+        std::vector<FTBeamStep> Steps;
 
-        for (const int64_t Id : Data.ExcludedTokens)
+        for (size_t Beam = 0; Beam < Live.size(); ++Beam)
         {
-            LastRow[static_cast<size_t>(Id)] = -std::numeric_limits<float>::infinity();
+            float* LastRow = Logits
+                + (Beam * static_cast<size_t>(Length) + static_cast<size_t>(Length - 1))
+                    * static_cast<size_t>(Data.VocabularySize);
+
+            for (const int64_t Id : Data.ExcludedTokens)
+            {
+                LastRow[static_cast<size_t>(Id)] = -std::numeric_limits<float>::infinity();
+            }
+
+            AppendContinuations(LastRow, Data.VocabularySize, Beam, Live[Beam].Score, Steps);
         }
 
-        int64_t BestId = Data.Tokenizer.GetUnknownToken();
-        float BestScore = -std::numeric_limits<float>::infinity();
+        std::sort(Steps.begin(), Steps.end(), IsBetterStep);
 
-        for (int64_t Id = 0; Id < Data.VocabularySize; ++Id)
+        std::vector<FTBeam> Next;
+
+        for (size_t Rank = 0; Rank < Steps.size() && Next.size() < BeamWidth; ++Rank)
         {
-            if (LastRow[static_cast<size_t>(Id)] > BestScore)
+            const FTBeamStep& Candidate = Steps[Rank];
+
+            if (Candidate.Token != Data.Tokenizer.GetEndOfSentenceToken())
             {
-                BestScore = LastRow[static_cast<size_t>(Id)];
-                BestId = Id;
+                FTBeam Beam{Live[Candidate.Beam].Tokens, Candidate.Score};
+                Beam.Tokens.push_back(Candidate.Token);
+                Next.push_back(std::move(Beam));
+            }
+            else if (Rank < BeamWidth)
+            {
+                // The start token stands in for the end token in the count, which is not stored.
+                Finished.push_back({Live[Candidate.Beam].Tokens, Candidate.Score / static_cast<float>(Length)});
             }
         }
 
-        if (BestId == Data.Tokenizer.GetEndOfSentenceToken())
+        std::stable_sort(Finished.begin(), Finished.end(),
+                         [](const FTBeam& Left, const FTBeam& Right) { return Left.Score > Right.Score; });
+
+        if (Finished.size() > BeamWidth)
+        {
+            Finished.resize(BeamWidth);
+        }
+
+        if (Next.empty())
         {
             break;
         }
 
-        Generated.push_back(BestId);
+        Live = std::move(Next);
+
+        // Done once the best growing beam already scores below every ended one that is kept.
+        if (Finished.size() == BeamWidth
+            && Live.front().Score / static_cast<float>(Length) <= Finished.back().Score)
+        {
+            break;
+        }
     }
 
-    return Data.Tokenizer.Decode(Generated);
+    if (Finished.empty())
+    {
+        qCWarning(LogTranslate) << "a translation did not end within" << MaxDecodeLength << "tokens";
+    }
+
+    return Data.Tokenizer.Decode(Finished.empty() ? Live.front().Tokens : Finished.front().Tokens);
 }

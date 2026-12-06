@@ -72,7 +72,7 @@ Item
     }
 
     readonly property var filterOptions: [
-        { key: "notlearned", label: qsTr("Not learned") },
+        { key: "notlearned", label: qsTr("Not yet learned") },
         { key: "learning", label: qsTr("Learning") },
         { key: "completed", label: qsTr("Learned") }
     ]
@@ -125,13 +125,14 @@ Item
     ] : [
         { key: "word", primary: qsTr("A-Z"), inverted: qsTr("Z-A") },
         { key: "created", primary: qsTr("Recently added"), inverted: qsTr("First added") },
-        { key: "lastupdated", primary: qsTr("Recently changed"), inverted: qsTr("Oldest change") },
-        { key: "due", primary: qsTr("Due soon"), inverted: qsTr("Due later") }
+        { key: "lastupdated", primary: qsTr("Recently changed"), inverted: qsTr("Oldest changes first") },
+        { key: "due", primary: qsTr("Soonest due first"), inverted: qsTr("Latest due first") }
     ]
 
     property bool sortSheetOpen: false
+    property bool actionsSheetOpen: false
 
-    readonly property bool anySheetOpen: root.filterSheetOpen || root.sortSheetOpen
+    readonly property bool anySheetOpen: root.filterSheetOpen || root.sortSheetOpen || root.actionsSheetOpen
 
     readonly property string sortLabel:
     {
@@ -174,6 +175,20 @@ Item
         return rows
     }
 
+    property var shownCardModel: []
+
+    function adoptCardModel()
+    {
+        if (root.visible)
+        {
+            root.shownCardModel = root.wordCardModel
+        }
+    }
+
+    onWordCardModelChanged: root.adoptCardModel()
+    onVisibleChanged: root.adoptCardModel()
+    Component.onCompleted: root.adoptCardModel()
+
     MobileShell
     {
         id: shell
@@ -185,7 +200,7 @@ Item
         headerTitle: root.deckMode ? root.controller.deckName : qsTr("My Vocabulary")
         showBack: root.deckMode
         showSearch: true
-        showOptions: root.deckMode
+        showOptions: true
         showTabBar: !root.deckMode
 
         readonly property real bottomInset: showTabBar ? 0 : SafeArea.margins.bottom
@@ -193,7 +208,7 @@ Item
         onTabSelected: function(key) { root.tabSelected(key) }
         onSearchRequested: root.searchRequested()
         onBackRequested: root.backRequested()
-        onOptionsRequested: root.optionsRequested()
+        onOptionsRequested: root.deckMode ? root.optionsRequested() : root.actionsSheetOpen = true
 
         ColumnLayout
         {
@@ -222,7 +237,7 @@ Item
 
                 Layout.fillWidth: true
 
-                searchPlaceholder: qsTr("Search words...")
+                searchPlaceholder: qsTr("Search words")
                 filterLabel: root.filterLabel
                 showFilter: false
                 sortLabel: root.sortLabel
@@ -261,7 +276,7 @@ Item
                 Layout.fillWidth: true
                 Layout.fillHeight: true
 
-                model: root.wordCardModel
+                model: root.shownCardModel
                 bottomInset: 0
                 maxStage: root.store.stageCount
                 showCompleteAction: true
@@ -343,22 +358,12 @@ Item
             anchors.bottom: parent.bottom
             anchors.margins: AppMetrics.contentPadding
             anchors.bottomMargin: AppMetrics.contentPadding + shell.bottomInset
-            visible: !root.deckMode || root.userDeckId.length > 0
+            visible: root.userDeckId.length > 0
             enabled: !root.anySheetOpen
 
             MobileWideButton
             {
-                visible: !root.deckMode
-
-                label: qsTr("Practice")
-                filled: false
-
-                onClicked: root.practiceRequested()
-            }
-
-            MobileWideButton
-            {
-                objectName: "vocabulary_add_word"
+                objectName: "deck_add_word"
 
                 label: qsTr("Add word")
 
@@ -408,6 +413,23 @@ Item
                     root.controller.sortKey = key
                     root.controller.sortDescending = desc
                 }
+            }
+        }
+
+        MobileSheetLoader
+        {
+            anchors.top: parent.top
+            anchors.bottom: parent.bottom
+            anchors.horizontalCenter: parent.horizontalCenter
+            width: shell.width
+            z: 10
+            open: root.actionsSheetOpen
+
+            sourceComponent: MobileVocabularyActionsSheet
+            {
+                onDismissed: root.actionsSheetOpen = false
+                onPracticeRequested: root.practiceRequested()
+                onAddWordRequested: root.addWordRequested()
             }
         }
     }

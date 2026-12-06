@@ -7,6 +7,7 @@ ColumnLayout
 
     required property var store
     property var triage: null
+    property var progress: null
 
     signal languageOpened(string code)
     signal placementRequested()
@@ -26,6 +27,11 @@ ColumnLayout
         }
 
         root.wordCounts = counts
+
+        if (root.progress)
+        {
+            root.progress.refresh()
+        }
     }
 
     function wordCount(code)
@@ -89,6 +95,11 @@ ColumnLayout
         title: qsTr("Learning %1").arg(root.store.targetLanguageName)
         flagCode: root.store.targetLanguageCode
 
+        MobileLearningStats
+        {
+            progress: root.progress
+        }
+
         MobileSettingsRow
         {
             objectName: "account_current_language"
@@ -104,7 +115,7 @@ ColumnLayout
             objectName: "account_translation"
             title: qsTr("Offline translation")
             description: AppMachineTranslation.downloading
-                ? qsTr("Downloading, %1%").arg(Math.round(AppMachineTranslation.progress * 100))
+                ? qsTr("Downloading · %1%").arg(Math.round(AppMachineTranslation.progress * 100))
                 : qsTr("%1 → %2").arg(root.store.targetLanguageName).arg(root.store.nativeLanguageName)
             onClicked: if (AppMachineTranslation.offered && !AppMachineTranslation.downloading) AppMachineTranslation.download()
 
@@ -134,7 +145,7 @@ ColumnLayout
             objectName: "account_word_range"
 
             visible: !!root.triage && root.triage.maximumRank > 0
-            title: qsTr("Training offers new words after this rank")
+            title: qsTr("Daily learning suggests words above this rank.")
             rank: root.triage ? root.triage.startRank : 0
             maximumRank: root.triage ? root.triage.maximumRank : 0
             levelMarks: root.triage ? root.triage.levelMarks : []
@@ -158,7 +169,7 @@ ColumnLayout
     {
         Layout.fillWidth: true
         visible: AppCatalog.languages.length === 0
-        text: AppCatalog.busy ? qsTr("Looking for languages…") : qsTr("Ikonika cannot reach the language list.")
+        text: AppCatalog.busy ? qsTr("Loading languages") : qsTr("Couldn't load the language list.")
         color: AppTheme.colourMuted
         font.pixelSize: AppMetrics.fontSmall
         font.family: AppMetrics.fontFamily

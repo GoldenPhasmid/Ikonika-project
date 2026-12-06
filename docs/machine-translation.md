@@ -68,8 +68,23 @@ instead of "worked more". Int8 was also about 16% faster.
 ### Shared failures
 
 Both engines translate idioms word for word. "Il pleut des cordes" became "raining ropes" and
-"raining strings". "J'ai le cafard" became "I've been in the cockroach" and "I have been afoil".
+"raining strings". "J'ai le cafard" became "I've had the cockroach" and "I have been afoil".
 Both misread "mémoire" (a thesis) as "memories" and "brief".
+
+## Decoding
+
+Desktop decodes with a beam search 4 wide, the width the models are published with. Until
+2026-12-04 it took the best token at each step. "a fait le mur" then came out as 128 music notes,
+from the int8 export and from the original model alike. It now comes out as "made the wall". The
+idiom, to sneak out, is still lost.
+
+The change altered 59 of the 230 benchmark translations across French, Spanish, Italian, German
+and English to Ukrainian, mostly for the better. Two clear losses: Italian dropped "you" from
+"I've been waiting for you", and "Break a leg tonight!" came out in Russian. The mean time per
+sentence in a Debug build rose from 80-245 ms to 165-377 ms, depending on the model.
+
+The error counts, the timings in the table above and the int8 comparison were all measured before
+the change.
 
 ## Benchmark
 
@@ -140,7 +155,7 @@ dictionary does not hold goes to machine translation.
    button reads "Save phrase" for two or more words and "Add as word" for one. The result count
    and "Nothing found" are not shown while the card is up, since the search did not fail.
 2. Without the model, the same place shows "Translate phrases offline" and an install button with
-   the download size: 229 MB on desktop, 43 MB on Android. The row shows progress, then translates
+   the download size: 229 MB on desktop, 34 MB on Android. The row shows progress, then translates
    the current search when the download finishes.
 3. No result shows Google's attribution line, ML Kit's included.
 
@@ -171,8 +186,10 @@ Portuguese has no model of its own, so it uses the one that reads any Romance la
 exports quantize the decoder to about 60 MB, against about 190 MB for the onnx-community ones.
 
 On Android ML Kit downloads its own model from Google, so the catalog plays no part. Every pair ML
-Kit supports is offered, English to Ukrainian included. ML Kit reports no size or progress, so the
-button shows no size and the download shows no percentage.
+Kit supports is offered, English to Ukrainian included. ML Kit reports no size or progress, but it
+downloads through Android's DownloadManager, which does. The button shows an estimate of 34 MB for
+each language the pair is missing, since the French model downloads as a 36 MB zip. Once the
+download starts, the bar follows DownloadManager's own byte count and total.
 
 ## Corpus notes
 

@@ -79,6 +79,9 @@ public:
 
     Q_INVOKABLE void moveToBackground();
 
+    /** Says once per machine that closing the window left the app running in the tray. */
+    Q_INVOKABLE void announceTray(bool bQuickAddEnabled);
+
     bool IsEnabled() const;
     void SetEnabled(bool bValue);
 

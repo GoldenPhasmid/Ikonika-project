@@ -24,7 +24,7 @@ Button
     padding: 0
     leftPadding: root.locked ? AppMetrics.gapMedium : 0
     rightPadding: root.locked ? AppMetrics.gapMedium : 0
-    hoverEnabled: true
+    hoverEnabled: !AppMetrics.touchInput
     focusPolicy: root.locked ? Qt.NoFocus : Qt.StrongFocus
 
     Accessible.role: Accessible.CheckBox

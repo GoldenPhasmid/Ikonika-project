@@ -60,7 +60,7 @@ DesktopFormPage
         DesktopSettingsSlider
         {
             title: qsTr("Words per day")
-            description: qsTr("%1 minutes a day, up to %2 with reviews").arg(root.goalWords).arg(root.goalWords * 3)
+            description: qsTr("About %1 minutes a day, or up to %2 with reviews").arg(root.goalWords).arg(root.goalWords * 3)
             value: root.goalIndex
             valueText: root.goalWords.toString()
             from: 0
@@ -95,12 +95,12 @@ DesktopFormPage
 
         DesktopSettingsRow
         {
-            text: qsTr("Launch at startup")
+            text: qsTr("Open Ikonika at startup")
             lastRow: true
 
             DesktopToggle
             {
-                accessibleName: qsTr("Launch at startup")
+                accessibleName: qsTr("Open Ikonika at startup")
                 on: root.launchOn
 
                 onClicked: root.launchOn = !root.launchOn

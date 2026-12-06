@@ -14,8 +14,9 @@ Item
     property string searchText: ""
     property string partOfSpeech: ""
     property bool showAdd: true
-    property bool pinWordActions: false
+    property bool showWordActions: true
     property bool mobileForms: false
+    property bool shellHeader: false
     property string emptyText: ""
     property int stageCount: 1
 
@@ -26,6 +27,7 @@ Item
                              string partOfSpeech, int box)
     signal wordClicked(string word)
     signal tensePickRequested()
+    signal wordTrainingRequested(string kind, string headword, string tense)
     signal deckOpenRequested(int deckId, string word, string partOfSpeech)
 
     readonly property var entry: root.controller.entry.headword ? root.controller.entry : null
@@ -36,6 +38,50 @@ Item
     readonly property string shownPartOfSpeech: root.entry ? root.entry.partOfSpeech : root.partOfSpeech
     readonly property var meanings: root.entry ? (root.entry.meanings || []) : []
     readonly property bool hasMeanings: root.meanings.length > 0
+
+    readonly property var markKeys: ["learnedStage", "completed", "stage", "cardId", "cardTranslation", "cardGender",
+                                     "cardPartOfSpeech"]
+
+    function withoutMarks(row)
+    {
+        const shape = Object.assign({}, row)
+
+        for (const key of root.markKeys)
+        {
+            delete shape[key]
+        }
+
+        return shape
+    }
+
+    function marked(shape, row)
+    {
+        const result = Object.assign({}, shape)
+
+        if (!row)
+        {
+            return result
+        }
+
+        for (const key of root.markKeys)
+        {
+            if (row[key] !== undefined)
+            {
+                result[key] = row[key]
+            }
+        }
+
+        return result
+    }
+
+    StableValue { id: meaningRows; source: root.meanings.map(Meaning => root.withoutMarks(Meaning)) }
+    StableValue { id: otherTranslationRows; source: root.otherTranslations.map(Translation => root.withoutMarks(Translation)) }
+    StableValue { id: readingRows; source: root.controller.readings.map(Reading => root.withoutMarks(Reading)) }
+    StableValue { id: formRowValues; source: root.formRows }
+    StableValue { id: senseRows; source: root.entry ? root.entry.senses : [] }
+    StableValue { id: exampleRows; source: root.entry ? root.entry.examples : [] }
+    StableValue { id: formsValue; source: root.entry ? root.entry.forms : ({ kind: "none" }) }
+    StableValue { id: deckChipValues; source: root.deckChips }
 
     readonly property var formRows: !root.entry ? []
         : (root.entry.forms.matchedForms || []).length > 0 ? root.entry.forms.matchedForms
@@ -173,6 +219,11 @@ Item
         root.editWordRequested(card.cardId, card.word, card.translation, card.gender, card.partOfSpeech, card.stage)
     }
 
+    function addWord()
+    {
+        root.addWordRequested(root.headword, "", root.shownPartOfSpeech, "")
+    }
+
     function editCards()
     {
         if (root.controller.cards.length === 1)
@@ -183,6 +234,11 @@ Item
         }
 
         cardMenu.open()
+    }
+
+    function searchWeb()
+    {
+        root.controller.openWebSearch(root.headword)
     }
 
     function speak()
@@ -234,8 +290,7 @@ Item
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.top: parent.top
-        anchors.bottom: fixedActions.visible ? fixedActions.top : parent.bottom
-        anchors.bottomMargin: fixedActions.visible ? AppMetrics.gapSmall : 0
+        anchors.bottom: parent.bottom
         visible: root.word.length > 0
         maximumWidth: AppMetrics.contentWidthNarrow
         spacing: AppMetrics.gapLarge + AppMetrics.gapSmall
@@ -257,11 +312,22 @@ Item
                 phonetic: root.entry ? root.entry.phonetic : ""
                 frequencyBucket: root.entry ? root.entry.frequencyBucket : ""
                 cefrLevel: root.entry ? root.entry.cefrLevel : ""
-                decks: root.deckChips
+                decks: deckChipValues.value
+                speakShown: !root.shellHeader
+                webSearchShown: !root.shellHeader
 
                 onSpeakRequested: root.speak()
                 onDeckOpenRequested: function(deckId) { root.deckOpenRequested(deckId, root.headword, root.shownPartOfSpeech) }
-                onWebSearchRequested: root.controller.openWebSearch(root.headword)
+                onWebSearchRequested: root.searchWeb()
+
+                toolItems: DesktopProgressRing
+                {
+                    Layout.rightMargin: (AppMetrics.iconTapSize - AppMetrics.progressRingSize) / 2
+                    visible: root.shellHeader && root.addedTranslation !== null
+                    stage: root.addedTranslation ? root.addedTranslation.learnedStage : -1
+                    stageCount: root.stageCount
+                    completed: root.addedTranslation ? !!root.addedTranslation.completed : false
+                }
 
                 actions: [
                     RowLayout
@@ -277,7 +343,7 @@ Item
                         id: inlineActions
 
                         Layout.fillWidth: entryHeader.stacked
-                        visible: root.showAdd && !root.pinWordActions
+                        visible: root.showAdd && root.showWordActions
                         implicitWidth: wordActions.implicitWidth
                         implicitHeight: wordActions.implicitHeight
                     }
@@ -316,7 +382,7 @@ Item
 
                 Repeater
                 {
-                    model: root.formRows
+                    model: formRowValues.value
 
                     delegate: Rectangle
                     {
@@ -345,7 +411,7 @@ Item
 
                             z: 1
                             anchors.fill: parent
-                            hoverEnabled: true
+                            hoverEnabled: !AppMetrics.touchInput
                             cursorShape: Qt.PointingHandCursor
 
                             onClicked: root.controller.speak(formChip.modelData.form)
@@ -435,7 +501,7 @@ Item
             {
                 Layout.fillWidth: true
                 visible: root.entry === null || !root.entry.inDictionary
-                text: qsTr("This word is not in the dictionary.")
+                text: qsTr("No dictionary entry for this word.")
                 color: AppTheme.colourMuted
             }
         }
@@ -466,16 +532,21 @@ Item
 
                 Repeater
                 {
-                    model: root.controller.readings
+                    model: readingRows.value
 
                     delegate: DesktopTab
                     {
+                        id: readingTab
+
                         required property var modelData
+                        required property int index
+
+                        readonly property var reading: root.marked(modelData, root.controller.readings[index])
 
                         text: modelData.label
                         selected: root.entry !== null && modelData.partOfSpeech === root.entry.partOfSpeech
-                        stage: modelData.stage
-                        completed: modelData.completed
+                        stage: readingTab.reading.stage
+                        completed: readingTab.reading.completed
 
                         onClicked: root.selectPartOfSpeech(modelData.partOfSpeech)
                     }
@@ -493,19 +564,21 @@ Item
 
             Repeater
             {
-                model: root.meanings
+                model: meaningRows.value
 
                 delegate: DesktopDictionaryMeaning
                 {
+                    id: meaningCard
+
                     required property var modelData
                     required property int index
 
                     objectName: "dictionary_meaning_" + index
 
-                    meaning: modelData
+                    meaning: root.marked(modelData, root.meanings[index])
                     number: index + 1
                     stageCount: root.stageCount
-                    showAdd: !root.pinWordActions
+                    showActions: root.showWordActions
                     collapsible: root.meanings.length >= 3
                     expanded: !collapsible || index === 0
                     columns: page.columnWidth >= AppMetrics.twoColumnMinimumWidth ? 3 : 2
@@ -513,9 +586,10 @@ Item
 
                     onAddRequested: root.addWordRequested(root.headword, modelData.translations[0] || "",
                                                           root.shownPartOfSpeech, modelData.gist)
-                    onEditRequested: root.editWordRequested(modelData.cardId, root.headword, modelData.cardTranslation,
-                                                            modelData.cardGender, root.shownPartOfSpeech,
-                                                            modelData.learnedStage)
+                    onEditRequested: root.editWordRequested(meaningCard.meaning.cardId, root.headword,
+                                                            meaningCard.meaning.cardTranslation,
+                                                            meaningCard.meaning.cardGender, root.shownPartOfSpeech,
+                                                            meaningCard.meaning.learnedStage)
                     onTranslationPicked: function(translation) { root.pickTranslation(translation, modelData.gist) }
                     onWordClicked: function(word) { root.wordClicked(word) }
                 }
@@ -544,19 +618,24 @@ Item
 
                 Repeater
                 {
-                    model: root.otherTranslations
+                    model: otherTranslationRows.value
 
                     delegate: DesktopTranslationChip
                     {
+                        id: otherChip
+
                         required property var modelData
+                        required property int index
+
+                        readonly property var translation: root.marked(modelData, root.otherTranslations[index])
 
                         width: implicitWidth > otherTranslationFlow.cellWidth ? otherTranslationFlow.width : otherTranslationFlow.cellWidth
                         text: modelData.text
                         relative: modelData.relative
                         hasProbability: modelData.hasProbability
-                        learnedStage: modelData.learnedStage
+                        learnedStage: otherChip.translation.learnedStage
 
-                        onClicked: root.pickTranslation(modelData, "")
+                        onClicked: root.pickTranslation(otherChip.translation, "")
                     }
                 }
             }
@@ -572,7 +651,7 @@ Item
 
             Repeater
             {
-                model: root.entry ? root.entry.senses : []
+                model: senseRows.value
 
                 delegate: RowLayout
                 {
@@ -632,10 +711,11 @@ Item
                 ? "https://synonyms.reverso.net/synonyme/" + encodeURIComponent(root.entry.forms.language)
                     + "/" + encodeURIComponent(root.entry.headword)
                 : ""
-            forms: root.entry ? root.entry.forms : ({ kind: "none" })
+            forms: formsValue.value
 
             onFormSpeakRequested: function(form) { root.controller.speak(form) }
             onTensePickRequested: root.tensePickRequested()
+            onTrainRequested: function(kind, headword, tense) { root.wordTrainingRequested(kind, headword, tense) }
         }
 
         ColumnLayout
@@ -656,7 +736,7 @@ Item
 
                 Repeater
                 {
-                    model: root.entry ? root.entry.examples : []
+                    model: exampleRows.value
 
                     delegate: Item
                     {
@@ -712,25 +792,13 @@ Item
         }
     }
 
-    Item
-    {
-        id: fixedActions
-
-        anchors.bottom: parent.bottom
-        anchors.bottomMargin: AppMetrics.contentPadding
-        anchors.horizontalCenter: parent.horizontalCenter
-        width: page.columnWidth
-        height: wordActions.implicitHeight
-        visible: root.pinWordActions && root.showAdd && root.word.length > 0
-    }
-
     RowLayout
     {
         id: wordActions
 
-        readonly property bool stretch: root.pinWordActions || entryHeader.stacked
+        readonly property bool stretch: entryHeader.stacked
 
-        parent: root.pinWordActions ? fixedActions : inlineActions
+        parent: inlineActions
         anchors.fill: parent
         spacing: AppMetrics.gapSmall
 
@@ -751,7 +819,7 @@ Item
             {
                 id: cardMenu
 
-                y: root.pinWordActions ? -implicitHeight : editButton.height
+                y: editButton.height
 
                 Instantiator
                 {
@@ -782,7 +850,7 @@ Item
             iconName: "plus"
             text: qsTr("Add word")
 
-            onClicked: root.addWordRequested(root.headword, "", root.shownPartOfSpeech, "")
+            onClicked: root.addWord()
         }
     }
 }

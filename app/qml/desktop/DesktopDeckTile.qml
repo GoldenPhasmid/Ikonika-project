@@ -23,7 +23,7 @@ Button
 
     readonly property color inkColour: AppTheme.colourCoverInk
 
-    hoverEnabled: true
+    hoverEnabled: !AppMetrics.touchInput
     focusPolicy: root.pickable ? Qt.TabFocus : Qt.StrongFocus
     padding: 0
 
@@ -51,7 +51,7 @@ Button
     Accessible.checkable: root.pickable
     Accessible.checked: root.picked
     Accessible.name: root.pickable ? root.title : qsTr("Open %1").arg(root.title)
-    Accessible.description: qsTr("%1 of %2 learned, %3 learning")
+    Accessible.description: qsTr("%1 of %2 learned · %3 in progress")
         .arg(root.learnedCount).arg(root.wordCount).arg(root.learningCount)
 
     Keys.onReturnPressed: root.clicked()

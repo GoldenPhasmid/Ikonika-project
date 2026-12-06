@@ -25,6 +25,8 @@ signals:
     void modelsChanged();
 
     void downloadingChanged();
+
+    void downloadProgressChanged();
 };
 
 namespace AppTranslator

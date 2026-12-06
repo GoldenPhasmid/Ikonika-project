@@ -11,7 +11,7 @@ DesktopDownloadStatus
     {
         if (AppUpdater.ready)
         {
-            return qsTr("Version %1 is ready to install").arg(AppCatalog.publishedVersion)
+            return qsTr("Version %1 is ready to install.").arg(AppCatalog.publishedVersion)
         }
 
         if (AppUpdater.busy)
@@ -21,10 +21,10 @@ DesktopDownloadStatus
 
         if (root.failed)
         {
-            return qsTr("Version %1 could not be downloaded").arg(AppCatalog.publishedVersion)
+            return qsTr("Couldn't download version %1.").arg(AppCatalog.publishedVersion)
         }
 
-        return qsTr("Version %1 is available").arg(AppCatalog.publishedVersion)
+        return qsTr("Update available · %1").arg(AppCatalog.publishedVersion)
     }
 
     function start()

@@ -33,14 +33,14 @@ ColumnLayout
 
         DesktopSettingsRow
         {
-            text: qsTr("Launch at startup")
+            text: qsTr("Open Ikonika at startup")
             lastRow: quickLookupService === null
 
             DesktopToggle
             {
                 objectName: "settings_launch_at_startup"
 
-                accessibleName: qsTr("Launch at startup")
+                accessibleName: qsTr("Open Ikonika at startup")
                 on: AppReminder.launchAtStartup
 
                 onClicked: AppReminder.launchAtStartup = !AppReminder.launchAtStartup
@@ -52,7 +52,7 @@ ColumnLayout
             visible: quickLookupService !== null
             lastRow: true
             text: qsTr("Quick Add")
-            description: qsTr("Hold Ctrl and tap C twice on selected text")
+            description: qsTr("Select text, hold Ctrl, then press C twice.")
 
             DesktopToggle
             {
@@ -89,7 +89,7 @@ ColumnLayout
 
         DesktopSettingsRow
         {
-            text: qsTr("Language you learn")
+            text: qsTr("Learning language")
             description: qsTr("%1 words in the dictionary").arg(Number(root.store.dictionaryWordCount).toLocaleString(Qt.locale(), "f", 0))
 
             DesktopDropdownButton
@@ -103,7 +103,7 @@ ColumnLayout
                 popover: languagePopover
                 text: root.store.targetLanguageName
 
-                Accessible.name: qsTr("Language you learn: %1").arg(text)
+                Accessible.name: qsTr("Learning language: %1").arg(text)
 
                 DesktopLanguagePopover
                 {
@@ -145,7 +145,7 @@ ColumnLayout
         DesktopSettingsRow
         {
             text: qsTr("Show articles")
-            description: qsTr("A hidden article is still checked in typed answers when the article is required")
+            description: qsTr("If an article is required, include it in typed answers even when it's hidden.")
 
             DesktopToggle
             {
@@ -158,11 +158,12 @@ ColumnLayout
 
         DesktopSettingsRow
         {
-            text: qsTr("Speak articles")
+            text: qsTr("Read articles aloud")
+            description: qsTr("Turn this off to hear the word without its article.")
 
             DesktopToggle
             {
-                accessibleName: qsTr("Speak articles")
+                accessibleName: qsTr("Read articles aloud")
                 on: root.store.speakArticle
                 enabled: root.store.audioAvailable
 
@@ -173,6 +174,7 @@ ColumnLayout
         DesktopSettingsRow
         {
             text: qsTr("Require the article")
+            description: qsTr("Type the article before the word.")
 
             DesktopToggle
             {
@@ -185,13 +187,13 @@ ColumnLayout
 
         DesktopSettingsRow
         {
-            text: qsTr("Learn %1 forms").arg(root.store.optionalPronoun)
-            description: qsTr("Turn off to leave %1 out of conjugation trainings").arg(root.store.optionalPronoun)
+            text: qsTr("Practise %1 forms").arg(root.store.optionalPronoun)
+            description: qsTr("Turn this off to skip %1 in conjugation practice.").arg(root.store.optionalPronoun)
             visible: root.store.optionalPronoun.length > 0
 
             DesktopToggle
             {
-                accessibleName: qsTr("Learn %1 forms").arg(root.store.optionalPronoun)
+                accessibleName: qsTr("Practise %1 forms").arg(root.store.optionalPronoun)
                 on: root.store.learnOptionalPronoun
 
                 onClicked: root.store.learnOptionalPronoun = !root.store.learnOptionalPronoun
@@ -217,7 +219,7 @@ ColumnLayout
 
         DesktopSettingsRow
         {
-            text: qsTr("Search the web with")
+            text: qsTr("Web search engine")
 
             DesktopSelect
             {
@@ -225,7 +227,7 @@ ColumnLayout
 
                 Layout.fillWidth: false
                 Layout.preferredWidth: AppMetrics.settingsControlWidth
-                heading: qsTr("Search the web with")
+                heading: qsTr("Web search engine")
                 options: root.store.webSearchSourceNames
                 currentIndex: root.store.webSearchSourceIndex
                 enabled: root.store.webSearchSourceNames.length > 1

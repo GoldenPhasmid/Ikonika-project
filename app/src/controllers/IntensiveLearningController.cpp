@@ -281,6 +281,20 @@ void IntensiveLearningController::endSession()
     DiscardSession();
 }
 
+void IntensiveLearningController::endWordSession()
+{
+    if (!HasActiveSession() || !IsWordTrainingId(SessionKey.toStdString()))
+    {
+        return;
+    }
+
+    qCInfo(LogSession) << "One-word forms training" << SessionKey << "dropped on leaving at stage" << GetStage();
+
+    DiscardSession();
+
+    emit stateChanged();
+}
+
 QString IntensiveLearningController::GetTitle() const
 {
     return Title;
@@ -464,8 +478,9 @@ void IntensiveLearningController::ApplyOutcomes()
 
     const FTDayNumber Today = GetTodayDayNumber();
     const int PromotedCount = static_cast<int>(Promoted.size());
+    const bool bFormsSession = IsFormsSession();
 
-    if (IsFormsSession())
+    if (bFormsSession)
     {
         CardRepository.MarkFormsCardsLearned(Promoted, Today);
 
@@ -474,12 +489,14 @@ void IntensiveLearningController::ApplyOutcomes()
     else
     {
         CardRepository.PromoteCards(Promoted);
-        CardRepository.RecordDailyProgress(Today, PromotedCount, 0,
-                                           FTSettings::Get().GetIntensiveLearningRules().GetDailyGoal(), true);
 
         qCInfo(LogSession) << "Intensive learning session completed on" << Title << "-" << PromotedCount
                            << "cards promoted to box 1";
     }
+
+    CardRepository.RecordDailyProgress(Today, bFormsSession ? 0 : PromotedCount, 0,
+                                       FTSettings::Get().GetIntensiveLearningRules().GetDailyGoal(), true,
+                                       GetElapsedSeconds());
 
     AppSessionCheckpoints::Clear(CheckpointKind, SessionKey.toStdString());
     AppState::Get().IntensiveLearningCheckpoints.erase(SessionKey);
@@ -493,7 +510,7 @@ void IntensiveLearningController::SaveCheckpoint() const
     {
         return;
     }
-    if (bFinished || SessionKey.isEmpty() || CardState == nullptr)
+    if (bFinished || SessionKey.isEmpty() || CardState == nullptr || IsWordTrainingId(SessionKey.toStdString()))
     {
         return;
     }
@@ -714,6 +731,18 @@ void IntensiveLearningController::RestoreCheckpoints(std::vector<std::pair<std::
     const FScopedSpeechSilence Silence;
 
     std::erase_if(Stored, [](const std::pair<std::string, std::string>& Entry) { return Entry.first.empty(); });
+
+    std::erase_if(Stored, [](const std::pair<std::string, std::string>& Entry)
+    {
+        if (!IsWordTrainingId(Entry.first))
+        {
+            return false;
+        }
+
+        AppSessionCheckpoints::Clear(CheckpointKind, Entry.first);
+
+        return true;
+    });
 
     std::stable_sort(Stored.begin(), Stored.end(),
         [](const std::pair<std::string, std::string>& Left, const std::pair<std::string, std::string>& Right)

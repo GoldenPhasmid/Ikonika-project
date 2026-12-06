@@ -18,6 +18,8 @@ inline constexpr const char* FormsTrainingAgreement = "forms";
 
 inline constexpr const char* FormsTensePresent = "present";
 
+inline constexpr int FormsCompoundTense = 9;
+
 inline constexpr const char* VerbGroupFirst = "first";
 inline constexpr const char* VerbGroupSecond = "second";
 inline constexpr const char* VerbGroupThird = "third";
@@ -59,6 +61,10 @@ std::string MakeFormsTrainingId(const std::string& Training, const std::string& 
                                 const std::string& NativeLanguage);
 
 bool IsFormsTrainingId(const std::string& TrainingId);
+
+std::string MakeWordTrainingId(const std::string& TrainingId, const std::string& Headword, const std::string& Tense);
+
+bool IsWordTrainingId(const std::string& SessionKey);
 
 std::string GetFormsTraining(const std::string& CardOrTrainingId);
 

@@ -11,7 +11,7 @@ DesktopFormPage
     {
         Layout.fillWidth: true
 
-        text: qsTr("Restoring your words")
+        text: qsTr("Restoring your vocabulary")
         font.pixelSize: AppMetrics.fontHeadline
         font.weight: Font.DemiBold
         horizontalAlignment: Text.AlignHCenter
@@ -25,7 +25,7 @@ DesktopFormPage
     {
         Layout.fillWidth: true
 
-        text: qsTr("Your cards and progress are coming from %1.").arg(AppSyncController.accountEmail)
+        text: qsTr("We're restoring your cards and progress from %1.").arg(AppSyncController.accountEmail)
         color: AppTheme.colourSubtle
         horizontalAlignment: Text.AlignHCenter
         wrapMode: Text.WordWrap

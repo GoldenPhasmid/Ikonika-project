@@ -29,6 +29,13 @@ Item
         root.visible = false
     }
 
+    function closeOnBack()
+    {
+        root.close()
+
+        return true
+    }
+
     function commit()
     {
         const picked = (hours.currentIndex * 60) + (minutes.currentIndex * root.minuteStep)

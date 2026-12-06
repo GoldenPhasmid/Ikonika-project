@@ -11,14 +11,14 @@ Item
     {
         anchors.fill: parent
 
-        title: qsTr("Learning Intensity")
+        title: qsTr("Review intensity")
 
         onContinued: AppOnboarding.next()
 
         Text
         {
             Layout.fillWidth: true
-            text: qsTr("Higher intensity: more reviews and shorter breaks in between.")
+            text: qsTr("Higher intensity means more reviews, closer together.")
             font.pixelSize: AppMetrics.fontBody
             font.family: AppMetrics.fontFamily
             color: AppTheme.colourSubtle

@@ -42,6 +42,17 @@ ExerciseControllerBase::ExerciseControllerBase(QObject* Parent)
         }
     });
 
+    connect(&AppSpeech::Get(), &AppSpeech::autoSpeakChanged, this, [this](bool bAutoSpeak)
+    {
+        if (bVoicePromptRequested)
+        {
+            qCInfo(LogSession) << metaObject()->className() << "voice prompt" << (bAutoSpeak ? "on" : "off")
+                               << "after automatic speech was turned" << (bAutoSpeak ? "on" : "off");
+
+            emit stateChanged();
+        }
+    });
+
     SessionOptionsConnection = connect(SessionOptions, &SessionSettings::changed, this,
                                        [this]() { OnSessionSettingsChanged(); });
 }
@@ -104,7 +115,12 @@ void ExerciseControllerBase::SetVoicePrompt(bool bValue)
 
 bool ExerciseControllerBase::IsVoicePrompt() const
 {
-    return bVoicePromptRequested && bSpeechEnabled;
+    return bVoicePromptRequested && IsSoundOn();
+}
+
+bool ExerciseControllerBase::IsSoundOn() const
+{
+    return bSpeechEnabled && FTSettings::Get().GetSpeechRules().bAutoSpeak;
 }
 
 bool ExerciseControllerBase::IsVoicePromptRequested() const

@@ -3,6 +3,7 @@
 #include "AppCatalog.h"
 #include "AppSpeech.h"
 #include "FTParagraphModel.h"
+#include "SettingsStore.h"
 
 #include "core/FTLog.h"
 #include "core/FTSettings.h"
@@ -29,6 +30,8 @@ ReaderReadAloud::ReaderReadAloud(const FTParagraphModel& InParagraphs, QObject* 
     connect(&Speech, &AppSpeech::narrationFinished, this, &ReaderReadAloud::OnFinished);
     connect(&Speech, &AppSpeech::narrationFailed, this, &ReaderReadAloud::OnFailed);
     connect(&Speech, &AppSpeech::ready, this, &ReaderReadAloud::availableChanged);
+    connect(&Speech, &AppSpeech::ready, this, &ReaderReadAloud::voicesChanged);
+    connect(&Speech, &AppSpeech::platformVoiceChanged, this, &ReaderReadAloud::OnVoiceChanged);
     connect(&Speech, &AppSpeech::sentenceSpeedChanged, this, &ReaderReadAloud::OnSpeedChanged);
     connect(&AppCatalog::Get(), &AppCatalog::catalogChanged, this, &ReaderReadAloud::availableChanged);
     connect(&Speech, &AppSpeech::enabledChanged, this, [this]()
@@ -215,6 +218,25 @@ void ReaderReadAloud::enableSpeech()
     AppSpeech::Get().SetEnabled(true);
 }
 
+void ReaderReadAloud::selectVoice(const QString& Id)
+{
+    const QString LanguageCode{QString::fromStdString(GetLanguageCode())};
+
+    qCInfo(LogSpeech) << "read aloud picked the voice" << Id << "for" << LanguageCode;
+
+    if (!SettingsStore::StorePlatformVoice(LanguageCode, Id) || bPlaying || !IsAvailable())
+    {
+        return;
+    }
+
+    const QString Line{SettingsStore::GetVoiceSampleLine(GetLanguageCode())};
+
+    if (!Line.isEmpty())
+    {
+        AppSpeech::Get().SpeakAtRate(Line, LanguageCode, AppSpeech::Get().GetSentenceSpeed());
+    }
+}
+
 void ReaderReadAloud::SetTitle(const QString& Value)
 {
     Title = Value;
@@ -232,6 +254,7 @@ void ReaderReadAloud::SetLanguage(const std::string& Value)
     qCInfo(LogSpeech) << "read aloud narrates in" << QString::fromStdString(GetLanguageCode());
 
     emit availableChanged();
+    emit voicesChanged();
 }
 
 void ReaderReadAloud::SetSavedPlace(int Paragraph, int Character)
@@ -330,6 +353,11 @@ void ReaderReadAloud::SetSpeed(qreal Value)
     qCInfo(LogSpeech) << "read aloud speed ->" << Value;
 
     AppSpeech::Get().SetSentenceSpeed(static_cast<float>(Value));
+}
+
+QVariantList ReaderReadAloud::GetVoices() const
+{
+    return SettingsStore::ListPlatformVoices(QString::fromStdString(GetLanguageCode()));
 }
 
 qreal ReaderReadAloud::GetMinimumSpeed() const
@@ -481,6 +509,30 @@ void ReaderReadAloud::OnSpeedChanged()
     if (bPlaying)
     {
         SpeedRestart.start();
+    }
+}
+
+void ReaderReadAloud::OnVoiceChanged(const QString& LanguageCode)
+{
+    if (LanguageCode != QString::fromStdString(GetLanguageCode()))
+    {
+        return;
+    }
+
+    emit voicesChanged();
+
+    if (bPausedInPlace)
+    {
+        qCInfo(LogSpeech) << "read aloud drops the paused sentence, the voice changed";
+
+        Silence();
+    }
+
+    if (bPlaying && Current.has_value())
+    {
+        qCInfo(LogSpeech) << "read aloud restarts the sentence in the new voice";
+
+        PlayFrom(*Current);
     }
 }
 

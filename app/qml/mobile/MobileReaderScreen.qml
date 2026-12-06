@@ -13,6 +13,7 @@ Item
     required property DictionaryController translationDictionary
     required property DictionaryController contextDictionary
     required property ReaderController reader
+    required property var store
 
     Binding
     {
@@ -49,6 +50,8 @@ Item
     readonly property bool lookupOpen: lookupSheet.shown || translationPopup.open
     property bool outlineOpen: false
     property bool settingsOpen: false
+    property bool bookActionsOpen: false
+    property var afterBookActions: null
     property bool voiceNoticeShown: false
     property var voiceNoticePlace: null
     property var lookupPlace: null
@@ -66,7 +69,7 @@ Item
     readonly property bool sortReversed: AppReaderSettings.librarySortReversed
     readonly property string groupMode: Shelf.libraryGroups.indexOf(AppReaderSettings.libraryGroup) >= 0
                                         ? AppReaderSettings.libraryGroup : Shelf.libraryGroups[0]
-    readonly property var books: root.reader.documents.filter(document => !document.local || document.exists)
+    readonly property var books: root.reader.documents
     readonly property bool freeAvailable: root.reader.freeBooks.length > 0
     readonly property string searchTerm: (libraryShell.searchFieldText + libraryShell.searchFieldPreeditText).trim()
     readonly property var sourceBooks: root.section === "free" ? root.reader.freeBooks : root.books
@@ -74,6 +77,7 @@ Item
                                               root.sortOrder, root.sortReversed)
     readonly property var shelfGroups: Shelf.group(root.shelf, root.groupMode)
     property var shownGroups: []
+    property var shownBooks: ({})
     property string shownSignature: ""
 
     onShelfGroupsChanged: root.adoptShelf()
@@ -148,16 +152,32 @@ Item
             return
         }
 
-        if (!document.local && document.freeId !== undefined)
+        const missing = document.local && !document.exists
+
+        if ((!document.local || missing) && document.freeId !== undefined && document.cloudId.length === 0)
         {
             root.reader.downloadFreeBook(document.freeId)
 
             return
         }
 
-        if (!document.local)
+        if (!document.local || (missing && document.cloudId.length > 0))
         {
+            if (!root.reader.cloudAvailable)
+            {
+                toast.show(qsTr("Sign in with Google to download this book."))
+
+                return
+            }
+
             root.reader.downloadBook(document.cloudId)
+
+            return
+        }
+
+        if (missing)
+        {
+            bookPage.show(document.id)
 
             return
         }
@@ -167,7 +187,22 @@ Item
 
     function adoptShelf()
     {
-        const signature = JSON.stringify(root.shelfGroups)
+        const books = {}
+
+        for (const group of root.shelfGroups)
+        {
+            for (const book of group.books)
+            {
+                books[book.key] = book
+            }
+        }
+
+        root.shownBooks = books
+
+        const signature = JSON.stringify(root.shelfGroups.map(function(group)
+        {
+            return [group.title, group.books.map(function(book) { return book.key })]
+        }))
 
         if (signature !== root.shownSignature)
         {
@@ -197,7 +232,7 @@ Item
         const member = book.collections || []
 
         levelPicker.open(qsTr("Collections"),
-                         collections.map(function(collection) { return collection.name }).concat([qsTr("New collection…")]),
+                         collections.map(function(collection) { return collection.name }).concat([qsTr("New collection")]),
                          -1,
                          function(index)
                          {
@@ -250,8 +285,8 @@ Item
                 return
             }
 
-            confirmSheet.ask(qsTr("Delete the collection \"%1\"?").arg(name),
-                             qsTr("The books stay in your library."),
+            confirmSheet.ask(qsTr("Delete the “%1” collection?").arg(name),
+                             qsTr("Your books will stay in the library."),
                              qsTr("Delete"),
                              function()
                              {
@@ -304,6 +339,8 @@ Item
             root.closeBook()
         }
 
+        root.bookActionsOpen = false
+        bookPage.close()
         root.reader.openExternal(path, name)
     }
 
@@ -444,6 +481,13 @@ Item
         if (nameSheet.visible)
         {
             nameSheet.close()
+
+            return true
+        }
+
+        if (root.bookActionsOpen)
+        {
+            root.bookActionsOpen = false
 
             return true
         }
@@ -615,6 +659,7 @@ Item
         target: root.reader
 
         function onFreeBookFailed(message) { toast.show(message) }
+        function onLocateFailed(message) { toast.show(message) }
     }
 
     onVisibleChanged:
@@ -701,13 +746,14 @@ Item
         id: libraryShell
 
         anchors.fill: parent
+        anchors.leftMargin: root.SafeArea.margins.left
+        anchors.rightMargin: root.SafeArea.margins.right
+        visible: !root.reading
 
         activeTab: "reader"
-        headerTitle: root.reading ? root.reader.currentTitle : bookPage.visible ? "" : root.sectionTitle
-        showBack: root.reading || root.searchOpen || bookPage.visible
+        headerTitle: bookPage.visible ? "" : root.sectionTitle
+        showBack: root.searchOpen || bookPage.visible
         leadingIcon: "menu"
-        showTabBar: !root.reading
-        showHeader: !root.reading
         showSearchField: root.searchOpen
 
         onLeadingActivated: sectionsSheet.open()
@@ -717,7 +763,6 @@ Item
         {
             Layout.fillWidth: false
             spacing: 0
-            visible: !root.reading
 
             MobileIconButton
             {
@@ -763,7 +808,7 @@ Item
 
                 visible: !root.searchOpen && !bookPage.visible
                 iconName: root.listLayout ? "layout_grid" : "layout_rows"
-                text: root.listLayout ? qsTr("Show as covers") : qsTr("Show as a list")
+                text: root.listLayout ? qsTr("Cover view") : qsTr("List view")
 
                 onClicked: AppViewLayouts.setList("reader", !root.listLayout)
             }
@@ -796,13 +841,14 @@ Item
 
             MobileIconButton
             {
-                objectName: "book_page_open_with_header"
+                objectName: "book_page_actions"
 
-                visible: bookPage.visible && bookPage.canOpenWith && bookPage.openWithInHeader
-                iconName: "external_link"
-                text: bookPage.openWithText
+                visible: bookPage.visible && bookPage.book !== null
+                iconName: "kebab"
+                filled: true
+                text: qsTr("Book actions")
 
-                onClicked: bookPage.openWith()
+                onClicked: root.bookActionsOpen = true
             }
         }
 
@@ -897,33 +943,33 @@ Item
                                         objectName: "reader_book_" + (shelfGroup.first + bookTile.index)
 
                                         width: coverGrid.tileWidth
-                                        book: modelData
+                                        book: root.shownBooks[modelData.key] ?? modelData
                                         compact: root.listLayout
                                         cloudAvailable: root.reader.cloudAvailable
                                         progress:
                                         {
-                                            const value = !modelData.local && modelData.freeId !== undefined
-                                                        ? root.reader.freeTransfers[modelData.freeId]
-                                                        : root.reader.transfers[modelData.local ? modelData.id : modelData.cloudId]
+                                            const value = !bookTile.book.local && bookTile.book.freeId !== undefined
+                                                        ? root.reader.freeTransfers[bookTile.book.freeId]
+                                                        : root.reader.transfers[bookTile.book.local ? bookTile.book.id : bookTile.book.cloudId]
 
                                             return value === undefined ? -1 : value
                                         }
 
-                                        onClicked: root.openShelfBook(modelData, bookTile.transferring)
-                                        onDownloadRequested: root.openShelfBook(modelData, false)
-                                        onDetailsRequested: bookPage.show(modelData.id)
-                                        onFavoriteToggled: root.reader.setFavorite(modelData.key, !bookTile.favorite)
-                                        onCollectionsRequested: root.showCollections(modelData)
+                                        onClicked: root.openShelfBook(bookTile.book, bookTile.transferring)
+                                        onDownloadRequested: root.openShelfBook(bookTile.book, false)
+                                        onDetailsRequested: bookPage.show(bookTile.book.id)
+                                        onFavoriteToggled: root.reader.setFavorite(bookTile.book.key, !bookTile.favorite)
+                                        onCollectionsRequested: root.showCollections(bookTile.book)
                                         onCancelRequested:
                                         {
-                                            if (!modelData.local && modelData.freeId !== undefined)
+                                            if (!bookTile.book.local && bookTile.book.freeId !== undefined)
                                             {
-                                                root.reader.cancelFreeBook(modelData.freeId)
+                                                root.reader.cancelFreeBook(bookTile.book.freeId)
 
                                                 return
                                             }
 
-                                            root.reader.cancelTransfer(modelData.local ? modelData.id : modelData.cloudId)
+                                            root.reader.cancelTransfer(bookTile.book.local ? bookTile.book.id : bookTile.book.cloudId)
                                         }
                                     }
                                 }
@@ -937,8 +983,8 @@ Item
                         Layout.margins: root.listLayout ? AppMetrics.contentPadding : 0
                         visible: root.shelf.length === 0
 
-                        text: root.searchTerm.length > 0 ? qsTr("No books match \"%1\"").arg(root.searchTerm)
-                            : Shelf.filterCount(root.filter) > 0 ? qsTr("No books match the filter.")
+                        text: root.searchTerm.length > 0 ? qsTr("No books match “%1”.").arg(root.searchTerm)
+                            : Shelf.filterCount(root.filter) > 0 ? qsTr("No books match this filter.")
                             : qsTr("No books here yet.")
                         color: AppTheme.colourMuted
                         font.pixelSize: AppMetrics.fontBody
@@ -967,12 +1013,19 @@ Item
 
             anchors.fill: parent
             controller: root.reader
-            openWithInHeader: root.height > root.width
 
             onReadRequested: function(book) { root.openBookAt(book) }
             onChapterRequested: function(book, position) { root.openBookAt(book, position) }
             onCollectionsRequested: function(book) { root.showCollections(book) }
         }
+    }
+
+    Item
+    {
+        id: readingLayer
+
+        anchors.fill: parent
+        visible: root.reading
 
         Item
         {
@@ -1758,6 +1811,7 @@ Item
 
                         contextLookup: root.contextDictionary
                         lookup: root.translationDictionary
+                        store: root.store
                         maxStage: root.stageCount
                         topCover: readingList.readAloudTop
                         bottomCover: readingList.readAloudBottom
@@ -1852,7 +1906,7 @@ Item
             {
                 anchors.fill: parent
                 visible: root.reader.loading || (root.reader.isPdf && !pdfView.presented)
-                message: qsTr("Opening book")
+                message: qsTr("Opening your book")
             }
 
             Timer
@@ -1878,7 +1932,7 @@ Item
                 Text
                 {
                     Layout.fillWidth: true
-                    text: qsTr("Cannot read this book")
+                    text: qsTr("Couldn't open this book.")
                     color: AppTheme.colourText
                     font.pixelSize: AppMetrics.fontLabel
                     font.family: AppMetrics.fontFamily
@@ -1888,7 +1942,7 @@ Item
                 Text
                 {
                     Layout.fillWidth: true
-                    text: qsTr("It may be corrupt, or protected in a way this reader cannot open.")
+                    text: qsTr("The file may be damaged or protected by a system Ikonika can't read.")
                     color: AppTheme.colourMuted
                     font.pixelSize: AppMetrics.fontBody
                     font.family: AppMetrics.fontFamily
@@ -1931,6 +1985,7 @@ Item
 
         lookup: root.lookupDictionary
         stageCount: root.stageCount
+        store: root.store
 
         anchors.fill: parent
         readerMode: true
@@ -1963,7 +2018,7 @@ Item
             Layout.fillWidth: true
             visible: root.contentsLoading || root.contentsEntries.length === 0
 
-            text: root.contentsLoading ? qsTr("Loading…") : qsTr("No table of contents in this book")
+            text: root.contentsLoading ? qsTr("Loading…") : qsTr("This book has no table of contents.")
             color: AppTheme.colourMuted
             font.pixelSize: AppMetrics.fontBody
             font.family: AppMetrics.fontFamily
@@ -2049,6 +2104,38 @@ Item
             showText: !root.reader.isPdf
             titled: false
             readAloud: root.reader.readAloud
+        }
+    }
+
+    MobileSheetLoader
+    {
+        anchors.fill: parent
+        z: 50
+        open: root.bookActionsOpen
+
+        sourceComponent: MobileBookActionsSheet
+        {
+            title: bookPage.book !== null ? bookPage.book.title : ""
+            canOpenWith: bookPage.canOpenWith
+            canDeleteFromCloud: bookPage.canDeleteFromCloud
+
+            onDismissed:
+            {
+                root.bookActionsOpen = false
+
+                const action = root.afterBookActions
+
+                root.afterBookActions = null
+
+                if (action)
+                {
+                    action()
+                }
+            }
+            onOpenWithRequested: root.afterBookActions = bookPage.openWith
+            onExportRequested: root.afterBookActions = bookPage.exportToApp
+            onDeleteFromCloudRequested: root.afterBookActions = bookPage.deleteFromCloud
+            onRemoveFromDeviceRequested: root.afterBookActions = bookPage.removeFromDevice
         }
     }
 

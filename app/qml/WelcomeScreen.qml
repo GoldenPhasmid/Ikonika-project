@@ -51,7 +51,7 @@ FocusScope
     MouseArea
     {
         anchors.fill: parent
-        hoverEnabled: true
+        hoverEnabled: !AppMetrics.touchInput
         acceptedButtons: Qt.AllButtons
 
         onClicked: root.dismiss()

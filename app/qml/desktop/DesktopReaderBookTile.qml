@@ -65,12 +65,12 @@ Button
 
     onPressAndHold: root.openOverview()
 
-    hoverEnabled: true
+    hoverEnabled: !AppMetrics.touchInput
     focusPolicy: Qt.StrongFocus
     padding: 0
 
     text: root.title
-    Accessible.name: [root.title, root.author, root.missing ? qsTr("File not found")
+    Accessible.name: [root.title, root.author, root.missing ? qsTr("Book file is missing")
                                                             : root.onlyInCloud ? qsTr("Not downloaded") : "",
                       root.finished ? qsTr("Finished") : root.readPercent > 0 ? qsTr("%1% read").arg(root.readPercent) : "",
                       root.favorite ? qsTr("Favorite") : "", Shelf.levelLabel(root.level)]
@@ -232,7 +232,7 @@ Button
 
                 visible: root.transferring
                 iconName: transferAction.hovered ? "close" : ""
-                text: root.uploading ? qsTr("Cancel the upload") : qsTr("Cancel the download")
+                text: root.uploading ? qsTr("Cancel upload") : qsTr("Cancel download")
 
                 onClicked: root.cancelRequested()
 

@@ -24,7 +24,7 @@ DesktopDialog
         if (!tense.enabled)
         {
             return tense.count === 0 ? qsTr("No verbs available")
-                                     : qsTr("%1 of %2 verbs ready").arg(tense.count).arg(tense.wanted)
+                                     : qsTr("%1 of %2 verbs available").arg(tense.count).arg(tense.wanted)
         }
 
         if (tense.fromTriage)
@@ -32,7 +32,7 @@ DesktopDialog
             return qsTr("New verbs")
         }
 
-        return qsTr("%n verbs ready", "", tense.count)
+        return qsTr("%n verbs available", "", tense.count)
     }
 
     ColumnLayout
@@ -92,7 +92,7 @@ DesktopDialog
                         rightPadding: AppMetrics.gapCompact
                         topPadding: 0
                         bottomPadding: 0
-                        hoverEnabled: true
+                        hoverEnabled: !AppMetrics.touchInput
                         focusPolicy: Qt.StrongFocus
 
                         Accessible.role: Accessible.CheckBox

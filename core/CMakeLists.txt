@@ -58,6 +58,7 @@ add_library(core STATIC
     src/FTNarration.cpp
     src/FTPdfNarration.cpp
     src/FTSchedule.cpp
+    src/FTStudyStats.cpp
     src/FTScheduleManager.cpp
     src/FTScheduleOptimizer.cpp
     src/FTScoring.cpp
@@ -114,6 +115,7 @@ add_library(core STATIC
     include/core/FTNarration.h
     include/core/FTPdfNarration.h
     include/core/FTSchedule.h
+    include/core/FTStudyStats.h
     include/core/FTScheduleManager.h
     include/core/FTScheduleOptimizer.h
     include/core/FTScoring.h

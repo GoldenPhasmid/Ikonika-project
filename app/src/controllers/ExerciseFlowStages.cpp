@@ -571,17 +571,20 @@ namespace
 
         auto* AudioInstance = new AudioTranscriptionController(Parent);
         AudioInstance->SetSessionSettings(&Options);
-        Parts.Candidates.push_back(FMasteryStageSessionController{AudioInstance, 40.0, [&Options]
+        Parts.Candidates.push_back(FMasteryStageSessionController{AudioInstance, 40.0, [&Options, AudioInstance]
         {
-            return Options.GetRules().bAudioExercise;
+            return Options.GetRules().bAudioExercise && AudioInstance->IsSoundOn();
         }});
 
         auto* TypeWordInstance = new WrittenProductionController(Parent);
         TypeWordInstance->SetAskWord(false);
         TypeWordInstance->SetSessionSettings(&Options);
-        Parts.Candidates.push_back(FMasteryStageSessionController{TypeWordInstance, 20.0, [&Options]
+        Parts.Candidates.push_back(FMasteryStageSessionController{TypeWordInstance, 20.0, [&Options, AudioInstance]
         {
-            return Options.GetRules().bTypeWordExercise;
+            const FTSessionExerciseRules& Rules = Options.GetRules();
+            const bool bStandsInForAudio = Rules.bAudioExercise && !Rules.bGapExercise && !AudioInstance->IsSoundOn();
+
+            return Rules.bTypeWordExercise || bStandsInForAudio;
         }});
 
         if (!SavedGapSentences.has_value() && Options.GetRules().bGapExercise && Params.CardState)

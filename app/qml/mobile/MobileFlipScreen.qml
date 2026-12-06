@@ -93,8 +93,8 @@ Item
                 MobilePromptText
                 {
                     text: root.wordShown ? root.controller.prompt : root.hiddenSideText
-                    gender: root.wordShown ? root.controller.headwordGender : -1
-                    verbGroup: root.wordShown ? root.controller.headwordVerbGroup : ""
+                    gender: root.wordShown || root.hiddenSideOpen ? root.controller.targetGender : -1
+                    verbGroup: root.wordShown || root.hiddenSideOpen ? root.controller.targetVerbGroup : ""
                     baseColour: root.wordShown || root.hiddenSideOpen ? AppTheme.colourText : AppTheme.colourMuted
                 },
                 Text

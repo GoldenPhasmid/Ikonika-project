@@ -310,7 +310,7 @@ ColumnLayout
             Layout.fillWidth: true
             text: root.lookup.translating ? qsTr("Translating")
                 : root.translated ? root.lookup.machineTranslation
-                : qsTr("No translation")
+                : qsTr("No translation available")
             color: root.translated ? AppTheme.colourText : AppTheme.colourMuted
             font.pixelSize: AppMetrics.fontLead
             wrapMode: Text.WordWrap
@@ -361,7 +361,7 @@ ColumnLayout
             spacing: AppMetrics.gapWide
 
             Accessible.role: Accessible.PageTabList
-            Accessible.name: qsTr("Dictionary words")
+            Accessible.name: qsTr("Dictionary results")
 
             Repeater
             {
@@ -386,7 +386,7 @@ ColumnLayout
                     implicitWidth: headwordLabel.implicitWidth
                     implicitHeight: headwordLabel.implicitHeight + (headwordTab.several ? AppMetrics.gapSmall : 0)
                     enabled: !headwordTab.current
-                    hoverEnabled: true
+                    hoverEnabled: !AppMetrics.touchInput
                     focusPolicy: Qt.NoFocus
 
                     Accessible.role: Accessible.PageTab
@@ -476,7 +476,7 @@ ColumnLayout
                     focusPolicy: Qt.NoFocus
                     text: qsTr("+%1").arg(root.hiddenRows.length)
 
-                    Accessible.name: qsTr("%n more dictionary words", "", root.hiddenRows.length)
+                    Accessible.name: qsTr("%n more dictionary results", "", root.hiddenRows.length)
 
                     onClicked: moreMenu.visible ? moreMenu.close() : moreMenu.open()
                 }
@@ -514,7 +514,7 @@ ColumnLayout
 
                         visible: root.unlistedCount > 0
                         iconName: "nav_words"
-                        text: qsTr("All %n in the dictionary", "", root.orderedResults.length)
+                        text: qsTr("See all %n dictionary results", "", root.orderedResults.length)
 
                         onClicked:
                         {
