@@ -21,6 +21,7 @@
 #include "core/FTDictionaryPackage.h"
 #include "core/FTDictionaryRepository.h"
 #include "core/FTLog.h"
+#include "core/FTSchedule.h"
 #include "core/FTSettings.h"
 #include "core/FTWordForms.h"
 
@@ -760,28 +761,62 @@ namespace
     QVariantMap BuildAgreementForms(const std::string& TargetLanguage, const FTDictionaryEntry& Entry)
     {
         const std::string Kind = Entry.PartOfSpeech == FormsKindNoun ? FormsKindNoun : FormsKindAdjective;
+        const bool bAgreementWord = Entry.PartOfSpeech == FormsKindNoun || Entry.PartOfSpeech == FormsKindAdjective
+            || Entry.PartOfSpeech == "det";
+        QVariantMap NoForms;
+        NoForms[QStringLiteral("kind")] = QStringLiteral("none");
 
-        if (!MakeFormsCard(Kind, Entry, TargetLanguage, {}).has_value())
+        if (!bAgreementWord || !SupportsForms(Kind, TargetLanguage))
         {
-            QVariantMap Result;
-            Result[QStringLiteral("kind")] = QStringLiteral("none");
-            return Result;
+            return NoForms;
         }
 
         std::array<std::array<std::vector<std::string>, 2>, 2> Cells;
+        std::array<std::vector<std::string>, 2> Unmarked;
 
         for (const FTDictionaryForm& Form : Entry.Forms)
         {
-            if (Form.Gender < 1 || Form.Gender > 2 || Form.Number < 1 || Form.Number > 2)
+            if (Form.Number < 1 || Form.Number > 2)
             {
                 continue;
             }
 
-            AppendUniqueText(Cells[Form.Gender - 1][Form.Number - 1], Form.Text);
+            if (Form.Gender == 0)
+            {
+                AppendUniqueText(Unmarked[Form.Number - 1], Form.Text);
+            }
+            else if (Form.Gender <= 2)
+            {
+                AppendUniqueText(Cells[Form.Gender - 1][Form.Number - 1], Form.Text);
+            }
         }
 
-        const bool bFeminineHeadword = !Entry.Senses.empty() && GetGenderCode(Entry.Senses.front().Gender) == "f";
-        std::vector<std::string>& HeadwordCell = Cells[bFeminineHeadword ? 1 : 0][0];
+        const std::optional<int> HeadwordGender = Entry.Senses.empty() ? std::nullopt : Entry.Senses.front().Gender;
+        const bool bFeminineHeadword = GetSingularGender(HeadwordGender) == GenderFeminine;
+        std::array<std::vector<std::string>, 2>& HeadwordRow = Cells[bFeminineHeadword ? 1 : 0];
+
+        for (size_t Number = 0; Number < HeadwordRow.size(); ++Number)
+        {
+            if (HeadwordRow[Number].empty())
+            {
+                HeadwordRow[Number] = Unmarked[Number];
+            }
+        }
+
+        std::vector<std::string>& HeadwordCell = HeadwordRow[IsPluralGender(HeadwordGender) ? 1 : 0];
+
+        const bool bHasOtherForms = std::any_of(Cells.begin(), Cells.end(), [&HeadwordCell](const auto& Row)
+        {
+            return std::any_of(Row.begin(), Row.end(), [&HeadwordCell](const std::vector<std::string>& CellValues)
+            {
+                return &CellValues != &HeadwordCell && !CellValues.empty();
+            });
+        });
+
+        if (!bHasOtherForms)
+        {
+            return NoForms;
+        }
 
         if (HeadwordCell.empty())
         {
@@ -810,10 +845,12 @@ namespace
         Result[QStringLiteral("kind")] = QStringLiteral("agreement");
         Result[QStringLiteral("headword")] = QString::fromStdString(Entry.Headword);
         Result[QStringLiteral("wordKind")] = QString::fromStdString(Kind);
-        Result[QStringLiteral("trainable")] = SupportsFormsTraining(FormsTrainingAgreement, TargetLanguage);
+        Result[QStringLiteral("trainable")] = SupportsFormsTraining(FormsTrainingAgreement, TargetLanguage)
+            && MakeWordFormsCard(Kind, Entry, TargetLanguage, {}).has_value();
         Result[QStringLiteral("cues")] = ListCues(TargetLanguage, Entry.PartOfSpeech == FormsKindNoun ? FormsKindNoun : FormsKindAdjective);
         Result[QStringLiteral("cells")] = Rows;
         Result[QStringLiteral("marked")] = MarkedRows;
+        Result[QStringLiteral("language")] = QString::fromStdString(TargetLanguage);
         return Result;
     }
 
@@ -900,6 +937,8 @@ namespace
         bool bMasculine{false};
         bool bFeminine{false};
         bool bNeuter{false};
+        bool bGendered{false};
+        bool bPlural{true};
 
         for (const FTDictionarySense& Sense : Entry.Senses)
         {
@@ -908,32 +947,42 @@ namespace
                 continue;
             }
 
-            bMasculine = bMasculine || *Sense.Gender == GenderMasculine || *Sense.Gender == GenderCommon;
-            bFeminine = bFeminine || *Sense.Gender == GenderFeminine || *Sense.Gender == GenderCommon;
-            bNeuter = bNeuter || *Sense.Gender == GenderNeuter;
+            bGendered = true;
+            bPlural = bPlural && IsPluralGender(Sense.Gender);
+
+            const std::optional<int> Singular = GetSingularGender(Sense.Gender);
+
+            bMasculine = bMasculine || Singular == GenderMasculine || Singular == GenderCommon;
+            bFeminine = bFeminine || Singular == GenderFeminine || Singular == GenderCommon;
+            bNeuter = bNeuter || Singular == GenderNeuter;
+        }
+
+        if (!bGendered)
+        {
+            return std::nullopt;
         }
 
         if ((bMasculine && bFeminine) || (bNeuter && (bMasculine || bFeminine)))
         {
-            return GenderCommon;
+            return bPlural ? GenderPluralCommon : GenderCommon;
         }
 
         if (bMasculine)
         {
-            return GenderMasculine;
+            return bPlural ? GenderPluralMasculine : GenderMasculine;
         }
 
         if (bFeminine)
         {
-            return GenderFeminine;
+            return bPlural ? GenderPluralFeminine : GenderFeminine;
         }
 
-        if (bNeuter)
+        if (bNeuter && !bPlural)
         {
             return GenderNeuter;
         }
 
-        return std::nullopt;
+        return bPlural ? std::optional<int>{GenderPlural} : std::nullopt;
     }
 
     QString BuildEntryGender(const FTDictionaryEntry& Entry)
@@ -950,18 +999,7 @@ namespace
             return QCoreApplication::translate("DictionaryController", "none");
         }
 
-        if (*Gender == GenderCommon)
-        {
-            return QCoreApplication::translate("DictionaryController", "mixed");
-        }
-
-        if (*Gender == GenderNeuter)
-        {
-            return QCoreApplication::translate("DictionaryController", "neuter");
-        }
-
-        return *Gender == GenderMasculine ? QCoreApplication::translate("DictionaryController", "masculine")
-                                          : QCoreApplication::translate("DictionaryController", "feminine");
+        return DictionaryController::GetGenderName(Gender);
     }
 
     QVariantList BuildExamples(const std::vector<FTDictionaryExample>& Examples)
@@ -1031,7 +1069,9 @@ namespace
         Result[QStringLiteral("headwordGender")] = ResolveEntryGender(Entry).value_or(-1);
         Result[QStringLiteral("phonetic")] = QString::fromStdString(Entry.Phonetic);
         Result[QStringLiteral("frequencyBucket")] = FrequencyBucket(Entry.FrequencyRank);
-        Result[QStringLiteral("cefrLevel")] = CefrLetter(Entry.CefrLevel);
+        Result[QStringLiteral("cefrLevel")] = CefrLetter(Language.GetDictionary().IsReady()
+            ? Language.GetDictionary().GetRepository().ResolveCefrLevel(Entry.CefrLevel, Entry.TeachingRank)
+            : Entry.CefrLevel);
         Result[QStringLiteral("inDictionary")] = Entry.Id != 0;
 
         QVariantList Senses;
@@ -1145,6 +1185,7 @@ namespace
                     : std::nullopt;
 
                 Row[QStringLiteral("learnedStage")] = Match.has_value() ? Match->Stage : -1;
+                Row[QStringLiteral("learnedProgress")] = Match.has_value() ? Match->Progress : 0.0;
                 Row[QStringLiteral("cardId")] = Match.has_value()
                     ? QString::fromStdString(Match->CardId) : QString();
                 Row[QStringLiteral("cardPartOfSpeech")] = Match.has_value()
@@ -1182,6 +1223,7 @@ namespace
                             Headword.toStdString(), Entry.PartOfSpeech, CustomText);
 
                     Row[QStringLiteral("learnedStage")] = Match.has_value() ? Match->Stage : -1;
+                    Row[QStringLiteral("learnedProgress")] = Match.has_value() ? Match->Progress : 0.0;
                     Row[QStringLiteral("cardId")] = Match.has_value()
                         ? QString::fromStdString(Match->CardId) : QString();
                     Row[QStringLiteral("cardPartOfSpeech")] = Match.has_value()
@@ -1347,6 +1389,7 @@ namespace
             Row[QStringLiteral("gender")] = Card.Gender.has_value() ? *Card.Gender : -1;
             Row[QStringLiteral("partOfSpeech")] = QString::fromStdString(Card.PartOfSpeech);
             Row[QStringLiteral("stage")] = Card.LeitnerStage;
+            Row[QStringLiteral("progress")] = GetLearningProgress(Card);
             Row[QStringLiteral("completed")] = IsCompleted(Card);
             Result.append(Row);
         }
@@ -1436,6 +1479,7 @@ namespace
             }
 
             Row[QStringLiteral("learnedStage")] = bLearned ? Card->LeitnerStage : -1;
+            Row[QStringLiteral("learnedProgress")] = bLearned ? GetLearningProgress(*Card) : 0.0;
             Row[QStringLiteral("completed")] = bLearned && IsCompleted(*Card);
             Row[QStringLiteral("cardId")] = bLearned ? QString::fromStdString(Card->Id) : QString();
             Row[QStringLiteral("cardTranslation")] = bLearned ? QString::fromStdString(Card->Translation) : QString();
@@ -1469,9 +1513,12 @@ namespace
             QVariantMap Row;
             Row[QStringLiteral("partOfSpeech")] = PartOfSpeech;
             Row[QStringLiteral("label")] = PartOfSpeechName(PartOfSpeech);
-            Row[QStringLiteral("stage")] = bDatabaseReady
-                ? Language.GetCards().FindWordStage(Headword, Candidate.PartOfSpeech).value_or(-1)
-                : -1;
+            const std::optional<FTCardProgress> Progress = bDatabaseReady
+                ? Language.GetCards().FindWordStage(Headword, Candidate.PartOfSpeech)
+                : std::nullopt;
+
+            Row[QStringLiteral("stage")] = Progress.has_value() ? Progress->Stage : -1;
+            Row[QStringLiteral("progress")] = Progress.has_value() ? Progress->Progress : 0.0;
             Row[QStringLiteral("completed")] = bDatabaseReady
                 && Language.GetCards().IsWordCompleted(Headword, Candidate.PartOfSpeech);
 
@@ -1514,16 +1561,11 @@ namespace
         Row[QStringLiteral("partOfSpeech")] = QString::fromStdString(Match.PartOfSpeech);
         Row[QStringLiteral("partOfSpeechLabel")] = PartOfSpeechName(QString::fromStdString(Match.PartOfSpeech));
         Row[QStringLiteral("translation")] = QString::fromStdString(Match.Translation);
-        Row[QStringLiteral("cefrLevel")] = CefrLetter(Match.CefrLevel);
-        Row[QStringLiteral("cefrEstimated")] = false;
-
-        if (!Match.CefrLevel.has_value() && Match.TeachingRank.has_value() && Language.GetDictionary().IsReady())
-        {
-            const QString Estimated = CefrLetter(
-                Language.GetDictionary().GetRepository().EstimateCefrLevel(*Match.TeachingRank));
-            Row[QStringLiteral("cefrLevel")] = Estimated;
-            Row[QStringLiteral("cefrEstimated")] = !Estimated.isEmpty();
-        }
+        const std::optional<int> CefrLevel = Language.GetDictionary().IsReady()
+            ? Language.GetDictionary().GetRepository().ResolveCefrLevel(Match.CefrLevel, Match.TeachingRank)
+            : Match.CefrLevel;
+        Row[QStringLiteral("cefrLevel")] = CefrLetter(CefrLevel);
+        Row[QStringLiteral("cefrEstimated")] = !Match.CefrLevel.has_value() && CefrLevel.has_value();
 
         Row[QStringLiteral("exact")] = Match.bExactMatch;
 
@@ -1532,9 +1574,12 @@ namespace
             Row[QStringLiteral("frequencyRank")] = *Match.FrequencyRank;
         }
 
-        Row[QStringLiteral("stage")] = AppDatabase::Get().IsReady()
-            ? Language.GetCards().FindWordStage(Match.Headword, Match.PartOfSpeech).value_or(-1)
-            : -1;
+        const std::optional<FTCardProgress> Progress = AppDatabase::Get().IsReady()
+            ? Language.GetCards().FindWordStage(Match.Headword, Match.PartOfSpeech)
+            : std::nullopt;
+
+        Row[QStringLiteral("stage")] = Progress.has_value() ? Progress->Stage : -1;
+        Row[QStringLiteral("progress")] = Progress.has_value() ? Progress->Progress : 0.0;
         Row[QStringLiteral("completed")] = AppDatabase::Get().IsReady()
             && Language.GetCards().IsWordCompleted(Match.Headword, Match.PartOfSpeech);
 
@@ -1579,6 +1624,7 @@ namespace
         Row[QStringLiteral("translation")] = QString::fromStdString(Card.Translation);
         Row[QStringLiteral("cefrLevel")] = QString();
         Row[QStringLiteral("stage")] = Card.LeitnerStage;
+        Row[QStringLiteral("progress")] = GetLearningProgress(Card);
         Row[QStringLiteral("completed")] = IsCompleted(Card);
         Row[QStringLiteral("exact")] = QString::fromStdString(Card.TargetWord).toLower() == QString::fromStdString(SearchText);
 
@@ -1654,6 +1700,36 @@ namespace
         }
 
         return Rows;
+    }
+}
+
+QString DictionaryController::GetGenderName(const std::optional<int>& Gender)
+{
+    if (!Gender.has_value())
+    {
+        return {};
+    }
+
+    switch (*Gender)
+    {
+    case GenderMasculine:
+        return tr("masculine");
+    case GenderFeminine:
+        return tr("feminine");
+    case GenderCommon:
+        return tr("mixed");
+    case GenderNeuter:
+        return tr("neuter");
+    case GenderPluralMasculine:
+        return tr("masculine plural");
+    case GenderPluralFeminine:
+        return tr("feminine plural");
+    case GenderPluralCommon:
+        return tr("mixed plural");
+    case GenderPlural:
+        return tr("plural");
+    default:
+        return {};
     }
 }
 

@@ -96,6 +96,36 @@ namespace
         }
     }
 
+    constexpr size_t NoRepeatNgramSize = 3;
+    constexpr size_t LengthPerSourceToken = 3;
+    constexpr size_t LengthSlack = 16;
+
+    void BanRepeatedNgrams(const std::vector<int64_t>& Tokens, float* Logits, int64_t VocabularySize)
+    {
+        if (Tokens.size() < NoRepeatNgramSize)
+        {
+            return;
+        }
+
+        const size_t PrefixSize = NoRepeatNgramSize - 1;
+        const size_t PrefixStart = Tokens.size() - PrefixSize;
+
+        for (size_t Start = 0; Start + NoRepeatNgramSize <= Tokens.size() - 1; ++Start)
+        {
+            if (!std::equal(Tokens.begin() + Start, Tokens.begin() + Start + PrefixSize, Tokens.begin() + PrefixStart))
+            {
+                continue;
+            }
+
+            const int64_t Banned = Tokens[Start + PrefixSize];
+
+            if (Banned >= 0 && Banned < VocabularySize)
+            {
+                Logits[Banned] = -std::numeric_limits<float>::infinity();
+            }
+        }
+    }
+
     struct FTDecoderShape
     {
         int LayerCount = 0;
@@ -835,7 +865,10 @@ std::string FTInContextTranslator::TranslateSentence(std::string_view Sentence) 
     std::vector<FTBeam> Live{{{Data.Tokenizer.GetDecoderStartToken()}, 0.0f}};
     std::vector<FTBeam> Finished;
 
-    for (int Step = 0; Step < MaxDecodeLength; ++Step)
+    const int DecodeLimit = static_cast<int>(
+        std::min<size_t>(MaxDecodeLength, SourceIds.size() * LengthPerSourceToken + LengthSlack));
+
+    for (int Step = 0; Step < DecodeLimit; ++Step)
     {
         // Every live beam is one row of the batch, and they are all the same length.
         const int64_t BeamCount = static_cast<int64_t>(Live.size());
@@ -902,6 +935,8 @@ std::string FTInContextTranslator::TranslateSentence(std::string_view Sentence) 
                 LastRow[static_cast<size_t>(Id)] = -std::numeric_limits<float>::infinity();
             }
 
+            BanRepeatedNgrams(Live[Beam].Tokens, LastRow, Data.VocabularySize);
+
             AppendContinuations(LastRow, Data.VocabularySize, Beam, Live[Beam].Score, Steps);
         }
 
@@ -951,7 +986,7 @@ std::string FTInContextTranslator::TranslateSentence(std::string_view Sentence) 
 
     if (Finished.empty())
     {
-        qCWarning(LogTranslate) << "a translation did not end within" << MaxDecodeLength << "tokens";
+        qCWarning(LogTranslate) << "a translation did not end within" << DecodeLimit << "tokens";
     }
 
     return Data.Tokenizer.Decode(Finished.empty() ? Live.front().Tokens : Finished.front().Tokens);

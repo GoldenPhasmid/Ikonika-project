@@ -36,11 +36,10 @@ Item
         shell.swap(function() { root.controller.advance() })
     }
 
-    Timer
+    ExerciseAdvanceTimer
     {
         id: correctAdvanceDelay
 
-        interval: AppMetrics.exerciseAdvanceDelayCorrect
         onTriggered: root.advance()
     }
 

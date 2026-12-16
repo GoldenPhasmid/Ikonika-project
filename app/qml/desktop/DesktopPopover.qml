@@ -44,6 +44,7 @@ Popup
 
             Layout.fillWidth: true
             Layout.fillHeight: true
+            implicitWidth: rowColumn.implicitWidth
             implicitHeight: rowColumn.implicitHeight
             contentHeight: rowColumn.implicitHeight
             boundsBehavior: Flickable.StopAtBounds

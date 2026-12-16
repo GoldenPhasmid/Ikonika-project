@@ -734,8 +734,8 @@ Window
                                     verbGroup: modelData.verbGroup || ""
                                     cefrLevel: modelData.cefrLevel || ""
                                     stage: modelData.stage !== undefined ? modelData.stage : -1
+                                    progress: modelData.progress ?? 0
                                     completed: !!modelData.completed
-                                    maxStage: root.store.stageCount
 
                                     onClicked: root.openForeign(modelData.word)
                                 }

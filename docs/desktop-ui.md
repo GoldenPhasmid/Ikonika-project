@@ -224,6 +224,7 @@ Every mobile feature in scope has a desktop screen.
 ## Code
 
 - Location: `app/qml/desktop/`, `Desktop` prefix, one component per file.
+- Startup creates only Today and Welcome. The other screens sit in Loaders. Words, Vocabulary, Reader and Decks build one by one in the background once the welcome screen finishes, or right away when it never shows. Settings, Session and Triage build only on first use. Opening a screen before it is built builds it on the spot, so the first visit can hitch but never shows a loading screen. Code in `Main.qml` reaches a screen through `window.screenItem(key)` when it needs one built, and checks the screen's property for null when it must not force one.
 - A look used in two places becomes a component: the scrolling page, the side pane, the selected row, the dropdown button, the divider.
 - Shared with mobile: the two theme singletons, icons, controllers, and the unprefixed files at the root of the QML folder. Nothing else.
 - Each old desktop file is deleted when its replacement lands.

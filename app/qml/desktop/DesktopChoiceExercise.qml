@@ -92,11 +92,10 @@ Item
         return false
     }
 
-    Timer
+    ExerciseAdvanceTimer
     {
         id: correctAdvanceDelay
 
-        interval: AppMetrics.exerciseAdvanceDelayCorrect
         onTriggered: root.advance()
     }
 

@@ -8,7 +8,7 @@ MobileExerciseShell
     required property int wordCount
     required property int elapsedSeconds
 
-    property string headline: qsTr("Learning session complete")
+    property string headline: qsTr("Practice complete")
     property string countLabel: qsTr("words practiced")
     property string doneText: qsTr("Done")
 
@@ -31,77 +31,99 @@ MobileExerciseShell
 
     readonly property var stats: [
         { value: root.wordCount.toString(), label: root.countLabel },
-        { value: root.elapsedText, label: qsTr("elapsed") }
+        { value: root.elapsedText, label: qsTr("time spent") }
     ]
 
     MobileContentArea
     {
         posVisible: false
+        showPrimary: false
+        secondaryFillsArea: true
 
-        primaryContent: Text
-        {
-            text: root.headline
-            font.pixelSize: AppMetrics.fontHeadline
-            font.weight: Font.Medium
-            font.family: AppMetrics.fontFamily
-            color: AppTheme.colourText
-            Layout.fillWidth: true
-            horizontalAlignment: Text.AlignHCenter
-        }
-
-        secondaryContent: GridLayout
-        {
-            Layout.fillWidth: true
-
-            columns: 2
-            columnSpacing: AppMetrics.gapMedium
-            rowSpacing: AppMetrics.gapMedium
-
-            Repeater
+        secondaryContent: [
+            Text
             {
-                model: root.stats
+                text: root.headline
+                font.pixelSize: AppMetrics.fontHeadline
+                font.weight: Font.Medium
+                font.family: AppMetrics.fontFamily
+                color: AppTheme.colourText
+                Layout.fillWidth: true
+                horizontalAlignment: Text.AlignHCenter
+                wrapMode: Text.WordWrap
+            },
 
-                delegate: Rectangle
+            MobileSeparator
+            {
+            },
+
+            GridLayout
+            {
+                Layout.fillWidth: true
+
+                columns: 2
+                columnSpacing: AppMetrics.gapMedium
+                rowSpacing: AppMetrics.gapMedium
+
+                Repeater
                 {
-                    required property var modelData
+                    model: root.stats
 
-                    Layout.fillWidth: true
-                    Layout.preferredHeight: AppMetrics.statBoxHeight
-
-                    radius: AppMetrics.radiusMedium
-                    color: AppTheme.colourSunken
-                    border.color: AppTheme.colourBorder
-                    border.width: AppMetrics.borderWidth
-
-                    ColumnLayout
+                    delegate: Rectangle
                     {
-                        anchors.centerIn: parent
-                        spacing: AppMetrics.gapTight
+                        required property var modelData
 
-                        Text
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: AppMetrics.statBoxHeight
+
+                        radius: AppMetrics.radiusMedium
+                        color: AppTheme.colourSunken
+                        border.color: AppTheme.colourBorder
+                        border.width: AppMetrics.borderWidth
+
+                        ColumnLayout
                         {
-                            Layout.alignment: Qt.AlignHCenter
+                            anchors.centerIn: parent
+                            spacing: AppMetrics.gapTight
 
-                            text: modelData.value
-                            font.pixelSize: AppMetrics.statValueSize
-                            font.weight: Font.DemiBold
-                            font.family: AppMetrics.fontFamily
-                            color: AppTheme.colourText
-                        }
+                            Text
+                            {
+                                Layout.alignment: Qt.AlignHCenter
 
-                        Text
-                        {
-                            Layout.alignment: Qt.AlignHCenter
+                                text: modelData.value
+                                font.pixelSize: AppMetrics.statValueSize
+                                font.weight: Font.DemiBold
+                                font.family: AppMetrics.fontFamily
+                                color: AppTheme.colourText
+                            }
 
-                            text: modelData.label
-                            font.pixelSize: AppMetrics.fontMeta
-                            font.family: AppMetrics.fontFamily
-                            color: AppTheme.colourMuted
+                            Text
+                            {
+                                Layout.alignment: Qt.AlignHCenter
+
+                                text: modelData.label
+                                font.pixelSize: AppMetrics.fontMeta
+                                font.family: AppMetrics.fontFamily
+                                color: AppTheme.colourMuted
+                            }
                         }
                     }
                 }
+            },
+
+            Loader
+            {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                Layout.topMargin: AppMetrics.gapLarge
+
+                active: root.visible
+
+                sourceComponent: LufiCelebration
+                {
+                }
             }
-        }
+        ]
     }
 
     actions: MobileWideButton

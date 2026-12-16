@@ -77,6 +77,7 @@ public:
     Q_INVOKABLE void speakHeading();
 
     bool IsFinished() const override;
+    bool removeCard(const QString& CardId) override;
     int GetCurrentSessionCount() const override;
 
     QStringList GetLeftItems() const;
@@ -116,6 +117,7 @@ private:
 
     QJsonObject SaveExtraState() const override;
     void RestoreExtraState(const QJsonObject& Json) override;
+    bool ClearRemovedRows();
 
     std::mt19937 ScreenGenerator{std::random_device{}()};
 

@@ -27,6 +27,7 @@ namespace
         Card->PartOfSpeech = std::move(PartOfSpeech);
         Card->MeaningGist = std::move(Gist);
         Card->LeitnerStage = Stage;
+        Card->Stability = static_cast<double>(Stage);
 
         if (bCompleted)
         {

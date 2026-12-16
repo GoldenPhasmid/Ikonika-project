@@ -6,7 +6,8 @@ screen. Only languages that define forms rules, French, Spanish, Portuguese and 
 trainings; for any other language the buttons are hidden. Italian has Conjugations only: its plurals
 change the last vowel ("libro", "libri"), which the regular-form rules do not model, so Forms is hidden.
 
-Italian conjugates in five tenses: presente, passato prossimo, imperfetto, futuro and passato remoto.
+Italian conjugates in seven tenses: presente, passato prossimo, imperfetto, futuro, passato remoto,
+congiuntivo presente and condizionale presente.
 The passato prossimo takes "essere" for the verbs of movement and change of state, and their
 participle agrees in the plural ("noi siamo andati"). Wiktionary gives a common Italian verb two or
 three tables, the later ones with archaic and regional spellings ("so" for "sono"), and lists a
@@ -61,7 +62,8 @@ spelling trains the headword's forms: "belle" trains "beau".
 | Adjective | The feminine or a plural departs from the language's regular rule: beau, heureux, normal. | grand, and in French an adjective with no separate feminine, such as rouge. |
 | Noun | The plural or the feminine partner departs from the rule: cheval, œil, vendeur, roi. | chat, temps, ami. A noun with no gender. |
 
-A regular noun or adjective teaches one rule that covers thousands of words, so it gets no card.
+A regular noun or adjective teaches one rule that covers thousands of words, so Forms training never
+offers it. The Dictionary still shows its forms table, and its Train forms button trains that one word.
 Forms are compared to the rule without regard to case: the dictionary lists "Chinoise" under the
 noun "chinois", and that noun is still regular.
 
@@ -150,8 +152,8 @@ A verb is learned one tense at a time. Each tense of a verb has its own progress
 mixes tenses, and every screen of a verb session names its tense.
 
 Opening Conjugations shows a sheet listing the tenses, unless a cached session resumes. The present
-takes new studied verbs. A later tense opens for a verb once its present is learned, and its row
-shows how many verbs are ready. A later-tense session takes the verbs already waiting in that tense
+takes new studied verbs. A later tense opens for a verb once the tense it opens from is learned, and
+its row shows how many verbs are ready. A later-tense session takes the verbs already waiting in that tense
 first, then ready verbs.
 
 A row of chips above the tenses names the verb groups: one per infinitive ending, "-er", "-ir" and
@@ -166,6 +168,8 @@ kept per language. The Today button ignores it, so the sheet can always be opene
 | imparfait | présent | Stored in the dictionary. |
 | futur simple | présent | Stored in the dictionary. |
 | passé composé | présent | Built: the present of avoir or être, then the past participle. |
+| subjonctif présent | présent | Stored in the dictionary. |
+| conditionnel présent | futur simple | Stored in the dictionary. It is the futur stem with the imparfait endings. |
 
 | Tense (Spanish) | Opens from | Source of the forms |
 | --- | --- | --- |
@@ -174,6 +178,8 @@ kept per language. The Today button ignores it, so the sheet can always be opene
 | indefinido | presente | Stored in the dictionary. |
 | futuro | presente | Stored in the dictionary. |
 | pretérito perfecto | presente | Built: the present of haber, then the past participle. |
+| presente de subjuntivo | presente | Stored in the dictionary. |
+| condicional | futuro | Stored in the dictionary. It is the futuro stem with the -ía endings. |
 
 | Tense (Portuguese) | Opens from | Source of the forms |
 | --- | --- | --- |
@@ -182,6 +188,8 @@ kept per language. The Today button ignores it, so the sheet can always be opene
 | imperfeito | presente | Stored in the dictionary. |
 | futuro | presente | Stored in the dictionary. |
 | perfeito composto | presente | Built: the present of ter, then the past participle. |
+| presente do conjuntivo | presente | Stored in the dictionary. |
+| condicional | futuro | Stored in the dictionary. It is the futuro stem with the -ia endings. |
 
 The pretérito perfeito comes second in Portuguese because it is the everyday past in Portugal,
 where Spanish and French speech use the compound. The six persons are eu, tu, ele, nós, vós, eles;
@@ -214,9 +222,8 @@ the setting on or off changes no stored data.
 
 The Dictionary conjugation table lists the same tenses as the training, under the same names, in the
 same order. A compound tense is built by the same rule as in the training, with the same auxiliary
-and agreement, since the dictionary stores simple tenses only. Moods the
-training does not teach, such as the subjunctive, the conditional and the imperative, are left out
-too. A language with no training tenses, English, keeps its full list.
+and agreement, since the dictionary stores simple tenses only. Moods and tenses the training does
+not teach, such as the imperative or the imperfect subjunctive, are left out too. A language with no training tenses, English, keeps its full list.
 
 On the phone one button names the shown tense and opens the training's tense sheet. On desktop the
 tenses stay a row of chips. The phone lays the forms out two to a cell row, the pronoun above the
@@ -362,8 +369,11 @@ that verb has been learned in that tense.
 - An infinitive needs only the word.
 - The imperative opens with the present.
 - A compound tense also needs the auxiliary learned in the present.
-- A form with no tense in the table, such as the conditionnel or the subjonctif, opens once every
-  listed tense of that verb has been learned.
+- The present subjunctive and the conditional open once their tense is learned. A spelling the
+  subjunctive shares with the present, "je parle", needs only the present. The future subjunctive of
+  Spanish and Portuguese has no tense in the table.
+- A form with no tense in the table, such as the passé simple, opens once every listed tense of that
+  verb has been learned.
 
 ## Upgrading
 
@@ -376,6 +386,5 @@ deck. Forms progress made there is not carried over.
 - Forms get no number of their own yet. A forms training counts toward neither learned nor reviewed words, so it moves no ring on Today.
 - Reviews: none today. Irregular verbs are the case that may need them.
 - The second masculine form of a few adjectives: bel, vieil, nouvel, fol, mol.
-- More tenses: the conditionnel, which would open from futur and imparfait, and the subjunctive.
 - Progress is keyed without the native language, so the same target language studied from two
   native languages may share or lose forms progress.

@@ -71,6 +71,7 @@ struct FTLufiLayer
     QList<qsizetype> DayEyes;
     bool bHasNightVariant{false};
     bool bEye{false};
+    bool bSleepSymbol{false};
 };
 
 struct FTLufiClip
@@ -245,7 +246,7 @@ struct FTLufiFrame
         return MakeLufiPath(Evaluate({Shape.PathProperty, {}}), bClosed, Shape.bReversed);
     }
 
-    void PaintGroup(QPainter& Painter, const FTLufiGroup& Group) const
+    void PaintGroup(QPainter& Painter, const FTLufiGroup& Group, const QColor& ColourOverride = {}) const
     {
         Painter.save();
         ApplyTransform(Painter, Group.Transform);
@@ -257,7 +258,7 @@ struct FTLufiFrame
         if (Group.Fill)
         {
             Combined.setFillRule(Group.Fill->FillRule);
-            Painter.setBrush(Colour(*Group.Fill));
+            Painter.setBrush(ColourOverride.isValid() ? ColourOverride : Colour(*Group.Fill));
         }
         else
         {
@@ -265,7 +266,7 @@ struct FTLufiFrame
         }
         if (Group.Stroke)
         {
-            QPen Stroke{Colour(*Group.Stroke)};
+            QPen Stroke{ColourOverride.isValid() ? ColourOverride : Colour(*Group.Stroke)};
             Stroke.setWidthF(Scalar(Group.Stroke->Width));
             Stroke.setCapStyle(Group.Stroke->Cap);
             Stroke.setJoinStyle(Group.Stroke->Join);
@@ -285,7 +286,7 @@ class FTLufiTrackRenderer
 {
 public:
     explicit FTLufiTrackRenderer(const AnimationSource& Source);
-    void Paint(QPainter& Painter, const QString& ClipName, const QString& Eyes, bool bNightEyes, int Frame) const;
+    void Paint(QPainter& Painter, const QString& ClipName, const QString& Eyes, bool bNightEyes, int Frame, const QColor& SleepSymbolColour) const;
 
 private:
     FTLufiValue ReadValue(const QJsonValue& Value) const;
@@ -326,6 +327,7 @@ FTLufiTrackRenderer::FTLufiTrackRenderer(const AnimationSource& Source)
         FTLufiLayer Layer;
         Layer.Name = Definition.value("nm").toString().section(" | ", 0, 0);
         Layer.bEye = Layer.Name.startsWith("Eyes ");
+        Layer.bSleepSymbol = Layer.Name.startsWith("Sleep Z");
         if (Layer.bEye)
         {
             EyeLayers[Layer.Name].append(Layers.size());
@@ -519,7 +521,7 @@ FTLufiClip FTLufiTrackRenderer::ReadClip(const QJsonObject& Value) const
     return Clip;
 }
 
-void FTLufiTrackRenderer::Paint(QPainter& Painter, const QString& ClipName, const QString& Eyes, bool bNightEyes, int Frame) const
+void FTLufiTrackRenderer::Paint(QPainter& Painter, const QString& ClipName, const QString& Eyes, bool bNightEyes, int Frame, const QColor& SleepSymbolColour) const
 {
     const auto Found = Clips.constFind(ClipName);
     if (Found == Clips.constEnd() || Found->DrawOrder.isEmpty())
@@ -556,9 +558,10 @@ void FTLufiTrackRenderer::Paint(QPainter& Painter, const QString& ClipName, cons
         }
         Painter.save();
         State.ApplyTransform(Painter, Layer.Transform);
+        const QColor& LayerColour{Layer.bSleepSymbol ? SleepSymbolColour : QColor{}};
         for (auto Group = Layer.Groups.crbegin(); Group != Layer.Groups.crend(); ++Group)
         {
-            State.PaintGroup(Painter, *Group);
+            State.PaintGroup(Painter, *Group, LayerColour);
         }
         Painter.restore();
     }
@@ -627,6 +630,18 @@ void FTLufiAnimationItem::SetFrame(int Value)
     }
 }
 
+void FTLufiAnimationItem::SetSleepSymbolColour(const QColor& Value)
+{
+    if (SleepSymbolColour == Value)
+    {
+        return;
+    }
+
+    SleepSymbolColour = Value;
+    update();
+    emit SleepSymbolColourChanged();
+}
+
 void FTLufiAnimationItem::SetNightEyes(bool bValue)
 {
     if (bNightEyes == bValue)
@@ -643,7 +658,7 @@ void FTLufiAnimationItem::paint(QPainter* Painter)
 {
     if (Renderer)
     {
-        Renderer->Paint(*Painter, ClipName, SelectedEyes, bNightEyes, Frame);
+        Renderer->Paint(*Painter, ClipName, SelectedEyes, bNightEyes, Frame, SleepSymbolColour);
     }
 }
 

@@ -54,7 +54,6 @@ Item
     readonly property bool cannotRead: root.reading && (root.reader.unreadable || (root.reader.isPdf && pdfView.failed))
     readonly property bool readable: root.reading && !root.cannotRead
     readonly property int bookCount: root.reader.documents.length
-    readonly property var continueBooks: Shelf.continueBooks(root.reader.documents)
     readonly property bool freeAvailable: root.reader.freeBooks.length > 0
     property string section: "all"
     property var filter: Shelf.emptyFilter()
@@ -1254,7 +1253,6 @@ Item
         id: bookOverview
 
         controller: root.reader
-        maxStage: root.store.stageCount
 
         onReadRequested: function(book) { root.openFromTile(book) }
         onChapterRequested: function(book, position) { root.openFromTile(book, position) }
@@ -1359,7 +1357,6 @@ Item
                 visible: root.lookupOpen
 
                 lookup: root.lookup
-                maxStage: root.store.stageCount
 
                 onAddWordRequested: function(word, translation, partOfSpeech, hint)
                 {
@@ -1496,7 +1493,6 @@ Item
 
                     lookup: root.translationLookup
                     store: root.store
-                    maxStage: root.store.stageCount
                     selecting: root.reader.isPdf ? pdfView.selecting : textView.selecting
                     darkPaper: !root.reader.isPdf && root.textPaper.hslLightness < 0.5
                     contentWidth: root.reader.isPdf ? Math.min(pageArea.width, pdfView.fitPoints * pdfView.renderScale) : textView.textWidth

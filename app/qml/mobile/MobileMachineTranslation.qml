@@ -31,7 +31,6 @@ ColumnLayout
             : root.lookup.machinePack.bytes > 0 ? qsTr("Download translation · %1 MB").arg(Math.round(root.lookup.machinePack.bytes / (1024 * 1024)))
             : qsTr("Download translation")
         partOfSpeech: root.translated ? root.lookup.formReading : ""
-        maxStage: 1
 
         showVoice: false
         showProgress: false

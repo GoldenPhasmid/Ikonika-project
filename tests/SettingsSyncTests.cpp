@@ -159,6 +159,21 @@ TEST_CASE("Applying a device setting from elsewhere is ignored", "[settings][syn
     CHECK_FALSE(Test.Settings.GetLaunchAtStartup());
 }
 
+TEST_CASE("Animated transitions stay off after reopening and tell the listener nothing", "[settings][sync]")
+{
+    Fixture Test;
+
+    CHECK(Test.Settings.GetTransitionsEnabled());
+
+    Test.Settings.SetTransitionsEnabled(false);
+
+    CHECK_FALSE(Test.Settings.GetTransitionsEnabled());
+    CHECK(Test.Changes.empty());
+
+    const FTSettings Reopened{Test.Folder.filePath("settings.ini")};
+    CHECK_FALSE(Reopened.GetTransitionsEnabled());
+}
+
 TEST_CASE("Picking a learning intensity writes nothing else", "[settings][sync]")
 {
     Fixture Test;

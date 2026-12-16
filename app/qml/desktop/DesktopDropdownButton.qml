@@ -8,12 +8,14 @@ Button
 
     property Popup popover: null
     property var openPicker: null
+    property bool readOnly: false
 
     readonly property bool open: !!root.popover && root.popover.visible
 
     Layout.fillWidth: true
     implicitHeight: AppMetrics.buttonHeight
-    opacity: root.enabled ? 1.0 : AppTheme.opacityDisabled
+    enabled: !root.readOnly
+    opacity: root.enabled || root.readOnly ? 1.0 : AppTheme.opacityDisabled
 
     leftPadding: AppMetrics.gapCompact
     rightPadding: AppMetrics.gapCompact
@@ -61,6 +63,7 @@ Button
 
         DesktopIcon
         {
+            visible: !root.readOnly
             name: "chevron_down"
             width: AppMetrics.iconSizeSmall
             height: AppMetrics.iconSizeSmall
@@ -71,7 +74,7 @@ Button
     background: Rectangle
     {
         radius: AppMetrics.radiusMedium
-        color: root.hovered ? AppTheme.colourSunken : AppTheme.colourPanel
+        color: root.hovered || root.readOnly ? AppTheme.colourSunken : AppTheme.colourPanel
         border.width: AppMetrics.borderWidth
         border.color: root.open ? AppTheme.colourAccent : (root.hovered ? AppTheme.colourOutline : AppTheme.colourBorder)
 

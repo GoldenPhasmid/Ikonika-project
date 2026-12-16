@@ -7,7 +7,7 @@
 #include "core/FTSentenceTree.h"
 
 #include <QByteArray>
-#include <QElapsedTimer>
+#include "AppStudyClock.h"
 #include <QString>
 #include <QStringList>
 #include <QtQml/qqmlregistration.h>
@@ -154,7 +154,7 @@ private:
     int DifficultyMask = EasyDifficulty;
     int SentenceCount = DefaultSentenceCount;
 
-    QElapsedTimer SessionTimer;
+    AppStudyStopwatch SessionTimer{this};
     qint64 AccumulatedElapsedMs = 0;
     qint64 FinishedElapsedMs = 0;
 

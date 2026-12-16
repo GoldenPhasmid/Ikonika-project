@@ -15,7 +15,7 @@ Rectangle
 
     property int stage: -1
     property bool completed: false
-    required property int maxStage
+    property real progress: 0
 
     property bool showVoice: true
     property bool showProgress: true
@@ -326,8 +326,7 @@ Rectangle
 
                 sourceComponent: MobileProgressRing
                 {
-                    stage: root.stage
-                    stageCount: root.maxStage
+                    progress: root.progress
                     completed: root.completed
                 }
             }

@@ -4,7 +4,7 @@
 #include "core/sessions/FCardState.h"
 #include "core/sessions/FTExerciseSession.h"
 
-#include <QElapsedTimer>
+#include "AppStudyClock.h"
 #include <QJsonObject>
 #include <QObject>
 #include <QString>
@@ -256,7 +256,7 @@ private:
     void RecordResult(bool bCorrect);
     void OnSessionSettingsChanged();
 
-    QElapsedTimer RunTimer;
+    AppStudyStopwatch RunTimer{this};
     qint64 AccumulatedElapsedMs = 0;
     IExerciseProgressPolicy* ProgressPolicy = nullptr;
     FWordMarkup WordMarkup;

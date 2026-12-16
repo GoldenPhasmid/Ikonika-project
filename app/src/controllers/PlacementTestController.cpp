@@ -1,6 +1,7 @@
 #include "PlacementTestController.h"
 
 #include "AppCards.h"
+#include "DictionaryController.h"
 #include "AppDatabase.h"
 #include "AppOnboarding.h"
 #include "AppSpeech.h"
@@ -251,17 +252,7 @@ QString PlacementTestController::GetGender() const
 {
     const FTPlacementWord* Word = Test.GetCurrentWord();
 
-    if (Word == nullptr || !Word->Gender.has_value())
-    {
-        return {};
-    }
-
-    if (*Word->Gender == GenderNeuter)
-    {
-        return tr("neuter");
-    }
-
-    return *Word->Gender == GenderMasculine ? tr("masculine") : tr("feminine");
+    return Word != nullptr ? DictionaryController::GetGenderName(Word->Gender) : QString();
 }
 
 int PlacementTestController::GetHeadwordGender() const

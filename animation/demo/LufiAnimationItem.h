@@ -1,5 +1,6 @@
 #pragma once
 
+#include <QColor>
 #include <QPointer>
 #include <QQuickPaintedItem>
 #include <memory>
@@ -14,6 +15,7 @@ class FTLufiAnimationItem : public QQuickPaintedItem
     Q_PROPERTY(QString clipName READ GetClipName WRITE SetClipName NOTIFY ClipNameChanged)
     Q_PROPERTY(QString selectedEyes READ GetSelectedEyes WRITE SetSelectedEyes NOTIFY SelectedEyesChanged)
     Q_PROPERTY(bool nightEyes READ HasNightEyes WRITE SetNightEyes NOTIFY NightEyesChanged)
+    Q_PROPERTY(QColor sleepSymbolColour READ GetSleepSymbolColour WRITE SetSleepSymbolColour NOTIFY SleepSymbolColourChanged)
     Q_PROPERTY(int frame READ GetFrame WRITE SetFrame NOTIFY FrameChanged)
 
 public:
@@ -24,12 +26,14 @@ public:
     const QString& GetClipName() const { return ClipName; }
     const QString& GetSelectedEyes() const { return SelectedEyes; }
     bool HasNightEyes() const { return bNightEyes; }
+    const QColor& GetSleepSymbolColour() const { return SleepSymbolColour; }
     int GetFrame() const { return Frame; }
 
     void SetAnimationSource(QObject* Value);
     void SetClipName(const QString& Value);
     void SetSelectedEyes(const QString& Value);
     void SetNightEyes(bool bValue);
+    void SetSleepSymbolColour(const QColor& Value);
     void SetFrame(int Value);
     void paint(QPainter* Painter) override;
 
@@ -38,6 +42,7 @@ signals:
     void ClipNameChanged();
     void SelectedEyesChanged();
     void NightEyesChanged();
+    void SleepSymbolColourChanged();
     void FrameChanged();
 
 protected:
@@ -51,6 +56,7 @@ private:
     std::shared_ptr<const FTLufiTrackRenderer> Renderer;
     QString ClipName;
     QString SelectedEyes{QStringLiteral("Eyes Authored")};
+    QColor SleepSymbolColour;
     int Frame{1};
     bool bNightEyes{false};
 };

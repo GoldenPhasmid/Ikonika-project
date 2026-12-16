@@ -6,6 +6,7 @@
 #include "TestAppSpeech.h"
 #include "core/FTSettings.h"
 
+#include <QCoreApplication>
 #include <QScopeGuard>
 #include <QTemporaryDir>
 
@@ -31,6 +32,71 @@ TEST_CASE("Plain speech uses the speech rate for short text and the sentence spe
 
     AppSpeech::Get().Speak("Je mange une pomme rouge.", "fr");
     CHECK(SpeechGuard.Mock.LastRateScale == Catch::Approx(0.7f));
+}
+
+TEST_CASE("Speech stays busy from the request through synthesis until playback ends", "[appspeech]")
+{
+    FDispatchRecordingSpeech Speech;
+
+    Speech.Speak("pomme", "fr");
+    CHECK(Speech.IsBusy());
+
+    QCoreApplication::processEvents();
+    REQUIRE(Speech.DispatchedTexts.size() == 1);
+    CHECK(Speech.IsBusy());
+
+    Speech.ReportSpeaking(true);
+    QCoreApplication::processEvents();
+    CHECK(Speech.IsBusy());
+
+    Speech.ReportSpeaking(false);
+    QCoreApplication::processEvents();
+    CHECK_FALSE(Speech.IsBusy());
+}
+
+TEST_CASE("A request that never starts playing still ends the busy state", "[appspeech]")
+{
+    FDispatchRecordingSpeech Speech;
+
+    Speech.Speak("pomme", "fr");
+    QCoreApplication::processEvents();
+    REQUIRE(Speech.IsBusy());
+
+    Speech.ReportSpeaking(false);
+    QCoreApplication::processEvents();
+    CHECK_FALSE(Speech.IsBusy());
+}
+
+TEST_CASE("A follow-up keeps speech busy until it has played too", "[appspeech]")
+{
+    FDispatchRecordingSpeech Speech;
+
+    Speech.Speak("pomme", "fr");
+    QCoreApplication::processEvents();
+
+    Speech.SpeakAfterCurrent("rouge", "fr");
+
+    Speech.ReportSpeaking(false);
+    QCoreApplication::processEvents();
+    QCoreApplication::processEvents();
+    REQUIRE(Speech.DispatchedTexts.size() == 2);
+    CHECK(Speech.DispatchedTexts.back() == QStringLiteral("rouge"));
+    CHECK(Speech.IsBusy());
+
+    Speech.ReportSpeaking(false);
+    QCoreApplication::processEvents();
+    CHECK_FALSE(Speech.IsBusy());
+}
+
+TEST_CASE("Stopping speech ends the busy state at once", "[appspeech]")
+{
+    FDispatchRecordingSpeech Speech;
+
+    Speech.Speak("pomme", "fr");
+    REQUIRE(Speech.IsBusy());
+
+    Speech.stopSpeech();
+    CHECK_FALSE(Speech.IsBusy());
 }
 
 TEST_CASE("The pause between read-aloud sentences stretches with the sentence speed", "[appspeech]")

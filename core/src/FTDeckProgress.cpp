@@ -15,7 +15,12 @@ namespace
             return IsCompleted(Candidate);
         }
 
-        return Candidate.LeitnerStage > Current.LeitnerStage;
+        if (IsInPool(Candidate) != IsInPool(Current))
+        {
+            return IsInPool(Current);
+        }
+
+        return Candidate.Stability.value_or(0.0) > Current.Stability.value_or(0.0);
     }
 
     bool CoversMeaning(const std::string& MeaningGist, const std::string& RowGist)

@@ -1,6 +1,8 @@
 #include "ProgressStatsController.h"
 
+#include "AppCards.h"
 #include "AppDatabase.h"
+#include "VocabularyController.h"
 
 #include "core/FTCardRepository.h"
 #include "core/FTLog.h"
@@ -64,6 +66,20 @@ void ProgressStatsController::refresh()
         {
             ActiveVocabulary += Entry.Count;
         }
+    }
+
+    const std::vector<FTCardHandle> Cards = AppCards::LoadCards();
+    const QStringList StageKeys{QStringLiteral("notlearned"), QStringLiteral("learning1"), QStringLiteral("learning2"),
+                                QStringLiteral("learning3"), QStringLiteral("learning4"), QStringLiteral("completed")};
+
+    StageCounts.clear();
+
+    for (const QString& Key : StageKeys)
+    {
+        StageCounts.append(static_cast<int>(std::count_if(Cards.begin(), Cards.end(), [&Key](const FTCardHandle& Card)
+        {
+            return Card && VocabularyController::MatchesFilter(*Card, Key);
+        })));
     }
 
     const FTRecallCount Recall = Repository.CountRecall(Today - RecallDays + 1, Today);
@@ -137,10 +153,16 @@ void ProgressStatsController::BuildDays()
 
     std::unordered_map<FTDayNumber, FTDailyStats> ByDay;
     int BusiestDay = 1;
+    std::vector<int> ReviewCounts;
 
     for (const FTDailyStats& Entry : History)
     {
         BusiestDay = std::max(BusiestDay, Entry.LearnedCount + Entry.ReviewedCount);
+
+        if (Entry.ReviewedCount > 0)
+        {
+            ReviewCounts.push_back(Entry.ReviewedCount);
+        }
 
         if (Entry.Day >= WindowStart && Entry.Day <= WindowEnd)
         {
@@ -148,7 +170,22 @@ void ProgressStatsController::BuildDays()
         }
     }
 
+    const int CurrentGoal = FTSettings::Get().GetIntensiveLearningRules().GetDailyGoal();
+
+    int FullReviewDay = 1;
+
+    if (!ReviewCounts.empty())
+    {
+        const auto Percentile = ReviewCounts.begin() + static_cast<std::ptrdiff_t>(ReviewCounts.size() * 9 / 10);
+        std::nth_element(ReviewCounts.begin(), Percentile, ReviewCounts.end());
+        FullReviewDay = std::max(*Percentile, 1);
+    }
+
     Days.clear();
+    WeekTotals.clear();
+
+    int WeekLearned = 0;
+    int WeekGoal = 0;
 
     for (FTDayNumber Day = WindowStart; Day <= WindowEnd; ++Day)
     {
@@ -179,7 +216,29 @@ void ProgressStatsController::BuildDays()
         Entry[QStringLiteral("goalReached")] = bStudied && Found->second.GoalCount > 0
                                                && Found->second.LearnedCount >= Found->second.GoalCount;
 
+        const int Learned = bStudied ? Found->second.LearnedCount : 0;
+        const int Goal = bStudied && Found->second.GoalCount > 0 ? Found->second.GoalCount : CurrentGoal;
+
+        Entry[QStringLiteral("goalProgress")] = Goal > 0 ? std::min(static_cast<double>(Learned) / Goal, 1.0) : 0.0;
+        Entry[QStringLiteral("reviewShare")] = bStudied
+            ? std::min(static_cast<double>(Found->second.ReviewedCount) / FullReviewDay, 1.0) : 0.0;
+
         Days.append(Entry);
+
+        WeekLearned += Learned;
+        WeekGoal += Goal;
+
+        if ((Day - WindowStart) % 7 == 6)
+        {
+            QVariantMap Week;
+            Week[QStringLiteral("learned")] = WeekLearned;
+            Week[QStringLiteral("goal")] = WeekGoal;
+
+            WeekTotals.append(Week);
+
+            WeekLearned = 0;
+            WeekGoal = 0;
+        }
     }
 }
 
@@ -201,6 +260,11 @@ int ProgressStatsController::GetStudySeconds() const
 int ProgressStatsController::GetActiveVocabulary() const
 {
     return ActiveVocabulary;
+}
+
+QVariantList ProgressStatsController::GetStageCounts() const
+{
+    return StageCounts;
 }
 
 int ProgressStatsController::GetRecallPercent() const
@@ -226,6 +290,11 @@ QDate ProgressStatsController::GetFirstStudyDate() const
 QVariantList ProgressStatsController::GetDays() const
 {
     return Days;
+}
+
+QVariantList ProgressStatsController::GetWeekTotals() const
+{
+    return WeekTotals;
 }
 
 bool ProgressStatsController::CanShowEarlier() const

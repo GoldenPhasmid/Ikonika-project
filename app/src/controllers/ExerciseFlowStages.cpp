@@ -64,6 +64,15 @@ void FProxyStage::ForceRestart()
     Start();
 }
 
+void FProxyStage::RemoveCards(const std::vector<std::string>& CardIds)
+{
+    for (const std::string& CardId : CardIds)
+    {
+        Controller->removeCard(QString::fromStdString(CardId));
+        Params.CardState->MarkRemoved(CardId);
+    }
+}
+
 void FProxyStage::RestoreActiveExercise(std::optional<FExerciseCheckpoint> Checkpoint)
 {
     if (!Checkpoint.has_value())
@@ -89,6 +98,11 @@ void FMasteryLoopStage::SetGapSentences(std::shared_ptr<const FGapSentences> InG
 const std::vector<FTCardHandle>& FMasteryLoopStage::GetCards() const
 {
     return Params.CardState->GetCards();
+}
+
+std::vector<FTCardHandle> FMasteryLoopStage::GetActiveCards() const
+{
+    return Params.CardState->GetActiveCards();
 }
 
 FUnmasteredSelector::FUnmasteredSelector(int32 InCount, std::function<bool(int32)> InIsMastered)
@@ -245,6 +259,24 @@ void FMasteryLoopStage::ForceRestart()
     Start();
 }
 
+void FMasteryLoopStage::RemoveCards(const std::vector<std::string>& CardIds)
+{
+    for (const std::string& CardId : CardIds)
+    {
+        Params.CardState->MarkRemoved(CardId);
+    }
+
+    if (ActiveController == nullptr)
+    {
+        return;
+    }
+
+    for (const std::string& CardId : CardIds)
+    {
+        ActiveController->removeCard(QString::fromStdString(CardId));
+    }
+}
+
 FMasteryLoopProgress FMasteryLoopStage::SaveProgress() const
 {
     FMasteryLoopProgress Progress;
@@ -295,14 +327,14 @@ int FMasteryLoopStage::GetActiveCandidateIndex() const
 
 int FMasteryLoopStage::GetActiveCount() const
 {
-    return Params.CardState->GetCount();
+    return Params.CardState->GetActiveCount();
 }
 
 int FMasteryLoopStage::GetMasteredCount() const
 {
     int Count = 0;
 
-    for (const FTCardHandle& Card : Params.CardState->GetCards())
+    for (const FTCardHandle& Card : Params.CardState->GetActiveCards())
     {
         if (IsMastered(Card->Id))
         {
@@ -317,7 +349,7 @@ int FMasteryLoopStage::GetEarnedAnswers()
 {
     int Sum = 0;
 
-    for (const FTCardHandle& Card : Params.CardState->GetCards())
+    for (const FTCardHandle& Card : Params.CardState->GetActiveCards())
     {
         Sum += GetCardMasteryCount(Card->Id);
     }
@@ -410,7 +442,7 @@ std::vector<FTCardHandle> FMasteryLoopStage::PickGroupBatch() const
         {
             const FTCardHandle& Card = Cards[static_cast<size_t>(CardIndex)];
 
-            if (!IsMastered(Card->Id))
+            if (!Params.CardState->IsRemoved(CardIndex) && !IsMastered(Card->Id))
             {
                 Batch.push_back(Card);
             }
@@ -490,7 +522,7 @@ std::vector<FTCardHandle> FMasteryLoopStage::PickBatch()
     std::vector<FTCardHandle> ShortOfTarget;
     std::vector<FTCardHandle> Mastered;
 
-    for (const FTCardHandle& Card : Params.CardState->GetCards())
+    for (const FTCardHandle& Card : Params.CardState->GetActiveCards())
     {
         if (IsMastered(Card->Id))
         {
@@ -515,7 +547,7 @@ std::vector<FTCardHandle> FMasteryLoopStage::PickBatch()
     std::stable_sort(ShortOfTarget.begin(), ShortOfTarget.end(),
                      [&CountOf](const FTCardHandle& Left, const FTCardHandle& Right) { return CountOf(Left) < CountOf(Right); });
 
-    const size_t Target = std::min(*Params.FixedLength, Params.CardState->GetCount());
+    const size_t Target = std::min(*Params.FixedLength, Params.CardState->GetActiveCount());
 
     std::vector<FTCardHandle> Batch;
     Batch.reserve(Target);
@@ -589,7 +621,7 @@ namespace
 
         if (!SavedGapSentences.has_value() && Options.GetRules().bGapExercise && Params.CardState)
         {
-            SavedGapSentences = PickGapSentences(*Params.CardState);
+            SavedGapSentences = PickGapSentences(FCardState(Params.CardState->GetActiveCards()));
         }
 
         Parts.GapSentences = std::make_shared<const FGapSentences>(std::move(SavedGapSentences).value_or(FGapSentences{}));
@@ -669,7 +701,7 @@ int FMasteryStage::FPolicy::GetCurrent()
 {
     int Sum = 0;
 
-    for (const FTCardHandle& Card : Stage.GetCards())
+    for (const FTCardHandle& Card : Stage.GetActiveCards())
     {
         Sum += Stage.GetWordCount(Card->Id);
     }
@@ -681,7 +713,7 @@ int FMasteryStage::FPolicy::GetMax()
 {
     int Sum = 0;
 
-    for (const FTCardHandle& Card : Stage.GetCards())
+    for (const FTCardHandle& Card : Stage.GetActiveCards())
     {
         Sum += Stage.GetWordTarget(Card->Id);
     }
@@ -925,6 +957,33 @@ void FMasteryStage::ForceRestart()
     }
 
     SentencePhases[static_cast<size_t>(PhaseIndex - 1)]->ForceRestart();
+}
+
+void FMasteryStage::RemoveCards(const std::vector<std::string>& CardIds)
+{
+    FMasteryLoopStage::RemoveCards(CardIds);
+
+    std::vector<std::string> SentenceCardIds;
+
+    for (const std::string& CardId : CardIds)
+    {
+        const auto Found = SentenceCardByWord.find(CardId);
+
+        if (Found != SentenceCardByWord.end())
+        {
+            SentenceCardIds.push_back(Found->second);
+        }
+    }
+
+    if (SentenceCardIds.empty())
+    {
+        return;
+    }
+
+    for (const std::unique_ptr<FMasteryLoopStage>& Phase : SentencePhases)
+    {
+        Phase->RemoveCards(SentenceCardIds);
+    }
 }
 
 bool FMasteryStage::SkipPhase()

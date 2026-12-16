@@ -47,31 +47,42 @@ FocusScope
         NumberAnimation { target: column; property: "scale"; from: 0.96; to: 1; duration: AppMetrics.motionSlow; easing.type: AppMetrics.motionEasing }
     }
 
+    Loader
+    {
+        id: lufi
+
+        readonly property real gap: AppMetrics.gapLarge * 3
+        readonly property real catHeight: Math.min(root.height * 0.8,
+            (root.width - column.width - AppMetrics.contentPadding * 2 - lufi.gap) / AppMetrics.lufiAspect)
+
+        x: layout.x
+        anchors.verticalCenter: parent.verticalCenter
+        width: lufi.active ? lufi.catHeight * AppMetrics.lufiAspect : 0
+        height: lufi.catHeight
+        active: root.visible && lufi.catHeight >= AppMetrics.statBoxHeight * 2
+
+        sourceComponent: LufiCelebration
+        {
+        }
+    }
+
+    Item
+    {
+        id: layout
+
+        anchors.centerIn: parent
+        width: lufi.width + (lufi.active ? lufi.gap : 0) + column.width
+        height: column.height
+    }
+
     ColumnLayout
     {
         id: column
 
-        anchors.centerIn: parent
+        x: layout.x + layout.width - column.width
+        anchors.verticalCenter: parent.verticalCenter
         width: Math.min(AppMetrics.dialogWidth, root.width - AppMetrics.contentPadding * 2)
         spacing: AppMetrics.gapLarge
-
-        Rectangle
-        {
-            Layout.alignment: Qt.AlignHCenter
-            Layout.preferredWidth: AppMetrics.completeBadgeSize
-            Layout.preferredHeight: AppMetrics.completeBadgeSize
-            radius: width / 2
-            color: Qt.tint(AppTheme.colourPanel, AppTheme.faded(AppTheme.colourCorrect, AppTheme.alphaMedium))
-
-            DesktopIcon
-            {
-                anchors.centerIn: parent
-                name: "check"
-                width: AppMetrics.completeGlyphSize
-                height: width
-                color: AppTheme.colourCorrect
-            }
-        }
 
         DesktopLabel
         {

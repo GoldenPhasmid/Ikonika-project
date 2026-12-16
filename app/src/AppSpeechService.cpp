@@ -231,6 +231,8 @@ void AppSpeechService::Unload()
 {
     ++PendingGeneration;
 
+    ReportSpeaking(false);
+
     QThreadPool::globalInstance()->start([this]()
     {
         const QMutexLocker WorkerLock(&WorkerMutex);

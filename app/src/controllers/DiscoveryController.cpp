@@ -1,6 +1,7 @@
 #include "DiscoveryController.h"
 
 #include "AppCards.h"
+#include "DictionaryController.h"
 #include "AppDatabase.h"
 #include "AppDictionary.h"
 #include "AppSpeech.h"
@@ -660,6 +661,8 @@ void DiscoveryController::WriteResult(std::size_t Index)
             return;
         }
 
+        emit AppCards::Notifier().cardRemoved(QString::fromStdString(*State.CardId));
+
         State.CardId.reset();
     }
 
@@ -859,17 +862,7 @@ QString DiscoveryController::GetGender() const
 {
     const FTDiscoveryRow* Row = GetQuestionRow();
 
-    if (!Row || !Row->Gender.has_value())
-    {
-        return {};
-    }
-
-    if (*Row->Gender == GenderNeuter)
-    {
-        return tr("neuter");
-    }
-
-    return *Row->Gender == GenderMasculine ? tr("masculine") : tr("feminine");
+    return Row ? DictionaryController::GetGenderName(Row->Gender) : QString();
 }
 
 int DiscoveryController::GetHeadwordGender() const

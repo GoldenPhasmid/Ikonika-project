@@ -8,6 +8,7 @@
 #include "core/FTCardMeaning.h"
 #include "core/FTWordForms.h"
 #include "core/FTLog.h"
+#include "core/FTSchedule.h"
 #include "core/FTSettings.h"
 #include "core/FTUserDeckRepository.h"
 
@@ -1004,7 +1005,7 @@ namespace AppCards
         }
 
         const std::string TargetLanguage = FTSettings::Get().GetLanguageRules().TargetLanguage;
-        const std::optional<FTCard> Card = MakeFormsCard(Kind, *Entry, TargetLanguage, Translation, Tense.empty() ? std::string(FormsTensePresent) : Tense);
+        const std::optional<FTCard> Card = MakeWordFormsCard(Kind, *Entry, TargetLanguage, Translation, Tense.empty() ? std::string(FormsTensePresent) : Tense);
 
         if (!Card.has_value())
         {
@@ -1282,6 +1283,7 @@ namespace AppCards
         Entry[QStringLiteral("partOfSpeech")] = QString::fromStdString(Card.PartOfSpeech);
         Entry[QStringLiteral("gender")] = Card.Gender.value_or(-1);
         Entry[QStringLiteral("box")] = Card.LeitnerStage;
+        Entry[QStringLiteral("progress")] = GetLearningProgress(Card);
 
         return Entry;
     }
@@ -1310,6 +1312,7 @@ namespace AppCards
                                       {QStringLiteral("partOfSpeech"), QString::fromStdString(Card.PartOfSpeech)},
                                       {QStringLiteral("gender"), Card.Gender.value_or(-1)},
                                       {QStringLiteral("stage"), Card.LeitnerStage},
+                                      {QStringLiteral("progress"), GetLearningProgress(Card)},
                                       {QStringLiteral("completed"), IsCompleted(Card)}});
         }
 

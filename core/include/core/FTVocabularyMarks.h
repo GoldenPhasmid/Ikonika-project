@@ -9,7 +9,7 @@
 struct FTVocabularyProgress
 {
     bool bKnown = false;
-    int Stage = 0;
+    double Progress = 0.0;
 };
 
 FTVocabularyProgress MergeVocabularyProgress(const FTVocabularyProgress& Left, const FTVocabularyProgress& Right);
@@ -19,7 +19,7 @@ struct FTVocabularyMark
     qsizetype Start = 0;
     qsizetype Length = 0;
     bool bKnown = false;
-    int Stage = 0;
+    double Progress = 0.0;
 };
 
 class FTVocabularyMarks

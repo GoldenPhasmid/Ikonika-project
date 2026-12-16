@@ -14,7 +14,7 @@ ItemDelegate
     property string cefrLevel: ""
     property int stage: -1
     property bool completed: false
-    property int maxStage: 1
+    property real progress: 0
     property bool selected: false
 
     readonly property bool learning: root.stage >= 0 || root.completed
@@ -80,8 +80,7 @@ ItemDelegate
 
             sourceComponent: DesktopProgressRing
             {
-                stage: root.stage
-                stageCount: root.maxStage
+                progress: root.progress
                 completed: root.completed
             }
         }

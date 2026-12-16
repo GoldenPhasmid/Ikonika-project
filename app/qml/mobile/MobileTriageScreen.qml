@@ -254,7 +254,6 @@ Item
                         required property var modelData
                         required property int index
 
-                        stageCount: root.store.stageCount
                         meaning: modelData
                         translations: modelData.translations.map(Text => root.translationRow(Text))
                         picked: root.pickedGist === modelData.gist ? root.pickedTranslations : []

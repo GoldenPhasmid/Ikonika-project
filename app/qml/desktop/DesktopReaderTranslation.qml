@@ -148,8 +148,8 @@ ReaderTranslationBase
                         partOfSpeech: root.shownMatches.length > 1 ? (modelData.partOfSpeechLabel || "") : ""
                         verbGroup: modelData.verbGroup || ""
                         stage: modelData.stage !== undefined ? modelData.stage : -1
+                        progress: modelData.progress ?? 0
                         completed: !!modelData.completed
-                        maxStage: root.maxStage
 
                         onClicked: root.addMatch(modelData)
                     }

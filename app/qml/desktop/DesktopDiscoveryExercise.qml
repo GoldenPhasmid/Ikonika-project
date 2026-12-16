@@ -544,7 +544,6 @@ Item
                 picked: root.pickedTranslations
                 expanded: true
                 chipRows: 2
-                stageCount: root.store ? root.store.stageCount : 1
 
                 onTranslationPicked: function(text) { root.pickTranslation(text) }
                 onWordClicked: function(word, sentence) { root.lookupRequested(word, sentence) }
@@ -817,6 +816,17 @@ Item
 
         DesktopButton
         {
+            objectName: "discovery_done"
+
+            Layout.preferredWidth: AppMetrics.actionButtonWidth
+            large: true
+            text: qsTr("Exit")
+
+            onClicked: root.doneRequested()
+        }
+
+        DesktopButton
+        {
             objectName: "discovery_again"
 
             Layout.preferredWidth: AppMetrics.actionButtonWidth
@@ -825,17 +835,6 @@ Item
             text: qsTr("Start again")
 
             onClicked: root.controller.restartStage()
-        }
-
-        DesktopButton
-        {
-            objectName: "discovery_done"
-
-            Layout.preferredWidth: AppMetrics.actionButtonWidth
-            large: true
-            text: qsTr("Exit")
-
-            onClicked: root.doneRequested()
         }
     }
 }

@@ -10,6 +10,7 @@
 #include "core/FTCard.h"
 #include "core/FTDictionaryRepository.h"
 #include "core/FTLog.h"
+#include "core/FTSchedule.h"
 #include "core/FTSchema.h"
 #include "core/FTSettings.h"
 
@@ -28,6 +29,11 @@ namespace
         return AppDictionary::GetActive().GetRepository().LookUpExact(Headword, PartOfSpeech);
     }
 
+    std::optional<int> ResolveCefrLevel(const FTDictionarySearchMatch& Match)
+    {
+        return AppDictionary::GetActive().GetRepository().ResolveCefrLevel(Match.CefrLevel, Match.TeachingRank);
+    }
+
     QVariantMap BuildCardEntry(const FTCard& Card)
     {
         const std::optional<FTDictionarySearchMatch> Match =
@@ -39,8 +45,9 @@ namespace
         Entry[QStringLiteral("translation")] = QString::fromStdString(Card.Translation);
         Entry[QStringLiteral("gender")] = Card.Gender.value_or(-1);
         Entry[QStringLiteral("verbGroup")] = AppCards::GetVerbGroup(Card);
-        Entry[QStringLiteral("cefrLevel")] = Match ? CefrLetter(Match->CefrLevel) : QString();
+        Entry[QStringLiteral("cefrLevel")] = Match ? CefrLetter(ResolveCefrLevel(*Match)) : QString();
         Entry[QStringLiteral("stage")] = Card.LeitnerStage;
+        Entry[QStringLiteral("progress")] = GetLearningProgress(Card);
         Entry[QStringLiteral("completed")] = Card.CompletedDate.has_value();
         Entry[QStringLiteral("targetWord")] = QString::fromStdString(Card.TargetWord);
         Entry[QStringLiteral("partOfSpeech")] = QString::fromStdString(Card.PartOfSpeech);
@@ -118,9 +125,12 @@ void WordListController::load(const QString& Source)
                 Headword, PartOfSpeech, FTSettings::Get().GetLanguageRules().TargetLanguage));
             Entry[QStringLiteral("translation")] =
                 Match ? QString::fromStdString(Match->Translation) : QString();
-            Entry[QStringLiteral("cefrLevel")] = Match ? CefrLetter(Match->CefrLevel) : QString();
-            Entry[QStringLiteral("stage")] = AppDatabase::Get().GetCardRepository()
-                .FindWordStage(Headword, PartOfSpeech).value_or(-1);
+            Entry[QStringLiteral("cefrLevel")] = Match ? CefrLetter(ResolveCefrLevel(*Match)) : QString();
+            const std::optional<FTCardProgress> Progress =
+                AppDatabase::Get().GetCardRepository().FindWordStage(Headword, PartOfSpeech);
+
+            Entry[QStringLiteral("stage")] = Progress.has_value() ? Progress->Stage : -1;
+            Entry[QStringLiteral("progress")] = Progress.has_value() ? Progress->Progress : 0.0;
             Entry[QStringLiteral("completed")] =
                 AppDatabase::Get().GetCardRepository().IsWordCompleted(Headword, PartOfSpeech);
             Entry[QStringLiteral("verbGroup")] = AppCards::GetVerbGroup(Headword, PartOfSpeech);

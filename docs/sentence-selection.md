@@ -20,8 +20,9 @@ Two stages do the work. The dictionary build filters and grades every sentence o
 | Too ambiguous | The readings of its tokens multiply to more than 16 combinations. |
 | Repeated word | The same word appears three or more times in a row, with only spaces or hyphens between, regardless of case. This drops word puzzles like "Can-can can-can can can can can can-can." and laughter like "Ha ha ha". Two in a row stays, since "nous nous" and "had had" are ordinary grammar, and repeats split by a comma like "No, no, no!" stay too. A second check runs after tagging: the same word appears three or more times anywhere in the sentence, regardless of case and punctuation. That drops "Vaya, vaya, vaya." and "Love loves to love love." Articles, determiners, pronouns, prepositions, conjunctions, particles, auxiliaries, numbers and the negation words of the language ("ne", "pas", "no", "não", "not") do not count, so "La durée de la passion", "Es cierto que es joven, pero también es sabia" and "No sé por qué Tom no vino y no quiero preguntarle" stay. |
 | Vulgar | The sentence or its translation holds a vulgar word. See [Vulgar words](#vulgar-words). |
+| Rusoriz | The sentence or its translation refers to Russia. See [Russian references](#russian-references). |
 
-The build writes `<dictionary>.sentence-drops.tsv` next to the dictionary: one row per dropped sentence with the filter id, filter name, Tatoeba id, text, translation and the detail of the drop (for filter 4, the unknown words with their tags). The filter ids follow the table order, 1 to 8. The per-filter counts also go into the `.sentence-tree.json` statistics file under `filters`.
+The build writes `<dictionary>.sentence-drops.tsv` next to the dictionary: one row per dropped sentence with the filter id, filter name, Tatoeba id, text, translation and the detail of the drop (for filter 4, the unknown words with their tags). The filter ids follow the table order, 1 to 9. The per-filter counts also go into the `.sentence-tree.json` statistics file under `filters`.
 
 ### Vulgar words
 
@@ -36,6 +37,32 @@ A sentence drops in three cases:
 The lists were built from the Wiktionary senses tagged vulgar, offensive or derogatory of the words that occur in Tatoeba sentences, then reviewed by hand. The tags alone cannot decide: "cul" and "merde" have clean senses too, and "braquemart" has no tag at all. Plain sexual vocabulary like "sexe" or "préservatif" is not on the lists. The Ukrainian list only checks the translations of the English dictionary, so it was collected from the spellings in Tatoeba's Ukrainian sentences.
 
 The word examples of step 5 skip a vulgar pair the same way. That step has no tagger, so a token counts by every word its spelling is a form of, and a hyphenated spelling the dictionary knows, like "pique-nique", counts as one word.
+
+### Russian references
+
+`scripts/dictionary/rusoriz.py` drops a pair when the sentence or its translation refers to Russia: the country, its people and language, its cities, regions and rivers, the Soviet state, its rulers and institutions, its companies, its writers, composers and scientists, its food and objects. It reads raw text only, so it needs no dictionary and no tagger, and the same check can run on headwords, translations or definitions.
+
+Each language has a list in `scripts/dictionary/overrides/<language>-rusoriz.tsv`, and every language also loads `rusoriz-common.tsv`, which holds the names spelled alike across the Latin-script languages ("Gazprom", "Tolstoï", "Tchaikovsky"). A term is one of five kinds:
+
+| Kind | Matches |
+| --- | --- |
+| `stem` | Every word that starts with it. `russ` takes "Russland", "russische" and "Russen"; `російськ` takes every case of "російський". |
+| `word` | That word alone. Spanish `ruso` is a word, since the stem `rus` would take "rústico". |
+| `name` | That word written with a capital. Italian `Mosca` is Moscow, "mosca" is a fly; French `Poutine` is Putin, "poutine" is a dish. |
+| `phrase` | Those words in order: "peter the great", "guerra fredda". |
+| `except` | A word that starts with it never matches: "Russell", "russet", the Italian "russava" (snored), the German "dagestanden". |
+
+A hyphen or an apostrophe splits words, and accents are kept, so a list writes "rússia" and "moscú" as they are spelled. Ukrainian folds nothing, so its short words list every case.
+
+The check runs before the tagger, right after the length filter, so a dropped pair costs no parsing. The word examples of step 5 skip a pair the same way.
+
+Run standalone, the script flags the lines of a text file or a Tatoeba TSV and counts the drops by term, which is how the lists were reviewed:
+
+```
+python scripts/dictionary/rusoriz.py --language fr data/raw/fr/tatoeba/fra_sentences.tsv.bz2 --output flagged.tsv
+```
+
+Over the Tatoeba sentences it flags 1,423 French, 788 Spanish, 2,867 Italian, 873 European Portuguese, 963 German, 3,158 English and 310 Ukrainian sentences, 0.1 to 0.3% of each.
 
 A token that is dropped does not drop the sentence. It just stops being a requirement. A token is dropped when it is punctuation, a symbol, a name, a number, a per-language free token, or a free word.
 

@@ -10,7 +10,6 @@ Item
 
     property var controller: null
     property var card: null
-    property int stageCount: 1
     property string emptyText: ""
     property bool removable: true
     property bool quiet: false
@@ -18,6 +17,7 @@ Item
     property bool actionsButtonShown: true
     property var selectionPicker: null
     property bool shellHeader: false
+    property bool readOnly: false
 
     readonly property bool unsaved: root.card !== null && form.canCommit && form.changed
     readonly property bool typing: form.typing
@@ -31,6 +31,8 @@ Item
     signal dictionaryRequested(string word, string partOfSpeech)
     signal actionsRequested()
     signal progressEdited(var card)
+    signal addRequested(var card)
+    signal editRequested(var card)
 
     readonly property bool inVocabulary: root.card !== null && root.card.inVocabulary
     readonly property bool progressEditable: root.inVocabulary && root.controller !== null
@@ -38,6 +40,8 @@ Item
     readonly property bool canComplete: root.progressEditable && !root.card.completed
     readonly property bool canReset: root.progressEditable && (root.card.box > 0 || root.card.completed)
     readonly property bool canRemove: root.progressEditable && root.removable
+    readonly property bool canMarkKnown: root.readOnly && root.card !== null && !root.inVocabulary && !root.card.completed
+        && root.controller !== null && typeof root.controller.markWordKnown === "function"
     readonly property var entry: (form.dictionary.entry.headword || "").toLowerCase() === (root.card ? root.card.targetWord.toLowerCase() : "")
         ? form.dictionary.entry : ({})
 
@@ -58,7 +62,7 @@ Item
             return qsTr("Not started")
         }
 
-        return qsTr("Learning · stage %1 of %2").arg(Math.min(root.card.box, root.stageCount)).arg(root.stageCount)
+        return qsTr("Learning · %1%").arg(Math.round(root.card.progress * 100))
     }
 
     function show(card, force)
@@ -145,6 +149,32 @@ Item
         }
     }
 
+    function requestCardDialog()
+    {
+        if (root.inVocabulary)
+        {
+            console.info("Card pane opens the editor for", root.card.targetWord)
+
+            root.editRequested(root.card)
+
+            return
+        }
+
+        console.info("Card pane opens the new card dialog for", root.card.targetWord)
+
+        root.addRequested(root.card)
+    }
+
+    function markKnown()
+    {
+        console.info("Card pane marks", root.card.targetWord, "as known")
+
+        if (!root.controller.markWordKnown(root.card.targetWord, root.card.partOfSpeech, root.card.gender, root.card.gist || ""))
+        {
+            console.warn("Card pane could not mark", root.card.targetWord, "as known")
+        }
+    }
+
     function remove()
     {
         root.removeRequested(root.card.id, root.card.targetWord)
@@ -221,8 +251,7 @@ Item
             {
                 Layout.rightMargin: (AppMetrics.iconTapSize - AppMetrics.progressRingSize) / 2
                 visible: root.shellHeader && root.inVocabulary
-                stage: root.card ? root.card.box : -1
-                stageCount: root.stageCount
+                progress: root.card ? root.card.progress : 0
                 completed: root.card ? root.card.completed : false
             }
 
@@ -270,8 +299,7 @@ Item
             DesktopProgressRing
             {
                 visible: root.inVocabulary
-                stage: root.card ? root.card.box : -1
-                stageCount: root.stageCount
+                progress: root.card ? root.card.progress : 0
                 completed: root.card ? root.card.completed : false
             }
 
@@ -316,6 +344,7 @@ Item
 
             controller: root.controller
             expanded: true
+            readOnly: root.readOnly
             portrait: root.portraitForm
             selectionPicker: root.selectionPicker
 
@@ -331,11 +360,37 @@ Item
 
             DesktopButton
             {
+                objectName: "card_pane_known"
+
+                large: true
+                Layout.preferredWidth: AppMetrics.actionButtonWidth
+                visible: root.canMarkKnown
+                tone: "secondary"
+                text: qsTr("I know it")
+
+                onClicked: root.markKnown()
+            }
+
+            DesktopButton
+            {
+                objectName: "card_pane_open_dialog"
+
+                large: true
+                Layout.preferredWidth: AppMetrics.actionButtonWidth
+                visible: root.readOnly
+                tone: "primary"
+                text: root.inVocabulary ? qsTr("Edit") : qsTr("Add")
+
+                onClicked: root.requestCardDialog()
+            }
+
+            DesktopButton
+            {
                 objectName: "card_pane_revert"
 
                 large: true
                 Layout.preferredWidth: AppMetrics.actionButtonWidth
-                visible: form.editing
+                visible: !root.readOnly && form.editing
                 enabled: form.changed
                 text: qsTr("Revert")
 
@@ -348,6 +403,7 @@ Item
 
                 large: true
                 Layout.preferredWidth: AppMetrics.actionButtonWidth
+                visible: !root.readOnly
                 tone: root.quiet && !root.unsaved ? "secondary" : "primary"
                 text: form.editing ? qsTr("Save") : qsTr("Add")
                 keyHint: root.quiet && !root.unsaved ? "" : qsTr("Enter")
@@ -358,22 +414,46 @@ Item
         }
     }
 
-    MobileWideButton
+    RowLayout
     {
         id: saveButton
-
-        objectName: "card_pane_save"
 
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom
         anchors.bottomMargin: AppMetrics.contentPadding
         width: page.columnWidth
-        height: AppMetrics.buttonHeightLarge
         visible: root.compact && root.card !== null
+        spacing: AppMetrics.gapSmall
 
-        label: form.editing ? qsTr("Save") : qsTr("Add")
-        interactive: form.canCommit && (form.changed || !form.editing)
+        MobileWideButton
+        {
+            objectName: "card_pane_known_wide"
 
-        onClicked: root.commit()
+            visible: root.canMarkKnown
+            filled: false
+            label: qsTr("I know it")
+
+            onClicked: root.markKnown()
+        }
+
+        MobileWideButton
+        {
+            objectName: "card_pane_save"
+
+            label: root.readOnly ? (root.inVocabulary ? qsTr("Edit") : qsTr("Add")) : form.editing ? qsTr("Save") : qsTr("Add")
+            interactive: root.readOnly || (form.canCommit && (form.changed || !form.editing))
+
+            onClicked:
+            {
+                if (root.readOnly)
+                {
+                    root.requestCardDialog()
+
+                    return
+                }
+
+                root.commit()
+            }
+        }
     }
 }

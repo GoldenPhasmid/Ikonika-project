@@ -4,18 +4,18 @@ agua	noun	1	water	133
 par	noun	0	couple	140
 país	noun	0	country	145
 esposo	noun	0	husband	161
-puerta	noun	1	door	168
+puerta	noun	1	door	167
 dar	verb		give	169
 pensar	verb		think	173
 pequeño	adj		little	176
 venir	verb		come	184
 ayuda	noun	1	help	186
-malo	adj		bad	190
-necesitar	verb		need	196
+malo	adj		bad	189
+necesitar	verb		need	195
 cita	noun	1	date	208
 creer	verb		think	209
 mesa	noun	1	table	218
-ahora	adv		now	238
+ahora	adv		now	237
 pelo	noun	0	hair	244
 mirar	verb		look	248
 regla	noun	1	rule	269
@@ -23,111 +23,111 @@ gustar	verb		like	274
 difícil	adj		hard	306
 zapato	noun	0	shoe	308
 hablar	verb		talk	320
-tomar	verb		take	334
+tomar	verb		take	331
 periódico	noun	0	newspaper	347
+quedar	verb		stay	367
 copa	noun	1	drink	370
-quedar	verb		stay	373
 último	adj		last	374
 hermoso	adj		beautiful	398
-empresa	noun	1	company	441
-trabajar	verb		work	462
-grande	adj		big	465
-vivir	verb		live	470
-siempre	adv		always	479
-tumba	noun	1	grave	491
-broma	noun	1	joke	534
-preocupar	verb		worry	547
-maravilloso	adj		wonderful	583
-comer	verb		eat	599
-espalda	noun	1	back	615
-blanco	adj		white	649
-dormir	verb		sleep	656
-amanecer	noun	0	dawn	659
-impuesto	noun	0	tax	730
-comprar	verb		buy	797
-agradable	adj		nice	847
-perder	verb		lose	862
-pájaro	noun	0	bird	889
-verdadero	adj		real	956
-beber	verb		drink	986
-felicidad	noun	1	happiness	1010
-enseñar	verb		teach	1119
-cantante	noun	2	singer	1124
-quizás	adv		maybe	1151
-entender	verb		understand	1188
-mejilla	noun	1	cheek	1234
-enfermo	adj		sick	1313
+empresa	noun	1	company	443
+trabajar	verb		work	463
+grande	adj		big	468
+vivir	verb		live	472
+siempre	adv		always	477
+tumba	noun	1	grave	493
+broma	noun	1	joke	536
+preocupar	verb		worry	549
+maravilloso	adj		wonderful	585
+comer	verb		eat	600
+espalda	noun	1	back	616
+blanco	adj		white	651
+dormir	verb		sleep	658
+amanecer	noun	0	dawn	661
+impuesto	noun	0	tax	733
+comprar	verb		buy	799
+agradable	adj		nice	850
+perder	verb		lose	864
+pájaro	noun	0	bird	891
+verdadero	adj		real	958
+beber	verb		drink	989
+felicidad	noun	1	happiness	1013
+enseñar	verb		teach	1122
+cantante	noun	2	singer	1125
+quizás	adv		maybe	1157
+entender	verb		understand	1189
+mejilla	noun	1	cheek	1236
+enfermo	adj		sick	1316
 despacho	noun	0	office	1335
-esconder	verb		hide	1476
-sofá	noun	0	couch	1490
-limpio	adj		clean	1496
-correr	verb		run	1630
-canasta	noun	1	basket	1651
-empujón	noun	0	push	1803
-oler	verb		smell	1901
-lejos	adv		far	1967
-herrero	noun	0	blacksmith	1996
-profundo	adj		deep	2022
-patín	noun	0	skate	2143
-soñar	verb		dream	2157
-callar	verb		shut	2290
-despierto	adj		awake	2315
-columpio	noun	0	swing	2337
-vistazo	noun	0	look	2531
-incorrecto	adj		wrong	2660
-conducir	verb		drive	2692
-veterinario	noun	0	vet	2773
-revisar	verb		check	2994
-pérdida	noun	1	loss	3016
-diminuto	adj		tiny	3174
-amar	verb		love	3244
-manzanilla	noun	1	chamomile	3290
-inútil	adj		useless	3477
-brillar	verb		shine	3580
-urraca	noun	1	magpie	3616
-lagartija	noun	1	lizard	3901
-ocultar	verb		hide	3908
-aconsejar	verb		advise	4313
-laberinto	noun	0	maze	4480
-jamás	adv		never	4585
-empresarial	adj		business	4703
-latir	verb		beat	5046
-alcaide	noun	2	warden	5149
-nombrar	verb		name	5690
-conjuro	noun	0	spell	5834
-liviano	adj		light	6102
-suceso	noun	0	event	6564
-alabar	verb		praise	6932
-occidente	noun	0	west	7362
-fronterizo	adj		border	7768
-amenazar	verb		threaten	7821
-tobogán	noun	0	slide	8078
-historieta	noun	1	comic	9192
-hallar	verb		find	9256
-tibio	adj		warm	10094
-esquirol	noun	0	scab	11180
-exigir	verb		demand	11658
-plateado	noun	0	silver	13150
-nuevamente	adv		again	14196
-facturar	verb		bill	14755
-mayoreo	noun	0	wholesale	15754
-sudoroso	adj		sweaty	15966
-damnificado	noun	0	victim	18426
-arrojar	verb		throw	18645
-indignante	adj		outrageous	20345
-voltear	verb		turn	20909
-maicena	noun	1	cornstarch	21220
-barajada	noun	1	shuffle	23596
-escofina	noun	1	rasp	25507
-calamita	noun	1	lodestone	26510
-ambientalista	adj		environmental	26953
-rociar	verb		spray	28147
-erizo	noun	0	hedgehog	28410
-mantecoso	adj		buttery	30023
-embolsar	verb		bag	33292
-rasero	noun	0	standard	33499
-sitiador	adj		besieger	33631
-encapuchar	verb		hood	36032
-amorosamente	adv		lovingly	38143
-desaguar	verb		drain	38163
-embaldosar	verb		tile	40754
+esconder	verb		hide	1478
+sofá	noun	0	couch	1492
+limpio	adj		clean	1500
+correr	verb		run	1632
+canasta	noun	1	basket	1653
+empujón	noun	0	push	1804
+oler	verb		smell	1904
+lejos	adv		far	1972
+herrero	noun	0	blacksmith	1999
+profundo	adj		deep	2026
+patín	noun	0	skate	2145
+soñar	verb		dream	2159
+callar	verb		shut	2292
+despierto	adj		awake	2319
+columpio	noun	0	swing	2341
+vistazo	noun	0	look	2535
+incorrecto	adj		wrong	2663
+conducir	verb		drive	2695
+veterinario	noun	0	vet	2777
+revisar	verb		check	2999
+pérdida	noun	1	loss	3022
+diminuto	adj		tiny	3179
+amar	verb		love	3247
+manzanilla	noun	1	chamomile	3297
+inútil	adj		useless	3484
+brillar	verb		shine	3585
+urraca	noun	1	magpie	3622
+lagartija	noun	1	lizard	3905
+ocultar	verb		hide	3912
+aconsejar	verb		advise	4316
+laberinto	noun	0	maze	4483
+jamás	adv		never	4591
+empresarial	adj		business	4708
+latir	verb		beat	5050
+alcaide	noun	2	warden	5155
+nombrar	verb		name	5697
+conjuro	noun	0	spell	5841
+liviano	adj		light	6112
+suceso	noun	0	event	6567
+alabar	verb		praise	6938
+occidente	noun	0	west	7372
+fronterizo	adj		border	7780
+amenazar	verb		threaten	7833
+tobogán	noun	0	slide	8090
+historieta	noun	1	comic	9206
+hallar	verb		find	9270
+tibio	adj		warm	10104
+esquirol	noun	0	scab	11191
+exigir	verb		demand	11672
+plateado	noun	0	silver	13162
+nuevamente	adv		again	14209
+facturar	verb		bill	14774
+mayoreo	noun	0	wholesale	15773
+sudoroso	adj		sweaty	15986
+damnificado	noun	0	victim	18450
+arrojar	verb		throw	18671
+indignante	adj		outrageous	20370
+voltear	verb		turn	20928
+maicena	noun	1	cornstarch	21249
+barajada	noun	1	shuffle	23624
+escofina	noun	1	rasp	25536
+calamita	noun	1	lodestone	26544
+ambientalista	adj		environmental	26989
+rociar	verb		spray	28183
+erizo	noun	0	hedgehog	28447
+mantecoso	adj		buttery	30058
+embolsar	verb		bag	33332
+rasero	noun	0	standard	33538
+sitiador	adj		besieger	33670
+encapuchar	verb		hood	36069
+amorosamente	adv		lovingly	38179
+desaguar	verb		drain	38201
+embaldosar	verb		tile	40791

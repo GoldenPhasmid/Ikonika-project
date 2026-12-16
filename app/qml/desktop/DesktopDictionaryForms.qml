@@ -14,7 +14,7 @@ ColumnLayout
 
     signal formSpeakRequested(string form)
     signal tensePickRequested()
-    signal trainRequested(string kind, string headword, string tense)
+    signal trainRequested(string kind, string headword, string tense, Item source)
 
     onFormsChanged: root.chosenKey = root.forms.matchedKey || ""
 
@@ -233,39 +233,82 @@ ColumnLayout
         readonly property bool stacked: width < AppMetrics.twoColumnMinimumWidth
 
         Layout.fillWidth: true
-        columns: stacked ? 2 : 3
+        columns: stacked ? 1 : 2
         columnSpacing: AppMetrics.gapSmall
         rowSpacing: AppMetrics.gapSmall
 
         DesktopSectionLabel
         {
             Layout.fillWidth: true
-            Layout.columnSpan: parent.stacked ? 2 : 1
             text: root.verb ? qsTr("Conjugation") : qsTr("Forms")
         }
 
-        DesktopButton
+        GridLayout
         {
-            objectName: "dictionary_synonyms"
-            Layout.fillWidth: parent.stacked
-            Layout.preferredWidth: parent.stacked ? 1 : -1
-            visible: root.verb && root.synonymsUrl.length > 0
-            text: qsTr("Synonyms")
-            iconName: "external_link"
-            Accessible.name: qsTr("See synonyms on Reverso")
-            onClicked: Qt.openUrlExternally(root.synonymsUrl)
-        }
+            id: formsActions
 
-        DesktopButton
-        {
-            objectName: "dictionary_reverso"
-            Layout.fillWidth: parent.stacked
-            Layout.preferredWidth: parent.stacked ? 1 : -1
-            visible: root.verb && root.conjugationUrl.length > 0
-            text: qsTr("Conjugations")
-            iconName: "external_link"
-            Accessible.name: qsTr("See conjugation on Reverso")
-            onClicked: Qt.openUrlExternally(root.conjugationUrl)
+            readonly property bool stacked: parent.stacked
+            readonly property bool linksPaired: synonymsButton.visible && conjugationsButton.visible
+
+            Layout.fillWidth: stacked
+            columns: stacked ? 2 : 3
+            columnSpacing: AppMetrics.gapSmall
+            rowSpacing: AppMetrics.gapSmall
+
+            DesktopButton
+            {
+                id: synonymsButton
+
+                objectName: "dictionary_synonyms"
+                Layout.fillWidth: formsActions.stacked
+                Layout.preferredWidth: formsActions.stacked ? 1 : -1
+                Layout.columnSpan: formsActions.stacked && !formsActions.linksPaired ? 2 : 1
+                visible: root.synonymsUrl.length > 0
+                text: qsTr("Synonyms")
+                iconName: "external_link"
+                Accessible.name: qsTr("See synonyms on Reverso")
+                onClicked: Qt.openUrlExternally(root.synonymsUrl)
+            }
+
+            DesktopButton
+            {
+                id: conjugationsButton
+
+                objectName: "dictionary_reverso"
+                Layout.fillWidth: formsActions.stacked
+                Layout.preferredWidth: formsActions.stacked ? 1 : -1
+                Layout.columnSpan: formsActions.stacked && !formsActions.linksPaired ? 2 : 1
+                visible: root.verb && root.conjugationUrl.length > 0
+                text: qsTr("Conjugations")
+                iconName: "external_link"
+                Accessible.name: qsTr("See conjugation on Reverso")
+                onClicked: Qt.openUrlExternally(root.conjugationUrl)
+            }
+
+            DesktopButton
+            {
+                id: trainButton
+
+                objectName: "dictionary_train_forms"
+                Layout.fillWidth: formsActions.stacked
+                Layout.columnSpan: formsActions.stacked ? 2 : 1
+                tone: "primary"
+                iconName: root.agreement ? "session_forms" : "session_conjugation"
+                visible: root.trainable
+                text: root.agreement ? qsTr("Train forms")
+                    : root.shownTense ? qsTr("Train %1").arg(root.shownTense.label) : ""
+                onClicked:
+                {
+                    if (root.agreement)
+                    {
+                        root.trainRequested(root.forms.wordKind, root.forms.headword, "", trainButton)
+
+                        return
+                    }
+
+                    root.trainRequested("verb", root.forms.headword, root.shownTense.name, trainButton)
+                }
+            }
         }
     }
 
@@ -359,26 +402,5 @@ ColumnLayout
         speakable: true
 
         onFormClicked: function(form) { root.formSpeakRequested(form.replace(/<[^>]+>/g, "").trim()) }
-    }
-
-    DesktopButton
-    {
-        objectName: "dictionary_train_forms"
-        Layout.fillWidth: true
-        Layout.topMargin: AppMetrics.gapTight
-        visible: root.trainable
-        text: root.agreement ? qsTr("Train forms")
-            : root.shownTense ? qsTr("Train %1").arg(root.shownTense.label) : ""
-        onClicked:
-        {
-            if (root.agreement)
-            {
-                root.trainRequested(root.forms.wordKind, root.forms.headword, "")
-
-                return
-            }
-
-            root.trainRequested("verb", root.forms.headword, root.shownTense.name)
-        }
     }
 }

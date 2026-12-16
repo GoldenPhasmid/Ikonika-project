@@ -8,7 +8,6 @@ Popup
     id: root
 
     property var controller: null
-    property int maxStage: 1
     property string documentId: ""
     property int tab: 0
     property bool renaming: false
@@ -852,8 +851,8 @@ Popup
                                 partOfSpeech: modelData.partOfSpeech
                                 gender: modelData.gender
                                 stage: modelData.stage
+                                progress: modelData.progress
                                 completed: modelData.completed
-                                maxStage: root.maxStage
                             }
                         }
 

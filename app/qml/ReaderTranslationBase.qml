@@ -11,7 +11,6 @@ Item
     property var geometry: null
     property string text: ""
     property string sentence: ""
-    property int maxStage: 1
     property bool readAloudOffered: false
     property bool knownOffered: false
     property real contentWidth: root.width

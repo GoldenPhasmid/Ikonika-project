@@ -18,6 +18,7 @@
 #include <unordered_map>
 #include <vector>
 
+class FCardState;
 class FMasteryLoopStage;
 class FMasteryStage;
 class SessionSettings;
@@ -85,6 +86,10 @@ protected:
     void StartStages();
     void ResetStages();
     void AdvanceToNextStage();
+
+    bool RemoveSessionCard(FCardState* State, const std::string& CardId, std::vector<std::string> StageCardIds);
+    void RemoveFromStages(const std::vector<std::string>& CardIds);
+    static std::vector<FTCardHandle> RestoreSessionCards(const QJsonArray& Ids, std::vector<std::string>& MissingCardIds);
 
     IExerciseFlowStage* GetCurrentStage() const;
 

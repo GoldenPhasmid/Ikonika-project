@@ -7,7 +7,6 @@ Rectangle
     id: root
 
     required property var lookup
-    property int maxStage: 1
 
     property string sourceSentence: ""
 
@@ -153,8 +152,8 @@ Rectangle
                 translation: modelData.translation || ""
                 cefrLevel: modelData.cefrLevel || ""
                 stage: modelData.stage !== undefined ? modelData.stage : -1
+                progress: modelData.progress ?? 0
                 completed: !!modelData.completed
-                maxStage: root.maxStage
 
                 onClicked: root.addWordRequested(modelData.word,
                                                  (modelData.translation || "").split(", ")[0] || "",

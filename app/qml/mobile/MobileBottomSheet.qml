@@ -134,6 +134,32 @@ Item
         return true
     }
 
+    function scrollsAt(scenePosition)
+    {
+        let item = panel
+        let point = panel.mapFromItem(null, scenePosition)
+
+        while (item)
+        {
+            if (item !== panel && item.contentHeight !== undefined && item.interactive
+                && item.contentHeight > item.height + 0.5)
+            {
+                return true
+            }
+
+            const child = item.childAt(point.x, point.y)
+            if (!child)
+            {
+                return false
+            }
+
+            point = item.mapToItem(child, point.x, point.y)
+            item = child
+        }
+
+        return false
+    }
+
     function leave(hideAfterwards)
     {
         root.hideAfterLeaving = hideAfterwards
@@ -248,8 +274,21 @@ Item
         {
             id: sheetDrag
 
+            property bool yieldsToScroll: false
+
             target: null
             xAxis.enabled: false
+            grabPermissions: sheetDrag.yieldsToScroll ? PointerHandler.ApprovesTakeOverByAnything
+                : PointerHandler.CanTakeOverFromItems | PointerHandler.CanTakeOverFromHandlersOfDifferentType
+                  | PointerHandler.ApprovesTakeOverByAnything
+
+            onGrabChanged: function(transition, point)
+            {
+                if (transition === PointerDevice.GrabPassive)
+                {
+                    sheetDrag.yieldsToScroll = root.scrollsAt(point.scenePressPosition)
+                }
+            }
 
             onActiveTranslationChanged:
             {

@@ -5,7 +5,6 @@ MobileBottomSheet
     id: root
 
     signal practiceRequested()
-    signal addWordRequested()
 
     function run(action)
     {
@@ -23,19 +22,9 @@ MobileBottomSheet
 
             title: qsTr("Practice")
 
-            onClicked: root.run(root.practiceRequested)
-
-            MobileSettingsChevron {}
-        }
-
-        MobileSettingsRow
-        {
-            objectName: "vocabulary_add_word"
-
-            title: qsTr("Add word")
             lastRow: true
 
-            onClicked: root.run(root.addWordRequested)
+            onClicked: root.run(root.practiceRequested)
 
             MobileSettingsChevron {}
         }

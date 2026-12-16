@@ -498,7 +498,7 @@ Item
                     anchors.fill: parent
                     todayActive: root.lufiActive && Qt.application.state === Qt.ApplicationActive
                         && cat.y + cat.height > scroll.contentY && cat.y < scroll.contentY + scroll.height
-                    goalComplete: root.goalReached || (root.daily.dailyGoal <= 0 && root.reviewTotal > 0 && root.reviewRatio >= 1)
+                    goalComplete: (root.goalReached || (root.daily.dailyGoal <= 0 && root.reviewTotal > 0)) && root.reviewRatio >= 1
                     daily: root.daily
                     training: root.intensive ? root.intensive.controller : null
                     review: root.repetition ? root.repetition.controller : null

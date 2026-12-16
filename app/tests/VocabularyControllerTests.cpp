@@ -17,6 +17,7 @@
 
 #include <QElapsedTimer>
 
+#include <algorithm>
 #include <string>
 
 namespace
@@ -230,6 +231,23 @@ TEST_CASE("Reloading the vocabulary keeps the search, resetting the view clears 
     CHECK(WordsIn(Controller).size() == 3);
 }
 
+TEST_CASE("Resetting the view keeps the filter and the chosen sort", "[vocabulary]")
+{
+    FAppDatabaseGuard DatabaseGuard;
+
+    SeedThreeStages();
+    VocabularyController Controller;
+    Controller.SetFilterKeys({QStringLiteral("learning")});
+    Controller.SetSortKey(QStringLiteral("created"));
+    Controller.SetSortDescending(true);
+
+    Controller.resetView();
+
+    CHECK(Controller.GetFilterKeys() == QStringList{QStringLiteral("learning")});
+    CHECK(Controller.GetSortKey() == QStringLiteral("created"));
+    CHECK(Controller.IsSortDescending());
+}
+
 TEST_CASE("Search ignores missing accents", "[vocabulary]")
 {
     FAppDatabaseGuard DatabaseGuard;
@@ -246,22 +264,22 @@ TEST_CASE("Search ignores missing accents", "[vocabulary]")
     CHECK(WordsIn(Controller) == QStringList{QStringLiteral("élève")});
 }
 
-TEST_CASE("Sorting by word is alphabetical and reverses when descending", "[vocabulary]")
+TEST_CASE("Sorting by creation time reverses when descending", "[vocabulary]")
 {
     FAppDatabaseGuard DatabaseGuard;
 
     SeedThreeStages();
     VocabularyController Controller;
 
-    Controller.SetSortKey(QStringLiteral("word"));
+    Controller.SetSortKey(QStringLiteral("created"));
 
-    CHECK(WordsIn(Controller) == QStringList({QStringLiteral("chat"), QStringLiteral("chien"),
-                                              QStringLiteral("oiseau")}));
+    QStringList Newest = WordsIn(Controller);
+    REQUIRE(Newest.size() == 3);
 
     Controller.SetSortDescending(true);
 
-    CHECK(WordsIn(Controller) == QStringList({QStringLiteral("oiseau"), QStringLiteral("chien"),
-                                              QStringLiteral("chat")}));
+    std::reverse(Newest.begin(), Newest.end());
+    CHECK(WordsIn(Controller) == Newest);
 }
 
 TEST_CASE("addCard keeps the part of speech the word was picked with", "[vocabulary]")

@@ -5,7 +5,7 @@
 #include "StageSessionControllerBase.h"
 
 #include <QByteArray>
-#include <QElapsedTimer>
+#include "AppStudyClock.h"
 #include <QString>
 #include <QtQml/qqmlregistration.h>
 
@@ -31,7 +31,7 @@ public:
     Q_INVOKABLE bool startDueToday();
     Q_INVOKABLE void restartSession();
     Q_INVOKABLE void endSession();
-    Q_INVOKABLE bool removeCard(const QString& cardId);
+    bool removeCard(const QString& cardId);
     Q_INVOKABLE void continueToFollowUp() override;
 
     int GetCardCount() const;
@@ -77,7 +77,7 @@ private:
     std::unordered_set<std::string> ForgottenInQuickPass;
     int ReviewCardCount = 0;
 
-    QElapsedTimer SessionTimer;
+    AppStudyStopwatch SessionTimer{this};
     qint64 AccumulatedElapsedMs = 0;
 
     bool bResumingCheckpoint = false;

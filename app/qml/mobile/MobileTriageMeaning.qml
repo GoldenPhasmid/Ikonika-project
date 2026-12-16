@@ -9,7 +9,6 @@ Rectangle
     property var translations: []
     property var picked: []
     property bool expanded: false
-    property int stageCount: 1
     property int chipRows: 0
     property bool animated: true
 
@@ -60,7 +59,6 @@ Rectangle
 
         meaning: root.meaning
         picked: root.picked
-        stageCount: root.stageCount
 
         Behavior on opacity { NumberAnimation { duration: AppMetrics.motionFast } }
     }
@@ -117,8 +115,7 @@ Rectangle
             {
                 Layout.alignment: Qt.AlignTop
                 visible: root.learned
-                stage: root.meaning.learnedStage
-                stageCount: root.stageCount
+                progress: root.meaning.learnedProgress ?? 0
                 completed: !!root.meaning.completed
             }
         }

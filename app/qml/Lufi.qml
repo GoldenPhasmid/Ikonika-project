@@ -403,6 +403,7 @@ Item
             ? (root.blinking ? "Eyes Closed" : root.idleEyes[Math.min(root.completedSessions, root.idleEyes.length - 1)])
             : "Eyes Authored"
         nightEyes: root.nightEyes
+        sleepSymbolColour: AppTheme.colourText
         frame: root.frameNumber
 
         onClipsChanged: Qt.callLater(root.syncProgress)

@@ -35,6 +35,7 @@ Item
     signal learnRequested(string userDeckId)
     signal practiceRequested(string userDeckId)
     signal addCardRequested()
+    signal deckWordAddRequested(var card)
     signal searchRequested()
     signal wordOpened(string word, string partOfSpeech)
     signal editWordRequested(string cardId, string word, string translation, int gender, string partOfSpeech, int box)
@@ -265,6 +266,11 @@ Item
                 onRemoveCardRequested: function(cardId, word) { splitScreen.removeCard(cardId) }
                 onCardRemoved: function(cardId) { root.cardRemoved(cardId) }
                 onCardActionsRequested: root.cardActionsOpen = true
+                onCardAddRequested: function(card) { root.deckWordAddRequested(card) }
+                onCardEditRequested: function(card)
+                {
+                    root.editWordRequested(card.id, card.targetWord, card.translation, card.gender, card.partOfSpeech, card.box)
+                }
             }
         }
     }

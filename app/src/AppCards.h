@@ -27,6 +27,7 @@ public:
 
 signals:
     void cardAdded(const QString& CardId);
+    void cardRemoved(const QString& CardId);
 };
 
 struct FTenseOffer

@@ -35,6 +35,7 @@ namespace
     constexpr const char* ReminderTimeKey = "reminder/timeOfDayMinutes";
     constexpr const char* ReminderMessageKey = "reminder/message";
     constexpr const char* LaunchAtStartupKey = "startup/launchAtStartup";
+    constexpr const char* TransitionsKey = "motion/transitions";
     constexpr const char* LegacyRequireExactAccentsKey = "answers/requireExactAccents";
     constexpr const char* ExamplesPerSenseKey = "dictionary/examplesPerSense";
     constexpr const char* WebSearchSourceKey = "dictionary/webSearchSource";
@@ -796,6 +797,18 @@ void FTSettings::SetLaunchAtStartup(bool bValue)
     Write(QLatin1String(LaunchAtStartupKey), bValue);
 }
 
+bool FTSettings::GetTransitionsEnabled() const
+{
+    return bTransitionsEnabled;
+}
+
+void FTSettings::SetTransitionsEnabled(bool bValue)
+{
+    bTransitionsEnabled = bValue;
+
+    Write(QLatin1String(TransitionsKey), bValue);
+}
+
 void FTSettings::SetReminderTimeMinutes(int Minutes)
 {
     // Clamped rather than rejected: a time outside the day would simply never arrive.
@@ -1164,6 +1177,9 @@ void FTSettings::ReloadFromDisk()
     bLaunchAtStartup = Settings.value(
         LaunchAtStartupKey,
         ShippedDefault(LaunchAtStartupKey, bLaunchAtStartup)).toBool();
+    bTransitionsEnabled = Settings.value(
+        TransitionsKey,
+        ShippedDefault(TransitionsKey, bTransitionsEnabled)).toBool();
     DictionaryDisplayRules = ReadDictionaryDisplayRules(Settings);
     WebSearchSource = Settings.value(
         WebSearchSourceKey,

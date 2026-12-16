@@ -7,6 +7,8 @@
 #include <QVariantMap>
 #include <QtQml/qqmlregistration.h>
 
+#include <optional>
+
 class AppMachineTranslation;
 
 class DictionaryController : public QObject
@@ -40,6 +42,8 @@ public:
     explicit DictionaryController(QObject* Parent = nullptr);
 
     static constexpr int ResultLimit = 50;
+
+    static QString GetGenderName(const std::optional<int>& Gender);
 
     Q_INVOKABLE void search(const QString& Text);
     Q_INVOKABLE void recordSearch();

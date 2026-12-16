@@ -338,13 +338,13 @@ TEST_CASE("A spelling group bigger than the batch count doubles up only where it
     }
 }
 
-TEST_CASE("Earlier boxes fill the earlier batches first", "[repetition]")
+TEST_CASE("Lower stability fills the earlier batches first", "[repetition]")
 {
     ReviewWordCountGuard Guard;
     FTSettings::Get().SetReviewWordCount(20);
 
-    // 80 cards, 20 in each of boxes 1 through 4 - divides evenly into four batches of 20, so each
-    // batch ends up holding exactly one box's worth.
+    // 80 cards, 20 at each of four stabilities - divides evenly into four batches of 20, so each
+    // batch ends up holding exactly one stability's worth.
     std::vector<FTCardHandle> Cards;
 
     for (int Stage = 1; Stage <= 4; ++Stage)
@@ -355,6 +355,7 @@ TEST_CASE("Earlier boxes fill the earlier batches first", "[repetition]")
             Card.Id = "stage" + std::to_string(Stage) + "-" + std::to_string(Index);
             Card.TargetWord = "mot" + std::to_string(Stage) + "-" + std::to_string(Index);
             Card.LeitnerStage = Stage;
+            Card.Stability = static_cast<double>(Stage);
 
             Cards.push_back(MakeCardHandle(std::move(Card)));
         }
@@ -367,19 +368,19 @@ TEST_CASE("Earlier boxes fill the earlier batches first", "[repetition]")
     {
         for (const FTCardHandle& Card : Batches[Index])
         {
-            CHECK(Card->LeitnerStage == static_cast<int>(Index) + 1);
+            CHECK(Card->Stability == static_cast<double>(Index + 1));
         }
     }
 }
 
-TEST_CASE("A box that straddles two batches still keeps earlier boxes ahead of later ones",
+TEST_CASE("A stability that straddles two batches still keeps lower stability ahead",
          "[repetition]")
 {
     ReviewWordCountGuard Guard;
     FTSettings::Get().SetReviewWordCount(20);
 
-    // 30 cards in box 1, 30 in box 2: 60 total, three batches of 20. Box 1 fills the first batch
-    // and part of the second; box 2 never appears before box 1 has run out.
+    // 30 cards at stability 1, 30 at stability 2: 60 total, three batches of 20. The lower ones fill
+    // the first batch and part of the second; the higher ones never appear before the lower run out.
     std::vector<FTCardHandle> Cards;
 
     for (int Index = 0; Index < 30; ++Index)
@@ -388,6 +389,7 @@ TEST_CASE("A box that straddles two batches still keeps earlier boxes ahead of l
         Card.Id = "a" + std::to_string(Index);
         Card.TargetWord = "mota" + std::to_string(Index);
         Card.LeitnerStage = 1;
+        Card.Stability = 1.0;
 
         Cards.push_back(MakeCardHandle(std::move(Card)));
     }
@@ -398,6 +400,7 @@ TEST_CASE("A box that straddles two batches still keeps earlier boxes ahead of l
         Card.Id = "b" + std::to_string(Index);
         Card.TargetWord = "motb" + std::to_string(Index);
         Card.LeitnerStage = 2;
+        Card.Stability = 2.0;
 
         Cards.push_back(MakeCardHandle(std::move(Card)));
     }
@@ -412,7 +415,7 @@ TEST_CASE("A box that straddles two batches still keeps earlier boxes ahead of l
     {
         for (const FTCardHandle& Card : Batches[Index])
         {
-            if (Card->LeitnerStage == 1)
+            if (Card->Stability == 1.0)
             {
                 LastBox1Batch = std::max(LastBox1Batch, static_cast<int>(Index));
             }
@@ -469,6 +472,70 @@ namespace
 
         return MakeCardHandle(std::move(Card));
     }
+
+    FTCardHandle MakeTranslatedCard(const std::string& Id, const std::string& Word, const std::string& Translation)
+    {
+        FTCard Card;
+        Card.Id = Id;
+        Card.TargetWord = Word;
+        Card.Translation = Translation;
+        Card.PartOfSpeech = "noun";
+
+        return MakeCardHandle(std::move(Card));
+    }
+
+    bool SharesBatch(const std::vector<std::vector<FTCardHandle>>& Batches, const std::string& FirstId,
+                     const std::string& SecondId)
+    {
+        for (const std::vector<FTCardHandle>& Batch : Batches)
+        {
+            const std::vector<std::string> Ids = IdsOf(Batch);
+
+            if (std::find(Ids.begin(), Ids.end(), FirstId) != Ids.end()
+                && std::find(Ids.begin(), Ids.end(), SecondId) != Ids.end())
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+}
+
+TEST_CASE("A training session treats spellings that differ only by accents as one", "[repetition]")
+{
+    const std::vector<FTCardHandle> Pool{
+        MakePoolCard("ou", "ou", "noun"), MakePoolCard("ou-accent", "où", "noun"), MakePoolCard("chat", "chat", "noun")};
+
+    CHECK(IdsOf(PickTrainingCards(Pool, 3)) == std::vector<std::string>{"ou", "chat"});
+}
+
+TEST_CASE("A training session takes one card per translation", "[repetition]")
+{
+    const std::vector<FTCardHandle> Pool{
+        MakeTranslatedCard("maison", "maison", "house, home"), MakeTranslatedCard("domicile", "domicile", "Home"),
+        MakeTranslatedCard("logis", "logis", "dwelling"), MakeTranslatedCard("cafe", "café", "café"),
+        MakeTranslatedCard("caferie", "caféterie", "cafe")};
+
+    CHECK(IdsOf(PickTrainingCards(Pool, 5)) == std::vector<std::string>{"maison", "logis", "cafe"});
+}
+
+TEST_CASE("Review keeps cards that share a translation in separate batches", "[repetition]")
+{
+    ReviewWordCountGuard Guard;
+    FTSettings::Get().SetReviewWordCount(20);
+
+    std::vector<FTCardHandle> Cards = MakeCards(76);
+    Cards.push_back(MakeTranslatedCard("maison", "maison", "house"));
+    Cards.push_back(MakeTranslatedCard("domicile", "domicile", "home, house"));
+    Cards.push_back(MakeTranslatedCard("ou", "ou", "or"));
+    Cards.push_back(MakeTranslatedCard("ou-accent", "Où", "where"));
+
+    const std::vector<std::vector<FTCardHandle>> Batches = SplitIntoRepetitionBatches(Cards, 1u);
+    REQUIRE(Batches.size() == 4);
+
+    CHECK_FALSE(SharesBatch(Batches, "maison", "domicile"));
+    CHECK_FALSE(SharesBatch(Batches, "ou", "ou-accent"));
 }
 
 TEST_CASE("A training session takes one card per spelling", "[repetition]")

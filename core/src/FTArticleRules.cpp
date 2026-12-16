@@ -40,6 +40,11 @@ namespace
     public:
         std::string GetDisplayWord(const FTCard& Subject) const override
         {
+            if (IsPluralGender(Subject.Gender))
+            {
+                return "les " + Subject.TargetWord;
+            }
+
             if (Subject.bElidesArticle || StartsWithFrenchVowelSound(Subject.TargetWord))
             {
                 return "l'" + Subject.TargetWord;
@@ -54,6 +59,11 @@ namespace
     public:
         std::string GetDisplayWord(const FTCard& Subject) const override
         {
+            if (IsPluralGender(Subject.Gender))
+            {
+                return (*Subject.Gender == GenderPluralFeminine ? "las " : "los ") + Subject.TargetWord;
+            }
+
             if (*Subject.Gender != GenderFeminine)
             {
                 return "el " + Subject.TargetWord;
@@ -73,6 +83,11 @@ namespace
     public:
         std::string GetDisplayWord(const FTCard& Subject) const override
         {
+            if (IsPluralGender(Subject.Gender))
+            {
+                return (*Subject.Gender == GenderPluralFeminine ? "as " : "os ") + Subject.TargetWord;
+            }
+
             return (*Subject.Gender == GenderFeminine ? "a " : "o ") + Subject.TargetWord;
         }
     };
@@ -108,6 +123,18 @@ namespace
     public:
         std::string GetDisplayWord(const FTCard& Subject) const override
         {
+            if (IsPluralGender(Subject.Gender))
+            {
+                if (*Subject.Gender == GenderPluralFeminine)
+                {
+                    return "le " + Subject.TargetWord;
+                }
+
+                const bool bTakesGli = StartsWithItalianVowel(Subject.TargetWord) || TakesItalianLo(Subject.TargetWord);
+
+                return (bTakesGli ? "gli " : "i ") + Subject.TargetWord;
+            }
+
             if (StartsWithItalianVowel(Subject.TargetWord))
             {
                 return "l'" + Subject.TargetWord;
@@ -133,6 +160,11 @@ class FTGermanArticleRules : public FTArticleRules
 public:
     std::string GetDisplayWord(const FTCard& Subject) const override
     {
+        if (IsPluralGender(Subject.Gender))
+        {
+            return "die " + Subject.TargetWord;
+        }
+
         const char* Article = *Subject.Gender == GenderNeuter ? "das "
             : *Subject.Gender == GenderFeminine ? "die " : "der ";
         return Article + Subject.TargetWord;

@@ -51,12 +51,12 @@ FTVocabularyProgress MergeVocabularyProgress(const FTVocabularyProgress& Left, c
         return Left;
     }
 
-    return FTVocabularyProgress{false, std::min(Left.Stage, Right.Stage)};
+    return FTVocabularyProgress{false, std::min(Left.Progress, Right.Progress)};
 }
 
 FTVocabularyMark FTVocabularyMarks::MakeMark(qsizetype Start, qsizetype Length, const FTVocabularyProgress& Progress)
 {
-    return FTVocabularyMark{Start, Length, Progress.bKnown, Progress.Stage};
+    return FTVocabularyMark{Start, Length, Progress.bKnown, Progress.Progress};
 }
 
 void FTVocabularyMarks::AddSpelling(const QString& Spelling, const FTVocabularyProgress& Progress)

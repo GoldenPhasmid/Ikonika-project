@@ -742,6 +742,20 @@ TEST_CASE("A regular adjective is not offered but still expands once stored", "[
     CHECK(ExpandFormsCard(Stored, Grand, "fr").size() == 4);
 }
 
+TEST_CASE("A regular word the learner picks still becomes a card", "[conjugation][forms]")
+{
+    const std::optional<FTCard> Grand =
+        MakeWordFormsCard(FormsKindAdjective, MakeAdjective("grand", "grande", "grands", "grandes"), "fr", "big");
+    REQUIRE(Grand.has_value());
+    CHECK(Grand->Id == "forms-adj-fr-grand");
+
+    const FTDictionaryEntry Oeuf = MakeNoun("œuf", GenderMasculine, "œufs");
+
+    CHECK_FALSE(MakeFormsCard(FormsKindNoun, Oeuf, "fr", "egg").has_value());
+    REQUIRE(MakeWordFormsCard(FormsKindNoun, Oeuf, "fr", "egg").has_value());
+    CHECK(MakeWordFormsCard(FormsKindNoun, Oeuf, "fr", "egg")->Id == "forms-noun-fr-œuf");
+}
+
 TEST_CASE("An adjective regular in the feminine but not in the plural is offered", "[conjugation][forms]")
 {
     const FTDictionaryEntry Normal = MakeAdjective("normal", "normale", "normaux", "normales");
@@ -1056,17 +1070,24 @@ TEST_CASE("A session takes as many words as its training allows", "[conjugation]
     CHECK(TakeFormsSession("adverbs", Cards).empty());
 }
 
+static constexpr int TenseNone = 0;
 static constexpr int TenseFuture = 4;
 static constexpr int TensePastParticiple = 8;
+static constexpr int MoodSubjunctive = 2;
+static constexpr int MoodConditional = 3;
 
-static void AddTense(FTDictionaryEntry& Verb, int Tense, const std::array<std::string, 6>& Forms)
+static void AddTense(FTDictionaryEntry& Verb, int Tense, const std::array<std::string, 6>& Forms,
+                     int Mood = MoodIndicative)
 {
     for (size_t Index = 0; Index < Forms.size(); ++Index)
     {
         const int Person = static_cast<int>(Index % 3) + 1;
         const int Number = static_cast<int>(Index / 3) + 1;
 
-        Verb.Forms.push_back(MakeForm(Forms[Index], Person, Number, Tense));
+        FTDictionaryForm Form = MakeForm(Forms[Index], Person, Number, Tense);
+        Form.Mood = Mood;
+
+        Verb.Forms.push_back(Form);
     }
 }
 
@@ -1085,6 +1106,9 @@ static FTDictionaryEntry MakeParler()
 
     AddTense(Verb, TenseImperfect, {"parlais", "parlais", "parlait", "parlions", "parliez", "parlaient"});
     AddTense(Verb, TenseFuture, {"parlerai", "parleras", "parlera", "parlerons", "parlerez", "parleront"});
+    AddTense(Verb, TensePresent, {"parle", "parles", "parle", "parlions", "parliez", "parlent"}, MoodSubjunctive);
+    AddTense(Verb, TenseNone, {"parlerais", "parlerais", "parlerait", "parlerions", "parleriez", "parleraient"},
+             MoodConditional);
     AddParticiple(Verb, "parlé");
 
     return Verb;
@@ -1098,23 +1122,29 @@ static std::vector<FTCard> ExpandTense(const FTDictionaryEntry& Verb, const std:
     return ExpandFormsCard(*Stored, Verb, "fr");
 }
 
-TEST_CASE("French has four tenses and every later one opens from the present", "[conjugation][tenses]")
+TEST_CASE("French has six tenses and the conditional opens from the future", "[conjugation][tenses]")
 {
-    CHECK(ListFormsTenses("fr") == std::vector<std::string>{"present", "imperfect", "future", "perfect"});
+    CHECK(ListFormsTenses("fr")
+          == std::vector<std::string>{"present", "imperfect", "future", "perfect", "subjunctive", "conditional"});
     CHECK(ListFormsTenses("es")
-          == std::vector<std::string>{"present", "imperfect", "preterite", "future", "perfect"});
+          == std::vector<std::string>{"present", "imperfect", "preterite", "future", "perfect", "subjunctive",
+                                      "conditional"});
     CHECK(ListFormsTenses("en").empty());
 
     CHECK(GetFormsTenseLabel("fr", "present") == "présent");
     CHECK(GetFormsTenseLabel("fr", "imperfect") == "imparfait");
     CHECK(GetFormsTenseLabel("fr", "future") == "futur simple");
     CHECK(GetFormsTenseLabel("fr", "perfect") == "passé composé");
+    CHECK(GetFormsTenseLabel("fr", "subjunctive") == "subjonctif présent");
+    CHECK(GetFormsTenseLabel("fr", "conditional") == "conditionnel présent");
     CHECK(GetFormsTenseLabel("fr", "pluperfect").empty());
 
     CHECK(GetFormsTenseRequirement("fr", "present").empty());
     CHECK(GetFormsTenseRequirement("fr", "imperfect") == "present");
     CHECK(GetFormsTenseRequirement("fr", "future") == "present");
     CHECK(GetFormsTenseRequirement("fr", "perfect") == "present");
+    CHECK(GetFormsTenseRequirement("fr", "subjunctive") == "present");
+    CHECK(GetFormsTenseRequirement("fr", "conditional") == "future");
 }
 
 TEST_CASE("A deck tense has the dictionary's tense code", "[conjugation][tenses]")
@@ -1124,9 +1154,14 @@ TEST_CASE("A deck tense has the dictionary's tense code", "[conjugation][tenses]
     CHECK(GetFormsTenseCode("fr", "future") == 4);
     CHECK(GetFormsTenseCode("fr", "perfect") == 8);
     CHECK(GetFormsTenseCode("fr", "preterite") == 0);
+    CHECK(GetFormsTenseCode("fr", "subjunctive") == 21);
+    CHECK(GetFormsTenseCode("fr", "conditional") == 30);
 
     CHECK(GetFormsTenseCode("es", "preterite") == 3);
     CHECK(GetFormsTenseCode("es", "perfect") == 8);
+    CHECK(GetFormsTenseCode("es", "subjunctive") == 21);
+    CHECK(GetFormsTenseCode("pt", "conditional") == 30);
+    CHECK(GetFormsTenseCode("it", "subjunctive") == 21);
 
     CHECK(GetFormsTenseCode("de", "present") == 1);
     CHECK(GetFormsTenseCode("fr", "") == 0);
@@ -1205,6 +1240,41 @@ TEST_CASE("Each tense marks its own endings", "[conjugation][tenses]")
     REQUIRE(Present.has_value());
     CHECK(Present->Stem == "parl");
     CHECK(Present->Ending == "ons");
+
+    const std::optional<FTWordForm> Subjunctive = ReadWordForm(ExpandTense(Verb, "subjunctive")[3]);
+    REQUIRE(Subjunctive.has_value());
+    CHECK(Subjunctive->Stem == "parl");
+    CHECK(Subjunctive->Ending == "ions");
+
+    const std::optional<FTWordForm> Conditional = ReadWordForm(ExpandTense(Verb, "conditional")[5]);
+    REQUIRE(Conditional.has_value());
+    CHECK(Conditional->Stem == "parler");
+    CHECK(Conditional->Ending == "aient");
+}
+
+TEST_CASE("The subjunctive and the conditional read their own mood", "[conjugation][tenses]")
+{
+    const FTDictionaryEntry Verb = MakeParler();
+
+    CHECK(ReadTargetWords(ExpandTense(Verb, "subjunctive"))
+          == std::vector<std::string>{"je parle", "tu parles", "il parle", "nous parlions", "vous parliez",
+                                      "ils parlent"});
+    CHECK(ReadTargetWords(ExpandTense(Verb, "conditional"))
+          == std::vector<std::string>{"je parlerais", "tu parlerais", "il parlerait", "nous parlerions",
+                                      "vous parleriez", "ils parleraient"});
+    CHECK(ExpandTense(Verb, "conditional")[0].Id == "conjugation-fr-parler-conditional#1-1");
+
+    FTDictionaryEntry Etre = MakeVerb("être", {"suis", "es", "est", "sommes", "êtes", "sont"});
+    AddTense(Etre, TensePresent, {"sois", "sois", "soit", "soyons", "soyez", "soient"}, MoodSubjunctive);
+
+    CHECK(ReadTargetWords(ExpandTense(Etre, "subjunctive"))
+          == std::vector<std::string>{"je sois", "tu sois", "il soit", "nous soyons", "vous soyez", "ils soient"});
+    CHECK_FALSE(MakeFormsCard(FormsKindVerb, Etre, "fr", "be", "conditional").has_value());
+
+    CHECK(FindFormEnding("fr", "parler", MoodSubjunctive, TensePresent, 4, "parliez") == "iez");
+    CHECK(FindFormEnding("fr", "parler", MoodConditional, TenseNone, 0, "parlerais") == "ais");
+    CHECK(FindFormEnding("fr", "être", MoodSubjunctive, TensePresent, 0, "sois") == "sois");
+    CHECK(FindFormEnding("fr", "parler", MoodSubjunctive, TenseImperfect, 0, "parlasse").empty());
 }
 
 TEST_CASE("The passé composé is built from avoir and the past participle", "[conjugation][tenses]")
@@ -1329,25 +1399,31 @@ static FTDictionaryEntry MakeHablar()
     AddTense(Verb, TenseImperfect, {"hablaba", "hablabas", "hablaba", "hablábamos", "hablabais", "hablaban"});
     AddTense(Verb, TensePreterite, {"hablé", "hablaste", "habló", "hablamos", "hablasteis", "hablaron"});
     AddTense(Verb, TenseFuture, {"hablaré", "hablarás", "hablará", "hablaremos", "hablaréis", "hablarán"});
+    AddTense(Verb, TensePresent, {"hable", "hables", "hable", "hablemos", "habléis", "hablen"}, MoodSubjunctive);
+    AddTense(Verb, TenseNone, {"hablaría", "hablarías", "hablaría", "hablaríamos", "hablaríais", "hablarían"},
+             MoodConditional);
     AddParticiple(Verb, "hablado");
 
     return Verb;
 }
 
-TEST_CASE("Spanish has five tenses and every later one opens from the present", "[conjugation][spanish]")
+TEST_CASE("Spanish has seven tenses and the conditional opens from the future", "[conjugation][spanish]")
 {
     CHECK(GetFormsTenseLabel("es", "present") == "presente");
     CHECK(GetFormsTenseLabel("es", "imperfect") == "imperfecto");
     CHECK(GetFormsTenseLabel("es", "preterite") == "indefinido");
     CHECK(GetFormsTenseLabel("es", "future") == "futuro");
     CHECK(GetFormsTenseLabel("es", "perfect") == "pretérito perfecto");
+    CHECK(GetFormsTenseLabel("es", "subjunctive") == "presente de subjuntivo");
+    CHECK(GetFormsTenseLabel("es", "conditional") == "condicional");
 
-    for (const std::string Tense : {"imperfect", "preterite", "future", "perfect"})
+    for (const std::string Tense : {"imperfect", "preterite", "future", "perfect", "subjunctive"})
     {
         CHECK(GetFormsTenseRequirement("es", Tense) == "present");
     }
 
     CHECK(GetFormsTenseRequirement("es", "present").empty());
+    CHECK(GetFormsTenseRequirement("es", "conditional") == "future");
     CHECK(GetFormsTenseLabel("fr", "preterite").empty());
 }
 
@@ -1368,6 +1444,23 @@ TEST_CASE("A Spanish verb expands into each of its tenses", "[conjugation][spani
                                       "vosotros habéis hablado", "ellos han hablado"});
 
     CHECK(ExpandSpanish(FormsKindVerb, Verb, "preterite")[2].Id == "conjugation-es-hablar-preterite#3-1");
+    CHECK(ReadTargetWords(ExpandSpanish(FormsKindVerb, Verb, "subjunctive"))
+          == std::vector<std::string>{"yo hable", "tú hables", "él hable", "nosotros hablemos", "vosotros habléis",
+                                      "ellos hablen"});
+    CHECK(ReadTargetWords(ExpandSpanish(FormsKindVerb, Verb, "conditional")).back() == "ellos hablarían");
+}
+
+TEST_CASE("The subjunctive and the conditional mark their endings in each language", "[conjugation][tenses]")
+{
+    CHECK(FindFormEnding("es", "hablar", MoodSubjunctive, TensePresent, 3, "hablemos") == "emos");
+    CHECK(FindFormEnding("es", "tener", MoodSubjunctive, TensePresent, 5, "tengan") == "an");
+    CHECK(FindFormEnding("es", "tener", MoodConditional, TenseNone, 0, "tendría") == "ía");
+    CHECK(FindFormEnding("pt", "falar", MoodSubjunctive, TensePresent, 0, "fale") == "e");
+    CHECK(FindFormEnding("pt", "ter", MoodConditional, TenseNone, 3, "teríamos") == "íamos");
+    CHECK(FindFormEnding("it", "parlare", MoodSubjunctive, TensePresent, 5, "parlino") == "ino");
+    CHECK(FindFormEnding("it", "finire", MoodSubjunctive, TensePresent, 0, "finisca") == "isca");
+    CHECK(FindFormEnding("it", "parlare", MoodConditional, TenseNone, 2, "parlerebbe") == "erebbe");
+    CHECK(FindFormEnding("it", "avere", MoodConditional, TenseNone, 0, "avrei") == "avrei");
 }
 
 TEST_CASE("Spanish labels the third persons with usted and ustedes, and accepts them typed",
@@ -1601,21 +1694,26 @@ static FTDictionaryEntry MakeFalar()
     return Verb;
 }
 
-TEST_CASE("Portuguese has five tenses and every later one opens from the present", "[conjugation][portuguese]")
+TEST_CASE("Portuguese has seven tenses and the conditional opens from the future", "[conjugation][portuguese]")
 {
     CHECK(ListFormsTenses("pt")
-          == std::vector<std::string>{"present", "preterite", "imperfect", "future", "perfect"});
+          == std::vector<std::string>{"present", "preterite", "imperfect", "future", "perfect", "subjunctive",
+                                      "conditional"});
 
     CHECK(GetFormsTenseLabel("pt", "present") == "presente");
     CHECK(GetFormsTenseLabel("pt", "preterite") == "pretérito perfeito");
     CHECK(GetFormsTenseLabel("pt", "imperfect") == "imperfeito");
     CHECK(GetFormsTenseLabel("pt", "future") == "futuro");
     CHECK(GetFormsTenseLabel("pt", "perfect") == "perfeito composto");
+    CHECK(GetFormsTenseLabel("pt", "subjunctive") == "presente do conjuntivo");
+    CHECK(GetFormsTenseLabel("pt", "conditional") == "condicional");
 
-    for (const std::string Tense : {"preterite", "imperfect", "future", "perfect"})
+    for (const std::string Tense : {"preterite", "imperfect", "future", "perfect", "subjunctive"})
     {
         CHECK(GetFormsTenseRequirement("pt", Tense) == "present");
     }
+
+    CHECK(GetFormsTenseRequirement("pt", "conditional") == "future");
 
     CHECK(GetFormsTenseCode("pt", "preterite") == TensePreterite);
     CHECK(GetFormsTenseCode("pt", "perfect") == TensePastParticiple);
@@ -1724,23 +1822,27 @@ static FTDictionaryEntry MakeParlare()
     return Verb;
 }
 
-TEST_CASE("Italian has five tenses and every later one opens from the present", "[conjugation][italian]")
+TEST_CASE("Italian has seven tenses and the conditional opens from the future", "[conjugation][italian]")
 {
     CHECK(ListFormsTenses("it")
-          == std::vector<std::string>{"present", "perfect", "imperfect", "future", "preterite"});
+          == std::vector<std::string>{"present", "perfect", "imperfect", "future", "preterite", "subjunctive",
+                                      "conditional"});
 
     CHECK(GetFormsTenseLabel("it", "present") == "presente");
     CHECK(GetFormsTenseLabel("it", "perfect") == "passato prossimo");
     CHECK(GetFormsTenseLabel("it", "imperfect") == "imperfetto");
     CHECK(GetFormsTenseLabel("it", "future") == "futuro");
     CHECK(GetFormsTenseLabel("it", "preterite") == "passato remoto");
+    CHECK(GetFormsTenseLabel("it", "subjunctive") == "congiuntivo presente");
+    CHECK(GetFormsTenseLabel("it", "conditional") == "condizionale presente");
 
-    for (const std::string Tense : {"perfect", "imperfect", "future", "preterite"})
+    for (const std::string Tense : {"perfect", "imperfect", "future", "preterite", "subjunctive"})
     {
         CHECK(GetFormsTenseRequirement("it", Tense) == "present");
     }
 
     CHECK(GetFormsTenseRequirement("it", "present").empty());
+    CHECK(GetFormsTenseRequirement("it", "conditional") == "future");
 }
 
 TEST_CASE("An Italian verb expands into each of its tenses", "[conjugation][italian]")
@@ -2246,6 +2348,29 @@ TEST_CASE("German perfect requires a source auxiliary and keeps haben forms", "[
     {
         return Form.Text == "haben gemacht" && Form.Person == 1 && Form.Number == 2 && Form.Tense == 9;
     }));
+}
+
+TEST_CASE("German perfect asks the first auxiliary and accepts the second", "[conjugation][german]")
+{
+    FTDictionaryEntry Verb = MakeVerb("bekommen", {"bekomme", "bekommst", "bekommt", "bekommen", "bekommt", "bekommen"});
+    FTDictionaryForm Participle;
+    Participle.Text = "bekommen";
+    Participle.Tense = 8;
+    Verb.Forms.push_back(Participle);
+    Verb.Tags = {"auxiliary-haben", "auxiliary-sein"};
+
+    const auto HabenFirst = MakeFormsCard(FormsKindVerb, Verb, "de", "get", "perfect");
+    REQUIRE(HabenFirst.has_value());
+    const auto HabenForms = ExpandFormsCard(*HabenFirst, Verb, "de");
+    REQUIRE(HabenForms.size() == 6);
+    CHECK(HabenForms[0].TargetWord == "ich habe bekommen");
+
+    Verb.Headword = "fahren";
+    Verb.Forms.back().Text = "gefahren";
+    Verb.Tags = {"auxiliary-sein", "auxiliary-haben"};
+    const auto SeinFirst = MakeFormsCard(FormsKindVerb, Verb, "de", "drive", "perfect");
+    REQUIRE(SeinFirst.has_value());
+    CHECK(ExpandFormsCard(*SeinFirst, Verb, "de")[0].TargetWord == "ich bin gefahren");
 }
 
 TEST_CASE("Built German dictionary supplies complete conjugation tables", "[conjugation][german][dictionary]")

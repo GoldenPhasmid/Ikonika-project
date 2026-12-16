@@ -33,6 +33,7 @@ public:
 
     void ForceComplete() override;
     void ForceRestart() override;
+    void RemoveCards(const std::vector<std::string>& CardIds) override;
 
     void RestoreActiveExercise(std::optional<FExerciseCheckpoint> Checkpoint) override;
 
@@ -103,6 +104,7 @@ public:
 
     void ForceComplete() override;
     void ForceRestart() override;
+    void RemoveCards(const std::vector<std::string>& CardIds) override;
 
     FMasteryLoopProgress SaveProgress() const;
     void RestoreProgress(const FMasteryLoopProgress& Progress, const FMasteryLoopActiveBatch& ActiveBatch = {});
@@ -117,6 +119,7 @@ public:
     void SetGapSentences(std::shared_ptr<const FGapSentences> InGapSentences);
 
     const std::vector<FTCardHandle>& GetCards() const;
+    std::vector<FTCardHandle> GetActiveCards() const;
     int GetRepeatsToMaster() const { return RepeatsToMaster; }
 
 private:
@@ -179,6 +182,7 @@ public:
 
     void ForceComplete() override;
     void ForceRestart() override;
+    void RemoveCards(const std::vector<std::string>& CardIds) override;
     bool SkipPhase() override;
 
 private:

@@ -522,6 +522,7 @@ static void AddTypingStage(QObject* Parent, const FTSessionStartParams& Params, 
     Stage->SetBatchGroups(std::move(Rounds.Batches));
 
     Result.TypingStage = Stage.get();
+    Result.ItemStates.push_back(TypingParams.CardState);
     Result.Stages.push_back(std::move(Stage));
 }
 
@@ -533,6 +534,8 @@ FFormsStages BuildFormsStages(QObject* Parent, const FTSessionStartParams& Param
 
     FTSessionStartParams FormsParams = Params;
     FormsParams.CardState = std::make_shared<FCardState>(AppCards::ExpandStudiedForms(Params.CardState->GetCards()));
+
+    Result.ItemStates.push_back(FormsParams.CardState);
 
     AddMatchStage(Parent, FormsParams, Result);
     AddTypingStage(Parent, FormsParams, SentenceSeed, Result);

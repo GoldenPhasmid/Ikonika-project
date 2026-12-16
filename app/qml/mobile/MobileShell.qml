@@ -36,14 +36,16 @@ Rectangle
     default property alias content: contentArea.data
 
     readonly property real tabSwipeRatio: 0.2
-    property real tabSwipeShift: 0
+    readonly property real tabSwipeEdgeResistance: 0.3
+    readonly property real pageShift: MobileTabSwipe.pageShift(root.activeTab)
+    readonly property bool pageSliding: root.pageShift !== 0
 
     function focusSearchField()
     {
         header.focusSearchField()
     }
 
-    function swipeToNeighbourTab(step)
+    function neighbourTab(step)
     {
         const keys = tabBar.tabs.map(Tab => Tab.key)
         const index = keys.indexOf(root.activeTab)
@@ -51,14 +53,107 @@ Rectangle
 
         if (index < 0 || next < 0 || next >= keys.length)
         {
+            return ""
+        }
+
+        return keys[next]
+    }
+
+    function dragTabSwipe(translation)
+    {
+        if (MobileTabSwipe.fromTab !== root.activeTab)
+        {
             return
         }
 
-        console.info("Swiped from the", root.activeTab, "tab to the", keys[next], "tab")
-        root.tabSelected(keys[next])
+        const step = translation < 0 ? 1 : -1
+        const neighbour = root.neighbourTab(step)
+
+        if (neighbour.length === 0)
+        {
+            MobileTabSwipe.toTab = ""
+            MobileTabSwipe.offset = translation * root.tabSwipeEdgeResistance
+
+            return
+        }
+
+        MobileTabSwipe.step = step
+        MobileTabSwipe.toTab = neighbour
+        MobileTabSwipe.offset = Math.max(-MobileTabSwipe.span, Math.min(MobileTabSwipe.span, translation))
     }
 
-    color: AppTheme.colourPanel
+    function releaseTabSwipe(translation)
+    {
+        const neighbour = root.neighbourTab(translation < 0 ? 1 : -1)
+        const passed = Math.abs(translation) >= contentArea.width * root.tabSwipeRatio
+
+        if (AppMetrics.motionTransition === 0)
+        {
+            MobileTabSwipe.clear()
+
+            if (passed && neighbour.length > 0)
+            {
+                console.info("Swiped from the", root.activeTab, "tab to the", neighbour, "tab")
+                root.tabSelected(neighbour)
+            }
+
+            return
+        }
+
+        if (MobileTabSwipe.fromTab !== root.activeTab)
+        {
+            return
+        }
+
+        const committing = passed && MobileTabSwipe.toTab.length > 0
+        const destination = committing ? -MobileTabSwipe.step * MobileTabSwipe.span : 0
+
+        if (!committing)
+        {
+            console.info("Swipe on the", root.activeTab, "tab fell short, settling back")
+        }
+
+        MobileTabSwipe.committing = committing
+        tabSwipeSettle.to = destination
+        tabSwipeSettle.duration = Math.max(1, Math.round(AppMetrics.motionTransition
+            * Math.abs(destination - MobileTabSwipe.offset) / Math.max(1, MobileTabSwipe.span)))
+        tabSwipeSettle.start()
+    }
+
+    function finishTabSwipe()
+    {
+        const neighbour = MobileTabSwipe.toTab
+
+        if (MobileTabSwipe.committing && root.visible)
+        {
+            console.info("Swiped from the", root.activeTab, "tab to the", neighbour, "tab")
+            root.tabSelected(neighbour)
+        }
+
+        MobileTabSwipe.clear()
+    }
+
+    color: root.pageSliding ? "transparent" : AppTheme.colourPanel
+
+    NumberAnimation
+    {
+        id: tabSwipeSettle
+
+        target: MobileTabSwipe
+        property: "offset"
+        easing.type: Easing.OutCubic
+
+        onFinished: root.finishTabSwipe()
+    }
+
+    Rectangle
+    {
+        x: root.pageShift
+        width: root.width
+        height: tabBar.visible ? tabBar.y : root.height
+        visible: root.pageSliding
+        color: AppTheme.colourPanel
+    }
 
     ColumnLayout
     {
@@ -71,6 +166,7 @@ Rectangle
 
             Layout.topMargin: root.SafeArea.margins.top
             visible: root.showHeader
+            transform: Translate { x: root.pageShift }
 
             title: root.headerTitle
             showBack: root.showBack
@@ -100,20 +196,30 @@ Rectangle
             Layout.fillHeight: true
             Layout.maximumWidth: root.contentMaximumWidth
             Layout.alignment: Qt.AlignHCenter
+            transform: Translate { x: root.pageShift }
 
             DragHandler
             {
                 id: tabSwipe
 
+                property real lastTranslation: 0
+
                 target: null
                 yAxis.enabled: false
-                enabled: root.showTabBar
+                enabled: root.showTabBar && !tabSwipeSettle.running
 
                 onActiveTranslationChanged:
                 {
-                    if (tabSwipe.active)
+                    if (!tabSwipe.active)
                     {
-                        root.tabSwipeShift = tabSwipe.activeTranslation.x
+                        return
+                    }
+
+                    tabSwipe.lastTranslation = tabSwipe.activeTranslation.x
+
+                    if (AppMetrics.motionTransition > 0)
+                    {
+                        root.dragTabSwipe(tabSwipe.lastTranslation)
                     }
                 }
 
@@ -121,15 +227,17 @@ Rectangle
                 {
                     if (tabSwipe.active)
                     {
-                        root.tabSwipeShift = 0
+                        tabSwipe.lastTranslation = 0
+
+                        if (AppMetrics.motionTransition > 0)
+                        {
+                            MobileTabSwipe.begin(root.activeTab, root.width)
+                        }
 
                         return
                     }
 
-                    if (Math.abs(root.tabSwipeShift) >= contentArea.width * root.tabSwipeRatio)
-                    {
-                        root.swipeToNeighbourTab(root.tabSwipeShift < 0 ? 1 : -1)
-                    }
+                    root.releaseTabSwipe(tabSwipe.lastTranslation)
                 }
             }
         }
@@ -138,7 +246,8 @@ Rectangle
         {
             id: tabBar
 
-            activeTab: root.activeTab
+            activeTab: MobileTabSwipe.committing && MobileTabSwipe.fromTab === root.activeTab
+                ? MobileTabSwipe.toTab : root.activeTab
             visible: root.showTabBar
             Layout.bottomMargin: root.SafeArea.margins.bottom
 

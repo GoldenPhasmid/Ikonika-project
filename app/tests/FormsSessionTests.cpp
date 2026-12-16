@@ -13,6 +13,7 @@
 #include "SpeedMatchController.h"
 #include "TestAppDatabase.h"
 #include "TestAppSpeech.h"
+#include "VocabularyController.h"
 #include "WrittenProductionController.h"
 
 #include "core/FTCard.h"
@@ -235,6 +236,54 @@ static void CompleteStage(StageSessionControllerBase& Session, int Stage)
     while (!Session.IsFinished() && Session.GetStage() == Stage)
     {
         AnswerActiveController(Session.GetActiveController());
+
+        REQUIRE(++Steps < MaximumSteps);
+    }
+}
+
+static QString SeedWordCard(const std::string& Word, const std::string& Translation = "translation")
+{
+    FTCard Card;
+    Card.TargetWord = Word;
+    Card.Translation = Translation;
+    Card.PartOfSpeech = FormsKindVerb;
+
+    const std::optional<std::string> CardId = AppDatabase::Get().GetCardRepository().AddCard(Card);
+    REQUIRE(CardId.has_value());
+
+    return QString::fromStdString(*CardId);
+}
+
+static void DeleteFromVocabulary(const QString& CardId)
+{
+    VocabularyController Vocabulary;
+    REQUIRE(Vocabulary.removeCard(CardId));
+}
+
+static void CompleteSessionWithout(StageSessionControllerBase& Session, const QString& FormsCardId,
+                                   const QString& Headword)
+{
+    constexpr int MaximumSteps = 2000;
+
+    int Steps = 0;
+
+    while (!Session.IsFinished())
+    {
+        ExerciseControllerBase* Active = Session.GetActiveController();
+        REQUIRE(Active != nullptr);
+
+        if (const auto* Match = qobject_cast<const SpeedMatchController*>(Active))
+        {
+            CHECK(Match->GetHeading() != Headword);
+        }
+        else
+        {
+            const FTCard* Shown = Active->GetCurrentCard();
+            REQUIRE(Shown != nullptr);
+            CHECK(GetFormsCardId(Shown->Id) != FormsCardId.toStdString());
+        }
+
+        AnswerActiveController(Active);
 
         REQUIRE(++Steps < MaximumSteps);
     }
@@ -1468,14 +1517,15 @@ TEST_CASE("Only the present is open until four verbs have been trained in it", "
 
     QVariantList Tenses = Session.formsTenses(Seeded.TrainingId);
 
-    REQUIRE(Tenses.size() == 4);
+    REQUIRE(Tenses.size() == 6);
     CHECK(Tenses[0].toMap().value("key").toString() == "present");
     CHECK(Tenses[0].toMap().value("label").toString() == "présent");
     CHECK(Tenses[0].toMap().value("enabled").toBool());
     CHECK(Tenses[0].toMap().value("count").toInt() == 4);
     CHECK(Tenses[0].toMap().value("wanted").toInt() == 4);
 
-    for (const QString& Key : {QString("imperfect"), QString("future"), QString("perfect")})
+    for (const QString& Key : {QString("imperfect"), QString("future"), QString("perfect"), QString("subjunctive"),
+                               QString("conditional")})
     {
         const QVariantMap Entry = FindTenseEntry(Tenses, Key);
 
@@ -1499,13 +1549,16 @@ TEST_CASE("Only the present is open until four verbs have been trained in it", "
 
     Tenses = Session.formsTenses(Seeded.TrainingId);
 
-    for (const QString& Key : {QString("imperfect"), QString("future"), QString("perfect")})
+    for (const QString& Key : {QString("imperfect"), QString("future"), QString("perfect"), QString("subjunctive")})
     {
         const QVariantMap Entry = FindTenseEntry(Tenses, Key);
 
         CHECK(Entry.value("enabled").toBool());
         CHECK(Entry.value("count").toInt() == 4);
     }
+
+    CHECK(FindTenseEntry(Tenses, "conditional").value("count").toInt() == 0);
+    CHECK_FALSE(FindTenseEntry(Tenses, "conditional").value("enabled").toBool());
 }
 
 TEST_CASE("Only the conjugation training offers tenses", "[conjugation][tenses]")
@@ -2086,4 +2139,110 @@ TEST_CASE("Typing finds a sentence for a rare person when the dictionary has one
 
         CHECK(ListFormsWithoutSentence(SeedVerbs({"vouloir", "aller", "prendre", "dire"})).isEmpty());
     }
+}
+
+TEST_CASE("A verb deleted from My Vocabulary leaves an open conjugation training", "[conjugation][forms]")
+{
+    FFormsTestBed Bed;
+
+    const QString VouloirCardId = SeedWordCard("vouloir");
+    SeedWordCard("dire");
+
+    const FSeededForms Verbs = SeedVerbs({"vouloir", "dire"});
+
+    IntensiveLearningController Controller;
+    REQUIRE(Controller.startCards(Verbs.TrainingId, Verbs.CardIds));
+
+    CompleteStagesUpTo(Controller, MatchStage);
+    REQUIRE(Controller.GetStage() == TypingStage);
+
+    AnswerActiveController(Controller.GetActiveController());
+
+    DeleteFromVocabulary(VouloirCardId);
+
+    CompleteSessionWithout(Controller, Verbs.CardIds[0], QStringLiteral("vouloir"));
+
+    CHECK_FALSE(IsLearned(Verbs.CardIds[0]));
+    CHECK(IsLearned(Verbs.CardIds[1]));
+}
+
+TEST_CASE("A verb deleted from My Vocabulary leaves the match screen it is on", "[conjugation][forms]")
+{
+    FFormsTestBed Bed;
+
+    const QString VouloirCardId = SeedWordCard("vouloir");
+    const QString DireCardId = SeedWordCard("dire");
+
+    const FSeededForms Verbs = SeedVerbs({"vouloir", "dire"});
+
+    IntensiveLearningController Controller;
+    REQUIRE(Controller.startCards(Verbs.TrainingId, Verbs.CardIds));
+
+    CompleteStage(Controller, StudyStage);
+
+    auto* Match = qobject_cast<SpeedMatchController*>(Controller.GetActiveController());
+    REQUIRE(Match != nullptr);
+
+    const bool bVouloirShown = Match->GetHeading() == QStringLiteral("vouloir");
+    const QString DeletedCardId = bVouloirShown ? VouloirCardId : DireCardId;
+    const QString DeletedFormsCardId = bVouloirShown ? Verbs.CardIds[0] : Verbs.CardIds[1];
+    const QString DeletedHeadword = Match->GetHeading();
+
+    DeleteFromVocabulary(DeletedCardId);
+
+    CompleteSessionWithout(Controller, DeletedFormsCardId, DeletedHeadword);
+
+    CHECK_FALSE(IsLearned(DeletedFormsCardId));
+    CHECK(IsLearned(bVouloirShown ? Verbs.CardIds[1] : Verbs.CardIds[0]));
+}
+
+TEST_CASE("A parked conjugation training resumes without a verb deleted from My Vocabulary meanwhile",
+          "[conjugation][forms]")
+{
+    FFormsTestBed Bed;
+
+    const QString VouloirCardId = SeedWordCard("vouloir");
+    SeedWordCard("dire");
+
+    const FSeededForms Verbs = SeedVerbs({"vouloir", "dire"});
+
+    {
+        IntensiveLearningController Controller;
+        REQUIRE(Controller.startCards(Verbs.TrainingId, Verbs.CardIds));
+
+        CompleteStage(Controller, StudyStage);
+        REQUIRE(Controller.GetStage() == MatchStage);
+    }
+
+    DeleteFromVocabulary(VouloirCardId);
+
+    IntensiveLearningController Resumed;
+    REQUIRE(Resumed.resume(Verbs.TrainingId));
+    CHECK(Resumed.GetStage() == MatchStage);
+
+    CompleteSessionWithout(Resumed, Verbs.CardIds[0], QStringLiteral("vouloir"));
+
+    CHECK_FALSE(IsLearned(Verbs.CardIds[0]));
+    CHECK(IsLearned(Verbs.CardIds[1]));
+}
+
+TEST_CASE("A verb keeps its conjugation training while another card of it stays in My Vocabulary",
+          "[conjugation][forms]")
+{
+    FFormsTestBed Bed;
+
+    const QString FirstCardId = SeedWordCard("vouloir", "to want");
+    SeedWordCard("vouloir", "to wish");
+
+    const FSeededForms Verbs = SeedVerbs({"vouloir"});
+
+    IntensiveLearningController Controller;
+    REQUIRE(Controller.startCards(Verbs.TrainingId, Verbs.CardIds));
+
+    DeleteFromVocabulary(FirstCardId);
+
+    CompleteStagesUpTo(Controller, TypingStage);
+
+    REQUIRE(Controller.IsFinished());
+    CHECK(IsLearned(Verbs.CardIds[0]));
 }

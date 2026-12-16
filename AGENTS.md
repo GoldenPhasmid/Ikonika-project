@@ -241,6 +241,7 @@ You should read [docs/releases.md](docs/releases.md) and [docs/google-play-relea
 - [docs/dictionary-research.md](docs/dictionary-research.md) — dictionary data source research and evaluation.
 - [docs/dictionary-pipeline.md](docs/dictionary-pipeline.md) — the ordered steps that build the dictionary database.
 - [docs/sentence-selection.md](docs/sentence-selection.md) — how a Tatoeba sentence is filtered, graded for difficulty, and picked for a sentence exercise.
+- [docs/form-sentence-generation.md](docs/form-sentence-generation.md) — the LLM pass that writes sentences for verb forms Tatoeba does not cover: the problem, the numbers, the plan and its progress.
 - [docs/translation-probabilities.md](docs/translation-probabilities.md) — corpus mining of translation probabilities.
 - [docs/google-oauth-setup.md](docs/google-oauth-setup.md) — where to register the OAuth client and where the secrets go.
 - [docs/workspaces.md](docs/workspaces.md) — one closed workspace per account plus one signed-out, the account

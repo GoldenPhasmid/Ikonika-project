@@ -4,8 +4,8 @@
 
 #include <vector>
 
-static const FTVocabularyProgress Learning{false, 1};
-static const FTVocabularyProgress Known{true, 6};
+static const FTVocabularyProgress Learning{false, 0.25};
+static const FTVocabularyProgress Known{true, 1.0};
 
 static QStringList MarkedText(const FTVocabularyMarks& Marks, const QString& Text)
 {
@@ -94,29 +94,29 @@ TEST_CASE("Clearing the marks leaves nothing to find", "[reader][vocabulary]")
     CHECK(Marks.Find(QStringLiteral("chat")).empty());
 }
 
-TEST_CASE("A spelling claimed at two stages shows the earlier one", "[reader][vocabulary]")
+TEST_CASE("A spelling claimed at two progress values shows the lower one", "[reader][vocabulary]")
 {
     FTVocabularyMarks Marks;
-    Marks.AddSpelling(QStringLiteral("fils"), FTVocabularyProgress{false, 4});
-    Marks.AddSpelling(QStringLiteral("fils"), FTVocabularyProgress{false, 0});
+    Marks.AddSpelling(QStringLiteral("fils"), FTVocabularyProgress{false, 1.0});
+    Marks.AddSpelling(QStringLiteral("fils"), FTVocabularyProgress{false, 0.0});
     Marks.AddSpelling(QStringLiteral("fils"), Known);
 
     const std::vector<FTVocabularyMark> Found{Marks.Find(QStringLiteral("son fils"))};
 
     REQUIRE(Found.size() == 1);
     CHECK_FALSE(Found.front().bKnown);
-    CHECK(Found.front().Stage == 0);
+    CHECK(Found.front().Progress == 0.0);
 }
 
-TEST_CASE("A phrase mark carries its stage", "[reader][vocabulary]")
+TEST_CASE("A phrase mark carries its progress", "[reader][vocabulary]")
 {
     FTVocabularyMarks Marks;
-    Marks.AddSpelling(QStringLiteral("tout à fait"), FTVocabularyProgress{false, 3});
+    Marks.AddSpelling(QStringLiteral("tout à fait"), FTVocabularyProgress{false, 0.75});
 
     const std::vector<FTVocabularyMark> Found{Marks.Find(QStringLiteral("C'est tout à fait juste."))};
 
     REQUIRE(Found.size() == 1);
-    CHECK(Found.front().Stage == 3);
+    CHECK(Found.front().Progress == 0.75);
 }
 
 TEST_CASE("Reverse highlighting skips placement words and every vocabulary stage", "[reader][vocabulary]")
@@ -124,7 +124,7 @@ TEST_CASE("Reverse highlighting skips placement words and every vocabulary stage
     FTVocabularyMarks Marks;
     Marks.AddSpelling(QStringLiteral("le"), Known);
     Marks.AddSpelling(QStringLiteral("arbre"), Known);
-    Marks.AddSpelling(QStringLiteral("chat"), FTVocabularyProgress{false, -1});
+    Marks.AddSpelling(QStringLiteral("chat"), FTVocabularyProgress{false, 0.0});
     Marks.AddSpelling(QStringLiteral("noir"), Learning);
     Marks.AddSpelling(QStringLiteral("tout à fait"), Learning);
 

@@ -55,9 +55,16 @@ struct FTStageProbe
     std::string Translation;
 };
 
+struct FTCardProgress
+{
+    int Stage = 0;
+    double Progress = 0.0;
+};
+
 struct FTWordTranslationMatch
 {
     int Stage = 0;
+    double Progress = 0.0;
     std::string CardId;
     std::string PartOfSpeech;
     std::optional<int> Gender;
@@ -115,6 +122,8 @@ public:
 
     bool DeleteCards(const std::vector<std::string>& CardIds);
 
+    bool IsWordDeleted(const std::string& TargetWord, const std::string& PartOfSpeech) const;
+
     bool DeleteLanguage(const std::string& TargetLanguage);
 
     int CountLanguageCards(const std::string& TargetLanguage) const;
@@ -125,8 +134,8 @@ public:
 
     std::optional<std::string> FindCardLanguage(const std::string& CardId) const;
 
-    std::optional<int> FindWordStage(const std::string& TargetWord,
-                                     const std::string& PartOfSpeech) const;
+    std::optional<FTCardProgress> FindWordStage(const std::string& TargetWord,
+                                                const std::string& PartOfSpeech) const;
 
     std::vector<FTCard> LoadRecentlyStudiedCards(int Limit) const;
 
@@ -134,13 +143,14 @@ public:
 
     bool IsWordCompleted(const std::string& TargetWord, const std::string& PartOfSpeech) const;
 
-    std::optional<int> FindWordTranslationStage(const std::string& TargetWord,
-                                                const std::string& PartOfSpeech,
-                                                const std::optional<int>& Gender,
-                                                const std::string& Translation) const;
+    std::optional<FTCardProgress> FindWordTranslationStage(const std::string& TargetWord,
+                                                           const std::string& PartOfSpeech,
+                                                           const std::optional<int>& Gender,
+                                                           const std::string& Translation) const;
 
-    std::optional<int> FindMeaningStage(const std::string& TargetWord, const std::string& PartOfSpeech,
-                                        const std::optional<int>& Gender, const std::string& MeaningGist) const;
+    std::optional<FTCardProgress> FindMeaningStage(const std::string& TargetWord, const std::string& PartOfSpeech,
+                                                   const std::optional<int>& Gender,
+                                                   const std::string& MeaningGist) const;
 
     std::vector<std::optional<int>> FindWordTranslationStages(const std::vector<FTStageProbe>& Probes) const;
 

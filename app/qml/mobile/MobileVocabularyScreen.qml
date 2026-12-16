@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import "../VocabularySort.js" as VocabularySort
 
 Item
 {
@@ -97,6 +98,13 @@ Item
                     return option.label
                 }
             }
+
+            const stageLabel = vocabularyStairs.labelFor(root.controller.filterKeys[0])
+
+            if (stageLabel.length > 0)
+            {
+                return stageLabel
+            }
         }
 
         return qsTr("%n selected", "", root.controller.filterKeys.length)
@@ -119,33 +127,12 @@ Item
         root.controller.filterKeys = next
     }
 
-    readonly property var sortOptions: root.deckMode ? [
-        { key: "deck", primary: qsTr("Deck order"), inverted: qsTr("Reverse deck order") },
-        { key: "word", primary: qsTr("A-Z"), inverted: qsTr("Z-A") }
-    ] : [
-        { key: "word", primary: qsTr("A-Z"), inverted: qsTr("Z-A") },
-        { key: "created", primary: qsTr("Recently added"), inverted: qsTr("First added") },
-        { key: "lastupdated", primary: qsTr("Recently changed"), inverted: qsTr("Oldest changes first") },
-        { key: "due", primary: qsTr("Soonest due first"), inverted: qsTr("Latest due first") }
-    ]
-
     property bool sortSheetOpen: false
     property bool actionsSheetOpen: false
 
     readonly property bool anySheetOpen: root.filterSheetOpen || root.sortSheetOpen || root.actionsSheetOpen
 
-    readonly property string sortLabel:
-    {
-        for (const option of root.sortOptions)
-        {
-            if (option.key === root.controller.sortKey)
-            {
-                return root.controller.sortDescending ? option.inverted : option.primary
-            }
-        }
-
-        return ""
-    }
+    readonly property string sortLabel: VocabularySort.label(root.controller.sortKey)
 
     readonly property var wordCardModel:
     {
@@ -158,6 +145,7 @@ Item
                 translation: card.translation,
                 gender: card.gender,
                 stage: card.inVocabulary ? card.box : -1,
+                progress: card.progress ?? 0,
                 completed: card.completed
             }
 
@@ -200,6 +188,7 @@ Item
         headerTitle: root.deckMode ? root.controller.deckName : qsTr("My Vocabulary")
         showBack: root.deckMode
         showSearch: true
+        trailingIcon: root.deckMode ? "" : "plus"
         showOptions: true
         showTabBar: !root.deckMode
 
@@ -207,6 +196,7 @@ Item
 
         onTabSelected: function(key) { root.tabSelected(key) }
         onSearchRequested: root.searchRequested()
+        onTrailingActivated: root.addWordRequested()
         onBackRequested: root.backRequested()
         onOptionsRequested: root.deckMode ? root.optionsRequested() : root.actionsSheetOpen = true
 
@@ -231,6 +221,23 @@ Item
                 sourceComponent: root.deckHeader
             }
 
+            VocabularyStairs
+            {
+                id: vocabularyStairs
+
+                Layout.fillWidth: true
+                Layout.topMargin: AppMetrics.gapTight
+
+                counts: [root.controller.notLearnedCount].concat(root.controller.learningQuarterCounts,
+                                                                 [root.controller.learnedCount])
+                selectedKey: root.selectedFilterKey
+
+                onStageOpened: function(filterKey)
+                {
+                    root.controller.filterKeys = filterKey === root.selectedFilterKey ? [] : [filterKey]
+                }
+            }
+
             MobileSearchFilterBar
             {
                 id: searchFilterBar
@@ -241,25 +248,14 @@ Item
                 filterLabel: root.filterLabel
                 showFilter: false
                 sortLabel: root.sortLabel
+                sortIconName: VocabularySort.directionIcon(root.controller.sortDescending)
                 counterText: qsTr("%n words", "", root.controller.filteredCount)
 
                 onSearchTextChanged: root.controller.search = searchText + searchPreeditText
                 onSearchPreeditTextChanged: root.controller.search = searchText + searchPreeditText
                 onFilterRequested: root.filterSheetOpen = true
                 onSortRequested: root.sortSheetOpen = true
-
-                MobileVocabularyBar
-                {
-                    notStartedCount: root.controller.notLearnedCount
-                    learningCount: root.controller.learningCount
-                    learnedCount: root.controller.learnedCount
-                    selectedKey: root.selectedFilterKey
-
-                    onStageOpened: function(filterKey)
-                    {
-                        root.controller.filterKeys = filterKey === root.selectedFilterKey ? [] : [filterKey]
-                    }
-                }
+                onSortDirectionToggled: root.controller.sortDescending = !root.controller.sortDescending
 
                 Connections
                 {
@@ -278,7 +274,6 @@ Item
 
                 model: root.shownCardModel
                 bottomInset: 0
-                maxStage: root.store.stageCount
                 showCompleteAction: true
                 showResetAction: true
                 showLookAction: true
@@ -402,16 +397,15 @@ Item
 
             sourceComponent: MobileSortSheet
             {
-                model: root.sortOptions
+                model: VocabularySort.options()
                 currentKey: root.controller.sortKey
-                descending: root.controller.sortDescending
 
                 onDismissed: root.sortSheetOpen = false
 
-                onChosen: function(key, desc)
+                onChosen: function(key)
                 {
                     root.controller.sortKey = key
-                    root.controller.sortDescending = desc
+                    root.controller.sortDescending = false
                 }
             }
         }
@@ -429,7 +423,6 @@ Item
             {
                 onDismissed: root.actionsSheetOpen = false
                 onPracticeRequested: root.practiceRequested()
-                onAddWordRequested: root.addWordRequested()
             }
         }
     }

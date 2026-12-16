@@ -84,7 +84,6 @@ Item
             anchors.margins: AppMetrics.contentPadding
 
             model: root.filteredEntries
-            maxStage: root.store.stageCount
 
             showAddAction: false
             showEditAction: false

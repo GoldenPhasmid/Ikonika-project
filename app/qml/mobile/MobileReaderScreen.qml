@@ -36,7 +36,6 @@ Item
         value: root.reader.bookLanguage.code
     }
 
-    required property int stageCount
 
     signal tabSelected(string key)
     signal addWordRequested(string word, string translation, string partOfSpeech, string hint, bool customAdd)
@@ -1812,7 +1811,6 @@ Item
                         contextLookup: root.contextDictionary
                         lookup: root.translationDictionary
                         store: root.store
-                        maxStage: root.stageCount
                         topCover: readingList.readAloudTop
                         bottomCover: readingList.readAloudBottom
                         geometry: root.reader.isPdf ? pdfView.selectionGeometry() : readingList.selectionGeometry()
@@ -1984,7 +1982,6 @@ Item
         id: lookupSheet
 
         lookup: root.lookupDictionary
-        stageCount: root.stageCount
         store: root.store
 
         anchors.fill: parent

@@ -58,7 +58,7 @@ protected:
     void highlightBlock(const QString& Text) override;
 
 private:
-    QColor ShadeForStage(int Stage) const;
+    QColor ShadeForProgress(double Progress) const;
     static QColor LayerColour(const QColor& Below, const QColor& Above);
 
 private:

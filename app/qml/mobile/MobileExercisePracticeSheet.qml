@@ -5,6 +5,8 @@ MobileBottomSheet
 {
     id: root
 
+    maxHeightFraction: 1
+
     property string exerciseKey: ""
     property string exerciseLabel: ""
     property var vocabulary: null

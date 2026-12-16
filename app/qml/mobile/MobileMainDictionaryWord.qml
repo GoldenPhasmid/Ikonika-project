@@ -9,7 +9,6 @@ MobileDictionaryWordScreen
 
     anchors.fill: parent
 
-    stageCount: window.store.stageCount
     onDone: window.popScreen()
 
     onAddWordRequested: function(word, translation, partOfSpeech, meaningGist)

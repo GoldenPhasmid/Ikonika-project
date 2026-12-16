@@ -187,6 +187,7 @@ Item
         visible: root.controller.finished
 
         exerciseName: qsTr("Review")
+        headline: qsTr("Review complete")
 
         wordCount: root.controller.cardCount
         countLabel: qsTr("words practiced")

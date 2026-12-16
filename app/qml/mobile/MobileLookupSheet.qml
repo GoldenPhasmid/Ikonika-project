@@ -8,7 +8,6 @@ MobileBottomSheet
     id: root
 
     required property DictionaryController lookup
-    required property int stageCount
 
     property bool shown: false
     property bool pending: false
@@ -264,7 +263,6 @@ MobileBottomSheet
             visible: root.lookup.results.length > 0
 
             model: root.lookup.results
-            maxStage: root.stageCount
             header: root.readerMode && root.hasFormTranslation ? machineTranslationHeader : null
 
             showAddAction: true

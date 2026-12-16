@@ -10,6 +10,7 @@ ColumnLayout
 
     property var controller: null
     property bool expanded: false
+    property bool readOnly: false
     property bool portrait: false
     property var selectionPicker: null
     property bool dictionaryWord: false
@@ -46,6 +47,8 @@ ColumnLayout
     readonly property var meanings: (root.dictionary.entry.headword || "").toLowerCase() === root.enteredWord.toLowerCase()
         && (root.dictionary.entry.partOfSpeech || "") === root.editingPartOfSpeech
         ? (root.dictionary.entry.meanings || []) : []
+    readonly property string cefrLevel: (root.dictionary.entry.headword || "").toLowerCase() === root.enteredWord.toLowerCase()
+        ? (root.dictionary.entry.cefrLevel || "") : ""
     readonly property var meaning: root.meanings.find(Meaning => Meaning.gist === root.meaningGist) || ({})
     readonly property bool hasMeaning: !!root.meaning.gist
     readonly property string committedGist: root.hasMeaning || (root.editing && root.meanings.length === 0) ? root.meaningGist : ""
@@ -72,7 +75,14 @@ ColumnLayout
         ? [{ label: qsTr("Neuter"), value: 3 }] : []).concat([
         { label: qsTr("Masculine"), value: 0 },
         { label: qsTr("Feminine"), value: 1 },
-        { label: qsTr("Masculine or feminine"), value: 2 },
+        { label: qsTr("Masculine or feminine"), value: 2 }
+    ]).concat(root.dictionary.targetLanguageCode === "DE"
+        ? [{ label: qsTr("Plural"), value: 7 }]
+        : [
+            { label: qsTr("Masculine plural"), value: 4 },
+            { label: qsTr("Feminine plural"), value: 5 },
+            { label: qsTr("Masculine or feminine plural"), value: 6 }
+        ]).concat([
         { label: qsTr("No article"), value: -1 }
     ])
 
@@ -384,6 +394,7 @@ ColumnLayout
 
             Layout.fillWidth: true
             placeholderText: qsTr("Word")
+            readOnly: root.readOnly
             maximumLength: AppMetrics.maximumCardFieldLength
 
             onAccepted:
@@ -419,6 +430,7 @@ ColumnLayout
 
             Layout.fillWidth: true
             placeholderText: qsTr("Translation")
+            readOnly: root.readOnly
             maximumLength: AppMetrics.maximumCardFieldLength
 
             onAccepted: root.accepted()
@@ -439,6 +451,7 @@ ColumnLayout
         {
             objectName: "word_dialog_part_of_speech"
 
+            readOnly: root.readOnly
             picker: root.selectionPicker
             heading: qsTr("Part of speech")
             options: root.dictionary.partsOfSpeech.map(Option => Option.label)
@@ -482,6 +495,7 @@ ColumnLayout
         {
             objectName: "word_dialog_gender"
 
+            readOnly: root.readOnly
             picker: root.selectionPicker
             heading: qsTr("Gender")
             options: root.genderOptions.map(Option => Option.label)
@@ -508,6 +522,7 @@ ColumnLayout
         {
             objectName: "word_dialog_meaning"
 
+            readOnly: root.readOnly
             picker: root.selectionPicker
             heading: qsTr("Meaning")
             visibleRows: 5
@@ -590,6 +605,7 @@ ColumnLayout
         Layout.row: root.portrait ? 5 : root.stacked ? 6 : 4
         Layout.column: 0
         Layout.columnSpan: root.portrait ? portraitFields.columns : standardFields.columns
+        visible: !root.readOnly
         label: qsTr("Hint")
 
         DesktopTextField
@@ -612,7 +628,7 @@ ColumnLayout
         Layout.row: root.portrait || root.stacked ? 2 : 1
         Layout.column: 0
         Layout.columnSpan: root.portrait ? portraitFields.columns : standardFields.columns
-        visible: root.suggestions.length > 0
+        visible: root.suggestions.length > 0 && !root.readOnly
         showLabel: !root.portrait
         label: qsTr("Translations")
         trailingLabel: root.suggestions.length

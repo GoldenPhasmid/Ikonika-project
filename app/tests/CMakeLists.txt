@@ -32,6 +32,7 @@ add_executable(AppTests
     DictionaryControllerTests.cpp
     DailySessionControllerTests.cpp
     ProgressStatsControllerTests.cpp
+    AppStudyClockTests.cpp
     SentenceTilesControllerTests.cpp
     SessionSentenceStageTests.cpp
     SentenceTrainingControllerTests.cpp
@@ -87,6 +88,7 @@ add_executable(AppTests
     "${CMAKE_SOURCE_DIR}/app/src/AppMachineTranslation.cpp"
     "${CMAKE_SOURCE_DIR}/app/src/AppSoundEffects.cpp"
     "${CMAKE_SOURCE_DIR}/app/src/AppDatabase.cpp"
+    "${CMAKE_SOURCE_DIR}/app/src/AppStudyClock.cpp"
     "${CMAKE_SOURCE_DIR}/app/src/AppDatabaseService.cpp"
     "${CMAKE_SOURCE_DIR}/app/src/AppSessionCheckpoints.cpp"
     "${CMAKE_SOURCE_DIR}/app/src/AppState.cpp"

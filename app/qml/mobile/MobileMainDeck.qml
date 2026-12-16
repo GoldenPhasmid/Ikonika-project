@@ -19,6 +19,7 @@ MobileDeckScreen
     onLearnRequested: function(userDeckId) { window.startDeckTraining(userDeckId) }
     onPracticeRequested: function(userDeckId) { window.openPractice(userDeckId) }
     onAddCardRequested: dictionaryAddWordDialogMobile.openInDeck()
+    onDeckWordAddRequested: function(card) { dictionaryAddWordDialogMobile.openDeckWord(card) }
     onMessageRequested: function(message) { toast.show(message) }
     onDictionaryRequested: function(word, partOfSpeech) { window.openDictionaryWord(word, partOfSpeech) }
 

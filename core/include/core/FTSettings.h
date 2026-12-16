@@ -261,6 +261,8 @@ public:
     /** Whether the desktop app starts with the user's sign-in. */
     bool GetLaunchAtStartup() const;
     void SetLaunchAtStartup(bool bValue);
+    bool GetTransitionsEnabled() const;
+    void SetTransitionsEnabled(bool bValue);
     void SetReminderTimeMinutes(int Minutes);
     void SetReminderMessage(const std::string& Text);
 
@@ -304,6 +306,7 @@ private:
     FTLanguageRules LanguageRules;
     FTReminderRules ReminderRules;
     bool bLaunchAtStartup = false;
+    bool bTransitionsEnabled = true;
     FTDictionaryDisplayRules DictionaryDisplayRules;
     std::string WebSearchSource;
     FTSpeechRules SpeechRules;

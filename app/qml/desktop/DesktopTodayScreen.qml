@@ -402,7 +402,7 @@ Item
                     {
                         anchors.fill: parent
                         todayActive: root.lufiActive
-                        goalComplete: root.ringGoal > 0 && root.ringDone >= root.ringGoal
+                        goalComplete: root.ringGoal > 0 && root.ringDone >= root.ringGoal && root.reviewDone
                         daily: root.daily
                         training: root.training
                         review: root.review

@@ -10,13 +10,12 @@ the first two: the store replaces the app there. The asset download is shared by
 | Generator | CPack `INNOSETUP`, compiled by Inno Setup 7 |
 | Compiler | `%LOCALAPPDATA%\Programs\Inno Setup 7\ISCC.exe`, found via `IKONIKA_ISCC` |
 | Output | `build\msvc-release\Ikonika-Setup-<version>.exe` |
-| Size | 44.6 MB compressed |
 | Install root | `{autopf}\Ikonika` → `%LOCALAPPDATA%\Programs\Ikonika` |
 | Architecture | x64 only |
 | Build | `.\tools\build-msvc.ps1 -Release -Package` |
 
-Contents: app executable, Qt runtime and plugins, MSVC redistributable, `sherpa-onnx-c-api.dll`
-(4.3 MB), `onnxruntime.dll` (16.6 MB), `defaults.ini`, `google-oauth.json`.
+Contents: app executable, Qt runtime and plugins, MSVC redistributable, `sherpa-onnx-c-api.dll`,
+`onnxruntime.dll`, `defaults.ini`, `google-oauth.json`.
 
 Both speech DLLs ship because `core` links them through an import library. Without them the process
 fails at load, so no fallback path can run. Downloading them would require run-time loading instead.
@@ -118,7 +117,7 @@ array, and an optional `books` object.
 | `kind` | `dictionary`, `voice` or `translation`. Decides which directory it unpacks into. |
 | `target`, `natives` | Language codes, for filtering before download. Null target serves every language. |
 | `version` | Compared against the recorded local version |
-| `dictionarySchema` | Database layout version, currently 10. A mismatch blocks the download. |
+| `dictionarySchema` | Database layout version, currently 12. A version the app cannot read blocks the download. |
 | `file` | Asset name on the release |
 | `unpackTo` | Path below the kind's directory. `.` unpacks flat. |
 | `bytes`, `unpackedBytes` | Download size and disk needed after extraction |
@@ -142,7 +141,7 @@ fixed by editing the catalog. Every installed copy picks the change up on its ne
 | `id` | Stored in `dictionary/webSearchSource` when the learner picks the site |
 | `name` | Shown in Settings |
 | `url` | Address template. `{target}`, `{native}` and `{word}` are replaced; the word is percent-encoded. |
-| `languages` | Language code to the way the address spells it, `"fr": "french"`. A pair is offered only when both codes are listed. |
+| `languages` | Language code to the way the address spells it, `"fr": "french"`. A pair is offered only when both codes are listed. An address without `{native}` needs only the target, so a single-language dictionary lists one code. |
 
 A source is dropped when it lacks an id, a name or languages, or its address is not https or has no
 `{word}`. The app keeps a built-in copy of both sites for the time before the catalog arrives, or
@@ -388,7 +387,7 @@ repository. That directory is not source controlled.
 
 Supertonic is the default desktop voice: one package with no language target, so first-launch setup downloads it for every language. A voice package with a target language is optional and is offered only as a text to speech model in Settings → Sound. Its `name` field is the model name shown there. `piper-pt-voice3`, Piper for European Portuguese, is the one published. Android speaks through the platform's own TTS and downloads no voice. See [docs/voice.md](docs/voice.md) for the performance case.
 
-The catalog lists the full-precision package, `supertonic-3` version 2, 370 MB zipped, from release `voice-supertonic-3-2`. It replaced the INT8 package of version 1 with the 0.9.0 release. The 0.8.3 app loads only INT8 file names, and the catalog has no minimum app version, so a new voice package has to ship in the same catalog push as the app that loads it.
+The catalog lists the full-precision package, `supertonic-3` version 2, from release `voice-supertonic-3-2`. It replaced the INT8 package of version 1 with the 0.9.0 release. The 0.8.3 app loads only INT8 file names, and the catalog has no minimum app version, so a new voice package has to ship in the same catalog push as the app that loads it.
 
 ## Status
 

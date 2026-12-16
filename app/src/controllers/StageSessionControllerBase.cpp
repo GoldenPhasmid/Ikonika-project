@@ -1,5 +1,7 @@
 #include "StageSessionControllerBase.h"
 
+#include "AppCards.h"
+#include "AppDatabase.h"
 #include "AppSoundEffects.h"
 #include "ExerciseFlowStages.h"
 #include "MultipleChoiceController.h"
@@ -9,6 +11,7 @@
 
 #include "core/FCardSelectorBase.h"
 #include "core/FTLog.h"
+#include "core/sessions/FCardState.h"
 
 #include <algorithm>
 #include <cstring>
@@ -158,6 +161,80 @@ void StageSessionControllerBase::AdvanceToNextStage()
     qCInfo(LogSession) << "Session moved to stage" << GetStage();
 
     Stage->Start();
+}
+
+bool StageSessionControllerBase::RemoveSessionCard(FCardState* State, const std::string& CardId,
+                                                   std::vector<std::string> StageCardIds)
+{
+    if (State == nullptr || !State->IsActive(CardId))
+    {
+        return false;
+    }
+
+    StageCardIds.push_back(CardId);
+
+    RemoveFromStages(StageCardIds);
+    State->MarkRemoved(CardId);
+
+    qCInfo(LogSession) << "Removed card" << QString::fromStdString(CardId) << "from the session at stage" << GetStage();
+
+    emit stateChanged();
+
+    return true;
+}
+
+void StageSessionControllerBase::RemoveFromStages(const std::vector<std::string>& CardIds)
+{
+    if (CardIds.empty())
+    {
+        return;
+    }
+
+    IExerciseFlowStage* Current = GetCurrentStage();
+
+    if (Current != nullptr)
+    {
+        Current->RemoveCards(CardIds);
+    }
+
+    for (const std::unique_ptr<IExerciseFlowStage>& Stage : Stages)
+    {
+        if (Stage.get() != Current)
+        {
+            Stage->RemoveCards(CardIds);
+        }
+    }
+}
+
+std::vector<FTCardHandle> StageSessionControllerBase::RestoreSessionCards(const QJsonArray& Ids,
+                                                                          std::vector<std::string>& MissingCardIds)
+{
+    std::vector<FTCardHandle> Result;
+    Result.reserve(static_cast<size_t>(Ids.size()));
+
+    for (const QJsonValue& Id : Ids)
+    {
+        const std::string CardId = Id.toString().toStdString();
+        const std::optional<FTCardHandle> Card = AppCards::LoadSessionCard(AppDatabase::Get().GetCardRepository(), CardId);
+
+        if (Card.has_value())
+        {
+            Result.push_back(*Card);
+
+            continue;
+        }
+
+        qCInfo(LogSession) << "Checkpoint card" << QString::fromStdString(CardId)
+                           << "no longer exists - the session continues without it";
+
+        FTCard Missing;
+        Missing.Id = CardId;
+
+        Result.push_back(MakeCardHandle(std::move(Missing)));
+        MissingCardIds.push_back(CardId);
+    }
+
+    return Result;
 }
 
 void StageSessionControllerBase::OnActiveControllerStateChanged()

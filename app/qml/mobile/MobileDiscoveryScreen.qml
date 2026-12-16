@@ -391,7 +391,6 @@ Item
                     translations: root.controller.translationOptions
                     picked: root.pickedTranslations
                     expanded: true
-                    stageCount: root.store ? root.store.stageCount : 1
 
                     onTranslationPicked: function(text) { root.pickTranslation(text) }
                     onWordTapped: function(word, sentence, place) { root.wordTapped(word, sentence, place) }

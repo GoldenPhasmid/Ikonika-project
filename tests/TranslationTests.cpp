@@ -147,6 +147,19 @@ TEST_CASE("A fragment without punctuation does not decode into a run of music no
     CHECK(Loaded()->Translate("a fait le mur") == "made the wall");
 }
 
+TEST_CASE("A fragment with a slash does not decode into a run of repeated words", "[translation]")
+{
+    if (!Loaded().has_value())
+    {
+        return;
+    }
+
+    const std::string Translation = Loaded()->Translate("ils / elles ont");
+
+    INFO(Translation);
+    CHECK(Translation.size() < 40);
+}
+
 TEST_CASE("Each sentence of a passage is translated", "[translation]")
 {
     if (!Loaded().has_value())

@@ -10,7 +10,6 @@ ColumnLayout
     property var picked: []
     property int number: 0
     property color pickedColour: AppTheme.colourAccent
-    property int stageCount: 1
 
     readonly property var translations: root.meaning.translations || []
     readonly property var chosenTranslations: root.translations.filter(Text => root.picked.indexOf(Text.trim().toLowerCase()) >= 0)
@@ -83,8 +82,7 @@ ColumnLayout
         MobileProgressRing
         {
             visible: root.meaning.learnedStage >= 0
-            stage: root.meaning.learnedStage
-            stageCount: root.stageCount
+            progress: root.meaning.learnedProgress ?? 0
             completed: !!root.meaning.completed
         }
 

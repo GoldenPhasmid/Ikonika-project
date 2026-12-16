@@ -18,7 +18,6 @@ Item
     property bool mobileForms: false
     property bool shellHeader: false
     property string emptyText: ""
-    property int stageCount: 1
 
     property alias actions: actionRow.data
 
@@ -27,7 +26,7 @@ Item
                              string partOfSpeech, int box)
     signal wordClicked(string word)
     signal tensePickRequested()
-    signal wordTrainingRequested(string kind, string headword, string tense)
+    signal wordTrainingRequested(string kind, string headword, string tense, Item source)
     signal deckOpenRequested(int deckId, string word, string partOfSpeech)
 
     readonly property var entry: root.controller.entry.headword ? root.controller.entry : null
@@ -324,8 +323,7 @@ Item
                 {
                     Layout.rightMargin: (AppMetrics.iconTapSize - AppMetrics.progressRingSize) / 2
                     visible: root.shellHeader && root.addedTranslation !== null
-                    stage: root.addedTranslation ? root.addedTranslation.learnedStage : -1
-                    stageCount: root.stageCount
+                    progress: root.addedTranslation ? root.addedTranslation.learnedProgress : 0
                     completed: root.addedTranslation ? !!root.addedTranslation.completed : false
                 }
 
@@ -577,7 +575,6 @@ Item
 
                     meaning: root.marked(modelData, root.meanings[index])
                     number: index + 1
-                    stageCount: root.stageCount
                     showActions: root.showWordActions
                     collapsible: root.meanings.length >= 3
                     expanded: !collapsible || index === 0
@@ -715,7 +712,7 @@ Item
 
             onFormSpeakRequested: function(form) { root.controller.speak(form) }
             onTensePickRequested: root.tensePickRequested()
-            onTrainRequested: function(kind, headword, tense) { root.wordTrainingRequested(kind, headword, tense) }
+            onTrainRequested: function(kind, headword, tense, source) { root.wordTrainingRequested(kind, headword, tense, source) }
         }
 
         ColumnLayout

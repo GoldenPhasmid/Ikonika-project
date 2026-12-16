@@ -504,6 +504,18 @@ TEST_CASE("A web search source not serving the pair builds nothing and is left o
     REQUIRE(SelectWebSearchSourcesForPair({Source}, "fr", "en").size() == 1);
 }
 
+TEST_CASE("Priberam is offered for Portuguese only, whatever the native language", "[catalog]")
+{
+    const std::vector<FTWebSearchSource> Sources = GetBuiltInWebSearchSources();
+    const int Priberam = FindWebSearchSourceIndex(Sources, "priberam");
+
+    REQUIRE(Sources[Priberam].Id == "priberam");
+    REQUIRE(Sources[Priberam].BuildUrl("pt", "uk", "maçã") ==
+            "https://dicionario.priberam.org/pt-pt/ma%C3%A7%C3%A3");
+    REQUIRE(Sources[Priberam].ServesPair("pt", "en"));
+    REQUIRE_FALSE(Sources[Priberam].ServesPair("fr", "pt"));
+}
+
 TEST_CASE("An unknown preferred web search source falls back to the first one", "[catalog]")
 {
     const std::vector<FTWebSearchSource> Sources = GetBuiltInWebSearchSources();

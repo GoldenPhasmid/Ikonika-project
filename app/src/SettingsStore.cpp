@@ -588,11 +588,6 @@ bool SettingsStore::nukeDatabase()
     return true;
 }
 
-int SettingsStore::GetStageCount() const
-{
-    return GetLastStage();
-}
-
 int SettingsStore::GetLearningIntensity() const
 {
     return static_cast<int>(FTSettings::Get().GetScheduleRules().IntensityIndex);

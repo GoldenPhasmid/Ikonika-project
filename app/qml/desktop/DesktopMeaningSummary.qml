@@ -9,7 +9,6 @@ ColumnLayout
     property var picked: []
     property int number: 0
     property bool learned: false
-    property int stageCount: 1
     property color pickedColour: AppTheme.colourAccent
     property bool narrow: false
 
@@ -91,8 +90,7 @@ ColumnLayout
             Layout.row: 0
             Layout.column: 3
             visible: root.learned
-            stage: root.meaning.learnedStage
-            stageCount: root.stageCount
+            progress: root.meaning.learnedProgress ?? 0
             completed: !!root.meaning.completed
         }
 

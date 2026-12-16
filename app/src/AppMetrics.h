@@ -114,6 +114,7 @@ class AppMetrics : public QObject
         proportional, so a word does not change size between one exercise and the next. */
     Q_PROPERTY(int sessionCardWidth READ GetSessionCardWidth CONSTANT)
     Q_PROPERTY(int sessionCardHeight READ GetSessionCardHeight CONSTANT)
+    Q_PROPERTY(qreal sessionCardScale READ GetSessionCardScale CONSTANT)
 
     Q_PROPERTY(int sessionWordSize READ GetSessionWordSize CONSTANT)
     Q_PROPERTY(int sessionTranslationSize READ GetSessionTranslationSize CONSTANT)
@@ -134,7 +135,7 @@ class AppMetrics : public QObject
     Q_PROPERTY(int playButtonSize READ GetPlayButtonSize CONSTANT)
 
     Q_PROPERTY(int exerciseAdvanceDelayCorrect READ GetExerciseAdvanceDelayCorrect CONSTANT)
-    Q_PROPERTY(int exerciseAdvanceDelayWrong READ GetExerciseAdvanceDelayWrong CONSTANT)
+    Q_PROPERTY(int exerciseAdvanceSpeechLimit READ GetExerciseAdvanceSpeechLimit CONSTANT)
 
     Q_PROPERTY(int motionFast READ GetMotionFast NOTIFY transitionsEnabledChanged)
     Q_PROPERTY(int motionBase READ GetMotionBase NOTIFY transitionsEnabledChanged)
@@ -216,6 +217,7 @@ class AppMetrics : public QObject
     Q_PROPERTY(int todaySessionGap READ GetTodaySessionGap CONSTANT)
     Q_PROPERTY(qreal todayMarkHoverScale READ GetTodayMarkHoverScale CONSTANT)
     Q_PROPERTY(qreal todayCatAspect READ GetTodayCatAspect CONSTANT)
+    Q_PROPERTY(qreal lufiAspect READ GetLufiAspect CONSTANT)
     Q_PROPERTY(qreal todayBookAspect READ GetTodayBookAspect CONSTANT)
     Q_PROPERTY(qreal todayMaximumZoom READ GetTodayMaximumZoom CONSTANT)
     Q_PROPERTY(int todayMaximumWidth READ GetTodayMaximumWidth CONSTANT)
@@ -443,6 +445,7 @@ public:
 
     int GetSessionCardWidth() const;
     int GetSessionCardHeight() const;
+    qreal GetSessionCardScale() const;
     int GetSessionWordSize() const;
     int GetSessionTranslationSize() const;
     int GetStatValueSize() const;
@@ -459,7 +462,7 @@ public:
     int GetPlayButtonSize() const;
 
     int GetExerciseAdvanceDelayCorrect() const;
-    int GetExerciseAdvanceDelayWrong() const;
+    int GetExerciseAdvanceSpeechLimit() const;
 
     int GetMotion(int Milliseconds) const;
     int GetMotionFast() const;
@@ -533,6 +536,7 @@ public:
     int GetTodaySessionGap() const;
     qreal GetTodayMarkHoverScale() const;
     qreal GetTodayCatAspect() const;
+    qreal GetLufiAspect() const;
     qreal GetTodayBookAspect() const;
     qreal GetTodayMaximumZoom() const;
     int GetTodayMaximumWidth() const;

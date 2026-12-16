@@ -20,6 +20,8 @@ inline constexpr const char* FormsTensePresent = "present";
 
 inline constexpr int FormsCompoundTense = 9;
 
+inline constexpr int FormsMoodCodeStep = 10;
+
 inline constexpr const char* VerbGroupFirst = "first";
 inline constexpr const char* VerbGroupSecond = "second";
 inline constexpr const char* VerbGroupThird = "third";
@@ -151,6 +153,10 @@ std::string MakeFormPrompt(const std::string& Cue);
 std::optional<FTCard> MakeFormsCard(const std::string& Kind, const FTDictionaryEntry& Entry,
                                     const std::string& TargetLanguage, const std::string& Translation,
                                     const std::string& Tense = FormsTensePresent);
+
+std::optional<FTCard> MakeWordFormsCard(const std::string& Kind, const FTDictionaryEntry& Entry,
+                                        const std::string& TargetLanguage, const std::string& Translation,
+                                        const std::string& Tense = FormsTensePresent);
 
 bool IsFormsEligible(const FTDictionaryEntry& Entry, const std::string& TargetLanguage);
 

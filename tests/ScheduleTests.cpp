@@ -5,6 +5,7 @@
 #include "core/FTSchedule.h"
 #include "core/FTSettings.h"
 
+#include <cmath>
 #include <utility>
 #include <vector>
 
@@ -290,6 +291,27 @@ TEST_CASE("Progress stages climb with stability and stay within the shown count"
     CHECK(GetProgressStage(35.0) == 3);
     CHECK(GetProgressStage(102.0) == 4);
     CHECK(GetProgressStage(5000.0) == ProgressStageCount);
+}
+
+TEST_CASE("Learning progress runs from the pool to the learned stability on a log scale", "[schedule]")
+{
+    using Catch::Matchers::WithinAbs;
+
+    RulesGuard Guard;
+
+    const double LearnedStability = FTSettings::Get().GetScheduleRules().GetIntensity().LearnedStability;
+
+    CHECK(GetLearningProgress(std::nullopt, false) == 0.0);
+    CHECK(GetLearningProgress(0.4, false) == 0.0);
+    CHECK_THAT(GetLearningProgress(std::sqrt(LearnedStability), false), WithinAbs(0.5, 0.0001));
+    CHECK(GetLearningProgress(LearnedStability * 3.0, false) == 1.0);
+    CHECK(GetLearningProgress(2.0, true) == 1.0);
+
+    FTCard Card = MakeLearnedCard(Today);
+    const double AfterTraining = GetLearningProgress(Card);
+
+    CHECK(AfterTraining > 0.0);
+    CHECK(AfterTraining < 0.5);
 }
 
 TEST_CASE("Returning to the pool clears the dates, stability and difficulty", "[schedule]")

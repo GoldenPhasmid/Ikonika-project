@@ -20,7 +20,7 @@ Item
 
     signal addWordRequested(string word, string translation, string partOfSpeech, string meaningGist, string hint)
     signal deckOpenRequested(int deckId, string word, string partOfSpeech)
-    signal wordTrainingRequested(string kind, string headword, string tense)
+    signal wordTrainingRequested(string kind, string headword, string tense, Item source)
     signal editWordRequested(string cardId, string word, string translation, int gender,
                              string partOfSpeech, int box)
 
@@ -402,8 +402,8 @@ Item
                 verbGroup: modelData.verbGroup || ""
                 cefrLevel: modelData.cefrLevel || ""
                 stage: modelData.stage !== undefined ? modelData.stage : -1
+                progress: modelData.progress ?? 0
                 completed: !!modelData.completed
-                maxStage: root.store.stageCount
                 selected: index === root.selectedIndex
 
                 onClicked: root.select(index, true)
@@ -423,13 +423,12 @@ Item
         anchors.top: parent.top
         anchors.bottom: parent.bottom
 
-        stageCount: root.store.stageCount
         emptyText: ""
 
         onAddWordRequested: function(word, translation, partOfSpeech, meaningGist) { root.addWordRequested(word, translation, partOfSpeech, meaningGist, "") }
         onWordClicked: function(word) { root.showWord(word, "") }
         onDeckOpenRequested: function(deckId, word, partOfSpeech) { root.deckOpenRequested(deckId, word, partOfSpeech) }
-        onWordTrainingRequested: function(kind, headword, tense) { root.wordTrainingRequested(kind, headword, tense) }
+        onWordTrainingRequested: function(kind, headword, tense, source) { root.wordTrainingRequested(kind, headword, tense, source) }
         onEditWordRequested: function(cardId, word, translation, gender, partOfSpeech, box)
         {
             root.editWordRequested(cardId, word, translation, gender, partOfSpeech, box)
@@ -468,7 +467,6 @@ Item
         anchors.fill: parent
         contextLookup: root.contextLookup
         lookup: root.translationLookup
-        maxStage: root.store.stageCount
         showTrigger: false
 
         onAddWordRequested: function(word, translation, partOfSpeech, hint)

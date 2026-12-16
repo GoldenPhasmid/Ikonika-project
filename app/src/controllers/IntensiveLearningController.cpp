@@ -67,6 +67,7 @@ IntensiveLearningController::IntensiveLearningController(QObject* Parent)
 {
     connect(this, &IntensiveLearningController::stateChanged,
             this, &IntensiveLearningController::SaveCheckpoint);
+    connect(&AppCards::Notifier(), &AppCardNotifier::cardRemoved, this, &IntensiveLearningController::OnCardRemoved);
 
     QTimer::singleShot(0, this, &IntensiveLearningController::TryResumeCheckpoint);
 }
@@ -129,7 +130,7 @@ void IntensiveLearningController::BeginNewSession(std::shared_ptr<FCardState> In
     FormsSentenceSeed = MakeRandomSeed();
 
     AccumulatedElapsedMs = 0;
-    SessionTimer.restart();
+    SessionTimer.Start();
 
     BuildStages();
 
@@ -172,7 +173,7 @@ bool IntensiveLearningController::resume(const QString& InSessionKey)
     if (!LoadCheckpoint(Checkpoint))
     {
         qCWarning(LogSession) << "Dropped an intensive learning checkpoint for" << InSessionKey
-                              << "- a card it referred to could not be resolved";
+                              << "- none of its cards could be restored";
 
         AppState::Get().IntensiveLearningCheckpoints.erase(InSessionKey);
         AppSessionCheckpoints::Clear(CheckpointKind, InSessionKey.toStdString());
@@ -312,7 +313,7 @@ bool IntensiveLearningController::HasCards() const
 
 int IntensiveLearningController::GetElapsedSeconds() const
 {
-    const qint64 RunningMs = SessionTimer.isValid() ? SessionTimer.elapsed() : 0;
+    const qint64 RunningMs = SessionTimer.IsValid() ? SessionTimer.GetElapsed() : 0;
 
     return static_cast<int>((AccumulatedElapsedMs + RunningMs) / 1000);
 }
@@ -329,19 +330,82 @@ bool IntensiveLearningController::IsFormsSession() const
 
 bool IntensiveLearningController::removeCard(const QString& cardId)
 {
-    if (CardState == nullptr)
+    const std::string CardId = cardId.toStdString();
+
+    return RemoveSessionCard(CardState.get(), CardId, ListFormsItemIds(CardId));
+}
+
+void IntensiveLearningController::OnCardRemoved(const QString& CardId)
+{
+    removeCard(CardId);
+
+    for (const std::string& FormsCardId : ListDeletedFormsCards())
     {
-        return false;
+        qCInfo(LogSession) << "Forms card" << QString::fromStdString(FormsCardId)
+                           << "leaves the session - its word left My Vocabulary";
+
+        removeCard(QString::fromStdString(FormsCardId));
+    }
+}
+
+std::vector<std::string> IntensiveLearningController::ListDeletedFormsCards() const
+{
+    std::vector<std::string> Result;
+
+    if (CardState == nullptr || !AppDatabase::Get().IsReady())
+    {
+        return Result;
     }
 
-    ExerciseControllerBase* Active = GetActiveController();
+    const FTCardRepository& Cards = AppDatabase::Get().GetCardRepository();
 
-    if (Active != nullptr && Active->removeCard(cardId))
+    for (const FTCardHandle& Card : CardState->GetActiveCards())
     {
-        return true;
+        if (!IsFormsCard(*Card) || IsFormsItemId(Card->Id))
+        {
+            continue;
+        }
+
+        if (Cards.IsWordDeleted(Card->TargetWord, GetFormsKind(Card->Id)))
+        {
+            Result.push_back(Card->Id);
+        }
     }
 
-    return CardState->MarkRemoved(cardId.toStdString()) >= 0;
+    return Result;
+}
+
+std::vector<std::string> IntensiveLearningController::ListFormsItemIds(const std::string& FormsCardId) const
+{
+    std::vector<std::string> Result;
+
+    for (const std::shared_ptr<FCardState>& State : FormsItemStates)
+    {
+        for (const FTCardHandle& Card : State->GetCards())
+        {
+            if (IsFormsItemId(Card->Id) && GetFormsCardId(Card->Id) == FormsCardId)
+            {
+                Result.push_back(Card->Id);
+            }
+        }
+    }
+
+    return Result;
+}
+
+std::vector<std::string> IntensiveLearningController::ListRemovedStageCardIds() const
+{
+    std::vector<std::string> Result;
+
+    for (const std::string& CardId : CardState->GetRemovedCardIds())
+    {
+        Result.push_back(CardId);
+
+        const std::vector<std::string> ItemIds = ListFormsItemIds(CardId);
+        Result.insert(Result.end(), ItemIds.begin(), ItemIds.end());
+    }
+
+    return Result;
 }
 
 void IntensiveLearningController::DiscardSession()
@@ -352,10 +416,11 @@ void IntensiveLearningController::DiscardSession()
     SessionKey.clear();
     Title.clear();
     CardState = {};
+    FormsItemStates.clear();
     MixedStage = nullptr;
     FlipStage = nullptr;
     AccumulatedElapsedMs = 0;
-    SessionTimer.invalidate();
+    SessionTimer.Invalidate();
 
     ResetStages();
     DestroyControllers();
@@ -375,6 +440,7 @@ void IntensiveLearningController::BuildStages()
 {
     Stages.clear();
     DestroyControllers();
+    FormsItemStates.clear();
     MixedStage = nullptr;
     std::optional<FGapSentences> GapSentences = std::exchange(SavedGapSentences, std::nullopt);
     FlipStage = nullptr;
@@ -397,6 +463,7 @@ void IntensiveLearningController::BuildStages()
         Stages = std::move(Built.Stages);
         OwnedControllers = std::move(Built.Controllers);
         MixedStage = Built.TypingStage;
+        FormsItemStates = std::move(Built.ItemStates);
 
         ConnectStageControllers();
 
@@ -495,8 +562,7 @@ void IntensiveLearningController::ApplyOutcomes()
     }
 
     CardRepository.RecordDailyProgress(Today, bFormsSession ? 0 : PromotedCount, 0,
-                                       FTSettings::Get().GetIntensiveLearningRules().GetDailyGoal(), true,
-                                       GetElapsedSeconds());
+                                       FTSettings::Get().GetIntensiveLearningRules().GetDailyGoal(), true);
 
     AppSessionCheckpoints::Clear(CheckpointKind, SessionKey.toStdString());
     AppState::Get().IntensiveLearningCheckpoints.erase(SessionKey);
@@ -530,7 +596,7 @@ QByteArray IntensiveLearningController::BuildCheckpointJson() const
     Json["stageIndex"] = CurrentStageIndex;
     Json["formsSentenceSeed"] = static_cast<double>(FormsSentenceSeed);
     Json["optionalPronoun"] = bBuiltWithOptionalPronoun;
-    Json["elapsedMs"] = AccumulatedElapsedMs + (SessionTimer.isValid() ? SessionTimer.elapsed() : 0);
+    Json["elapsedMs"] = AccumulatedElapsedMs + (SessionTimer.IsValid() ? SessionTimer.GetElapsed() : 0);
     Json["savedAt"] = static_cast<double>(TakeSaveStamp());
 
     QJsonArray RemovedCardIds;
@@ -600,25 +666,38 @@ bool IntensiveLearningController::LoadCheckpoint(const std::string& Json)
         return Card.has_value() ? *Card : nullptr;
     };
 
-    std::optional<std::vector<FTCardHandle>> RestoredCards =
-        CardIdsFromJson(Root["cardIds"].toArray(), ResolveCard);
+    std::vector<std::string> MissingCardIds;
+    std::vector<FTCardHandle> RestoredCards = RestoreSessionCards(Root["cardIds"].toArray(), MissingCardIds);
 
-    if (!RestoredCards.has_value() || RestoredCards->empty())
+    if (RestoredCards.size() == MissingCardIds.size())
     {
         return false;
     }
 
     bResumingCheckpoint = true;
 
-    AppCards::Prepare(*RestoredCards);
+    AppCards::Prepare(RestoredCards);
 
     SessionKey = Root["sessionKey"].toString();
     Title = Root["title"].toString();
-    CardState = std::make_shared<FCardState>(*RestoredCards);
+    CardState = std::make_shared<FCardState>(RestoredCards);
 
     for (const QJsonValue& RemovedId : Root["removedCardIds"].toArray())
     {
         CardState->MarkRemoved(RemovedId.toString().toStdString());
+    }
+
+    for (const std::string& MissingCardId : MissingCardIds)
+    {
+        CardState->MarkRemoved(MissingCardId);
+    }
+
+    for (const std::string& FormsCardId : ListDeletedFormsCards())
+    {
+        qCInfo(LogSession) << "Checkpoint forms card" << QString::fromStdString(FormsCardId)
+                           << "is left out - its word left My Vocabulary";
+
+        CardState->MarkRemoved(FormsCardId);
     }
 
     CurrentStageIndex = 0;
@@ -627,13 +706,14 @@ bool IntensiveLearningController::LoadCheckpoint(const std::string& Json)
     FormsSentenceSeed = static_cast<uint32_t>(Root["formsSentenceSeed"].toDouble(0));
 
     AccumulatedElapsedMs = static_cast<qint64>(Root["elapsedMs"].toDouble(0));
-    SessionTimer.restart();
+    SessionTimer.Start();
 
     SavedSessionSentences = SessionSentencesFromJson(Root["sessionSentences"].toArray());
     SavedGapSentences = Root.contains("gapSentences") ? std::optional(GapSentencesFromJson(Root["gapSentences"].toObject()))
                                                      : std::nullopt;
 
     BuildStages();
+    RemoveFromStages(ListRemovedStageCardIds());
 
     Stages.front()->Start();
 
@@ -706,6 +786,8 @@ bool IntensiveLearningController::LoadCheckpoint(const std::string& Json)
         }
     }
 
+    RemoveFromStages(ListRemovedStageCardIds());
+
     bResumingCheckpoint = false;
 
     qCInfo(LogSession) << "Intensive learning session resumed from checkpoint on" << Title
@@ -765,8 +847,7 @@ void IntensiveLearningController::RestoreCheckpoints(std::vector<std::pair<std::
         }
 
         qCWarning(LogSession) << "Dropped an intensive learning checkpoint for"
-                              << QString::fromStdString(SessionKey) << "- a card it referred to"
-                              << "could not be resolved";
+                              << QString::fromStdString(SessionKey) << "- none of its cards could be restored";
 
         AppState::Get().IntensiveLearningCheckpoints.erase(QString::fromStdString(SessionKey));
         AppSessionCheckpoints::Clear(CheckpointKind, SessionKey);

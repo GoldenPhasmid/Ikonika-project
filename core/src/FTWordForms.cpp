@@ -9,6 +9,7 @@
 #include <algorithm>
 #include <array>
 #include <cstddef>
+#include <iterator>
 #include <span>
 #include <string_view>
 #include <unordered_map>
@@ -20,6 +21,9 @@ static constexpr int MaximumWordsBetweenSubjectAndVerb = 3;
 static constexpr std::string_view PromptBlank = "___";
 
 static constexpr int MoodIndicative = 1;
+static constexpr int MoodSubjunctive = 2;
+static constexpr int MoodConditional = 3;
+static constexpr int TenseNone = 0;
 static constexpr int TensePresent = 1;
 static constexpr int TenseImperfect = 2;
 static constexpr int TensePreterite = 3;
@@ -35,7 +39,7 @@ static constexpr int FormPlural = 2;
 static constexpr int VerbCellCount = 6;
 static constexpr int AgreementCellCount = 4;
 static constexpr int MaximumEndingsPerPerson = 4;
-static constexpr int MaximumTenses = 5;
+static constexpr int MaximumTenses = 7;
 static constexpr int MaximumSecondAuxiliaryVerbs = 24;
 
 struct FTFormsKind
@@ -194,7 +198,11 @@ static constexpr std::array<FTFormsLanguage, 5> FormsLanguages{{
              {{{"ais"}, {"ais"}, {"ait"}, {"ions"}, {"iez"}, {"aient"}}}},
             {"future", "futur simple", FormsTensePresent, TenseFuture, false,
              {{{"ai"}, {"as"}, {"a"}, {"ons"}, {"ez"}, {"ont"}}}},
-            {"perfect", "passé composé", FormsTensePresent, TensePastParticiple, true, {}}
+            {"perfect", "passé composé", FormsTensePresent, TensePastParticiple, true, {}},
+            {"subjunctive", "subjonctif présent", FormsTensePresent, TensePresent, false,
+             {{{"e"}, {"es"}, {"e"}, {"ions"}, {"iez"}, {"ent"}}}, MoodSubjunctive},
+            {"conditional", "conditionnel présent", "future", TenseNone, false,
+             {{{"ais"}, {"ais"}, {"ait"}, {"ions"}, {"iez"}, {"aient"}}}, MoodConditional}
         }},
         {"ai", "as", "a", "avons", "avez", "ont"},
         {"suis", "es", "est", "sommes", "êtes", "sont"},
@@ -231,7 +239,11 @@ static constexpr std::array<FTFormsLanguage, 5> FormsLanguages{{
                {"aron", "ieron"}}}},
             {"future", "futuro", FormsTensePresent, TenseFuture, false,
              {{{"é"}, {"ás"}, {"á"}, {"emos"}, {"éis"}, {"án"}}}},
-            {"perfect", "pretérito perfecto", FormsTensePresent, TensePastParticiple, true, {}}
+            {"perfect", "pretérito perfecto", FormsTensePresent, TensePastParticiple, true, {}},
+            {"subjunctive", "presente de subjuntivo", FormsTensePresent, TensePresent, false,
+             {{{"e", "a"}, {"es", "as"}, {"e", "a"}, {"emos", "amos"}, {"éis", "áis"}, {"en", "an"}}}, MoodSubjunctive},
+            {"conditional", "condicional", "future", TenseNone, false,
+             {{{"ía"}, {"ías"}, {"ía"}, {"íamos"}, {"íais"}, {"ían"}}}, MoodConditional}
         }},
         {"he", "has", "ha", "hemos", "habéis", "han"},
         {},
@@ -266,7 +278,11 @@ static constexpr std::array<FTFormsLanguage, 5> FormsLanguages{{
                {"avam", "iam"}}}},
             {"future", "futuro", FormsTensePresent, TenseFuture, false,
              {{{"ei"}, {"ás"}, {"á"}, {"emos"}, {"eis"}, {"ão"}}}},
-            {"perfect", "perfeito composto", FormsTensePresent, TensePastParticiple, true, {}}
+            {"perfect", "perfeito composto", FormsTensePresent, TensePastParticiple, true, {}},
+            {"subjunctive", "presente do conjuntivo", FormsTensePresent, TensePresent, false,
+             {{{"e", "a"}, {"es", "as"}, {"e", "a"}, {"emos", "amos"}, {"eis", "ais"}, {"em", "am"}}}, MoodSubjunctive},
+            {"conditional", "condicional", "future", TenseNone, false,
+             {{{"ia"}, {"ias"}, {"ia"}, {"íamos"}, {"íeis"}, {"iam"}}}, MoodConditional}
         }},
         {"tenho", "tens", "tem", "temos", "tendes", "têm"},
         {},
@@ -303,7 +319,13 @@ static constexpr std::array<FTFormsLanguage, 5> FormsLanguages{{
                {"eranno", "iranno"}}}},
             {"preterite", "passato remoto", FormsTensePresent, TensePreterite, false,
              {{{"ai", "ei", "etti", "ii"}, {"asti", "esti", "isti"}, {"ò", "é", "ette", "ì"},
-               {"ammo", "emmo", "immo"}, {"aste", "este", "iste"}, {"arono", "erono", "ettero", "irono"}}}}
+               {"ammo", "emmo", "immo"}, {"aste", "este", "iste"}, {"arono", "erono", "ettero", "irono"}}}},
+            {"subjunctive", "congiuntivo presente", FormsTensePresent, TensePresent, false,
+             {{{"i", "a", "isca"}, {"i", "a", "isca"}, {"i", "a", "isca"}, {"iamo"}, {"iate"},
+               {"ino", "ano", "iscano"}}}, MoodSubjunctive},
+            {"conditional", "condizionale presente", "future", TenseNone, false,
+             {{{"erei", "irei"}, {"eresti", "iresti"}, {"erebbe", "irebbe"}, {"eremmo", "iremmo"},
+               {"ereste", "ireste"}, {"erebbero", "irebbero"}}}, MoodConditional}
         }},
         {"ho", "hai", "ha", "abbiamo", "avete", "hanno"},
         {"sono", "sei", "è", "siamo", "siete", "sono"},
@@ -697,19 +719,33 @@ static std::optional<FTFormsTable> FindCompoundForms(const FTFormsLanguage& Lang
     const std::string Participle = PickFurthestSpelling(Participles, Entry.Headword);
     const std::vector<std::string> OtherParticiples = ListOtherSpellings(Participles, Participle);
 
-    const bool bSecondAuxiliary = Language.Language == "de"
-        ? std::find(Entry.Tags.begin(), Entry.Tags.end(), "auxiliary-sein") != Entry.Tags.end()
+    const bool bGerman = Language.Language == "de";
+    std::vector<std::string> AuxiliaryTags;
+
+    if (bGerman)
+    {
+        std::copy_if(Entry.Tags.begin(), Entry.Tags.end(), std::back_inserter(AuxiliaryTags),
+                     [](const std::string& Tag) { return Tag == "auxiliary-haben" || Tag == "auxiliary-sein"; });
+
+        if (AuxiliaryTags.empty())
+        {
+            return std::nullopt;
+        }
+    }
+
+    const bool bSecondAuxiliary = bGerman
+        ? AuxiliaryTags.front() == "auxiliary-sein"
         : std::find(Language.SecondAuxiliaryVerbs.begin(), Language.SecondAuxiliaryVerbs.end(),
                     std::string_view(Entry.Headword)) != Language.SecondAuxiliaryVerbs.end();
 
-    if (Language.Language == "de"
-        && !bSecondAuxiliary && std::find(Entry.Tags.begin(), Entry.Tags.end(), "auxiliary-haben") == Entry.Tags.end())
-    {
-        return std::nullopt;
-    }
+    const bool bAcceptsOtherAuxiliary = bGerman
+        && std::any_of(AuxiliaryTags.begin(), AuxiliaryTags.end(),
+                       [&AuxiliaryTags](const std::string& Tag) { return Tag != AuxiliaryTags.front(); });
 
     const std::array<std::string_view, VerbCellCount>& Auxiliary =
         bSecondAuxiliary ? Language.SecondAuxiliary : Language.Auxiliary;
+    const std::array<std::string_view, VerbCellCount>& OtherAuxiliary =
+        bSecondAuxiliary ? Language.Auxiliary : Language.SecondAuxiliary;
 
     FTFormsTable Table;
 
@@ -734,10 +770,9 @@ static std::optional<FTFormsTable> FindCompoundForms(const FTFormsLanguage& Lang
                 Item.Alternatives.push_back(Lead + Agree(Other));
             }
 
-            if (Language.Language == "de" && bSecondAuxiliary
-                && std::find(Entry.Tags.begin(), Entry.Tags.end(), "auxiliary-haben") != Entry.Tags.end())
+            if (bAcceptsOtherAuxiliary)
             {
-                Item.Alternatives.push_back(std::string(Language.Auxiliary[CellIndex]) + " " + Participle);
+                Item.Alternatives.push_back(std::string(OtherAuxiliary[CellIndex]) + " " + Participle);
             }
 
             Table.Items.push_back(std::move(Item));
@@ -890,8 +925,8 @@ static bool DeviatesFromRegularModel(const FTFormsLanguage& Language, const FTDi
 
     for (const FTFormsTense& Tense : Language.Tenses)
     {
-        if (Tense.Name.empty() || Tense.bCompound
-            || (Language.Language == "de" && (Tense.Mood != MoodIndicative || Tense.Tense == TenseFuture)))
+        if (Tense.Name.empty() || Tense.bCompound || Tense.Mood != MoodIndicative
+            || (Language.Language == "de" && Tense.Tense == TenseFuture))
         {
             continue;
         }
@@ -1054,7 +1089,7 @@ static std::optional<FTFormsTable> FindNounForms(const FTFormsLanguage& Language
     const std::string& Headword = Entry.Headword;
     const std::optional<int> Gender = FindNounGender(Entry);
 
-    if (!Gender.has_value())
+    if (!Gender.has_value() || IsPluralGender(Gender))
     {
         return std::nullopt;
     }
@@ -1458,7 +1493,12 @@ int GetFormsTenseCode(const std::string& TargetLanguage, const std::string& Tens
     const FTFormsLanguage* Language = FindLanguage(TargetLanguage);
     const FTFormsTense* Found = Language != nullptr ? FindTense(*Language, Tense) : nullptr;
 
-    return Found != nullptr ? Found->Tense : 0;
+    if (Found == nullptr)
+    {
+        return 0;
+    }
+
+    return Found->Mood == MoodIndicative ? Found->Tense : Found->Mood * FormsMoodCodeStep + Found->Tense;
 }
 
 std::string GetFormsTense(const std::string& CardId)
@@ -2056,9 +2096,9 @@ static FTCard BuildFormsCard(const FTFormsKind& Kind, const std::string& TargetL
     return Card;
 }
 
-std::optional<FTCard> MakeFormsCard(const std::string& Kind, const FTDictionaryEntry& Entry,
-                                    const std::string& TargetLanguage, const std::string& Translation,
-                                    const std::string& Tense)
+static std::optional<FTCard> MakeCheckedFormsCard(const std::string& Kind, const FTDictionaryEntry& Entry,
+                                                  const std::string& TargetLanguage, const std::string& Translation,
+                                                  const std::string& Tense, bool bIrregularOnly)
 {
     const FTFormsKind* Found = FindKind(Kind);
     const FTFormsLanguage* Language = FindLanguage(TargetLanguage);
@@ -2070,12 +2110,26 @@ std::optional<FTCard> MakeFormsCard(const std::string& Kind, const FTDictionaryE
 
     const std::optional<FTFormsTable> Table = FindForms(*Found, *Language, Tense, Entry);
 
-    if (!Table.has_value() || Table->bRegular)
+    if (!Table.has_value() || (bIrregularOnly && Table->bRegular))
     {
         return std::nullopt;
     }
 
     return BuildFormsCard(*Found, TargetLanguage, Entry.Headword, Translation, Tense);
+}
+
+std::optional<FTCard> MakeFormsCard(const std::string& Kind, const FTDictionaryEntry& Entry,
+                                    const std::string& TargetLanguage, const std::string& Translation,
+                                    const std::string& Tense)
+{
+    return MakeCheckedFormsCard(Kind, Entry, TargetLanguage, Translation, Tense, true);
+}
+
+std::optional<FTCard> MakeWordFormsCard(const std::string& Kind, const FTDictionaryEntry& Entry,
+                                        const std::string& TargetLanguage, const std::string& Translation,
+                                        const std::string& Tense)
+{
+    return MakeCheckedFormsCard(Kind, Entry, TargetLanguage, Translation, Tense, false);
 }
 
 bool IsFormsEligible(const FTDictionaryEntry& Entry, const std::string& TargetLanguage)
@@ -2215,11 +2269,14 @@ std::string FindFormEnding(const std::string& TargetLanguage, const std::string&
 
     const FTFormsLanguage* Language = FindLanguage(TargetLanguage);
 
-    if (Language != nullptr && Mood == MoodIndicative && CellIndex >= 0 && CellIndex < VerbCellCount)
+    if (Language != nullptr && CellIndex >= 0 && CellIndex < VerbCellCount)
     {
         for (const FTFormsTense& Candidate : Language->Tenses)
         {
-            if (!Candidate.Name.empty() && Candidate.Tense == Tense && !Candidate.bCompound)
+            const bool bMarksEnding = Mood == MoodIndicative || !Candidate.Endings.front().front().empty();
+
+            if (!Candidate.Name.empty() && Candidate.Mood == Mood && Candidate.Tense == Tense && !Candidate.bCompound
+                && bMarksEnding)
             {
                 SplitVerbEnding(Candidate, static_cast<size_t>(CellIndex), Read);
 

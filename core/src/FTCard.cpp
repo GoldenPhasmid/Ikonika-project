@@ -146,8 +146,35 @@ std::string GetDisplayTranslation(const FTCard& Subject, const std::string& Nati
     return Subject.Translation;
 }
 
+bool IsPluralGender(const std::optional<int>& Gender)
+{
+    return Gender.has_value() && *Gender >= GenderPluralMasculine && *Gender <= GenderPlural;
+}
+
+std::optional<int> GetSingularGender(const std::optional<int>& Gender)
+{
+    if (!IsPluralGender(Gender))
+    {
+        return Gender;
+    }
+
+    if (*Gender == GenderPlural)
+    {
+        return std::nullopt;
+    }
+
+    return *Gender - GenderPluralMasculine;
+}
+
 std::string GetGenderCode(const std::optional<int>& Gender)
 {
+    if (IsPluralGender(Gender))
+    {
+        const std::string Singular = GetGenderCode(GetSingularGender(Gender));
+
+        return Singular.empty() ? "pl" : Singular + " pl";
+    }
+
     if (!Gender.has_value())
     {
         return {};

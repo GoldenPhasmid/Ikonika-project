@@ -9,7 +9,6 @@ Item
 
     readonly property alias word: entry.word
     readonly property alias partOfSpeech: entry.partOfSpeech
-    property int stageCount: 1
     property bool pickingTense: false
     property bool pickingCard: false
 
@@ -109,7 +108,6 @@ Item
             anchors.fill: parent
 
             controller: root.controller
-            stageCount: root.stageCount
             showWordActions: false
             mobileForms: true
             shellHeader: true
@@ -141,7 +139,6 @@ Item
         {
             heading: entry.word
             cards: root.controller.cards
-            stageCount: root.stageCount
 
             onDismissed: root.pickingCard = false
 

@@ -1,5 +1,6 @@
 #include "ExerciseControllerBase.h"
 #include "AppCards.h"
+#include "DictionaryController.h"
 #include "AppDictionary.h"
 
 #include "AppSoundEffects.h"
@@ -197,22 +198,7 @@ QString ExerciseControllerBase::GetGender() const
 {
     const FTCard* Current = GetCurrentCard();
 
-    if (Current == nullptr || !Current->Gender.has_value())
-    {
-        return {};
-    }
-
-    if (*Current->Gender == GenderCommon)
-    {
-        return tr("any");
-    }
-
-    if (*Current->Gender == GenderNeuter)
-    {
-        return tr("neuter");
-    }
-
-    return *Current->Gender == GenderMasculine ? tr("masculine") : tr("feminine");
+    return Current != nullptr ? DictionaryController::GetGenderName(Current->Gender) : QString();
 }
 
 QString ExerciseControllerBase::GetCardMeta() const
@@ -304,7 +290,7 @@ QString ExerciseControllerBase::GetPhonetic() const
 
 int ExerciseControllerBase::GetElapsedSeconds() const
 {
-    const qint64 RunningMs = RunTimer.isValid() ? RunTimer.elapsed() : 0;
+    const qint64 RunningMs = RunTimer.IsValid() ? RunTimer.GetElapsed() : 0;
 
     return static_cast<int>((AccumulatedElapsedMs + RunningMs) / 1000);
 }
@@ -792,7 +778,7 @@ void ExerciseControllerBase::SpeakPromptIfTargetLanguage() const
 
 void ExerciseControllerBase::MarkRunStarted()
 {
-    RunTimer.start();
+    RunTimer.Start();
 }
 
 bool ExerciseControllerBase::RollShowsTargetWord()
@@ -858,7 +844,7 @@ std::optional<FExerciseCheckpoint> ExerciseControllerBase::TakeSession() const
     Checkpoint.LastCardIndex = LastCardIndex;
     Checkpoint.ResultMarks = ResultMarks;
     Checkpoint.Extra = SaveExtraState();
-    Checkpoint.ElapsedMilliseconds = AccumulatedElapsedMs + (RunTimer.isValid() ? RunTimer.elapsed() : 0);
+    Checkpoint.ElapsedMilliseconds = AccumulatedElapsedMs + (RunTimer.IsValid() ? RunTimer.GetElapsed() : 0);
 
     return Checkpoint;
 }

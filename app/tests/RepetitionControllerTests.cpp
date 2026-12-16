@@ -11,6 +11,7 @@
 #include "MultipleChoiceController.h"
 #include "SpeedMatchController.h"
 #include "TestAppDatabase.h"
+#include "VocabularyController.h"
 #include "WrittenProductionController.h"
 
 #include "core/FTCard.h"
@@ -235,6 +236,12 @@ namespace
             REQUIRE(++Steps < MaxSteps);
         }
     }
+}
+
+static void DeleteFromVocabulary(const std::string& CardId)
+{
+    VocabularyController Vocabulary;
+    REQUIRE(Vocabulary.removeCard(QString::fromStdString(CardId)));
 }
 
 TEST_CASE("startDueToday returns false when nothing is due", "[repetitioncontroller]")
@@ -1088,4 +1095,75 @@ TEST_CASE("A forgotten quick pass card stays forgotten when the review after it 
     const std::optional<FTCardHandle> Demoted = AppDatabase::Get().GetCardRepository().LoadCard(Forgotten);
     REQUIRE(Demoted.has_value());
     CHECK(ReadStability(Demoted) < GetSeededStability(4));
+}
+
+TEST_CASE("A card deleted from My Vocabulary never shows again in the review mastery loop", "[repetitioncontroller]")
+{
+    FAppDatabaseGuard DatabaseGuard;
+    FAppSpeechGuard SpeechGuard;
+    FReviewChoiceGuard ChoiceGuard;
+
+    const std::string DeletedCardId = SeedCardDueToday(3);
+    const std::string KeptCardId = SeedCardDueToday(3);
+
+    RepetitionController Controller;
+    REQUIRE(Controller.startDueToday());
+
+    CompleteCorrectIncorrectStage(Controller, [](const std::string&) { return false; });
+    CompleteChoiceStage(Controller);
+    REQUIRE(IsMasteryLoopController(Controller.GetActiveController()));
+
+    DeleteFromVocabulary(DeletedCardId);
+
+    CompleteMasteryLoopStage(Controller, [&DeletedCardId](const std::string& CardId)
+    {
+        CHECK(CardId != DeletedCardId);
+
+        return true;
+    });
+
+    CompleteSpeedMatchStage(Controller);
+
+    REQUIRE(Controller.IsFinished());
+
+    const std::optional<FTCardHandle> Kept = AppDatabase::Get().GetCardRepository().LoadCard(KeptCardId);
+    REQUIRE(Kept.has_value());
+    CHECK(ReadStability(Kept) < GetSeededStability(3));
+}
+
+TEST_CASE("A parked review resumes at its stage after one of its cards was deleted from My Vocabulary",
+         "[repetitioncontroller]")
+{
+    FAppDatabaseGuard DatabaseGuard;
+    FAppSpeechGuard SpeechGuard;
+    FReviewChoiceGuard ChoiceGuard;
+
+    const std::string DeletedCardId = SeedCardDueToday(3);
+    SeedCardDueToday(3);
+    SeedCardDueToday(3);
+
+    {
+        RepetitionController Controller;
+        REQUIRE(Controller.startDueToday());
+
+        CompleteCorrectIncorrectStage(Controller, [](const std::string&) { return false; });
+        REQUIRE(Controller.GetStage() == 2);
+    }
+
+    DeleteFromVocabulary(DeletedCardId);
+
+    RepetitionController Resumed;
+    REQUIRE(Resumed.startDueToday());
+    CHECK(Resumed.GetStage() == 2);
+
+    CompleteChoiceStage(Resumed);
+    CompleteMasteryLoopStage(Resumed, [&DeletedCardId](const std::string& CardId)
+    {
+        CHECK(CardId != DeletedCardId);
+
+        return true;
+    });
+    CompleteSpeedMatchStage(Resumed);
+
+    CHECK(Resumed.IsFinished());
 }

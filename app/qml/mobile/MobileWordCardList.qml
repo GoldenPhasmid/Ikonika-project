@@ -7,7 +7,6 @@ Item
 
     property var model: []
 
-    required property int maxStage
 
     property bool showVoice: true
     property bool showProgress: true
@@ -76,8 +75,8 @@ Item
             gender: cardDelegate.modelData.gender ?? -1
             verbGroup: cardDelegate.modelData.verbGroup || ""
             stage: cardDelegate.modelData.stage
+            progress: cardDelegate.modelData.progress ?? 0
             completed: cardDelegate.modelData.completed
-            maxStage: root.maxStage
 
             showVoice: root.showVoice
             showProgress: root.showProgress

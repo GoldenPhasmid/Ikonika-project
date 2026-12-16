@@ -24,6 +24,8 @@ Item
     signal learnRequested(string userDeckId)
     signal practiceRequested(string userDeckId)
     signal addCardRequested()
+    signal cardAddRequested(var card)
+    signal cardEditRequested(var card)
 
     readonly property bool openDeckBuiltin: root.deckId > 0
     readonly property var shownDeck: (root.openDeckBuiltin
@@ -808,6 +810,8 @@ Item
             deckHeader: headerComponent
 
             onAddCardRequested: root.addCardRequested()
+            onCardAddRequested: function(card) { root.cardAddRequested(card) }
+            onCardEditRequested: function(card) { root.cardEditRequested(card) }
             onDictionaryRequested: function(word, partOfSpeech) { root.dictionaryRequested(word, partOfSpeech) }
             onRemoveCardRequested: function(cardId, word) { root.removeCardRequested(cardId, word) }
             onCardRemoved: function(cardId) { root.cardRemoved(cardId) }

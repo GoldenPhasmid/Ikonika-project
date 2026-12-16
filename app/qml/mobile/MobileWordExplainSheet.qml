@@ -8,7 +8,6 @@ MobileBottomSheet
     required property var lookup
     required property string word
 
-    property int maxStage: 0
 
     heading: root.word
 
@@ -32,7 +31,6 @@ MobileBottomSheet
         visible: root.lookup.results.length > 0
 
         model: root.lookup.results
-        maxStage: root.maxStage
 
         showCefr: false
         showEditAction: false

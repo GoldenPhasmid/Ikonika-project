@@ -9,7 +9,6 @@ DesktopCard
     property int number: 1
     property var translations: []
     property int columns: 3
-    property int stageCount: 1
     property bool showActions: true
     property bool collapsible: false
     property bool expanded: !root.collapsible
@@ -93,7 +92,6 @@ DesktopCard
         meaning: root.meaning
         number: root.number
         learned: root.learned
-        stageCount: root.stageCount
         picked: root.cardTranslations
         pickedColour: root.stateColour
         narrow: root.narrow
@@ -136,8 +134,7 @@ DesktopCard
             Layout.row: 0
             Layout.column: 3
             visible: root.learned
-            stage: root.meaning.learnedStage
-            stageCount: root.stageCount
+            progress: root.meaning.learnedProgress ?? 0
             completed: !!root.meaning.completed
         }
 

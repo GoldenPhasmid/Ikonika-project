@@ -74,11 +74,17 @@ DesktopDialog
     }
 
     status: [
+        DesktopLevelBadge
+        {
+            objectName: "word_dialog_cefr"
+
+            label: form.cefrLevel
+            fill: AppTheme.cefrColours[label] || AppTheme.colourBorder
+        },
         DesktopProgressRing
         {
             visible: form.editing
-            stage: form.editingCard ? form.editingCard.stage : form.editingStage
-            stageCount: root.store ? root.store.stageCount : 1
+            progress: form.editingCard ? form.editingCard.progress : 0
             completed: form.editingCard ? form.editingCard.completed : false
         },
         DesktopIconButton

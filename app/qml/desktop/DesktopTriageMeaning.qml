@@ -11,7 +11,6 @@ Rectangle
     property var picked: []
     property bool expanded: true
     property int highlightedTranslation: -1
-    property int stageCount: 1
     property int chipColumns: 3
     property int chipRows: 0
 
@@ -73,7 +72,6 @@ Rectangle
 
         picked: root.picked
         learned: root.learned
-        stageCount: root.stageCount
     }
 
     ColumnLayout
@@ -127,8 +125,7 @@ Rectangle
             {
                 Layout.alignment: Qt.AlignTop
                 visible: root.learned
-                stage: root.meaning.learnedStage
-                stageCount: root.stageCount
+                progress: root.meaning.learnedProgress ?? 0
                 completed: !!root.meaning.completed
             }
         }

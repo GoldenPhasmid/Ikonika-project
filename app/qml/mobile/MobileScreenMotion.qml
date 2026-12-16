@@ -12,6 +12,7 @@ Rectangle
     readonly property real span: root.parent ? root.parent.width : 0
     readonly property real underlap: 0.3
 
+    property bool peeking: false
     property bool lingering: false
     property bool raised: false
     property real shift: 0
@@ -104,7 +105,7 @@ Rectangle
         root.target.transform = transforms
     }
 
-    Binding { target: root.target; property: "visible"; value: root.current || root.lingering }
+    Binding { target: root.target; property: "visible"; value: root.current || root.lingering || root.peeking }
     Binding { target: root.target; property: "enabled"; value: root.current }
-    Binding { target: root.target; property: "z"; value: root.raised ? 2 : 0 }
+    Binding { target: root.target; property: "z"; value: root.raised ? 2 : (root.current ? 1 : 0) }
 }

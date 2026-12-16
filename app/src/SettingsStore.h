@@ -47,7 +47,6 @@ class SettingsStore : public QObject
     Q_PROPERTY(qreal minimumSpeechSpeed READ GetMinimumSpeechSpeed CONSTANT)
     Q_PROPERTY(qreal maximumSpeechSpeed READ GetMaximumSpeechSpeed CONSTANT)
 
-    Q_PROPERTY(int stageCount READ GetStageCount NOTIFY scheduleSettingsChanged)
 
     Q_PROPERTY(int learningIntensity READ GetLearningIntensity WRITE SetLearningIntensity
                NOTIFY scheduleSettingsChanged)
@@ -183,8 +182,6 @@ public:
     void SetCachedLineCount(int Value);
     int GetMinimumCachedLineCount() const;
     int GetMaximumCachedLineCount() const;
-
-    int GetStageCount() const;
 
     int GetLearningIntensity() const;
     void SetLearningIntensity(int Value);

@@ -5,6 +5,7 @@
 #include <QString>
 
 #include <optional>
+#include <string>
 #include <vector>
 
 class IExerciseFlowStage
@@ -23,6 +24,7 @@ public:
 
     virtual void ForceComplete() = 0;
     virtual void ForceRestart() = 0;
+    virtual void RemoveCards(const std::vector<std::string>& CardIds) = 0;
 
     virtual bool SkipPhase() { return false; }
 

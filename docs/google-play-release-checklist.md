@@ -8,12 +8,12 @@ Steps to ship a new Android release to Play Console. For the one-time setup this
 
 | | |
 | --- | --- |
-| Git tag | `0.9.5` |
-| Version name | `0.9.5` |
-| Version code | `28` |
-| Built | 2026-11-30 |
+| Git tag | `0.9.6` |
+| Version name | `0.9.6` |
+| Version code | `29` |
+| Built | 2026-12-06 |
 
-The next upload needs a version code above 28.
+The next upload needs a version code above 29.
 
 ## Prerequisites (one-time, not per release)
 
@@ -112,12 +112,12 @@ The next upload needs a version code above 28.
   the release build is installed.
 - Only `arm64-v8a` is built. That covers effectively every real device at this project's
   `minSdk 28` — it's a deliberate scope choice, not an oversight.
-- The bundle is about 63 MB, and 16.5 MB of that is native debug symbols under
+- The bundle carries native debug symbols under
   `BUNDLE-METADATA/com.android.tools.build.debugsymbols`. Android Gradle Plugin adds them by its
   default, since `app/android/build.gradle` sets no `debugSymbolLevel`. Devices never download them.
   They stay, because Play Console needs them to show function names in native crash reports.
-  Setting `ndk { debugSymbolLevel 'NONE' }` in the release build type would drop the bundle to about
-  46 MB, at the cost of raw addresses in those reports.
+  Setting `ndk { debugSymbolLevel 'NONE' }` in the release build type would drop them, at the cost
+  of raw addresses in those reports.
 - A `Warning: Android platform 'android-37' does not exist in SDK` during the build is harmless;
   the build falls back and still produces a correctly signed artifact.
 - `versionName` follows `project()`'s version automatically — only the version code needs

@@ -210,7 +210,7 @@ Item
         exerciseName: qsTr("Sentences")
 
         wordCount: root.controller.sessionSentenceCount
-        countLabel: qsTr("sentences practised")
+        countLabel: qsTr("sentences practiced")
         elapsedSeconds: root.controller.elapsedSeconds
 
         onDoneClicked: root.endActiveSession()
@@ -226,7 +226,6 @@ Item
         {
             lookup: root.explainLookup
             word: root.explainedWord
-            maxStage: root.store ? root.store.stageCount : 0
 
             onDismissed: root.closeExplanation()
         }

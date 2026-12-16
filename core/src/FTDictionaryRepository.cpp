@@ -1361,6 +1361,70 @@ std::unordered_set<std::string> FTDictionaryRepository::FindHeadwordsWithTag(
     return Result;
 }
 
+std::vector<FTWordGrade> FTDictionaryRepository::LoadWordGrades(const std::vector<std::string>& Headwords) const
+{
+    const FTQueryTimer Timer("FTDictionaryRepository::LoadWordGrades");
+
+    std::vector<FTWordGrade> Result;
+
+    if (Headwords.empty())
+    {
+        return Result;
+    }
+
+    constexpr size_t MaxHeadwordsPerStatement = 500;
+
+    for (size_t Start = 0; Start < Headwords.size(); Start += MaxHeadwordsPerStatement)
+    {
+        const size_t End = std::min(Start + MaxHeadwordsPerStatement, Headwords.size());
+
+        std::string Sql = "SELECT words.headword, parts_of_speech.code, MIN(words.cefr_level), MIN(words.teaching_rank) "
+                          "FROM words "
+                          "JOIN parts_of_speech ON parts_of_speech.id = words.part_of_speech_id "
+                          "WHERE words.headword IN (?1";
+
+        for (size_t Index = Start + 1; Index < End; ++Index)
+        {
+            Sql += ", ?" + std::to_string(Index - Start + 1);
+        }
+
+        Sql += ") GROUP BY words.headword, parts_of_speech.code";
+
+        FTStatement Query = Target.Prepare(Sql);
+
+        if (!Query.IsValid())
+        {
+            continue;
+        }
+
+        for (size_t Index = Start; Index < End; ++Index)
+        {
+            Query.BindText(static_cast<int>(Index - Start + 1), Headwords[Index]);
+        }
+
+        while (Query.Step())
+        {
+            FTWordGrade Grade;
+            Grade.Headword = Query.GetText(0);
+            Grade.PartOfSpeech = Query.GetText(1);
+
+            if (!Query.IsNull(2))
+            {
+                Grade.CefrLevel = Query.GetInt(2);
+            }
+
+            if (!Query.IsNull(3))
+            {
+                Grade.TeachingRank = Query.GetInt(3);
+            }
+
+            Result.push_back(std::move(Grade));
+        }
+    }
+
+    return Result;
+}
+
 std::vector<FTDictionaryTranslation> FTDictionaryRepository::LoadTranslationsForReading(
     const std::string& Headword,
     const std::string& PartOfSpeech,
@@ -2416,6 +2480,17 @@ std::vector<FTLevelRank> FTDictionaryRepository::LoadLevelTeachingRanks() const
     return Result;
 }
 
+std::optional<int> FTDictionaryRepository::ResolveCefrLevel(std::optional<int> CefrLevel,
+                                                            std::optional<int> TeachingRank) const
+{
+    if (CefrLevel.has_value() || !TeachingRank.has_value())
+    {
+        return CefrLevel;
+    }
+
+    return EstimateCefrLevel(*TeachingRank);
+}
+
 std::optional<int> FTDictionaryRepository::EstimateCefrLevel(int TeachingRank) const
 {
     if (TeachingRank <= 0)
@@ -2902,26 +2977,38 @@ std::vector<FTDictionarySense> FTDictionaryRepository::LoadMeanings(const std::s
         return Meanings;
     }
 
-    FTStatement Query = Target.Prepare(
-        "SELECT words.id FROM words "
-        "JOIN parts_of_speech ON parts_of_speech.id = words.part_of_speech_id "
-        "WHERE words.headword = ?1 AND parts_of_speech.code = ?2");
+    std::optional<int64_t> WordId;
 
-    if (!Query.IsValid())
+    for (const std::string& Spelling : LigatureSpellings(Headword))
     {
-        return Meanings;
+        FTStatement Query = Target.Prepare(
+            "SELECT words.id FROM words "
+            "JOIN parts_of_speech ON parts_of_speech.id = words.part_of_speech_id "
+            "WHERE words.headword = ?1 AND parts_of_speech.code = ?2");
+
+        if (!Query.IsValid())
+        {
+            return Meanings;
+        }
+
+        Query.BindText(1, Spelling);
+        Query.BindText(2, PartOfSpeech);
+
+        if (Query.Step())
+        {
+            WordId = Query.GetInt64(0);
+
+            break;
+        }
     }
 
-    Query.BindText(1, Headword);
-    Query.BindText(2, PartOfSpeech);
-
-    if (!Query.Step())
+    if (!WordId.has_value())
     {
         return Meanings;
     }
 
     for (FTDictionarySense& Sense :
-         LoadSenses(Target, Query.GetInt64(0), GetNativeLanguageFilter(), HasMeaningExamples()))
+         LoadSenses(Target, *WordId, GetNativeLanguageFilter(), HasMeaningExamples()))
     {
         if (!Sense.Gist.empty())
         {

@@ -5,6 +5,7 @@ QtObject
 {
     readonly property int sessionCardWidth: 792
     readonly property int sessionCardHeight: 550
+    readonly property real sessionCardScale: 1.25
     readonly property int buttonHeight: 36
     readonly property int buttonHeightLarge: 44
     readonly property int contentPadding: 24

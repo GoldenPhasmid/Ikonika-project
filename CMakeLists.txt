@@ -1,11 +1,11 @@
 ﻿cmake_minimum_required(VERSION 3.21)
 
 # C is enabled for one reason: the vendored SQLite amalgamation.
-project(Ikonika VERSION 0.9.6 LANGUAGES C CXX)
+project(Ikonika VERSION 1.0.0 LANGUAGES C CXX)
 
 # Play Store requires this to strictly increase on every upload, independent of PROJECT_VERSION.
 # Bump it by hand for each Android release.
-set(IKONIKA_ANDROID_VERSION_CODE 29)
+set(IKONIKA_ANDROID_VERSION_CODE 30)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -99,6 +99,8 @@ if (IKONIKA_BUILD_APP AND IKONIKA_DESKTOP)
 
     set(CPACK_PACKAGE_EXECUTABLES IkonikaApp Ikonika)
     set(CPACK_INNOSETUP_CREATE_UNINSTALL_LINK ON)
+    set(CPACK_INNOSETUP_ICON_FILE "${CMAKE_SOURCE_DIR}/app/icons/AppIcon.ico")
+    set(CPACK_INNOSETUP_SETUP_UninstallDisplayIcon "{app}\\IkonikaApp.exe")
 
     set(CPACK_INNOSETUP_INSTALL_ROOT "{autopf}")
     set(CPACK_INNOSETUP_SETUP_PrivilegesRequired lowest)

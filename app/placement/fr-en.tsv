@@ -31,104 +31,104 @@ appeler	verb		call	337
 chaussure	noun	1	shoe	360
 magasin	noun	0	store	409
 blanc	adj		white	412
-venir	verb		come	446
-parole	noun	1	word	466
-vraiment	adv		really	503
-rester	verb		stay	514
+venir	verb		come	445
+parole	noun	1	word	465
+vraiment	adv		really	502
+rester	verb		stay	513
 prochain	adj		next	519
-cheval	noun	0	horse	521
-élève	noun	2	student	561
+cheval	noun	0	horse	520
+élève	noun	2	student	560
 bizarre	adj		weird	589
 propriétaire	noun	2	owner	600
 oublier	verb		forget	616
 commencer	verb		start	647
-lèvre	noun	1	lip	664
+lèvre	noun	1	lip	665
 travailler	verb		work	668
 larme	noun	1	tear	748
 boire	verb		drink	766
 piscine	noun	1	pool	837
-merveilleux	adj		wonderful	845
+merveilleux	adj		wonderful	846
 gagner	verb		win	894
 mourir	verb		die	960
 seulement	adv		only	1033
-appel	noun	0	call	1048
+appel	noun	0	call	1049
 intelligent	adj		smart	1078
 cacher	verb		hide	1114
-présent	noun	0	now	1140
+présent	noun	0	now	1139
 écrivain	noun	0	writer	1271
 perdre	verb		lose	1281
-demi	adj		half	1303
-extérieur	noun	0	outside	1394
-parfois	adv		sometimes	1422
-retrouver	verb		find	1426
-marrant	adj		funny	1486
+demi	adj		half	1301
+extérieur	noun	0	outside	1393
+parfois	adv		sometimes	1421
+retrouver	verb		find	1425
+marrant	adj		funny	1485
 moyenne	noun	1	average	1539
 réfléchir	verb		think	1614
 four	noun	0	oven	1690
 attraper	verb		catch	1711
-gratuit	adj		free	1806
-flingue	noun	0	gun	1876
-sentir	verb		feel	1980
-coupable	adj		guilty	1999
-grenier	noun	0	attic	2004
+gratuit	adj		free	1804
+flingue	noun	0	gun	1874
+sentir	verb		feel	1978
+coupable	adj		guilty	1997
+grenier	noun	0	attic	2002
 jambon	noun	0	ham	2146
 construire	verb		build	2198
 exemplaire	noun	0	copy	2378
-sourd	adj		deaf	2397
-brûler	verb		burn	2573
-ténèbres	noun	1	darkness	2616
+sourd	adj		deaf	2395
+brûler	verb		burn	2572
+ténèbres	noun	1	darkness	2615
 dépêcher	verb		hurry	2766
-âgé	adj		old	2769
-singe	noun	0	monkey	2891
-durer	verb		last	2959
-simplement	adv		just	3150
-velours	noun	0	velvet	3220
-vieil	adj		old	3290
-battre	verb		fight	3348
+âgé	adj		old	2770
+singe	noun	0	monkey	2892
+durer	verb		last	2960
+simplement	adv		just	3151
+velours	noun	0	velvet	3223
+vieil	adj		old	3291
+battre	verb		fight	3352
 caution	noun	1	bail	3431
-réparer	verb		fix	3553
-rivage	noun	0	shore	3690
-cacahuète	noun	1	peanut	3986
-moche	adj		ugly	3987
-féliciter	verb		congratulate	4249
-insigne	noun	0	badge	4478
+réparer	verb		fix	3551
+rivage	noun	0	shore	3691
+moche	adj		ugly	3988
+cacahuète	noun	1	peanut	3989
+féliciter	verb		congratulate	4246
+insigne	noun	0	badge	4481
 fonctionner	verb		work	4603
-godasse	noun	1	shoe	4949
-minuscule	adj		tiny	5007
+godasse	noun	1	shoe	4954
+minuscule	adj		tiny	5008
 peser	verb		weigh	5112
-étui	noun	0	case	5317
+étui	noun	0	case	5323
 également	adv		also	5528
-dépenser	verb		spend	5700
-limpide	adj		clear	5801
-vigile	noun	0	guard	5844
-aboyer	verb		bark	6382
-saindoux	noun	0	lard	6452
-bélier	noun	0	ram	7229
+dépenser	verb		spend	5705
+limpide	adj		clear	5806
+vigile	noun	0	guard	5852
+aboyer	verb		bark	6388
+saindoux	noun	0	lard	6461
+bélier	noun	0	ram	7244
 lisse	adj		smooth	7379
-gratter	verb		scratch	7981
-rugissement	noun	0	roar	8403
-vider	verb		empty	8826
-désormais	adv		now	9465
-pillard	noun	0	looter	9557
-emprunter	verb		borrow	10467
-fauvette	noun	1	warbler	10844
-glissant	adj		slippery	11839
-récompenser	verb		reward	11846
-encaisseur	noun	0	collector	12631
-mesquin	adj		petty	13409
-pourrir	verb		rot	13781
-hauban	noun	0	shroud	14470
-escarbille	noun	1	grit	17070
-marsouin	noun	0	porpoise	20162
-serviable	adj		helpful	21593
-errer	verb		wander	21857
-acouphène	noun	0	tinnitus	23810
-édifier	verb		build	29779
-zozotement	noun	0	lisp	35735
-sablonneux	adj		sandy	38154
-empoigner	verb		grab	39002
-soigneusement	adv		carefully	39061
-déboîtement	noun	0	dislocation	43158
-sangloter	verb		sob	44890
-filandreux	adj		stringy	45422
-aiguiser	verb		sharpen	46269
+gratter	verb		scratch	7972
+rugissement	noun	0	roar	8414
+vider	verb		empty	8830
+désormais	adv		now	9455
+pillard	noun	0	looter	9573
+emprunter	verb		borrow	10469
+fauvette	noun	1	warbler	10868
+glissant	adj		slippery	11852
+récompenser	verb		reward	11853
+encaisseur	noun	0	collector	12637
+mesquin	adj		petty	13422
+pourrir	verb		rot	13798
+hauban	noun	0	shroud	14501
+escarbille	noun	1	grit	17096
+marsouin	noun	0	porpoise	20139
+serviable	adj		helpful	21693
+errer	verb		wander	21799
+acouphène	noun	0	tinnitus	23759
+édifier	verb		build	29700
+zozotement	noun	0	lisp	35793
+sablonneux	adj		sandy	38209
+empoigner	verb		grab	39024
+soigneusement	adv		carefully	39073
+déboîtement	noun	0	dislocation	43232
+sangloter	verb		sob	44961
+filandreux	adj		stringy	45499
+aiguiser	verb		sharpen	46338

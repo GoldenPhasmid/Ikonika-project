@@ -51,11 +51,13 @@ static void MergeRow(QVariantMap& Kept, QVariantMap Row)
     }
 
     const QString Stage = QStringLiteral("stage");
+    const QString Progress = QStringLiteral("progress");
     const QString Completed = QStringLiteral("completed");
     const QString Translation = QStringLiteral("translation");
     const QString Exact = QStringLiteral("exact");
 
     Kept[Stage] = std::max(Kept.value(Stage, -1).toInt(), Row.value(Stage, -1).toInt());
+    Kept[Progress] = std::max(Kept.value(Progress, 0.0).toDouble(), Row.value(Progress, 0.0).toDouble());
     Kept[Completed] = Kept.value(Completed).toBool() || Row.value(Completed).toBool();
     Kept[Exact] = Kept.value(Exact).toBool() || Row.value(Exact).toBool();
     PickEasierCefrLevel(Kept, Row);

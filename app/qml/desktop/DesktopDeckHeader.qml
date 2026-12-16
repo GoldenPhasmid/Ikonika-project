@@ -612,14 +612,14 @@ Rectangle
             {
                 width: parent.width * (root.deck.learnedCount ?? 0) / root.wordCountSafe
                 height: parent.height
-                color: root.inkColour
+                color: AppTheme.colourCorrect
             }
 
             Rectangle
             {
                 width: parent.width * (root.deck.learningCount ?? 0) / root.wordCountSafe
                 height: parent.height
-                color: AppTheme.faded(root.inkColour, AppTheme.alphaHalf)
+                color: AppTheme.colourAccent
             }
         }
     }

@@ -490,6 +490,8 @@ void SpeedMatchController::RestoreExtraState(const QJsonObject& Json)
     FlashedRightRow = Json["flashedRightRow"].toInt(-1);
     MatchedCount = Json["matchedCount"].toInt(0);
     TotalMatchedCount = Json["totalMatchedCount"].toInt(0);
+
+    ClearRemovedRows();
 }
 
 void SpeedMatchController::advance()
@@ -507,6 +509,70 @@ void SpeedMatchController::advance()
 bool SpeedMatchController::IsFinished() const
 {
     return ExerciseControllerBase::IsFinished() && LeftCardIndices.empty();
+}
+
+bool SpeedMatchController::removeCard(const QString& CardId)
+{
+    if (!ExerciseControllerBase::removeCard(CardId))
+    {
+        return false;
+    }
+
+    if (ClearRemovedRows())
+    {
+        emit stateChanged();
+    }
+
+    return true;
+}
+
+bool SpeedMatchController::ClearRemovedRows()
+{
+    if (!Session.has_value() || !Params.CardState)
+    {
+        return false;
+    }
+
+    const auto IsRemovedRow = [this](int CardIndex) { return CardIndex >= 0 && Params.CardState->IsRemoved(CardIndex); };
+
+    bool bCleared = false;
+
+    for (int& CardIndex : LeftCardIndices)
+    {
+        if (IsRemovedRow(CardIndex))
+        {
+            CardIndex = -1;
+            ++MatchedCount;
+            bCleared = true;
+        }
+    }
+
+    for (int& CardIndex : RightCardIndices)
+    {
+        if (IsRemovedRow(CardIndex))
+        {
+            CardIndex = -1;
+        }
+    }
+
+    if (!bCleared)
+    {
+        return false;
+    }
+
+    qCInfo(LogSession) << "SpeedMatch cleared the pairs of removed cards from the screen";
+
+    SelectedLeftRow = -1;
+    SelectedRightRow = -1;
+    FlashedLeftRow = -1;
+    FlashedRightRow = -1;
+
+    if (IsBatchComplete())
+    {
+        BuildScreen();
+    }
+
+    return true;
 }
 
 int SpeedMatchController::GetCurrentSessionCount() const

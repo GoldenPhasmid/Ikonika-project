@@ -456,10 +456,12 @@ QVariantList AppTheme::GetGenderColours() const
 
     if (!bColourByGender)
     {
-        return {Palette.Text, Palette.Text, Palette.Text, Palette.Text};
+        return {Palette.Text, Palette.Text, Palette.Text, Palette.Text, Palette.Text, Palette.Text, Palette.Text,
+                Palette.Text};
     }
 
-    return {Palette.Masculine, Palette.Feminine, Palette.Text, Palette.Text};
+    return {Palette.Masculine, Palette.Feminine, Palette.Text, Palette.Text, Palette.Masculine, Palette.Feminine,
+            Palette.Text, Palette.Text};
 }
 
 QVariantList AppTheme::GetCoverColours() const

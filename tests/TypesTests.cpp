@@ -419,3 +419,39 @@ TEST_CASE("German nouns display their three citation articles", "[types][german]
     Card.Gender.reset();
     CHECK(GetDisplayWord(Card, "de") == "Mädchen");
 }
+
+TEST_CASE("A plural noun takes the plural article of its gender", "[types]")
+{
+    const auto Display = [](const char* Word, int Gender, const char* Language)
+    {
+        FTCard Card;
+        Card.TargetWord = Word;
+        Card.Gender = Gender;
+        Card.PartOfSpeech = "noun";
+        return GetDisplayWord(Card, Language);
+    };
+
+    CHECK(Display("ciseaux", GenderPluralMasculine, "fr") == "les ciseaux");
+    CHECK(Display("affaires", GenderPluralFeminine, "fr") == "les affaires");
+    CHECK(Display("tijeras", GenderPluralFeminine, "es") == "las tijeras");
+    CHECK(Display("aguas", GenderPluralFeminine, "es") == "las aguas");
+    CHECK(Display("padres", GenderPluralCommon, "es") == "los padres");
+    CHECK(Display("óculos", GenderPluralMasculine, "pt") == "os óculos");
+    CHECK(Display("férias", GenderPluralFeminine, "pt") == "as férias");
+    CHECK(Display("forbici", GenderPluralFeminine, "it") == "le forbici");
+    CHECK(Display("occhiali", GenderPluralMasculine, "it") == "gli occhiali");
+    CHECK(Display("spaghetti", GenderPluralMasculine, "it") == "gli spaghetti");
+    CHECK(Display("soldi", GenderPluralMasculine, "it") == "i soldi");
+    CHECK(Display("Leute", GenderPlural, "de") == "die Leute");
+}
+
+TEST_CASE("A plural gender writes its singular code with pl after it", "[types]")
+{
+    CHECK(GetGenderCode(GenderPluralMasculine) == "m pl");
+    CHECK(GetGenderCode(GenderPluralFeminine) == "f pl");
+    CHECK(GetGenderCode(GenderPluralCommon) == "m/f pl");
+    CHECK(GetGenderCode(GenderPlural) == "pl");
+    CHECK(GetSingularGender(GenderPluralFeminine) == GenderFeminine);
+    CHECK_FALSE(GetSingularGender(GenderPlural).has_value());
+    CHECK_FALSE(IsPluralGender(GenderNeuter));
+}

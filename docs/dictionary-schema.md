@@ -2,7 +2,7 @@
 
 Reference for the dictionary database: one file per foreign language, built from wiktextract. The DDL lives in [`scripts/dictionary/schema.sql`](../scripts/dictionary/schema.sql); this document restates it with the semantics that aren't visible in the column types alone. See [dictionary-research.md](dictionary-research.md) for the build pipeline.
 
-`metadata.schema_version` (currently 11, `DictionarySchemaVersion` in `FTDictionaryPackage.h`) gates compatibility: the app reads versions from `OldestDictionarySchemaVersion` (10) to the current one and refuses anything else. Changing the DDL, indices included, means bumping the constant in both places. A change that only adds columns keeps the oldest version, so dictionaries not yet rebuilt keep working, and code reading a new column checks the file's version first. A change that breaks an existing query raises the oldest version, and every dictionary has to be rebuilt. Version 10 added the three search indices: the translation lookup and the accent-folded headword and form lookups. Version 11 added the LLM pass's native definition and example to `senses`.
+`metadata.schema_version` (currently 12, `DictionarySchemaVersion` in `FTDictionaryPackage.h`) gates compatibility: the app reads versions from `OldestDictionarySchemaVersion` (10) to the current one and refuses anything else. Changing the DDL, indices included, means bumping the constant in both places. A change that only adds columns keeps the oldest version, so dictionaries not yet rebuilt keep working, and code reading a new column checks the file's version first. A change that breaks an existing query raises the oldest version, and every dictionary has to be rebuilt. Version 10 added the three search indices: the translation lookup and the accent-folded headword and form lookups. Version 11 added the LLM pass's native definition and example to `senses`. Version 12 added the plural genders 4 to 7 (masculine, feminine and common plural, and plural), which an app reading only 11 shows with a singular article.
 
 ## languages, parts_of_speech
 
@@ -33,6 +33,8 @@ Inflected surface forms mapped back to their headword's row, for lookup and sear
 ## senses
 
 A word's meanings; a word has one or more. `gender` lives here, not on `words`, because gender is a property of a meaning, not of the spelling — one `words` row can have senses with different genders.
+
+`gender` is 0 masculine, 1 feminine, 2 masculine or feminine, 3 neuter, or NULL for none. A plural noun such as "ciseaux" or "tijeras" keeps the gender its adjectives agree with and adds 4: 4 masculine plural, 5 feminine plural, 6 masculine or feminine plural. 7 is a plural with no gender: every German plural, which takes "die" whatever its singular was, and a French, Spanish, Portuguese or Italian plural no source gave a gender. The app shows a plural with its plural article: "les", "los"/"las", "os"/"as", "i"/"gli"/"le", "die". The importer marks a meaning plural when Wiktionary tags it plural or plural-only, or writes the headword's gender as "m-p", "f-p" or "p"; English nouns keep no gender.
 
 - `definition`: target-language text shown to the learner.
 - `gloss`: a foreign-Wiktionary gloss (e.g. English glossing a Spanish word), not a definition. A build populates one or the other, never both.

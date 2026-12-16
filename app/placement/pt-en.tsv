@@ -19,11 +19,11 @@ negócio	noun	0	business	224
 nunca	adv		never	236
 peixe	noun	0	fish	261
 fácil	adj		easy	267
-olhar	verb		look	285
-doença	noun	1	disease	294
-forte	adj		strong	301
-tamanho	noun	0	size	321
-verão	noun	0	summer	345
+olhar	verb		look	284
+doença	noun	1	disease	293
+forte	adj		strong	300
+tamanho	noun	0	size	320
+verão	noun	0	summer	344
 perder	verb		lose	362
 feliz	adj		happy	377
 enfermeiro	noun	0	nurse	379
@@ -36,12 +36,12 @@ chá	noun	0	tea	508
 madeira	noun	1	wood	553
 talvez	adv		maybe	584
 beber	verb		drink	609
-caneta	noun	1	pen	618
+caneta	noun	1	pen	617
 fraco	adj		weak	646
 trabalhar	verb		work	663
 cinema	noun	0	movie	696
 precisar	verb		need	713
-frio	adj		cold	727
+frio	adj		cold	726
 achar	verb		think	755
 chávena	noun	1	cup	781
 responder	verb		answer	827
@@ -50,86 +50,84 @@ inteligente	adj		smart	893
 matar	verb		kill	938
 esquina	noun	1	corner	1035
 milhar	noun	0	thousand	1135
-limpar	verb		clean	1222
-quase	adv		almost	1227
-vazio	adj		empty	1249
-bolso	noun	0	pocket	1276
-quintal	noun	0	backyard	1379
-adorar	verb		love	1400
-cebola	noun	1	onion	1517
-masculino	adj		male	1519
-telefonar	verb		call	1537
-manter	verb		keep	1673
-uva	noun	1	grape	1716
-castanho	adj		brown	1838
-significar	verb		mean	1866
-cobra	noun	1	snake	2029
-encontrado	adj		found	2254
-punho	noun	0	fist	2263
-casar	verb		marry	2387
-reabilitação	noun	1	rehab	2497
-compreender	verb		understand	2591
-foguete	noun	0	rocket	2747
-saudável	adj		healthy	2869
-caloiro	noun	0	freshman	3034
-concordar	verb		agree	3115
-demasiado	adv		too	3122
-eleitor	noun	0	voter	3449
-sujar	verb		dirty	3579
-espantoso	adj		amazing	3800
-apoiante	noun	2	supporter	3979
-transformar	verb		turn	4120
-estalo	noun	0	slap	4407
-voar	verb		fly	4575
-ruim	adj		bad	4714
-utilização	noun	1	use	4899
-concentrar	verb		focus	4952
-pedreira	noun	1	quarry	5417
-através	adv		through	5533
-observar	verb		watch	5758
-eficaz	adj		effective	5806
-alpinista	noun	2	climber	6133
-durar	verb		last	6642
-ranho	noun	0	snot	6936
-imprudente	adj		reckless	7322
-chover	verb		rain	7622
-ortografia	noun	1	spelling	7896
-fornada	noun	1	batch	8924
-assistir	verb		watch	9012
-oitavo	adj		eighth	9199
-nona	noun	1	ninth	9956
-abençoar	verb		bless	10391
-lentamente	adv		slowly	11052
-dossel	noun	0	canopy	11156
-afiado	adj		sharp	11685
-descontrair	verb		relax	12394
-braça	noun	1	fathom	12464
-anágua	noun	1	petticoat	13469
-eclusa	noun	1	lock	14645
-cumeeira	noun	1	ridge	15792
-livreto	noun	0	booklet	16961
-falante	adj		talking	17452
-apodrecer	verb		rot	18558
-recaída	noun	1	relapse	18704
-respirável	adj		breathable	19785
-entornar	verb		spill	20700
-folhoso	adj		leafy	22497
-divindade	noun	1	deity	22942
-buzinar	verb		honk	23123
-espelhar	verb		mirror	24369
-aleatoriamente	adv		randomly	24484
-semicerrar	verb		squint	25541
-cefaleia	noun	1	headache	26250
-zurrar	verb		bray	26378
-adocicar	verb		sweeten	26654
-alcoolímetro	noun	0	breathalyzer	26656
-préstimo	noun	0	service	26839
-ultramar	noun	0	overseas	26858
-batucar	verb		drum	27055
-sotaina	noun	1	cassock	27175
-audaciosamente	adv		boldly	27491
-citar	verb		quote	27625
-friorento	adj		cold	27696
-dotado	adj		gifted	27790
-enxaguar	verb		rinse	29250
-chamuça	noun	1	samosa	29381
+limpar	verb		clean	1224
+quase	adv		almost	1229
+vazio	adj		empty	1250
+bolso	noun	0	pocket	1278
+quintal	noun	0	backyard	1381
+adorar	verb		love	1402
+cebola	noun	1	onion	1519
+masculino	adj		male	1521
+telefonar	verb		call	1538
+manter	verb		keep	1674
+uva	noun	1	grape	1721
+castanho	adj		brown	1844
+significar	verb		mean	1871
+cobra	noun	1	snake	2034
+encontrado	adj		found	2266
+punho	noun	0	fist	2276
+casar	verb		marry	2401
+reabilitação	noun	1	rehab	2513
+compreender	verb		understand	2611
+foguete	noun	0	rocket	2772
+saudável	adj		healthy	2894
+caloiro	noun	0	freshman	3062
+concordar	verb		agree	3143
+demasiado	adv		too	3151
+eleitor	noun	0	voter	3491
+sujar	verb		dirty	3627
+espantoso	adj		amazing	3853
+apoiante	noun	2	supporter	4043
+transformar	verb		turn	4191
+estalo	noun	0	slap	4493
+voar	verb		fly	4667
+utilização	noun	1	use	5017
+concentrar	verb		focus	5068
+pedreira	noun	1	quarry	5565
+através	adv		through	5683
+observar	verb		watch	5907
+eficaz	adj		effective	5968
+alpinista	noun	2	climber	6323
+durar	verb		last	6852
+ranho	noun	0	snot	7181
+imprudente	adj		reckless	7585
+chover	verb		rain	7897
+ortografia	noun	1	spelling	8215
+fornada	noun	1	batch	9358
+assistir	verb		watch	9449
+oitavo	adj		eighth	9669
+nona	noun	1	ninth	10507
+abençoar	verb		bless	10978
+lentamente	adv		slowly	11755
+dossel	noun	0	canopy	11879
+afiado	adj		sharp	12489
+descontrair	verb		relax	13271
+anágua	noun	1	petticoat	14575
+eclusa	noun	1	lock	15957
+cumeeira	noun	1	ridge	17339
+livreto	noun	0	booklet	18754
+falante	adj		talking	19399
+apodrecer	verb		rot	20616
+recaída	noun	1	relapse	20775
+respirável	adj		breathable	22011
+entornar	verb		spill	23112
+folhoso	adj		leafy	25462
+divindade	noun	1	deity	26010
+buzinar	verb		honk	26231
+espelhar	verb		mirror	27660
+aleatoriamente	adv		randomly	27788
+semicerrar	verb		squint	28986
+cefaleia	noun	1	headache	29846
+zurrar	verb		bray	29987
+adocicar	verb		sweeten	30353
+alcoolímetro	noun	0	breathalyzer	30355
+préstimo	noun	0	service	30576
+ultramar	noun	0	overseas	30600
+batucar	verb		drum	30883
+sotaina	noun	1	cassock	31011
+audaciosamente	adv		boldly	31439
+citar	verb		quote	31603
+friorento	adj		cold	31685
+dotado	adj		gifted	31814
+enxaguar	verb		rinse	33395
+chamuça	noun	1	samosa	33544

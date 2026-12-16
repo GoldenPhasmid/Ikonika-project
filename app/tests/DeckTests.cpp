@@ -164,9 +164,24 @@ namespace
     {
         return Controller.GetVisibleCards().at(Index).toMap();
     }
+
+    QVariantMap FindRow(const VocabularyController& Controller, const QString& Word, const QString& PartOfSpeech)
+    {
+        for (const QVariant& Card : Controller.GetVisibleCards())
+        {
+            const QVariantMap Row = Card.toMap();
+
+            if (Row.value("targetWord").toString() == Word && Row.value("partOfSpeech").toString() == PartOfSpeech)
+            {
+                return Row;
+            }
+        }
+
+        return {};
+    }
 }
 
-TEST_CASE("A deck opens in deck order with every word new", "[decks]")
+TEST_CASE("A deck opens most common first with every word new", "[decks]")
 {
     FDeckFixture Fixture;
 
@@ -181,7 +196,7 @@ TEST_CASE("A deck opens in deck order with every word new", "[decks]")
     CHECK(Controller.GetDeckName() == QString::fromStdString(Fixture.Deck.Name));
     REQUIRE(Controller.GetFilteredCount() == static_cast<int>(Fixture.Words.size()));
     CHECK(Controller.GetDeckNewCount() == static_cast<int>(Fixture.Words.size()));
-    CHECK(Controller.GetSortKey() == QStringLiteral("deck"));
+    CHECK(Controller.GetSortKey() == QStringLiteral("rank"));
 
     for (int Index = 0; Index < 4; ++Index)
     {
@@ -377,7 +392,7 @@ TEST_CASE("Learning a deck word that names a meaning adds a card for that meanin
     VocabularyController Deck;
     Deck.SetDeckId(1);
 
-    CHECK(RowAt(Deck, 0).value("inVocabulary").toBool());
+    CHECK(FindRow(Deck, QStringLiteral("watch"), QStringLiteral("noun")).value("inVocabulary").toBool());
     CHECK(Deck.GetDeckNewCount() == 1);
 }
 

@@ -18,7 +18,6 @@
 
 namespace
 {
-    const QString TransitionsKey = QStringLiteral("motion/transitions");
 
     bool ReadMotionReduced()
     {
@@ -339,6 +338,11 @@ int AppMetrics::GetSessionCardHeight() const
     return IsMobileLayout() ? 0 : 550;
 }
 
+qreal AppMetrics::GetSessionCardScale() const
+{
+    return IsMobileLayout() ? 1.0 : 1.25;
+}
+
 int AppMetrics::GetSessionWordSize() const
 {
     return IsMobileLayout() ? 48 : 52;
@@ -409,9 +413,9 @@ int AppMetrics::GetExerciseAdvanceDelayCorrect() const
     return 800;
 }
 
-int AppMetrics::GetExerciseAdvanceDelayWrong() const
+int AppMetrics::GetExerciseAdvanceSpeechLimit() const
 {
-    return 1600;
+    return 8000;
 }
 
 int AppMetrics::GetMotion(int Milliseconds) const
@@ -461,7 +465,7 @@ int AppMetrics::GetMotionPage() const
 
 bool AppMetrics::AreTransitionsEnabled() const
 {
-    return FTSettings::Get().OpenStore().value(TransitionsKey, true).toBool();
+    return FTSettings::Get().GetTransitionsEnabled();
 }
 
 void AppMetrics::SetTransitionsEnabled(bool bValue)
@@ -471,7 +475,7 @@ void AppMetrics::SetTransitionsEnabled(bool bValue)
         return;
     }
 
-    FTSettings::Get().OpenStore().setValue(TransitionsKey, bValue);
+    FTSettings::Get().SetTransitionsEnabled(bValue);
 
     qCInfo(LogApp) << "animated transitions" << (bValue ? "enabled" : "disabled");
 
@@ -782,6 +786,11 @@ qreal AppMetrics::GetTodayMarkHoverScale() const
 qreal AppMetrics::GetTodayCatAspect() const
 {
     return 676.0 / 1214.0;
+}
+
+qreal AppMetrics::GetLufiAspect() const
+{
+    return 535.0 / 675.0;
 }
 
 qreal AppMetrics::GetTodayBookAspect() const
@@ -1241,7 +1250,7 @@ int AppMetrics::GetAvatarSizeSmall() const
 
 int AppMetrics::GetStudyCellSize() const
 {
-    return 20;
+    return 24;
 }
 
 int AppMetrics::GetToggleChipHeight() const

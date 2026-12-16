@@ -219,6 +219,8 @@ void AppPlatformSpeech::SpeakNow(const FSpeechRequest& Request)
 {
     if (!bEnabled)
     {
+        ReportSpeaking(false);
+
         return;
     }
 

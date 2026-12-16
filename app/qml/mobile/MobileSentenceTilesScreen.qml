@@ -570,7 +570,7 @@ Item
         exerciseName: root.exerciseName
 
         wordCount: root.controller ? root.controller.currentSessionCount : 0
-        countLabel: qsTr("sentences practised")
+        countLabel: qsTr("sentences practiced")
         elapsedSeconds: root.controller ? root.controller.elapsedSeconds : 0
 
         onDoneClicked: root.done()

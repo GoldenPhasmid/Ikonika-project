@@ -235,6 +235,7 @@ Item
         visible: root.controller.finished
 
         exerciseName: qsTr("Training")
+        headline: root.controller.formsSession ? qsTr("Practice complete") : qsTr("Learning complete")
 
         wordCount: root.controller.sessionWordCount
         countLabel: qsTr("words practiced")

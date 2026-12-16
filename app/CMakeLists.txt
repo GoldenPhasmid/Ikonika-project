@@ -218,6 +218,10 @@ qt_add_executable(IkonikaApp
     src/AppReminder.h
     src/AppHeartbeat.cpp
     src/AppHeartbeat.h
+    src/AppStudyActivity.cpp
+    src/AppStudyActivity.h
+    src/AppStudyClock.cpp
+    src/AppStudyClock.h
     src/AppSoundEffects.cpp
     src/AppSwitchCover.cpp
     src/AppSwitchCover.h
@@ -367,7 +371,6 @@ set(IKONIKA_MOBILE_QML_FILES
     qml/mobile/MobileMainOnboardingDownload.qml
     qml/mobile/MobileMainDictionaryUpdateSheet.qml
     qml/mobile/MobileDoubleRing.qml
-    qml/mobile/MobileVocabularyBar.qml
     qml/mobile/MobileTranslationChip.qml
     qml/mobile/MobileTriageMeaning.qml
     qml/mobile/MobileGistTag.qml
@@ -378,6 +381,7 @@ set(IKONIKA_MOBILE_QML_FILES
     qml/mobile/MobileBottomTabBar.qml
     qml/mobile/MobileHeader.qml
     qml/mobile/MobileShell.qml
+    qml/mobile/MobileTabSwipe.qml
     qml/mobile/MobileCoverGrid.qml
     qml/mobile/MobileTodayScreen.qml
     qml/mobile/MobileStudyBand.qml
@@ -557,12 +561,15 @@ set(IKONIKA_MOBILE_QML_FILES
 
 set(IKONIKA_QML_FILES
     qml/LearnedMark.qml
+    qml/VocabularyStairs.qml
+    qml/StudyDayColours.qml
     qml/LanguageFlag.qml
     qml/RankRuler.qml
     qml/ScheduleTimeline.qml
     qml/CategoryDot.qml
     qml/CoverStripe.qml
     qml/Decks.js
+    qml/VocabularySort.js
     qml/DictionaryTenseNames.js
     qml/FormsMarkup.js
     qml/ReadAloudPlace.js
@@ -584,6 +591,7 @@ set(IKONIKA_QML_FILES
     qml/TextInsertion.js
     qml/MeaningPicks.js
     qml/StableValue.qml
+    qml/ExerciseAdvanceTimer.qml
     qml/WelcomeScreen.qml
     qml/SwitchingOverlay.qml
     qml/LoadingScreen.qml
@@ -809,8 +817,9 @@ endif()
 
 list(APPEND IKONIKA_QML_FILES ${IKONIKA_MOBILE_QML_FILES})
 
-set_source_files_properties(qml/Lufi.qml PROPERTIES QT_QML_SKIP_CACHEGEN TRUE)
-list(APPEND IKONIKA_QML_FILES qml/Lufi.qml)
+set_source_files_properties(qml/mobile/MobileTabSwipe.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
+set_source_files_properties(qml/Lufi.qml qml/LufiCelebration.qml PROPERTIES QT_QML_SKIP_CACHEGEN TRUE)
+list(APPEND IKONIKA_QML_FILES qml/Lufi.qml qml/LufiCelebration.qml)
 target_sources(IkonikaApp PRIVATE
     src/FTLufiAnimation.cpp
     src/FTLufiAnimation.h
@@ -902,8 +911,9 @@ qt_add_resources(IkonikaApp "fonts"
 )
 
 if (WIN32)
-    target_sources(IkonikaApp PRIVATE icons/AppIcon.rc src/AppQuickLookup.cpp src/AppQuickLookup.h)
-    target_link_libraries(IkonikaApp PRIVATE user32)
+    target_sources(IkonikaApp PRIVATE icons/AppIcon.rc src/AppQuickLookup.cpp src/AppQuickLookup.h
+        src/AppGraphicsWarmup.cpp src/AppGraphicsWarmup.h)
+    target_link_libraries(IkonikaApp PRIVATE user32 d3d11)
 endif()
 
 if (NOT ANDROID)

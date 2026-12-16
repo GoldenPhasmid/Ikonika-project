@@ -14,6 +14,7 @@ ColumnLayout
         Math.floor((calendar.width - AppMetrics.contentPadding * 2 - weekdayColumn.implicitWidth - AppMetrics.gapSmall
                     + root.cellGap) / root.weeks - root.cellGap))
     readonly property real column: root.cellSize + root.cellGap
+    readonly property StudyDayColours colours: StudyDayColours {}
 
     property int pickedIndex: -1
 
@@ -117,18 +118,6 @@ ColumnLayout
         }
 
         return labels
-    }
-
-    function cellColour(day)
-    {
-        if (day.kind !== "day" || day.level === 0)
-        {
-            return day.kind === "day" ? AppTheme.colourFaint : "transparent"
-        }
-
-        const strength = [0, 0.3, 0.55, 0.78, 1][day.level]
-
-        return Qt.tint(AppTheme.colourFaint, AppTheme.faded(AppTheme.colourAccent, strength))
     }
 
     function dayDescription(day)
@@ -274,6 +263,29 @@ ColumnLayout
 
     Section
     {
+        objectName: "account_vocabulary_stages"
+
+        Text
+        {
+            Layout.fillWidth: true
+            text: qsTr("My Vocabulary")
+            font.pixelSize: AppMetrics.fontLabel
+            font.weight: Font.Medium
+            font.family: AppMetrics.fontFamily
+            color: AppTheme.colourText
+        }
+
+        VocabularyStairs
+        {
+            Layout.fillWidth: true
+
+            counts: root.progress ? root.progress.stageCounts : []
+            interactive: false
+        }
+    }
+
+    Section
+    {
         id: calendar
 
         objectName: "account_study_calendar"
@@ -298,6 +310,7 @@ ColumnLayout
             {
                 objectName: "account_study_earlier"
 
+                visible: !!root.progress && (root.progress.canShowEarlier || root.progress.canShowLater)
                 Layout.topMargin: -AppMetrics.gapSmall
                 Layout.bottomMargin: -AppMetrics.gapSmall
                 enabled: !!root.progress && root.progress.canShowEarlier
@@ -313,6 +326,7 @@ ColumnLayout
             {
                 objectName: "account_study_later"
 
+                visible: !!root.progress && (root.progress.canShowEarlier || root.progress.canShowLater)
                 Layout.topMargin: -AppMetrics.gapSmall
                 Layout.bottomMargin: -AppMetrics.gapSmall
                 Layout.rightMargin: -AppMetrics.gapSmall
@@ -410,10 +424,9 @@ ColumnLayout
                         width: root.cellSize
                         height: root.cellSize
                         radius: AppMetrics.gapTight
-                        color: root.cellColour(cell.modelData)
-                        border.width: cell.modelData.goalReached ? AppMetrics.borderWidth * 2
-                                    : cell.modelData.kind === "future" ? AppMetrics.borderWidth : 0
-                        border.color: cell.modelData.goalReached ? AppTheme.colourCorrect : AppTheme.colourBorder
+                        color: root.colours.day(cell.modelData)
+                        border.width: cell.modelData.kind === "future" ? AppMetrics.borderWidth : 0
+                        border.color: AppTheme.colourBorder
 
                         Accessible.role: Accessible.StaticText
                         Accessible.name: root.dayDescription(cell.modelData)
@@ -422,11 +435,11 @@ ColumnLayout
                         {
                             visible: cell.outlined
                             anchors.fill: parent
-                            anchors.margins: -AppMetrics.selectionBarWidth
-                            radius: cell.radius + AppMetrics.selectionBarWidth
+                            anchors.margins: -AppMetrics.borderWidth * 2
+                            radius: cell.radius + AppMetrics.borderWidth * 2
                             color: "transparent"
-                            border.width: AppMetrics.borderWidth * 2
-                            border.color: AppTheme.colourText
+                            border.width: AppMetrics.borderWidth
+                            border.color: root.pickedIndex >= 0 ? AppTheme.colourText : AppTheme.colourMuted
                         }
 
                         TapHandler
@@ -435,6 +448,37 @@ ColumnLayout
 
                             onTapped: root.pickedIndex = cell.index
                         }
+                    }
+                }
+            }
+
+            SmallText
+            {
+                text: qsTr("Total")
+            }
+
+            Item
+            {
+                objectName: "account_study_week_totals"
+
+                Layout.fillWidth: true
+                implicitHeight: monthText.implicitHeight
+
+                Repeater
+                {
+                    model: root.progress ? root.progress.weekTotals : []
+
+                    delegate: SmallText
+                    {
+                        required property var modelData
+                        required property int index
+
+                        visible: modelData.learned > 0
+                        x: index * root.column
+                        width: root.cellSize
+                        horizontalAlignment: Text.AlignHCenter
+                        text: modelData.learned
+                        color: root.colours.week(modelData)
                     }
                 }
             }
@@ -452,50 +496,66 @@ ColumnLayout
             elide: Text.ElideRight
         }
 
-        RowLayout
+        Flow
         {
-            spacing: AppMetrics.gapTight
+            Layout.fillWidth: true
+            spacing: AppMetrics.gapCompact
 
-            SmallText
+            Row
             {
-                text: qsTr("Less")
-            }
+                spacing: AppMetrics.gapTight
 
-            Repeater
-            {
-                model: 5
-
-                delegate: Rectangle
+                SmallText
                 {
-                    required property int index
+                    text: qsTr("Daily goal")
+                }
 
-                    implicitWidth: AppMetrics.gapCompact
-                    implicitHeight: AppMetrics.gapCompact
-                    radius: AppMetrics.gapTight
-                    color: root.cellColour({ kind: "day", level: index })
+                Repeater
+                {
+                    model: [0, 0.25, 0.5, 0.75, 1]
+
+                    delegate: Rectangle
+                    {
+                        required property real modelData
+
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: AppMetrics.gapCompact
+                        height: AppMetrics.gapCompact
+                        radius: AppMetrics.gapTight
+                        color: root.colours.goal(modelData)
+                    }
+                }
+
+                SmallText
+                {
+                    text: qsTr("Reached")
                 }
             }
 
-            SmallText
+            Row
             {
-                text: qsTr("More")
-            }
+                spacing: AppMetrics.gapTight
 
-            Item { implicitWidth: AppMetrics.gapCompact }
+                Repeater
+                {
+                    model: [0.25, 0.6, 1]
 
-            Rectangle
-            {
-                implicitWidth: AppMetrics.gapCompact
-                implicitHeight: AppMetrics.gapCompact
-                radius: AppMetrics.gapTight
-                color: AppTheme.colourFaint
-                border.width: AppMetrics.borderWidth * 2
-                border.color: AppTheme.colourCorrect
-            }
+                    delegate: Rectangle
+                    {
+                        required property real modelData
 
-            SmallText
-            {
-                text: qsTr("Goal reached")
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: AppMetrics.gapCompact
+                        height: AppMetrics.gapCompact
+                        radius: AppMetrics.gapTight
+                        color: root.colours.review(modelData)
+                    }
+                }
+
+                SmallText
+                {
+                    text: qsTr("Reviews only")
+                }
             }
         }
     }

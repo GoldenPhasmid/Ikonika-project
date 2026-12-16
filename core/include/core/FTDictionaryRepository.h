@@ -151,6 +151,14 @@ struct FTFormsFlag
     bool bEligible = false;
 };
 
+struct FTWordGrade
+{
+    std::string Headword;
+    std::string PartOfSpeech;
+    std::optional<int> CefrLevel;
+    std::optional<int> TeachingRank;
+};
+
 class FTDictionaryRepository
 {
 public:
@@ -192,6 +200,9 @@ public:
 
     std::unordered_set<std::string> FindHeadwordsWithTag(
         const std::vector<std::string>& Headwords, const std::string& Tag) const;
+
+    /** The CEFR level and teaching rank of each headword and part of speech the dictionary holds. */
+    std::vector<FTWordGrade> LoadWordGrades(const std::vector<std::string>& Headwords) const;
 
     std::vector<FTDictionarySense> LoadMeanings(const std::string& Headword,
                                                 const std::string& PartOfSpeech) const;
@@ -245,6 +256,8 @@ public:
     std::vector<FTLevelRank> LoadLevelTeachingRanks() const;
 
     std::optional<int> EstimateCefrLevel(int TeachingRank) const;
+
+    std::optional<int> ResolveCefrLevel(std::optional<int> CefrLevel, std::optional<int> TeachingRank) const;
 
     std::vector<FTTreeSentence> LoadTreeSentences(const std::vector<uint32_t>& SentenceIds) const;
 

@@ -92,11 +92,10 @@ Item
         correctAdvanceDelay.stop()
     }
 
-    Timer
+    ExerciseAdvanceTimer
     {
         id: correctAdvanceDelay
 
-        interval: AppMetrics.exerciseAdvanceDelayCorrect
         onTriggered: root.advanceToNext()
     }
 

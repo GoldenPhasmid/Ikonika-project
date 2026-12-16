@@ -21,11 +21,13 @@ class ProgressStatsController : public QObject
     Q_PROPERTY(int goalsReached READ GetGoalsReached NOTIFY statsChanged)
     Q_PROPERTY(int studySeconds READ GetStudySeconds NOTIFY statsChanged)
     Q_PROPERTY(int activeVocabulary READ GetActiveVocabulary NOTIFY statsChanged)
+    Q_PROPERTY(QVariantList stageCounts READ GetStageCounts NOTIFY statsChanged)
     Q_PROPERTY(int recallPercent READ GetRecallPercent NOTIFY statsChanged)
     Q_PROPERTY(int targetRecallPercent READ GetTargetRecallPercent NOTIFY statsChanged)
     Q_PROPERTY(QDate windowStart READ GetWindowStart NOTIFY statsChanged)
     Q_PROPERTY(QDate firstStudyDate READ GetFirstStudyDate NOTIFY statsChanged)
     Q_PROPERTY(QVariantList days READ GetDays NOTIFY statsChanged)
+    Q_PROPERTY(QVariantList weekTotals READ GetWeekTotals NOTIFY statsChanged)
     Q_PROPERTY(bool canShowEarlier READ CanShowEarlier NOTIFY statsChanged)
     Q_PROPERTY(bool canShowLater READ CanShowLater NOTIFY statsChanged)
     Q_PROPERTY(int windowWeeks READ GetWindowWeeks WRITE SetWindowWeeks NOTIFY statsChanged)
@@ -44,11 +46,13 @@ public:
     int GetGoalsReached() const;
     int GetStudySeconds() const;
     int GetActiveVocabulary() const;
+    QVariantList GetStageCounts() const;
     int GetRecallPercent() const;
     int GetTargetRecallPercent() const;
     QDate GetWindowStart() const;
     QDate GetFirstStudyDate() const;
     QVariantList GetDays() const;
+    QVariantList GetWeekTotals() const;
     bool CanShowEarlier() const;
     bool CanShowLater() const;
     int GetWindowWeeks() const;
@@ -76,4 +80,6 @@ private:
     std::optional<FTDayNumber> ChosenWindowStart;
     std::vector<FTDailyStats> History;
     QVariantList Days;
+    QVariantList StageCounts;
+    QVariantList WeekTotals;
 };

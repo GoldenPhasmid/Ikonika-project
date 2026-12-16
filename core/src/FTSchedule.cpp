@@ -130,7 +130,7 @@ namespace
             return QStringLiteral("completed");
         }
 
-        return QString::number(Subject.LeitnerStage);
+        return QStringLiteral("%1%").arg(std::lround(GetLearningProgress(Subject) * 100.0));
     }
 }
 
@@ -190,11 +190,37 @@ int GetNextIntervalDays(double Stability)
 
 int GetProgressStage(double Stability)
 {
-    const double LearnedStability = FTSettings::Get().GetScheduleRules().GetIntensity().LearnedStability;
-    const double Progress = std::log(std::max(Stability, 1.0)) / std::log(LearnedStability);
+    const double Progress = GetLearningProgress(Stability, false);
     const int Stage = FirstLadderStage + static_cast<int>(std::floor(Progress * ProgressStageCount));
 
     return std::clamp(Stage, FirstLadderStage, ProgressStageCount);
+}
+
+double GetLearningProgress(const std::optional<double>& Stability, bool bCompleted)
+{
+    if (bCompleted)
+    {
+        return 1.0;
+    }
+
+    if (!Stability.has_value())
+    {
+        return 0.0;
+    }
+
+    const double LearnedStability = FTSettings::Get().GetScheduleRules().GetIntensity().LearnedStability;
+
+    return std::clamp(std::log(std::max(*Stability, 1.0)) / std::log(LearnedStability), 0.0, 1.0);
+}
+
+double GetLearningProgress(const FTCard& Subject)
+{
+    return GetLearningProgress(Subject.Stability, IsCompleted(Subject));
+}
+
+int GetProgressQuarter(const FTCard& Subject)
+{
+    return Subject.Stability.has_value() ? GetProgressStage(*Subject.Stability) : FirstLadderStage;
 }
 
 bool IsDue(const FTCard& Subject, FTDayNumber Today)

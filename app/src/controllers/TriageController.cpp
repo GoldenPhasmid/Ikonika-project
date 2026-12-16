@@ -1,6 +1,7 @@
 #include "TriageController.h"
 
 #include "AppCards.h"
+#include "DictionaryController.h"
 #include "AppDatabase.h"
 #include "AppDictionary.h"
 #include "AppSpeech.h"
@@ -470,8 +471,10 @@ void TriageController::LoadTranslationOptions()
     
     for (TranslationOption& Option : TranslationOptions)
     {
-        Option.LearnedStage = CardRepository.FindWordTranslationStage(
-            Current.Headword, Current.PartOfSpeech, Current.Gender, Option.Text).value_or(-1);
+        const std::optional<FTCardProgress> Progress = CardRepository.FindWordTranslationStage(
+            Current.Headword, Current.PartOfSpeech, Current.Gender, Option.Text);
+
+        Option.LearnedStage = Progress.has_value() ? Progress->Stage : -1;
     }
     
     for (TranslationOption& Option : TranslationOptions)
@@ -534,8 +537,11 @@ QVariantList TriageController::GetMeaningOptions() const
     for (const FTDictionarySense& Meaning : Meanings)
     {
         QVariantMap Entry = AppCards::MakeMeaningEntry(Meaning);
-        Entry["learnedStage"] = CardRepository.FindMeaningStage(Current.Headword, Current.PartOfSpeech, Current.Gender,
-                                                       Meaning.Gist).value_or(-1);
+        const std::optional<FTCardProgress> Progress =
+            CardRepository.FindMeaningStage(Current.Headword, Current.PartOfSpeech, Current.Gender, Meaning.Gist);
+
+        Entry["learnedStage"] = Progress.has_value() ? Progress->Stage : -1;
+        Entry["learnedProgress"] = Progress.has_value() ? Progress->Progress : 0.0;
 
         Result.append(Entry);
     }
@@ -850,17 +856,7 @@ QString TriageController::GetPartOfSpeech() const
 
 QString TriageController::GetGender() const
 {
-    if (Current.Headword.empty() || !Current.Gender.has_value())
-    {
-        return {};
-    }
-
-    if (*Current.Gender == GenderNeuter)
-    {
-        return tr("neuter");
-    }
-
-    return *Current.Gender == GenderMasculine ? tr("masculine") : tr("feminine");
+    return Current.Headword.empty() ? QString() : DictionaryController::GetGenderName(Current.Gender);
 }
 
 int TriageController::GetHeadwordGender() const

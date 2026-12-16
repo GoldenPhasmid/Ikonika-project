@@ -285,8 +285,17 @@ Page
         window.screenStack = window.screenStack.slice(0, -1).concat([name])
     }
 
+    property bool deckLeftOpen: false
+
     function resetTo(name)
     {
+        console.info("Tab", name, "selected from", window.screenStack.join("/"))
+
+        if (window.screenStack[0] === "decks" && name !== "decks")
+        {
+            window.deckLeftOpen = window.screenStack.indexOf("deck") >= 0
+        }
+
         if (name === "vocabulary")
         {
             window.openVocabulary("")
@@ -295,7 +304,54 @@ Page
         }
 
         window.transitionDirection = 0
+
+        if (name === "decks" && window.screenStack[0] !== "decks" && window.deckLeftOpen)
+        {
+            console.info("Decks tab returns to the deck left open")
+
+            window.screenStack = ["decks", "deck"]
+
+            return
+        }
+
+        if (name === "decks")
+        {
+            window.deckLeftOpen = false
+        }
+
         window.screenStack = [name]
+    }
+
+    readonly property string peekScreen: window.tabScreen(MobileTabSwipe.toTab)
+
+    function tabScreen(name)
+    {
+        if (name === "decks" && window.screenStack[0] !== "decks" && window.deckLeftOpen)
+        {
+            return "deck"
+        }
+
+        return name
+    }
+
+    onPeekScreenChanged:
+    {
+        if (window.peekScreen === "dictionary" && !window.splitLayout)
+        {
+            dictionaryMobile.reset()
+
+            return
+        }
+
+        if (window.peekScreen === "vocabulary")
+        {
+            vocabularyMobile.resetView()
+
+            if (vocabularySplit.item)
+            {
+                vocabularySplit.item.screen.resetView()
+            }
+        }
     }
 
     function screenBelow()
@@ -516,8 +572,6 @@ Page
 
     function forgetRemovedCard(cardId)
     {
-        intensiveMobile.controller.removeCard(cardId)
-        repetitionMobile.controller.removeCard(cardId)
         dictionaryMobile.refreshLearnedMarks()
         dictionaryWordMobile.refreshLearnedMarks()
     }
@@ -1392,11 +1446,7 @@ Page
                 window.pushScreen("addword")
             }
 
-            onCardRemoved: function(cardId)
-            {
-                intensiveMobile.controller.removeCard(cardId)
-                repetitionMobile.controller.removeCard(cardId)
-            }
+            onCardRemoved: function(cardId) { window.forgetRemovedCard(cardId) }
 
             onTabSelected: function(key)
             {
@@ -1587,6 +1637,14 @@ Page
             dictionaryAddWordDialogMobile.active = true
             dictionaryAddWordDialogMobile.item.controller = deckMobile.item.vocabulary
             dictionaryAddWordDialogMobile.item.openWith("", "", "", "", "", "")
+            window.pushScreen("dictionaryaddword")
+        }
+
+        function openDeckWord(card)
+        {
+            dictionaryAddWordDialogMobile.active = true
+            dictionaryAddWordDialogMobile.item.controller = deckMobile.item.vocabulary
+            dictionaryAddWordDialogMobile.item.openWith(card.targetWord, card.translation, card.partOfSpeech, card.gist || "", "", "")
             window.pushScreen("dictionaryaddword")
         }
 
@@ -1888,16 +1946,44 @@ Page
         }
     }
 
-    MobileScreenMotion { target: todayMobile; screenName: "today"; router: window }
+    MobileScreenMotion { target: todayMobile; screenName: "today"; router: window; peeking: window.peekScreen === "today" }
     MobileScreenMotion { target: wordListMobile; screenName: "wordlist"; router: window }
     MobileScreenMotion { target: settingsMobile; screenName: "settings"; router: window }
-    MobileScreenMotion { target: dictionaryHost; screenName: "dictionary"; router: window }
-    MobileScreenMotion { target: readerMobile; screenName: "reader"; router: window }
+    MobileScreenMotion { target: dictionaryHost; screenName: "dictionary"; router: window; peeking: window.peekScreen === "dictionary" }
+    MobileScreenMotion { target: readerMobile; screenName: "reader"; router: window; peeking: window.peekScreen === "reader" }
+
+    readonly property var studySessions: ({
+        intensive: window.training,
+        repetition: window.review,
+        sentencesession: window.sentenceTraining,
+        discovery: window.discovery,
+        triage: window.triage,
+        placement: null,
+        flashcards: window.exerciseLauncher.activeController,
+        flip: window.exerciseLauncher.activeController,
+        correctincorrect: window.exerciseLauncher.activeController,
+        choice: window.exerciseLauncher.activeController,
+        written: window.exerciseLauncher.activeController,
+        audio: window.exerciseLauncher.activeController,
+        speedmatch: window.exerciseLauncher.activeController
+    })
+
+    StudyActivity
+    {
+        active: window.studySessions[window.screen] !== undefined
+        session: window.studySessions[window.screen] || null
+    }
+
+    StudyActivity
+    {
+        active: window.screen === "reader" && readerMobile.reading
+        idleLimit: 180
+    }
     MobileScreenMotion { target: practiceMobile; screenName: "practice"; router: window }
     MobileScreenMotion { target: dictionaryWordMobile; screenName: "dictionaryword"; router: window }
-    MobileScreenMotion { target: vocabularyHost; screenName: "vocabulary"; router: window }
-    MobileScreenMotion { target: decksMobile; screenName: "decks"; router: window }
-    MobileScreenMotion { target: deckMobile; screenName: "deck"; router: window }
+    MobileScreenMotion { target: vocabularyHost; screenName: "vocabulary"; router: window; peeking: window.peekScreen === "vocabulary" }
+    MobileScreenMotion { target: decksMobile; screenName: "decks"; router: window; peeking: window.peekScreen === "decks" }
+    MobileScreenMotion { target: deckMobile; screenName: "deck"; router: window; peeking: window.peekScreen === "deck" }
     MobileScreenMotion { target: triageMobile; screenName: "triage"; router: window }
     MobileScreenMotion { target: discoverPickMobile; screenName: "discoverpick"; router: window }
     MobileScreenMotion { target: discoveryMobile; screenName: "discovery"; router: window }
@@ -2124,7 +2210,6 @@ Page
         id: lookupMobile
 
         lookup: window.controllers.dictionary("lookup")
-        stageCount: window.store.stageCount
 
         anchors.fill: parent
 
@@ -2160,7 +2245,6 @@ Page
 
         contextLookup: window.controllers.dictionary("lookupContext")
         lookup: window.controllers.dictionary("lookupTranslation")
-        maxStage: window.store.stageCount
 
         onAddWordRequested: function(word, translation, partOfSpeech, hint)
         {

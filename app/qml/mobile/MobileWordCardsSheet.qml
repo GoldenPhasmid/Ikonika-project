@@ -5,7 +5,6 @@ MobileBottomSheet
     id: root
 
     property var cards: []
-    property int stageCount: 1
 
     signal chosen(var card)
 
@@ -32,8 +31,7 @@ MobileBottomSheet
 
                 DesktopProgressRing
                 {
-                    stage: cardRow.modelData.stage
-                    stageCount: root.stageCount
+                    progress: cardRow.modelData.progress
                     completed: !!cardRow.modelData.completed
                 }
             }

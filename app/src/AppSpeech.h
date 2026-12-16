@@ -31,6 +31,7 @@ class AppSpeech : public QObject
     Q_OBJECT
 
     Q_PROPERTY(bool speaking READ IsSpeaking NOTIFY speakingChanged)
+    Q_PROPERTY(bool busy READ IsBusy NOTIFY busyChanged)
 
 public:
     static AppSpeech& Get();
@@ -119,6 +120,7 @@ public:
     void ReportNarrationStopRequested();
 
     bool IsSpeaking() const { return bSpeaking.loadRelaxed() != 0; }
+    bool IsBusy() const { return bBusy; }
 
     /** Safe from any thread: the change reaches listeners on this object's thread. */
     void ReportSpeaking(bool bValue);
@@ -141,6 +143,7 @@ public:
 signals:
     void ready();
     void speakingChanged(bool bSpeaking);
+    void busyChanged(bool bValue);
     void enabledChanged(bool bEnabled);
     void autoSpeakChanged(bool bAutoSpeak);
     void speechReleased();
@@ -168,18 +171,28 @@ protected:
     static constexpr const char* SentenceSpeedKey = IKONIKA_AUDIO_GROUP "sentenceSpeed";
     static constexpr const char* SentencePauseKey = IKONIKA_AUDIO_GROUP "sentencePause";
 
-    virtual void SpeakNow(const FSpeechRequest& Request) { Q_UNUSED(Request); }
+    virtual void SpeakNow(const FSpeechRequest& Request)
+    {
+        Q_UNUSED(Request);
+
+        ReportSpeaking(false);
+    }
+
     virtual void StopSpeaking() {}
 
 private:
     void Enqueue(const FSpeechRequest& Request);
     void SpeakPending();
-    void SpeakFollowUp(bool bSpeakingNow);
+    void SpeakFollowUp();
+    void FinishSpeech();
+    void UpdateBusy();
 
     std::optional<FSpeechRequest> PendingRequest;
     std::optional<FSpeechRequest> FollowUpRequest;
     QMutex DefaultLock;
     QAtomicInteger<int> bSpeaking{0};
+    bool bSpeechInFlight = false;
+    bool bBusy = false;
     int HoldCount = 0;
     int SilenceCount = 0;
 

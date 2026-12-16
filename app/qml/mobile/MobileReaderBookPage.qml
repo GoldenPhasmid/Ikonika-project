@@ -668,6 +668,7 @@ Item
                         word: modelData.word
                         translation: modelData.translation
                         stage: modelData.stage
+                        progress: modelData.progress
                         completed: modelData.completed
                     }
                 }

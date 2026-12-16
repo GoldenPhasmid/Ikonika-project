@@ -2684,6 +2684,22 @@ TEST_CASE("An ungraded word takes the level whose median teaching rank is closes
     CHECK(Repository.EstimateCefrLevel(100000) == 5);
 }
 
+TEST_CASE("A graded level is kept and an ungraded one is estimated from its teaching rank", "[dictionaryrepository]")
+{
+    std::optional<FTDatabase> Database = OpenGeneratedLearnableWords();
+    REQUIRE(Database.has_value());
+
+    REQUIRE(Database->Execute(
+        "INSERT INTO metadata (key, value) VALUES ('level_teaching_ranks', "
+        "  '[{\"level\":0,\"rank\":1000},{\"level\":1,\"rank\":3000},{\"level\":2,\"rank\":8000}]');"));
+
+    FTDictionaryRepository Repository(*Database, "de");
+
+    CHECK(Repository.ResolveCefrLevel(4, 1000) == 4);
+    CHECK(Repository.ResolveCefrLevel(std::nullopt, 8000) == 2);
+    CHECK_FALSE(Repository.ResolveCefrLevel(std::nullopt, std::nullopt).has_value());
+}
+
 TEST_CASE("A level the graded list reaches is not replaced by the English upper levels", "[dictionaryrepository]")
 {
     std::optional<FTDatabase> Database = OpenGeneratedLearnableWords();

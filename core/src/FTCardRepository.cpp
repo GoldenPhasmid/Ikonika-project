@@ -129,6 +129,32 @@ namespace
         "LeitnerStage, DueDate, BoxChangedDate, CompletedDate, CreatedDate, LastUpdatedDate, "
         "PartOfSpeech, MeaningGist, Hint, Stability, Difficulty";
 
+    constexpr const char* ProgressColumns = "LeitnerStage, Stability, CompletedDate";
+
+    FTCardProgress ReadCardProgress(const FTStatement& Query, int FirstColumn)
+    {
+        const std::optional<double> Stability = Query.IsNull(FirstColumn + 1)
+            ? std::nullopt
+            : std::optional<double>{Query.GetDouble(FirstColumn + 1)};
+
+        return {Query.GetInt(FirstColumn), GetLearningProgress(Stability, !Query.IsNull(FirstColumn + 2))};
+    }
+
+    bool IsFurther(const FTCardProgress& Candidate, const std::optional<FTCardProgress>& Furthest)
+    {
+        if (!Furthest.has_value())
+        {
+            return true;
+        }
+
+        if ((Candidate.Stage > PoolStage) != (Furthest->Stage > PoolStage))
+        {
+            return Candidate.Stage > PoolStage;
+        }
+
+        return Candidate.Progress > Furthest->Progress;
+    }
+
     std::string EscapeLikePattern(const std::string& Value)
     {
         std::string Result;
@@ -471,8 +497,8 @@ std::optional<std::string> FTCardRepository::FindCardLanguage(const std::string&
     return Query.GetText(0);
 }
 
-std::optional<int> FTCardRepository::FindWordStage(const std::string& TargetWord,
-                                                   const std::string& PartOfSpeech) const
+std::optional<FTCardProgress> FTCardRepository::FindWordStage(const std::string& TargetWord,
+                                                              const std::string& PartOfSpeech) const
 {
     const FTQueryTimer Timer("FTCardRepository::FindWordStage");
 
@@ -482,7 +508,7 @@ std::optional<int> FTCardRepository::FindWordStage(const std::string& TargetWord
     }
 
     FTStatement Query = Target.Prepare(
-        "SELECT MAX(LeitnerStage) FROM Cards "
+        std::string("SELECT ") + ProgressColumns + " FROM Cards "
         "WHERE Deleted = 0 AND TargetWord = ?1 COLLATE NOCASE AND PartOfSpeech = ?2 "
         "  AND " + Pair.Clause("Cards"));
 
@@ -495,18 +521,50 @@ std::optional<int> FTCardRepository::FindWordStage(const std::string& TargetWord
     Query.BindText(2, PartOfSpeech);
     Pair.Bind(Query);
 
+    std::optional<FTCardProgress> Furthest;
+
+    while (Query.Step())
+    {
+        const FTCardProgress Candidate = ReadCardProgress(Query, 0);
+
+        if (IsFurther(Candidate, Furthest))
+        {
+            Furthest = Candidate;
+        }
+    }
+
+    return Furthest;
+}
+
+bool FTCardRepository::IsWordDeleted(const std::string& TargetWord, const std::string& PartOfSpeech) const
+{
+    const FTQueryTimer Timer("FTCardRepository::IsWordDeleted");
+
+    if (TargetWord.empty() || IsBlank(TargetWord))
+    {
+        return false;
+    }
+
+    FTStatement Query = Target.Prepare(
+        "SELECT COUNT(*), COALESCE(SUM(Deleted = 0), 0) FROM Cards "
+        "WHERE TargetWord = ?1 COLLATE NOCASE AND PartOfSpeech = ?2 "
+        "  AND " + Pair.Clause("Cards"));
+
+    if (!Query.IsValid())
+    {
+        return false;
+    }
+
+    Query.BindText(1, TargetWord);
+    Query.BindText(2, PartOfSpeech);
+    Pair.Bind(Query);
+
     if (!Query.Step())
     {
-        return std::nullopt;
+        return false;
     }
 
-    // MAX over no rows is NULL, which is how "not a card at all" arrives.
-    if (Query.IsNull(0))
-    {
-        return std::nullopt;
-    }
-
-    return Query.GetInt(0);
+    return Query.GetInt(0) > 0 && Query.GetInt(1) == 0;
 }
 
 bool FTCardRepository::IsWordCompleted(const std::string& TargetWord,
@@ -671,7 +729,7 @@ namespace
     };
 }
 
-std::optional<int> FTCardRepository::FindMeaningStage(
+std::optional<FTCardProgress> FTCardRepository::FindMeaningStage(
     const std::string& TargetWord, const std::string& PartOfSpeech,
     const std::optional<int>& Gender, const std::string& MeaningGist) const
 {
@@ -683,7 +741,7 @@ std::optional<int> FTCardRepository::FindMeaningStage(
     }
 
     FTStatement Query = Target.Prepare(
-        "SELECT MAX(LeitnerStage) FROM Cards "
+        std::string("SELECT ") + ProgressColumns + " FROM Cards "
         "WHERE Deleted = 0 AND TargetWord = ?1 COLLATE NOCASE "
         "  AND PartOfSpeech = ?2 AND Gender IS ?3 AND MeaningGist = ?4 "
         "  AND " + Pair.Clause("Cards"));
@@ -700,15 +758,22 @@ std::optional<int> FTCardRepository::FindMeaningStage(
 
     Pair.Bind(Query);
 
-    if (!Query.Step() || Query.IsNull(0))
+    std::optional<FTCardProgress> Furthest;
+
+    while (Query.Step())
     {
-        return std::nullopt;
+        const FTCardProgress Candidate = ReadCardProgress(Query, 0);
+
+        if (IsFurther(Candidate, Furthest))
+        {
+            Furthest = Candidate;
+        }
     }
 
-    return Query.GetInt(0);
+    return Furthest;
 }
 
-std::optional<int> FTCardRepository::FindWordTranslationStage(
+std::optional<FTCardProgress> FTCardRepository::FindWordTranslationStage(
     const std::string& TargetWord, const std::string& PartOfSpeech,
     const std::optional<int>& Gender, const std::string& Translation) const
 {
@@ -724,7 +789,7 @@ std::optional<int> FTCardRepository::FindWordTranslationStage(
     // may hold several translations in one field, and splitting a list inside a query would need
     // string surgery that is harder to read than this loop.
     FTStatement Query = Target.Prepare(
-        "SELECT Translation, LeitnerStage FROM Cards "
+        std::string("SELECT Translation, ") + ProgressColumns + " FROM Cards "
         "WHERE Deleted = 0 AND TargetWord = ?1 COLLATE NOCASE "
         "  AND PartOfSpeech = ?2 AND Gender IS ?3 "
         "  AND " + Pair.Clause("Cards"));
@@ -750,14 +815,20 @@ std::optional<int> FTCardRepository::FindWordTranslationStage(
 
     const std::string Wanted = ToLowerCase(Trim(Translation));
 
-    std::optional<int> Furthest;
+    std::optional<FTCardProgress> Furthest;
 
     while (Query.Step())
     {
-        if (TranslationListContains(Query.GetText(0), Wanted))
+        if (!TranslationListContains(Query.GetText(0), Wanted))
         {
-            const int Stage = Query.GetInt(1);
-            Furthest = Furthest.has_value() ? std::max(*Furthest, Stage) : Stage;
+            continue;
+        }
+
+        const FTCardProgress Candidate = ReadCardProgress(Query, 1);
+
+        if (IsFurther(Candidate, Furthest))
+        {
+            Furthest = Candidate;
         }
     }
 
@@ -1001,7 +1072,7 @@ std::optional<FTWordTranslationMatch> FTCardRepository::FindWordTranslationMatch
     }
 
     FTStatement Query = Target.Prepare(
-        "SELECT Translation, LeitnerStage, Id, PartOfSpeech, Gender FROM Cards "
+        "SELECT Translation, Id, PartOfSpeech, Gender, LeitnerStage, Stability, CompletedDate FROM Cards "
         "WHERE Deleted = 0 AND TargetWord = ?1 COLLATE NOCASE "
         "  AND (PartOfSpeech = ?2 OR PartOfSpeech = '') "
         "  AND " + Pair.Clause("Cards"));
@@ -1018,6 +1089,7 @@ std::optional<FTWordTranslationMatch> FTCardRepository::FindWordTranslationMatch
     const std::string Wanted = ToLowerCase(Trim(Translation));
 
     std::optional<FTWordTranslationMatch> Furthest;
+    std::optional<FTCardProgress> FurthestProgress;
 
     while (Query.Step())
     {
@@ -1026,11 +1098,13 @@ std::optional<FTWordTranslationMatch> FTCardRepository::FindWordTranslationMatch
             continue;
         }
 
-        const int Stage = Query.GetInt(1);
+        const FTCardProgress Candidate = ReadCardProgress(Query, 4);
 
-        if (!Furthest.has_value() || Stage > Furthest->Stage)
+        if (IsFurther(Candidate, FurthestProgress))
         {
-            Furthest = FTWordTranslationMatch{Stage, Query.GetText(2), Query.GetText(3), ReadOptionalInt(Query, 4)};
+            FurthestProgress = Candidate;
+            Furthest = FTWordTranslationMatch{Candidate.Stage, Candidate.Progress, Query.GetText(1), Query.GetText(2),
+                                              ReadOptionalInt(Query, 3)};
         }
     }
 

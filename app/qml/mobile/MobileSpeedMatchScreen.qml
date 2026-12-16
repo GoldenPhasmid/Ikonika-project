@@ -109,11 +109,10 @@ Item
         root.controller.tapRight(row)
     }
 
-    Timer
+    ExerciseAdvanceTimer
     {
         id: advanceDelay
 
-        interval: AppMetrics.exerciseAdvanceDelayCorrect
         onTriggered: root.controller.advance()
     }
 

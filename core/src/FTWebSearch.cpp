@@ -9,7 +9,10 @@
 bool FTWebSearchSource::ServesPair(const std::string& TargetLanguage,
                                    const std::string& NativeLanguage) const
 {
-    return LanguageNames.count(TargetLanguage) > 0 && LanguageNames.count(NativeLanguage) > 0;
+    const bool bUsesNative = UrlTemplate.find("{native}") != std::string::npos;
+
+    return LanguageNames.count(TargetLanguage) > 0
+           && (!bUsesNative || LanguageNames.count(NativeLanguage) > 0);
 }
 
 std::string FTWebSearchSource::BuildUrl(const std::string& TargetLanguage,
@@ -23,7 +26,12 @@ std::string FTWebSearchSource::BuildUrl(const std::string& TargetLanguage,
 
     QString Address{QString::fromStdString(UrlTemplate)};
     Address.replace(QStringLiteral("{target}"), QString::fromStdString(LanguageNames.at(TargetLanguage)));
-    Address.replace(QStringLiteral("{native}"), QString::fromStdString(LanguageNames.at(NativeLanguage)));
+
+    if (const auto Native = LanguageNames.find(NativeLanguage); Native != LanguageNames.end())
+    {
+        Address.replace(QStringLiteral("{native}"), QString::fromStdString(Native->second));
+    }
+
     Address.replace(QStringLiteral("{word}"),
                     QString::fromUtf8(QUrl::toPercentEncoding(QString::fromStdString(Word))));
 
@@ -76,6 +84,14 @@ std::vector<FTWebSearchSource> GetBuiltInWebSearchSources()
             {
                 {"de", "de"}, {"en", "en"}, {"es", "es"}, {"fr", "fr"},
                 {"it", "it"}, {"pt", "pt"}, {"ru", "ru"}, {"uk", "uk"}
+            }
+        },
+        FTWebSearchSource{
+            "priberam",
+            "Priberam",
+            "https://dicionario.priberam.org/pt-pt/{word}",
+            {
+                {"pt", "pt"}
             }
         }
     };

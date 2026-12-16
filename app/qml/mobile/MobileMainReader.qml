@@ -11,7 +11,6 @@ MobileReaderScreen
 
     reader: window.controllers.reader
     store: window.store
-    stageCount: window.store.stageCount
 
     anchors.fill: parent
 

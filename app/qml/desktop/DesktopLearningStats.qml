@@ -9,8 +9,9 @@ ColumnLayout
     property var progress: null
 
     readonly property var locale: Qt.locale(AppLocalization.localeName)
-    readonly property int weeks: 26
+    readonly property int weeks: 20
     readonly property real column: AppMetrics.studyCellSize + AppMetrics.gapTight
+    readonly property StudyDayColours colours: StudyDayColours {}
 
     readonly property string studiedText:
     {
@@ -100,18 +101,6 @@ ColumnLayout
         }
 
         return labels
-    }
-
-    function cellColour(day)
-    {
-        if (day.kind !== "day" || day.level === 0)
-        {
-            return day.kind === "day" ? AppTheme.colourFaint : "transparent"
-        }
-
-        const strength = [0, 0.3, 0.55, 0.78, 1][day.level]
-
-        return Qt.tint(AppTheme.colourFaint, AppTheme.faded(AppTheme.colourAccent, strength))
     }
 
     function dayDescription(day)
@@ -207,6 +196,47 @@ ColumnLayout
 
     Item
     {
+        objectName: "account_vocabulary_stages"
+
+        Layout.fillWidth: true
+        implicitHeight: stagesColumn.implicitHeight + AppMetrics.gapLarge * 2
+
+        ColumnLayout
+        {
+            id: stagesColumn
+
+            anchors.fill: parent
+            anchors.margins: AppMetrics.gapLarge
+            spacing: AppMetrics.gapCompact
+
+            DesktopLabel
+            {
+                Layout.fillWidth: true
+                text: qsTr("My Vocabulary")
+                font.weight: Font.Medium
+            }
+
+            VocabularyStairs
+            {
+                Layout.fillWidth: true
+
+                counts: root.progress ? root.progress.stageCounts : []
+                interactive: false
+            }
+        }
+
+        DesktopDivider
+        {
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
+            anchors.leftMargin: AppMetrics.gapLarge
+            anchors.rightMargin: AppMetrics.gapLarge
+        }
+    }
+
+    Item
+    {
         objectName: "account_study_calendar"
 
         Layout.fillWidth: true
@@ -235,6 +265,7 @@ ColumnLayout
                 DesktopIconButton
                 {
                     objectName: "account_study_earlier"
+                    visible: !!root.progress && (root.progress.canShowEarlier || root.progress.canShowLater)
                     iconName: "chevron_left"
                     enabled: !!root.progress && root.progress.canShowEarlier
                     Accessible.name: qsTr("Earlier months")
@@ -244,6 +275,7 @@ ColumnLayout
                 DesktopIconButton
                 {
                     objectName: "account_study_later"
+                    visible: !!root.progress && (root.progress.canShowEarlier || root.progress.canShowLater)
                     iconName: "chevron_right"
                     enabled: !!root.progress && root.progress.canShowLater
                     Accessible.name: qsTr("Later months")
@@ -331,10 +363,9 @@ ColumnLayout
                             width: AppMetrics.studyCellSize
                             height: AppMetrics.studyCellSize
                             radius: AppMetrics.gapTight
-                            color: root.cellColour(cell.modelData)
-                            border.width: cell.modelData.goalReached ? AppMetrics.borderWidth * 2
-                                        : cell.modelData.kind === "future" ? AppMetrics.borderWidth : 0
-                            border.color: cell.modelData.goalReached ? AppTheme.colourCorrect : AppTheme.colourBorder
+                            color: root.colours.day(cell.modelData)
+                            border.width: cell.modelData.kind === "future" ? AppMetrics.borderWidth : 0
+                            border.color: AppTheme.colourBorder
 
                             Accessible.role: Accessible.StaticText
                             Accessible.name: root.dayDescription(cell.modelData)
@@ -352,12 +383,46 @@ ColumnLayout
                             {
                                 visible: cell.modelData.today
                                 anchors.fill: parent
-                                anchors.margins: -AppMetrics.selectionBarWidth
-                                radius: cell.radius + AppMetrics.selectionBarWidth
+                                anchors.margins: -AppMetrics.borderWidth * 2
+                                radius: cell.radius + AppMetrics.borderWidth * 2
                                 color: "transparent"
-                                border.width: AppMetrics.borderWidth * 2
-                                border.color: AppTheme.colourText
+                                border.width: AppMetrics.borderWidth
+                                border.color: AppTheme.colourMuted
                             }
+                        }
+                    }
+                }
+
+                DesktopLabel
+                {
+                    text: qsTr("Total")
+                    font.pixelSize: AppMetrics.fontMicro
+                    color: AppTheme.colourMuted
+                }
+
+                Item
+                {
+                    objectName: "account_study_week_totals"
+
+                    implicitWidth: root.weeks * root.column - AppMetrics.gapTight
+                    implicitHeight: monthText.implicitHeight
+
+                    Repeater
+                    {
+                        model: root.progress ? root.progress.weekTotals : []
+
+                        delegate: DesktopLabel
+                        {
+                            required property var modelData
+                            required property int index
+
+                            visible: modelData.learned > 0
+                            x: index * root.column
+                            width: AppMetrics.studyCellSize
+                            horizontalAlignment: Text.AlignHCenter
+                            text: modelData.learned
+                            font.pixelSize: AppMetrics.fontMicro
+                            color: root.colours.week(modelData)
                         }
                     }
                 }
@@ -369,48 +434,53 @@ ColumnLayout
 
                 DesktopLabel
                 {
-                    text: qsTr("Less")
+                    text: qsTr("Daily goal")
                     font.pixelSize: AppMetrics.fontMicro
                     color: AppTheme.colourMuted
                 }
 
                 Repeater
                 {
-                    model: 5
+                    model: [0, 0.25, 0.5, 0.75, 1]
 
                     delegate: Rectangle
                     {
-                        required property int index
+                        required property real modelData
 
                         implicitWidth: AppMetrics.gapCompact
                         implicitHeight: AppMetrics.gapCompact
                         radius: AppMetrics.gapTight
-                        color: root.cellColour({ kind: "day", level: index })
+                        color: root.colours.goal(modelData)
                     }
                 }
 
                 DesktopLabel
                 {
-                    text: qsTr("More")
+                    text: qsTr("Reached")
                     font.pixelSize: AppMetrics.fontMicro
                     color: AppTheme.colourMuted
                 }
 
                 Item { implicitWidth: AppMetrics.gapCompact }
 
-                Rectangle
+                Repeater
                 {
-                    implicitWidth: AppMetrics.gapCompact
-                    implicitHeight: AppMetrics.gapCompact
-                    radius: AppMetrics.gapTight
-                    color: AppTheme.colourFaint
-                    border.width: AppMetrics.borderWidth * 2
-                    border.color: AppTheme.colourCorrect
+                    model: [0.25, 0.6, 1]
+
+                    delegate: Rectangle
+                    {
+                        required property real modelData
+
+                        implicitWidth: AppMetrics.gapCompact
+                        implicitHeight: AppMetrics.gapCompact
+                        radius: AppMetrics.gapTight
+                        color: root.colours.review(modelData)
+                    }
                 }
 
                 DesktopLabel
                 {
-                    text: qsTr("Goal reached")
+                    text: qsTr("Reviews only")
                     font.pixelSize: AppMetrics.fontMicro
                     color: AppTheme.colourMuted
                 }

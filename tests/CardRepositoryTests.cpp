@@ -112,7 +112,8 @@ TEST_CASE("A word already added is found, with the box it reached", "[repository
 
     // In the pool, so stage 0 rather than nothing: it has been added, just not learned.
     REQUIRE(Test.Repository->FindWordStage("chien", "").has_value());
-    CHECK(*Test.Repository->FindWordStage("chien", "") == 0);
+    CHECK(Test.Repository->FindWordStage("chien", "")->Stage == 0);
+    CHECK(Test.Repository->FindWordStage("chien", "")->Progress == 0.0);
 
     CHECK_FALSE(Test.Repository->FindWordStage("chat", "").has_value());
 
@@ -124,7 +125,7 @@ TEST_CASE("A word already added is found, with the box it reached", "[repository
     Card.DueDate = 20000;
     REQUIRE(Test.Repository->UpdateCardSchedule(Card));
 
-    CHECK(*Test.Repository->FindWordStage("chien", "") == 3);
+    CHECK(Test.Repository->FindWordStage("chien", "")->Stage == 3);
 }
 
 TEST_CASE("A word with two cards reports the box it is furthest along in", "[repository]")
@@ -138,7 +139,7 @@ TEST_CASE("A word with two cards reports the box it is furthest along in", "[rep
     Ahead.DueDate = 20000;
     REQUIRE(Test.Repository->UpdateCardSchedule(Ahead));
 
-    CHECK(*Test.Repository->FindWordStage("chien", "") == 4);
+    CHECK(Test.Repository->FindWordStage("chien", "")->Stage == 4);
 }
 
 TEST_CASE("A deleted word is not reported as added", "[repository]")

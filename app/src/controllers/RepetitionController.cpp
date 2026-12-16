@@ -101,6 +101,7 @@ RepetitionController::RepetitionController(QObject* Parent)
     : StageSessionControllerBase(Parent)
 {
     connect(this, &RepetitionController::stateChanged, this, &RepetitionController::SaveCheckpoint);
+    connect(&AppCards::Notifier(), &AppCardNotifier::cardRemoved, this, &RepetitionController::removeCard);
 
     QTimer::singleShot(0, this, &RepetitionController::TryResumeCheckpoint);
 }
@@ -307,7 +308,7 @@ int RepetitionController::GetCardCount() const
 
 int RepetitionController::GetElapsedSeconds() const
 {
-    const qint64 RunningMs = SessionTimer.isValid() ? SessionTimer.elapsed() : 0;
+    const qint64 RunningMs = SessionTimer.IsValid() ? SessionTimer.GetElapsed() : 0;
 
     return static_cast<int>((AccumulatedElapsedMs + RunningMs) / 1000);
 }
@@ -324,19 +325,7 @@ bool RepetitionController::IsCarried(const std::string& CardId) const
 
 bool RepetitionController::removeCard(const QString& cardId)
 {
-    if (CardState == nullptr)
-    {
-        return false;
-    }
-
-    ExerciseControllerBase* Active = GetActiveController();
-
-    if (Active != nullptr && Active->removeCard(cardId))
-    {
-        return true;
-    }
-
-    return CardState->MarkRemoved(cardId.toStdString()) >= 0;
+    return RemoveSessionCard(CardState.get(), cardId.toStdString(), {});
 }
 
 bool RepetitionController::HasCards() const
@@ -382,7 +371,7 @@ void RepetitionController::DiscardSession()
     bFollowUpPending = false;
     ForgottenInQuickPass.clear();
     AccumulatedElapsedMs = 0;
-    SessionTimer.invalidate();
+    SessionTimer.Invalidate();
 
     ResetStages();
     DestroyControllers();
@@ -409,7 +398,7 @@ void RepetitionController::BeginNewSession(std::vector<FTCardHandle> Cards, bool
     CarriedCardIds = std::move(InCarriedCardIds);
 
     AccumulatedElapsedMs = 0;
-    SessionTimer.restart();
+    SessionTimer.Start();
 
     StartStages();
     SkipEmptyReviewStage();
@@ -557,8 +546,7 @@ void RepetitionController::ApplyOutcomes()
     }
 
     CardRepository.RecordDailyProgress(Today, 0, static_cast<int>(Outcomes.size()),
-                                       FTSettings::Get().GetIntensiveLearningRules().GetDailyGoal(), !bFollowUpPending,
-                                       GetElapsedSeconds());
+                                       FTSettings::Get().GetIntensiveLearningRules().GetDailyGoal(), !bFollowUpPending);
 
     qCInfo(LogSession) << (bQuickPass ? "Quick pass" : "Repetition") << "completed -" << Outcomes.size()
                        << "cards answered," << Moved << "moved," << ForgottenInQuickPass.size() << "forgotten";
@@ -606,7 +594,7 @@ QByteArray RepetitionController::BuildCheckpointJson() const
     Json["reviewedYes"] = BoolFlagsToJson(ReviewedYes);
     Json["quickPass"] = bQuickPass;
     Json["carriedCardIds"] = StringSetToJson(CarriedCardIds);
-    Json["elapsedMs"] = AccumulatedElapsedMs + (SessionTimer.isValid() ? SessionTimer.elapsed() : 0);
+    Json["elapsedMs"] = AccumulatedElapsedMs + (SessionTimer.IsValid() ? SessionTimer.GetElapsed() : 0);
 
     QJsonArray RemovedCardIds;
 
@@ -670,25 +658,25 @@ bool RepetitionController::LoadCheckpoint(const std::string& Json)
         return Card.has_value() ? *Card : nullptr;
     };
 
-    std::optional<std::vector<FTCardHandle>> RestoredBatch =
-        CardIdsFromJson(Root["cardIds"].toArray(), ResolveCard);
+    std::vector<std::string> MissingCardIds;
+    std::vector<FTCardHandle> RestoredBatch = RestoreSessionCards(Root["cardIds"].toArray(), MissingCardIds);
 
-    if (!RestoredBatch.has_value() || RestoredBatch->empty())
+    if (RestoredBatch.size() == MissingCardIds.size())
     {
         return false;
     }
 
     bResumingCheckpoint = true;
 
-    AppCards::Prepare(*RestoredBatch);
+    AppCards::Prepare(RestoredBatch);
 
-    *Batch = std::move(*RestoredBatch);
+    *Batch = std::move(RestoredBatch);
     ReviewedYes = BoolFlagsFromJson(Root["reviewedYes"].toObject());
     bQuickPass = Root["quickPass"].toBool(false);
     CarriedCardIds = StringSetFromJson(Root["carriedCardIds"].toArray());
 
     AccumulatedElapsedMs = static_cast<qint64>(Root["elapsedMs"].toDouble(0));
-    SessionTimer.restart();
+    SessionTimer.Start();
 
     SavedSessionSentences = SessionSentencesFromJson(Root["sessionSentences"].toArray());
     SavedGapSentences = Root.contains("gapSentences") ? std::optional(GapSentencesFromJson(Root["gapSentences"].toObject()))
@@ -699,6 +687,11 @@ bool RepetitionController::LoadCheckpoint(const std::string& Json)
     for (const QJsonValue& RemovedId : Root["removedCardIds"].toArray())
     {
         CardState->MarkRemoved(RemovedId.toString().toStdString());
+    }
+
+    for (const std::string& MissingCardId : MissingCardIds)
+    {
+        CardState->MarkRemoved(MissingCardId);
     }
 
     const FSavedStagePosition Saved = ResolveSavedStage(Root);
@@ -739,6 +732,8 @@ bool RepetitionController::LoadCheckpoint(const std::string& Json)
         }
     }
 
+    RemoveFromStages(CardState->GetRemovedCardIds());
+
     bResumingCheckpoint = false;
 
     SkipEmptyReviewStage();
@@ -764,8 +759,7 @@ void RepetitionController::TryResumeCheckpoint()
     {
         if (!LoadCheckpoint(CheckpointJson))
         {
-            qCWarning(LogSession) << "Dropped a repetition checkpoint - a card it referred to"
-                                  << "could not be resolved";
+            qCWarning(LogSession) << "Dropped a repetition checkpoint - none of its cards could be restored";
 
             AppSessionCheckpoints::Clear(CheckpointKind, SessionKey);
         }

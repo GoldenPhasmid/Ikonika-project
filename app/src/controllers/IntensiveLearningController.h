@@ -5,7 +5,7 @@
 #include "StageSessionControllerBase.h"
 
 #include <QByteArray>
-#include <QElapsedTimer>
+#include "AppStudyClock.h"
 #include <QString>
 #include <QStringList>
 #include <QtQml/qqmlregistration.h>
@@ -46,7 +46,7 @@ public:
     Q_INVOKABLE void restartSession();
     Q_INVOKABLE void endSession();
     Q_INVOKABLE void endWordSession();
-    Q_INVOKABLE bool removeCard(const QString& cardId);
+    bool removeCard(const QString& cardId);
 
     QString GetTitle() const;
     static QString GetVocabularyKey();
@@ -83,6 +83,11 @@ private:
     bool HasFormsRulesChanged(bool bSavedOptionalPronoun) const;
     void RebuildForChangedSettings();
 
+    void OnCardRemoved(const QString& CardId);
+    std::vector<std::string> ListDeletedFormsCards() const;
+    std::vector<std::string> ListFormsItemIds(const std::string& FormsCardId) const;
+    std::vector<std::string> ListRemovedStageCardIds() const;
+
     void SaveCheckpoint() const;
     bool LoadCheckpoint(const std::string& Json);
     void TryResumeCheckpoint();
@@ -91,13 +96,14 @@ private:
     QString SessionKey;
     QString Title;
     std::shared_ptr<FCardState> CardState;
+    std::vector<std::shared_ptr<FCardState>> FormsItemStates;
     std::vector<ExerciseControllerBase*> OwnedControllers;
     FMasteryLoopStage* MixedStage = nullptr;
     FMasteryLoopStage* FlipStage = nullptr;
     uint32_t FormsSentenceSeed = 0;
     bool bBuiltWithOptionalPronoun = true;
 
-    QElapsedTimer SessionTimer;
+    AppStudyStopwatch SessionTimer{this};
     qint64 AccumulatedElapsedMs = 0;
 
     bool bResumingCheckpoint = false;

@@ -40,6 +40,11 @@ constexpr int GenderNeuter = 3;
  */
 constexpr int GenderCommon = 2;
 
+constexpr int GenderPluralMasculine = 4;
+constexpr int GenderPluralFeminine = 5;
+constexpr int GenderPluralCommon = 6;
+constexpr int GenderPlural = 7;
+
 /** How long a word or a translation is allowed to be, in characters rather than bytes. Long
     enough for a noun with its article and a translation carrying two or three alternatives,
     short enough that a pasted sentence cannot become a card. Deliberately not a setting: it
@@ -146,6 +151,7 @@ bool IsCompleted(const FTCard& Subject);
  * - Italian ("it"): "il"/"la", "lo" for a masculine word opening with s and a consonant, z, gn,
  *   ps, pn, x, y or a semivowel i ("lo studente", "lo iato"), and "l'" before a vowel or h for
  *   either gender ("l'amico", "l'isola").
+ * - A plural gender: "les", "los"/"las", "os"/"as", "i"/"gli"/"le", and "die".
  * - Any other language: no article, same as an unset Gender.
  */
 std::string GetDisplayWord(const FTCard& Subject, const std::string& TargetLanguage);
@@ -168,6 +174,11 @@ std::string GetDisplayHeadword(const std::string& Headword, const std::string& P
 std::string GetDisplayTranslation(const FTCard& Subject, const std::string& NativeLanguage);
 
 /** The grammatical gender as a learner writes it: "m", "f", or "m/f" for a spelling that takes
-    either. Empty when nothing has said anything about the word's gender. Takes the optional
-    rather than a card, since a dictionary entry answers the same question without being one. */
+    either, with " pl" after it for a plural, or "pl" alone. Empty when nothing has said anything
+    about the word's gender. Takes the optional rather than a card, since a dictionary entry
+    answers the same question without being one. */
 std::string GetGenderCode(const std::optional<int>& Gender);
+
+bool IsPluralGender(const std::optional<int>& Gender);
+
+std::optional<int> GetSingularGender(const std::optional<int>& Gender);

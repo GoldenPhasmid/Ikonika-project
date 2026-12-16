@@ -25,7 +25,7 @@ chiedere	verb		ask	300
 mare	noun	0	sea	313
 guardare	verb		look	328
 danno	noun	0	damage	336
-sempre	adv		always	351
+sempre	adv		always	352
 conoscere	verb		know	385
 azienda	noun	1	company	388
 servire	verb		serve	390
@@ -53,77 +53,77 @@ medio	adj		middle	1262
 domani	adv		tomorrow	1266
 pranzo	noun	0	lunch	1349
 pesante	adj		heavy	1453
-pane	noun	0	bread	1458
+pane	noun	0	bread	1457
 casco	noun	0	helmet	1539
 appartenere	verb		belong	1562
-sposato	adj		married	1741
-bambola	noun	1	doll	1746
-distruggere	verb		destroy	1766
-aggiungere	verb		add	1963
-taxi	noun	0	cab	2036
+sposato	adj		married	1740
+bambola	noun	1	doll	1745
+distruggere	verb		destroy	1764
+aggiungere	verb		add	1964
+taxi	noun	0	cab	2035
 firmare	verb		sign	2099
 senzatetto	noun	2	homeless	2283
-ubriaco	adj		drunk	2293
+ubriaco	adj		drunk	2294
 semplicemente	adv		just	2297
-smettere	verb		stop	2513
+smettere	verb		stop	2514
 pecora	noun	1	sheep	2554
-rossetto	noun	0	lipstick	2831
-sanitario	adj		health	2901
-sviluppare	verb		develop	3084
-sedia	noun	1	chair	3086
-migliorare	verb		improve	3300
-accendino	noun	0	lighter	3406
+rossetto	noun	0	lipstick	2832
+sanitario	adj		health	2902
+sviluppare	verb		develop	3085
+sedia	noun	1	chair	3087
+migliorare	verb		improve	3301
+accendino	noun	0	lighter	3407
 paesaggio	noun	0	landscape	3852
-storto	adj		crooked	3869
+storto	adj		crooked	3868
 sedersi	verb		sit	4086
-grembiule	noun	0	apron	4357
-stasera	adv		tonight	4540
-obbligatorio	adj		mandatory	4555
+grembiule	noun	0	apron	4361
+stasera	adv		tonight	4542
+obbligatorio	adj		mandatory	4551
 cantare	verb		sing	4662
-trapano	noun	0	drill	4894
-tappetino	noun	0	mat	5473
-egoista	adj		selfish	5677
-vestire	verb		dress	5841
-cecità	noun	1	blindness	6028
-interpretare	verb		play	6146
-tonno	noun	0	tuna	6885
-concordare	verb		agree	6936
-azionario	adj		stock	7539
-sorridere	verb		smile	7824
-vaiolo	noun	0	smallpox	7875
-intenditore	noun	0	connoisseur	8825
-aggredire	verb		attack	9259
-ringraziamento	noun	0	thanksgiving	9754
-trombo	noun	0	clot	10864
-effettivamente	adv		actually	11611
-imperdonabile	adj		unforgivable	11904
-etilometro	noun	0	breathalyzer	12068
-aggiustare	verb		fix	12104
-monopattino	noun	0	scooter	13386
-miliardario	noun	0	billionaire	14805
-famigerato	adj		infamous	15421
-unirsi	verb		join	15733
-gelso	noun	0	mulberry	16347
-saponata	noun	1	suds	17789
-indeterminazione	noun	1	uncertainty	19490
-pietrina	noun	1	flint	21217
-ammazzare	verb		kill	21294
-fognario	adj		sewer	21961
-aspettarsi	verb		expect	22780
-nuovamente	adv		again	22802
-rimbalzare	verb		bounce	23753
-ruggente	adj		roaring	24286
-accecare	verb		blind	24951
-serpe	noun	2	snake	25958
-sfuso	adj		loose	26177
-bagarino	noun	0	scalper	26461
-nordorientale	adj		northeast	27179
-imperizia	noun	1	malpractice	27489
-inchiodare	verb		nail	27500
-addomesticare	verb		tame	29431
-crudo	adj		raw	29572
-insanguinare	verb		bloody	30808
-pulviscolo	noun	0	dust	31773
-orgogliosamente	adv		proudly	32252
-stratificare	verb		layer	32460
-accigliarsi	verb		frown	34052
+trapano	noun	0	drill	4896
+tappetino	noun	0	mat	5479
+egoista	adj		selfish	5676
+vestire	verb		dress	5836
+cecità	noun	1	blindness	6036
+interpretare	verb		play	6151
+tonno	noun	0	tuna	6888
+concordare	verb		agree	6933
+azionario	adj		stock	7546
+sorridere	verb		smile	7828
+vaiolo	noun	0	smallpox	7880
+intenditore	noun	0	connoisseur	8831
+aggredire	verb		attack	9264
+ringraziamento	noun	0	thanksgiving	9757
+trombo	noun	0	clot	10872
+effettivamente	adv		actually	11612
+imperdonabile	adj		unforgivable	11915
+etilometro	noun	0	breathalyzer	12082
+aggiustare	verb		fix	12114
+monopattino	noun	0	scooter	13400
+miliardario	noun	0	billionaire	14820
+famigerato	adj		infamous	15437
+unirsi	verb		join	15728
+gelso	noun	0	mulberry	16368
+saponata	noun	1	suds	17812
+indeterminazione	noun	1	uncertainty	19519
+pietrina	noun	1	flint	21247
+ammazzare	verb		kill	21310
+fognario	adj		sewer	22005
+aspettarsi	verb		expect	22823
+nuovamente	adv		again	22844
+rimbalzare	verb		bounce	23793
+ruggente	adj		roaring	24330
+accecare	verb		blind	24988
+serpe	noun	2	snake	26001
+sfuso	adj		loose	26218
+bagarino	noun	0	scalper	26503
+nordorientale	adj		northeast	27226
+imperizia	noun	1	malpractice	27534
+inchiodare	verb		nail	27537
+addomesticare	verb		tame	29476
+crudo	adj		raw	29618
+insanguinare	verb		bloody	30853
+pulviscolo	noun	0	dust	31820
+orgogliosamente	adv		proudly	32298
+stratificare	verb		layer	32506
+accigliarsi	verb		frown	34100

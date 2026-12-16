@@ -34,6 +34,11 @@ Item
         return item.mapToItem(root, 0, 0, item.width, item.height)
     }
 
+    function radiusInHost(surface)
+    {
+        return surface.width > 0 ? surface.radius * root.rectInHost(surface).width / surface.width : surface.radius
+    }
+
     function borderOf(surface)
     {
         return surface.border.width > 0 ? surface.border.color : surface.color
@@ -58,7 +63,7 @@ Item
         root.morphFrom = root.rectInHost(source)
         root.morphFromColour = surface.color
         root.morphFromBorder = root.borderOf(surface)
-        root.morphFromRadius = surface.radius
+        root.morphFromRadius = root.radiusInHost(surface)
 
         morphFace.sourceItem = source.visible ? source : null
         morphFace.width = root.morphFrom.width
@@ -89,7 +94,7 @@ Item
         root.morphTo = root.rectInHost(surface)
         root.morphToColour = surface.color
         root.morphToBorder = root.borderOf(surface)
-        root.morphToRadius = surface.radius
+        root.morphToRadius = root.radiusInHost(surface)
         morphInAnimation.start()
     }
 
@@ -127,11 +132,11 @@ Item
         root.morphFrom = root.rectInHost(surface)
         root.morphFromColour = surface.color
         root.morphFromBorder = root.borderOf(surface)
-        root.morphFromRadius = surface.radius
+        root.morphFromRadius = root.radiusInHost(surface)
         root.morphTo = root.morphTargetRect ? root.morphTargetRect(root) : root.rectInHost(root.morphTarget)
         root.morphToColour = root.morphTargetSurface.color
         root.morphToBorder = root.borderOf(root.morphTargetSurface)
-        root.morphToRadius = root.morphTargetSurface.radius
+        root.morphToRadius = root.radiusInHost(root.morphTargetSurface)
 
         morphFace.sourceItem = root.morphTarget
         morphFace.width = root.morphTo.width

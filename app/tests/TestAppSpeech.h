@@ -72,6 +72,18 @@ namespace
         float SentenceSpeed = 1.0f;
     };
 
+    class FDispatchRecordingSpeech : public AppSpeech
+    {
+    public:
+        std::vector<QString> DispatchedTexts;
+
+    protected:
+        void SpeakNow(const FSpeechRequest& Request) override
+        {
+            DispatchedTexts.push_back(Request.Text);
+        }
+    };
+
     struct FAppSpeechGuard
     {
         FMockAppSpeech Mock;

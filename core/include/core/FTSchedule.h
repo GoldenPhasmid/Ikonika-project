@@ -33,6 +33,9 @@ FTMemoryState GetNextMemoryState(const FTScheduleWeights& Weights, const FTMemor
 double GetRetrievability(double Stability, int ElapsedDays);
 int GetNextIntervalDays(double Stability);
 int GetProgressStage(double Stability);
+double GetLearningProgress(const std::optional<double>& Stability, bool bCompleted);
+double GetLearningProgress(const FTCard& Subject);
+int GetProgressQuarter(const FTCard& Subject);
 
 bool IsDue(const FTCard& Subject, FTDayNumber Today);
 bool IsQuickReviewCard(const FTCard& Subject);

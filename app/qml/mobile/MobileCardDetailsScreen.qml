@@ -136,7 +136,6 @@ Item
             dictionary: root.dictionary
             controller: root.controller
             card: root.card
-            stageCount: root.store ? root.store.stageCount : 1
             compact: true
             actionsButtonShown: false
             selectionPicker: cardSelectionSheet

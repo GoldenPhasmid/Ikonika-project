@@ -508,7 +508,6 @@ FocusScope
         visible: root.explainOpen
 
         lookup: root.lookup
-        maxStage: root.store ? root.store.stageCount : 1
 
         onAddWordRequested: function(word, translation, partOfSpeech, hint) { root.addWordRequested(word, translation, partOfSpeech, hint) }
     }
@@ -521,7 +520,6 @@ FocusScope
 
         anchors.fill: parent
         lookup: root.translationLookup
-        maxStage: root.store ? root.store.stageCount : 1
         showTrigger: false
 
         onAddWordRequested: function(word, translation, partOfSpeech, hint)

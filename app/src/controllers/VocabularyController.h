@@ -1,6 +1,7 @@
 #pragma once
 
 #include "core/FTCardStore.h"
+#include "core/FTDictionaryRepository.h"
 
 #include <QObject>
 #include <QString>
@@ -9,6 +10,8 @@
 #include <QVariantList>
 #include <qqmlintegration.h>
 
+#include <string>
+#include <unordered_map>
 #include <vector>
 
 class VocabularyController : public QObject
@@ -20,6 +23,7 @@ class VocabularyController : public QObject
     Q_PROPERTY(int notLearnedCount READ GetNotLearnedCount NOTIFY vocabularyChanged)
     Q_PROPERTY(int learningCount READ GetLearningCount NOTIFY vocabularyChanged)
     Q_PROPERTY(int learnedCount READ GetLearnedCount NOTIFY vocabularyChanged)
+    Q_PROPERTY(QVariantList learningQuarterCounts READ GetLearningQuarterCounts NOTIFY vocabularyChanged)
 
     Q_PROPERTY(QString search READ GetSearch WRITE SetSearch NOTIFY viewChanged)
     Q_PROPERTY(QStringList filterKeys READ GetFilterKeys WRITE SetFilterKeys NOTIFY viewChanged)
@@ -48,6 +52,9 @@ public:
 
     Q_INVOKABLE bool completeCardProgress(const QString& CardId);
 
+    Q_INVOKABLE bool markWordKnown(const QString& Word, const QString& PartOfSpeech, int Gender,
+                                   const QString& MeaningGist);
+
     /** Language is the card's foreign language. Empty for the language being learned. */
     Q_INVOKABLE bool addCard(const QString& Word, const QString& Translation,
                              const QString& PartOfSpeech = QString(), int Gender = -1,
@@ -72,6 +79,7 @@ public:
     int GetNotLearnedCount() const;
     int GetLearningCount() const;
     int GetLearnedCount() const;
+    QVariantList GetLearningQuarterCounts() const;
 
     QString GetSearch() const;
     void SetSearch(const QString& Value);
@@ -106,6 +114,8 @@ private:
     void ShowCards();
     void LoadDeck();
     void LoadUserDeck();
+    void LoadWordGrades();
+    const FTWordGrade* FindWordGrade(const FTCard& Card) const;
     void ClearView();
     void RebuildView();
 
@@ -116,6 +126,7 @@ private:
 
     std::vector<FTCardHandle> VocabularyCards;
     std::vector<FTCardHandle> Cards;
+    std::unordered_map<std::string, FTWordGrade> WordGrades;
 
     qint64 DeckId = 0;
     QString UserDeckId;
@@ -126,6 +137,7 @@ private:
     QStringList FilterKeys;
     QString SortKey = QStringLiteral("lastupdated");
     bool bSortDescending = false;
+    bool bSortChosen = false;
 
     QVariantList VisibleCards;
 };

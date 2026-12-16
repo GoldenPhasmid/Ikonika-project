@@ -425,7 +425,6 @@ FocusScope
                                 required property var modelData
                                 required property int index
 
-                                stageCount: root.store.stageCount
                                 objectName: "triage_meaning_" + index
 
                                 Layout.fillWidth: true

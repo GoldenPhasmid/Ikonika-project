@@ -40,6 +40,19 @@ public:
         return Removed[static_cast<size_t>(Index)];
     }
 
+    bool IsActive(const std::string& CardId) const
+    {
+        for (size_t Index = 0; Index < Cards.size(); ++Index)
+        {
+            if (!Removed[Index] && Cards[Index] && Cards[Index]->Id == CardId)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     int MarkRemoved(const std::string& CardId)
     {
         for (size_t Index = 0; Index < Cards.size(); ++Index)

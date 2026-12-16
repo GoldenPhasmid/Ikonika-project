@@ -12,6 +12,7 @@ List of terminology/definitions
 | **Custom deck** | The learner's own deck. A card sits in at most one, and stays in My Vocabulary when the deck is deleted. |
 | **Stability** | How many days a card can go unreviewed before its recall falls to 90%. Lives on the card and decides when it is next due. |
 | **Stage** | Stability shown as one of four steps of progress. Display only. |
+| **Progress** | Stability on a log scale, from 1 day to the stability the learning intensity calls learned. The progress ring draws it as a continuous arc. |
 | **Session** | A sequence of exercises over a fixed set of cards. All or nothing. |
 | **Intensive learning** | The session type that takes cards from the pool and puts them on the schedule. |
 | **Repetition** | The session type that works through cards already on the schedule. |
@@ -66,6 +67,12 @@ then. One "I forgot" at the third review makes that eight reviews instead of fiv
 A missed day costs nothing. The card stays due until it is reviewed, and the answer accounts for
 how late it is.
 
+The progress ring shows the card's stability on a log scale, so each "I know it" fills about the same
+share of it. On Normal a word fills 22% after training, then 41, 60, 77 and 92%, and the ring closes
+once the word is learned. An "I forgot" empties part of the ring, and how much shows how far the word
+fell back. The ring used to have four sections. A word reached the last one two reviews before it was
+learned, so the ring looked finished for about four months.
+
 The user can send any card, completed or not, straight back to the pool by hand from My
 Vocabulary. That clears its stability and difficulty, and the next training teaches it from
 scratch.
@@ -80,7 +87,9 @@ has **runtime state**: which stage it's on, and whether it's finished.
 Runs on a fixed number of words, set by the training word count (default 15). The session is
 filled from the Learning Pool, then from the dictionary. The pool is taken in turns from nouns, verbs,
 adjectives, adverbs and every other part of speech, oldest first within each, and a word whose
-spelling is already in the session is left for a later one. Only that last step asks the
+spelling is already in the session, accents and case ignored, or that shares any translation with a
+word in the session is left for a later one. Two words that both mean "house" are as easy to mix up
+as two readings of one spelling. Only that last step asks the
 user anything - triage runs when the pool cannot fill a session, and never when it can.
 
 A custom deck with Daily learning off keeps its new cards out of this session. Its scheduled reviews stay. Learn on
@@ -197,7 +206,9 @@ whole pool: a session teaches a slice of both.
 
 Every card due today goes into one pool, then gets split at random into sessions of N, default 20.
 Splitting by stage instead would produce a session of three cards whenever one stage happens to
-hold three cards, so it's random.
+hold three cards, so it's random. Each card goes to the earliest session with room that holds no
+card with the same spelling, accents and case ignored, and none that shares a translation with it.
+When every session with room holds one, the card goes to the first session with room anyway.
 
 **Quick pass.** When cards with at least the learning intensity's quick review stability are due, Review asks about them first, with the review card alone. A learner who still knows one
 does not need the whole session for it. A "yes" counts as "I know it" at once. A "no" puts the card

@@ -116,10 +116,12 @@ the schema cannot drift from what actually creates the database.
   (`DeviceId`), so two devices studying the same day never contend for a row and the day reads as
   the sum of its rows; the due count and the goal come from the row written last. Rows that
   existed at schema 26 belong to the device that migrated them. `StudySeconds`, added at schema 42,
-  adds up the time spent in Training, Review and sentence training that day, with Practice left
-  out on purpose; one session adds at
-  most three hours, since a session's clock keeps running while the app sits in the background.
-  Rows written before schema 42 read zero, and a row with only time on it still counts as a day.
+  adds up the study time `AppStudyClock` measured that day: any session (Training, Review,
+  Sentences, Conjugations, Forms, Practice, Discover, New words, placement) and the reader with a
+  book open. The clock writes it as it accrues, about once a minute and whenever the activity
+  leaves the screen or the app the foreground, so an unfinished session counts too. One write adds
+  at most three hours. Rows written before schema 42 read zero, and a row with only time on it
+  still counts as a day.
 - **`LocalState` holds what belongs to this copy of the database alone**: the device id the daily
   stats are written under, and the clock offset measured at the last sync. The sync merge
   never reads it, so a database that arrives from elsewhere cannot bring another device's

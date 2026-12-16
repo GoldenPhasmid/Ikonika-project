@@ -6,6 +6,7 @@ MobileBottomSheet
     id: root
 
     heading: qsTr("Tense")
+    maxHeightFraction: 0.8
 
     property var tenses: []
     property var groups: []

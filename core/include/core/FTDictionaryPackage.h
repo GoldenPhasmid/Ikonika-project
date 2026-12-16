@@ -4,7 +4,7 @@
 #include <string>
 #include <vector>
 
-inline constexpr int DictionarySchemaVersion = 11;
+inline constexpr int DictionarySchemaVersion = 12;
 inline constexpr int OldestDictionarySchemaVersion = 10;
 
 bool IsReadableDictionarySchema(int SchemaVersion);

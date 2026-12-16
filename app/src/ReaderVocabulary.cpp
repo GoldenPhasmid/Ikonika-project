@@ -7,6 +7,7 @@
 
 #include "core/FTCard.h"
 #include "core/FTLog.h"
+#include "core/FTSchedule.h"
 #include "core/FTSettings.h"
 #include "core/FTWordForms.h"
 
@@ -181,7 +182,7 @@ void ReaderVocabulary::Rebuild()
             continue;
         }
 
-        const FTVocabularyProgress Progress{IsCompleted(*Card), std::max(Card->LeitnerStage, PoolStage)};
+        const FTVocabularyProgress Progress{IsCompleted(*Card), IsInPool(*Card) ? 0.0 : GetLearningProgress(*Card)};
 
         ++CardCount;
 

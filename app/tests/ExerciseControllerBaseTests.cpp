@@ -153,7 +153,18 @@ TEST_CASE("GetGender reports masculine, feminine and common nouns by name", "[ex
         FlashcardController Controller;
         Controller.Start(MakeParams(std::move(Cards)));
 
-        CHECK(Controller.GetGender() == "any");
+        CHECK(Controller.GetGender() == "mixed");
+    }
+    {
+        FTCard Card = MakeCard("word0", "translation0");
+        Card.Gender = GenderPluralFeminine;
+        std::vector<FTCardHandle> Cards;
+        Cards.push_back(MakeCardHandle(std::move(Card)));
+
+        FlashcardController Controller;
+        Controller.Start(MakeParams(std::move(Cards)));
+
+        CHECK(Controller.GetGender() == "feminine plural");
     }
 }
 

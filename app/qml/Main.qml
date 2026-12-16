@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls.Basic
 import QtQuick.Layouts
 import QtQuick.Window
+import "ReaderShelf.js" as Shelf
 
 Page
 {
@@ -92,14 +93,14 @@ Page
 
         if (window.inSessionScreen)
         {
-            if (sessionScreen.explainOpen)
+            if (window.sessionScreen.explainOpen)
             {
-                sessionScreen.closeExplanation()
+                window.sessionScreen.closeExplanation()
 
                 return true
             }
 
-            sessionScreen.askToLeave()
+            window.sessionScreen.askToLeave()
 
             return true
         }
@@ -118,21 +119,21 @@ Page
             return true
         }
 
-        if (window.screen === "reader" && readerScreen.dismiss())
+        if (window.screen === "reader" && window.readerScreen.dismiss())
         {
             return true
         }
 
-        if (window.screen === "reader" && readerScreen.reading)
+        if (window.screen === "reader" && window.readerScreen.reading)
         {
-            readerScreen.closeBook()
+            window.readerScreen.closeBook()
 
             return true
         }
 
-        if (window.screen === "decks" && decksScreen.deckOpen)
+        if (window.screen === "decks" && window.decksScreen.deckOpen)
         {
-            decksScreen.closeDeck()
+            window.decksScreen.closeDeck()
 
             return true
         }
@@ -154,7 +155,7 @@ Page
                 wordLookup: window.controllers.dictionary("quickLookupWord")
 
                 service: quickLookupService
-                vocabulary: vocabularyScreen.vocabulary
+                vocabulary: window.controllers.vocabulary
                 store: window.store
 
                 onOpenEntryRequested: function(word, partOfSpeech)
@@ -212,7 +213,10 @@ Page
             return {}
         }
 
-        readerScreen.savePosition()
+        if (window.readerScreen)
+        {
+            window.readerScreen.savePosition()
+        }
 
         return { place: window.destination, session: window.session }
     }
@@ -240,12 +244,14 @@ Page
     property Item morphSurface: null
     property string returnOrigin: ""
     readonly property string deckOrigin: "deck:"
+    readonly property string wordTrainingOrigin: "word_training"
+    property Item wordTrainingSource: null
 
     readonly property bool onboarding: AppOnboarding.required
     readonly property bool focusMode: window.session.length > 0 || window.onboarding
     readonly property bool inSessionScreen: !window.onboarding && window.opensSessionScreen(window.session)
-    readonly property bool immersive: window.screen === "reader" && readerScreen.immersive
-    readonly property bool readingBook: window.screen === "reader" && readerScreen.readable
+    readonly property bool immersive: window.screen === "reader" && !!window.readerScreen && window.readerScreen.immersive
+    readonly property bool readingBook: window.screen === "reader" && !!window.readerScreen && window.readerScreen.readable
     property int visibilityBeforeFullScreen: Window.Windowed
 
     readonly property var sessions: ({
@@ -258,7 +264,113 @@ Page
 
     readonly property var activeSession: window.sessions[window.session] || null
 
-    readonly property DesktopScreenMorph activeMorph: triageScreen.morph.morphing ? triageScreen.morph : sessionScreen.morph
+    QtObject
+    {
+        id: restingMorph
+
+        readonly property bool morphing: false
+        readonly property real shellBarHidden: 0
+        readonly property real shellContentHidden: 0
+    }
+
+    readonly property QtObject activeMorph:
+    {
+        if (window.triageScreen && window.triageScreen.morph.morphing)
+        {
+            return window.triageScreen.morph
+        }
+
+        return window.sessionScreen ? window.sessionScreen.morph : restingMorph
+    }
+
+    readonly property DesktopVocabularyScreen vocabularyScreen: vocabularyLoader.item
+    readonly property DesktopDecksScreen decksScreen: decksLoader.item
+    readonly property DesktopSettingsScreen settingsScreen: settingsLoader.item
+    readonly property DesktopReaderScreen readerScreen: readerLoader.item
+    readonly property DesktopWordsScreen wordsScreen: wordsLoader.item
+    readonly property DesktopSessionScreen sessionScreen: sessionLoader.item
+    readonly property DesktopTriageScreen triageScreen: triageLoader.item
+
+    readonly property var screenLoaders: ({
+        "vocabulary": vocabularyLoader,
+        "decks": decksLoader,
+        "settings": settingsLoader,
+        "reader": readerLoader,
+        "words": wordsLoader,
+        "session": sessionLoader,
+        "triage": triageLoader
+    })
+
+    readonly property var backgroundBuildOrder: ["words", "vocabulary", "reader", "decks"]
+    property int backgroundBuildIndex: -1
+
+    function screenItem(key)
+    {
+        const loader = window.screenLoaders[key]
+
+        if (!loader)
+        {
+            return null
+        }
+
+        if (!loader.active)
+        {
+            console.info("Screen", key, "built on first use")
+            loader.asynchronous = false
+            loader.active = true
+        }
+        else if (loader.status === Loader.Loading)
+        {
+            console.info("Screen", key, "finished on first use")
+            loader.asynchronous = false
+        }
+
+        return loader.item
+    }
+
+    function buildScreensInBackground()
+    {
+        if (window.backgroundBuildIndex >= 0)
+        {
+            return
+        }
+
+        console.info("Building the hidden screens in the background")
+        window.backgroundBuildIndex = 0
+        window.buildNextScreen()
+    }
+
+    function buildNextScreen()
+    {
+        while (window.backgroundBuildIndex < window.backgroundBuildOrder.length)
+        {
+            const loader = window.screenLoaders[window.backgroundBuildOrder[window.backgroundBuildIndex]]
+
+            if (!loader.active)
+            {
+                loader.asynchronous = true
+                loader.active = true
+
+                return
+            }
+
+            window.backgroundBuildIndex = window.backgroundBuildIndex + 1
+        }
+
+        console.info("Hidden screens built")
+    }
+
+    function screenLoaded(key)
+    {
+        if (window.backgroundBuildIndex < 0 || window.backgroundBuildOrder[window.backgroundBuildIndex] !== key)
+        {
+            return
+        }
+
+        console.info("Screen", key, "built in the background")
+        window.backgroundBuildIndex = window.backgroundBuildIndex + 1
+        window.buildNextScreen()
+    }
 
     readonly property string screen: window.focusMode && !window.activeMorph.morphing ? window.session : window.destination
 
@@ -281,7 +393,7 @@ Page
 
         if (window.destination === "decks")
         {
-            return decksScreen.deckOpen ? [qsTr("Decks"), decksScreen.deckName] : [qsTr("Decks")]
+            return !!window.decksScreen && window.decksScreen.deckOpen ? [qsTr("Decks"), window.decksScreen.deckName] : [qsTr("Decks")]
         }
 
         if (window.destination === "words")
@@ -291,7 +403,7 @@ Page
 
         if (window.destination === "reader")
         {
-            return readerScreen.reading ? [qsTr("Library"), readerScreen.currentTitle] : [qsTr("Library")]
+            return !!window.readerScreen && window.readerScreen.reading ? [qsTr("Library"), window.readerScreen.currentTitle] : [qsTr("Library")]
         }
 
         if (window.destination === "settings")
@@ -310,15 +422,15 @@ Page
 
     readonly property var testHooks: ({
         today: todayScreen,
-        vocabulary: vocabularyScreen,
-        decks: decksScreen,
-        words: wordsScreen,
-        reader: readerScreen,
-        settings: settingsScreen,
-        session: sessionScreen,
+        vocabulary: window.vocabularyScreen,
+        decks: window.decksScreen,
+        words: window.wordsScreen,
+        reader: window.readerScreen,
+        settings: window.settingsScreen,
+        session: window.sessionScreen,
         training: window.training,
         review: window.review,
-        triage: triageScreen,
+        triage: window.triageScreen,
         sentences: window.sentenceTraining,
         practice: practice,
         wordDialog: wordDialog
@@ -329,28 +441,19 @@ Page
         if (key === "account")
         {
             window.navigate("settings")
-            settingsScreen.open("account")
+            window.settingsScreen.open("account")
 
             return
         }
 
+        window.screenItem(key)
         window.suspendedSession = ""
         window.showDiscoverPick(false, key === window.destination)
         window.destination = key
 
-        if (key === "vocabulary")
-        {
-            vocabularyScreen.resetView()
-        }
-
-        if (key === "decks")
-        {
-            decksScreen.closeDeck()
-        }
-
         if (key === "words")
         {
-            wordsScreen.setLanguage("")
+            window.wordsScreen.setLanguage("")
         }
 
         window.refreshCurrentScreen()
@@ -371,7 +474,7 @@ Page
 
         window.session = ""
         window.navigate("reader")
-        readerScreen.openPath(book.path)
+        window.readerScreen.openPath(book.path)
     }
 
     onOnboardingChanged: Qt.callLater(window.openPendingBook)
@@ -455,13 +558,13 @@ Page
     function openVocabulary(filterKey)
     {
         window.navigate("vocabulary")
-        vocabularyScreen.vocabulary.filterKeys = [filterKey]
+        window.vocabularyScreen.vocabulary.filterKeys = [filterKey]
     }
 
     function openWordList(source)
     {
         window.navigate("words")
-        wordsScreen.openList(source)
+        window.wordsScreen.openList(source)
     }
 
     function openDictionaryFromSession(word, partOfSpeech)
@@ -471,7 +574,7 @@ Page
         window.session = ""
         window.navigate("words")
         window.suspendedSession = suspended
-        wordsScreen.showWord(word, partOfSpeech)
+        window.wordsScreen.showWord(word, partOfSpeech)
     }
 
     function openDictionary(word, partOfSpeech)
@@ -488,7 +591,7 @@ Page
             window.navigate("words")
         }
 
-        wordsScreen.showWord(word, partOfSpeech)
+        window.wordsScreen.showWord(word, partOfSpeech)
     }
 
     function suspendedTitle()
@@ -515,8 +618,8 @@ Page
     function lookUpWord(term, language)
     {
         window.navigate("words")
-        wordsScreen.searchTerm(term, language || "")
-        wordsScreen.focusSearch()
+        window.wordsScreen.searchTerm(term, language || "")
+        window.wordsScreen.focusSearch()
     }
 
     function focusSearch()
@@ -528,34 +631,34 @@ Page
 
         if (window.screen === "vocabulary")
         {
-            vocabularyScreen.focusSearch()
+            window.vocabularyScreen.focusSearch()
 
             return
         }
 
         if (window.readingBook)
         {
-            readerScreen.toggleLookup()
+            window.readerScreen.toggleLookup()
 
             return
         }
 
-        if (window.screen === "reader" && !readerScreen.reading)
+        if (window.screen === "reader" && !window.readerScreen.reading)
         {
-            readerScreen.focusSearch()
+            window.readerScreen.focusSearch()
 
             return
         }
 
-        if (window.screen === "decks" && !decksScreen.deckOpen)
+        if (window.screen === "decks" && !window.decksScreen.deckOpen)
         {
-            decksScreen.focusSearch()
+            window.decksScreen.focusSearch()
 
             return
         }
 
         window.navigate("words")
-        wordsScreen.focusSearch()
+        window.wordsScreen.focusSearch()
     }
 
     function createItem()
@@ -572,7 +675,7 @@ Page
             return
         }
 
-        if (window.screen === "decks" && decksScreen.userDeckId.length > 0)
+        if (window.screen === "decks" && window.decksScreen.userDeckId.length > 0)
         {
             window.addWordToDeck()
 
@@ -581,32 +684,32 @@ Page
 
         if (window.screen === "words")
         {
-            window.addWord(wordsScreen.term, "", "")
+            window.addWord(window.wordsScreen.term, "", "")
 
             return
         }
 
-        if (window.screen === "reader" && !readerScreen.reading)
+        if (window.screen === "reader" && !window.readerScreen.reading)
         {
-            readerScreen.openBook()
+            window.readerScreen.openBook()
         }
     }
 
     function addWord(word, translation, partOfSpeech, meaningGist, hint, language)
     {
-        wordDialog.controller = vocabularyScreen.vocabulary
+        wordDialog.controller = window.controllers.vocabulary
         wordDialog.openWith(word, translation, partOfSpeech, meaningGist || "", hint || "", language || "")
     }
 
     function addWordToVocabulary()
     {
-        wordDialog.controller = vocabularyScreen.vocabulary
+        wordDialog.controller = window.controllers.vocabulary
         wordDialog.openWith("", "", "")
     }
 
     function addWordToDeck()
     {
-        wordDialog.controller = decksScreen.vocabulary
+        wordDialog.controller = window.controllers.deckVocabulary
         wordDialog.openWith("", "", "")
     }
 
@@ -627,19 +730,19 @@ Page
         }
         else if (window.screen === "vocabulary")
         {
-            vocabularyScreen.refresh()
+            window.vocabularyScreen.refresh()
         }
         else if (window.screen === "decks")
         {
-            decksScreen.refresh()
+            window.decksScreen.refresh()
         }
         else if (window.screen === "words" && !keepWordsScreen)
         {
-            wordsScreen.refresh()
+            window.wordsScreen.refresh()
         }
         else if (window.screen === "reader")
         {
-            readerScreen.refresh()
+            window.readerScreen.refresh()
         }
     }
 
@@ -652,10 +755,10 @@ Page
     {
         if (window.opensSessionScreen(kind))
         {
-            return sessionScreen.morph
+            return window.screenItem("session").morph
         }
 
-        return kind === "triage" ? triageScreen.morph : null
+        return kind === "triage" ? window.screenItem("triage").morph : null
     }
 
     function startFrom(origin, source, surface, start)
@@ -692,9 +795,16 @@ Page
             return tile ? { item: tile, surface: tile.background } : null
         }
 
+        if (window.destination === "words" && window.returnOrigin === window.wordTrainingOrigin)
+        {
+            const button = window.wordTrainingSource
+
+            return button && button.visible ? { item: button, surface: button.background } : null
+        }
+
         if (window.destination === "decks" && window.returnOrigin.startsWith(window.deckOrigin))
         {
-            const face = decksScreen.deckFace(Number(window.returnOrigin.slice(window.deckOrigin.length)))
+            const face = window.decksScreen.deckFace(Number(window.returnOrigin.slice(window.deckOrigin.length)))
 
             return face ? { item: face, surface: face } : null
         }
@@ -968,6 +1078,13 @@ Page
         toast.show(qsTr("You need more words to start this practice."))
     }
 
+    function startWordTrainingFrom(source, kind, headword, tense)
+    {
+        window.wordTrainingSource = source
+        window.startFrom(window.wordTrainingOrigin, source, source ? source.background : null,
+                         function() { window.startWordTraining(kind, headword, tense) })
+    }
+
     function startWordTraining(kind, headword, tense)
     {
         const trainingId = window.daily.wordTrainingId(kind, headword, tense)
@@ -992,11 +1109,11 @@ Page
                           qsTr("Remove"),
                           function()
                           {
-                              vocabularyScreen.removeCard(cardId)
+                              window.screenItem("vocabulary").removeCard(cardId)
 
                               if (window.screen === "decks")
                               {
-                                  decksScreen.refresh()
+                                  window.decksScreen.refresh()
                               }
                           })
     }
@@ -1062,6 +1179,11 @@ Page
         if (window.layoutState.place)
         {
             window.restoreLayoutState(window.layoutState)
+        }
+
+        if (!welcome.shown && !window.onboarding)
+        {
+            Qt.callLater(window.buildScreensInBackground)
         }
 
         const snapshotDirectory = snapshotProbe.environmentVariable("IKONIKA_SNAPSHOT_DIR")
@@ -1164,17 +1286,17 @@ Page
                         return
                     }
 
-                    if (window.screen === "reader" && readerScreen.reading)
+                    if (window.screen === "reader" && window.readerScreen.reading)
                     {
-                        readerScreen.closeBook()
+                        window.readerScreen.closeBook()
 
                         return
                     }
 
-                    if (window.screen === "decks" && decksScreen.deckOpen)
+                    if (window.screen === "decks" && window.decksScreen.deckOpen)
                     {
-                        decksScreen.closeDeck()
-                        decksScreen.refresh()
+                        window.decksScreen.closeDeck()
+                        window.decksScreen.refresh()
 
                         return
                     }
@@ -1199,13 +1321,13 @@ Page
                     objectName: "topbar_reader_contents"
 
                     visible: window.readingBook
-                    opacity: readerScreen.chromeShown
+                    opacity: window.readingBook ? window.readerScreen.chromeShown : 0
                     iconName: "contents"
                     shortcutKey: "T"
-                    active: readerScreen.contentsOpen
+                    active: window.readingBook && window.readerScreen.contentsOpen
                     text: qsTr("Contents (Ctrl+T)")
 
-                    onClicked: readerScreen.toggleContents()
+                    onClicked: window.readerScreen.toggleContents()
                 }
 
                 DesktopIconButton
@@ -1213,26 +1335,26 @@ Page
                     objectName: "topbar_reader_lookup"
 
                     visible: window.readingBook
-                    opacity: readerScreen.chromeShown
+                    opacity: window.readingBook ? window.readerScreen.chromeShown : 0
                     iconName: "search"
                     shortcutKey: "F"
-                    active: readerScreen.lookupOpen
+                    active: window.readingBook && window.readerScreen.lookupOpen
                     text: qsTr("Look up a word (Ctrl+F)")
 
-                    onClicked: readerScreen.toggleLookup()
+                    onClicked: window.readerScreen.toggleLookup()
                 }
 
                 DesktopIconButton
                 {
                     objectName: "topbar_reader_read_aloud"
 
-                    visible: window.readingBook && readerScreen.readAloudOffered
-                    opacity: readerScreen.chromeShown
+                    visible: window.readingBook && window.readerScreen.readAloudOffered
+                    opacity: window.readingBook ? window.readerScreen.chromeShown : 0
                     iconName: "headphones"
-                    active: readerScreen.readAloud.started || readerScreen.voiceNoticeShown
+                    active: window.readingBook && (window.readerScreen.readAloud.started || window.readerScreen.voiceNoticeShown)
                     text: qsTr("Read aloud")
 
-                    onClicked: readerScreen.toggleReadAloud()
+                    onClicked: window.readerScreen.toggleReadAloud()
                 }
 
                 DesktopReaderAppearanceButton
@@ -1240,11 +1362,11 @@ Page
                     objectName: "topbar_reader_appearance"
 
                     visible: window.readingBook
-                    opacity: readerScreen.chromeShown
-                    pdf: readerScreen.isPdf
-                    readAloud: readerScreen.readAloud
+                    opacity: window.readingBook ? window.readerScreen.chromeShown : 0
+                    pdf: window.readingBook && window.readerScreen.isPdf
+                    readAloud: window.readerScreen ? window.readerScreen.readAloud : null
 
-                    onDismissed: readerScreen.focusReading()
+                    onDismissed: window.readerScreen.focusReading()
                 }
 
             }
@@ -1284,7 +1406,7 @@ Page
                     review: window.review
                     sentences: window.sentenceTraining
                     discovery: window.discovery
-                    books: readerScreen.continueBooks
+                    books: Shelf.continueBooks(window.controllers.reader.documents)
                     freeBooks: window.controllers.reader.freeBooks
                     freeTransfers: window.controllers.reader.freeTransfers
 
@@ -1299,13 +1421,13 @@ Page
                     onBookRequested: function(documentId)
                     {
                         window.navigate("reader")
-                        readerScreen.openDocument(documentId)
+                        window.readerScreen.openDocument(documentId)
                     }
                     onFreeBookRequested: function(freeId) { window.controllers.reader.downloadFreeBook(freeId) }
                     onOpenFileRequested:
                     {
                         window.navigate("reader")
-                        readerScreen.openBook()
+                        window.readerScreen.openBook()
                     }
                 }
 
@@ -1335,161 +1457,201 @@ Page
 
                 AppHeartbeat {}
 
-                DesktopVocabularyScreen
+                Loader
                 {
-                    id: vocabularyScreen
-
-                    cardDictionary: window.controllers.dictionary("vocabularyCard")
-
-                    controller: window.controllers.vocabulary
-
-                    onAddCardRequested: window.addWordToVocabulary()
+                    id: vocabularyLoader
 
                     anchors.fill: parent
+                    active: false
+                    asynchronous: true
                     visible: window.pageShown("vocabulary")
                     transform: Translate { x: window.pageOffset("vocabulary") }
 
-                    store: window.store
+                    onLoaded: window.screenLoaded("vocabulary")
 
-                    onDictionaryRequested: function(word, partOfSpeech) { window.openDictionary(word, partOfSpeech) }
-                    onRemoveCardRequested: function(cardId, word) { window.askToRemoveCard(cardId, word) }
-
-                    onCardRemoved: function(cardId)
+                    sourceComponent: Component
                     {
-                        window.training.removeCard(cardId)
-                        window.review.removeCard(cardId)
+                        DesktopVocabularyScreen
+                        {
+                            cardDictionary: window.controllers.dictionary("vocabularyCard")
+
+                            controller: window.controllers.vocabulary
+
+                            onAddCardRequested: window.addWordToVocabulary()
+
+                            store: window.store
+
+                            onDictionaryRequested: function(word, partOfSpeech) { window.openDictionary(word, partOfSpeech) }
+                            onRemoveCardRequested: function(cardId, word) { window.askToRemoveCard(cardId, word) }
+                        }
                     }
                 }
 
-                AppHeartbeat {}
-
-                DesktopDecksScreen
+                Loader
                 {
-                    id: decksScreen
-
-                    cardDictionary: window.controllers.dictionary("deckCard")
-
-                    vocabulary: window.controllers.deckVocabulary
+                    id: decksLoader
 
                     anchors.fill: parent
+                    active: false
+                    asynchronous: true
                     visible: window.pageShown("decks")
                     transform: Translate { x: window.pageOffset("decks") }
 
-                    store: window.store
+                    onLoaded: window.screenLoaded("decks")
 
-                    onMessageRequested: function(message) { toast.show(message) }
-
-                    onDictionaryRequested: function(word, partOfSpeech) { window.openDictionary(word, partOfSpeech) }
-                    onRemoveCardRequested: function(cardId, word) { window.askToRemoveCard(cardId, word) }
-                    onDiscoverRequested: function(deckId, source) { window.startFromDeck(deckId, source) }
-                    onLearnRequested: function(userDeckId) { window.startDeckTraining(userDeckId) }
-                    onPracticeRequested: function(userDeckId) { practiceDialog.openFor(userDeckId) }
-                    onAddCardRequested: window.addWordToDeck()
-
-                    onCardRemoved: function(cardId)
+                    sourceComponent: Component
                     {
-                        window.training.removeCard(cardId)
-                        window.review.removeCard(cardId)
+                        DesktopDecksScreen
+                        {
+                            cardDictionary: window.controllers.dictionary("deckCard")
+
+                            vocabulary: window.controllers.deckVocabulary
+
+                            store: window.store
+
+                            onMessageRequested: function(message) { toast.show(message) }
+
+                            onDictionaryRequested: function(word, partOfSpeech) { window.openDictionary(word, partOfSpeech) }
+                            onRemoveCardRequested: function(cardId, word) { window.askToRemoveCard(cardId, word) }
+                            onDiscoverRequested: function(deckId, source) { window.startFromDeck(deckId, source) }
+                            onLearnRequested: function(userDeckId) { window.startDeckTraining(userDeckId) }
+                            onPracticeRequested: function(userDeckId) { practiceDialog.openFor(userDeckId) }
+                            onAddCardRequested: window.addWordToDeck()
+                            onCardAddRequested: function(card)
+                            {
+                                wordDialog.controller = window.controllers.deckVocabulary
+                                wordDialog.openWith(card.targetWord, card.translation, card.partOfSpeech, card.gist || "", "", "")
+                            }
+                            onCardEditRequested: function(card)
+                            {
+                                window.editWord(window.controllers.deckVocabulary, card.id, card.targetWord, card.translation, card.gender,
+                                                card.partOfSpeech, card.box)
+                            }
+                        }
                     }
                 }
 
-                AppHeartbeat {}
-
-                DesktopSettingsScreen
+                Loader
                 {
-                    id: settingsScreen
+                    id: settingsLoader
 
                     anchors.fill: parent
+                    active: false
+                    asynchronous: true
                     visible: window.pageShown("settings")
                     transform: Translate { x: window.pageOffset("settings") }
 
-                    store: window.store
-                    triageController: window.triage
-                    progressController: window.controllers.progress
+                    onLoaded: window.screenLoaded("settings")
 
-                    onPlacementRequested:
+                    sourceComponent: Component
                     {
-                        window.placementRetake = true
-                        window.enterSession("placement")
+                        DesktopSettingsScreen
+                        {
+                            store: window.store
+                            triageController: window.triage
+                            progressController: window.controllers.progress
+
+                            onPlacementRequested:
+                            {
+                                window.placementRetake = true
+                                window.enterSession("placement")
+                            }
+                        }
                     }
                 }
 
-                AppHeartbeat {}
-
                 Connections
                 {
-                    target: vocabularyScreen.vocabulary
+                    target: window.controllers.vocabulary
 
                     function onCardAdded(cardId)
                     {
                         if (window.screen === "reader")
                         {
-                            readerScreen.recordAddedCard(cardId)
+                            window.readerScreen.recordAddedCard(cardId)
                         }
                     }
                 }
 
-                DesktopReaderScreen
+                Loader
                 {
-                    id: readerScreen
-
-                    translationLookup: window.controllers.dictionary("readerTranslation")
-                    lookup: window.controllers.dictionary("readerLookup")
-                    contextLookup: window.controllers.dictionary("readerContext")
-                    textLookup: window.controllers.dictionary("readerText")
-
-                    reader: window.controllers.reader
-                    topBarHeight: topBar.height
-                    topBarShown: !window.immersive
+                    id: readerLoader
 
                     anchors.fill: parent
+                    active: false
+                    asynchronous: true
                     visible: window.pageShown("reader")
                     transform: Translate { x: window.pageOffset("reader") }
 
-                    store: window.store
+                    onLoaded: window.screenLoaded("reader")
 
-                    onAddWordRequested: function(word, translation, partOfSpeech, hint)
+                    sourceComponent: Component
                     {
-                        window.addWord(word, translation, partOfSpeech, "", hint, window.controllers.reader.bookLanguage.code)
+                        DesktopReaderScreen
+                        {
+                            translationLookup: window.controllers.dictionary("readerTranslation")
+                            lookup: window.controllers.dictionary("readerLookup")
+                            contextLookup: window.controllers.dictionary("readerContext")
+                            textLookup: window.controllers.dictionary("readerText")
+
+                            reader: window.controllers.reader
+                            topBarHeight: topBar.height
+                            topBarShown: !window.immersive
+
+                            store: window.store
+
+                            onAddWordRequested: function(word, translation, partOfSpeech, hint)
+                            {
+                                window.addWord(word, translation, partOfSpeech, "", hint, window.controllers.reader.bookLanguage.code)
+                            }
+                            onLookUpRequested: function(word) { window.lookUpWord(word, window.controllers.reader.bookLanguage.code) }
+                            onMessageRequested: function(message) { toast.show(message) }
+                            onCrumbsChanging: topBar.revealCrumbs()
+                        }
                     }
-                    onLookUpRequested: function(word) { window.lookUpWord(word, window.controllers.reader.bookLanguage.code) }
-                    onMessageRequested: function(message) { toast.show(message) }
-                    onCrumbsChanging: topBar.revealCrumbs()
                 }
 
-                AppHeartbeat {}
-
-                DesktopWordsScreen
+                Loader
                 {
-                    id: wordsScreen
-
-                    dictionary: window.controllers.dictionary("words")
-                    entryDictionary: window.controllers.dictionary("wordEntry")
-                    translationLookup: window.controllers.dictionary("wordsTranslation")
-                    contextLookup: window.controllers.dictionary("wordsContext")
-
-                    wordList: window.controllers.wordList
+                    id: wordsLoader
 
                     anchors.fill: parent
+                    active: false
+                    asynchronous: true
                     visible: window.pageShown("words")
                     transform: Translate { x: window.pageOffset("words") }
 
-                    store: window.store
+                    onLoaded: window.screenLoaded("words")
 
-                    onAddWordRequested: function(word, translation, partOfSpeech, meaningGist, hint) { window.addWord(word, translation, partOfSpeech, meaningGist, hint) }
-
-                    onDeckOpenRequested: function(deckId, word, partOfSpeech)
+                    sourceComponent: Component
                     {
-                        window.navigate("decks")
-                        decksScreen.openDeck(deckId, word, partOfSpeech)
-                    }
+                        DesktopWordsScreen
+                        {
+                            dictionary: window.controllers.dictionary("words")
+                            entryDictionary: window.controllers.dictionary("wordEntry")
+                            translationLookup: window.controllers.dictionary("wordsTranslation")
+                            contextLookup: window.controllers.dictionary("wordsContext")
 
-                    onWordTrainingRequested: function(kind, headword, tense) { window.startWordTraining(kind, headword, tense) }
+                            wordList: window.controllers.wordList
 
-                    onEditWordRequested: function(cardId, word, translation, gender, partOfSpeech, box)
-                    {
-                        window.editWord(vocabularyScreen.vocabulary, cardId, word, translation, gender, partOfSpeech, box,
-                                        window.controllers.dictionary("wordEntry").language)
+                            store: window.store
+
+                            onAddWordRequested: function(word, translation, partOfSpeech, meaningGist, hint) { window.addWord(word, translation, partOfSpeech, meaningGist, hint) }
+
+                            onDeckOpenRequested: function(deckId, word, partOfSpeech)
+                            {
+                                window.navigate("decks")
+                                window.decksScreen.openDeck(deckId, word, partOfSpeech)
+                            }
+
+                            onWordTrainingRequested: function(kind, headword, tense, source) { window.startWordTrainingFrom(source, kind, headword, tense) }
+
+                            onEditWordRequested: function(cardId, word, translation, gender, partOfSpeech, box)
+                            {
+                                window.editWord(window.controllers.vocabulary, cardId, word, translation, gender, partOfSpeech, box,
+                                                window.controllers.dictionary("wordEntry").language)
+                            }
+                        }
                     }
                 }
             }
@@ -1498,131 +1660,165 @@ Page
 
     AppHeartbeat {}
 
-    DesktopSessionScreen
+    StudyActivity
     {
-        id: sessionScreen
+        active: window.session.length > 0 && !window.onboarding
+        session: window.session === "practice" ? window.launcher.activeController : window.activeSession
+    }
 
-        lookup: window.controllers.dictionary("sessionLookup")
-        translationLookup: window.controllers.dictionary("sessionTranslation")
-        contextLookup: window.controllers.dictionary("sessionContext")
+    StudyActivity
+    {
+        active: window.screen === "reader" && !!window.readerScreen && window.readerScreen.reading
+        idleLimit: 180
+    }
+
+    Loader
+    {
+        id: sessionLoader
 
         anchors.fill: parent
+        active: false
+        asynchronous: true
         visible: window.inSessionScreen
         focus: window.inSessionScreen
 
-        store: window.store
-        session: window.inSessionScreen ? window.activeSession : null
-        sessionTitle:
+        onLoaded: window.screenLoaded("session")
+
+        sourceComponent: Component
         {
-            switch (window.session)
+            DesktopSessionScreen
             {
-            case "review": return qsTr("Review")
-            case "sentences": return qsTr("Sentences")
-            case "practice": return qsTr("Practice")
-            case "discovery": return qsTr("Discover")
+                lookup: window.controllers.dictionary("sessionLookup")
+                translationLookup: window.controllers.dictionary("sessionTranslation")
+                contextLookup: window.controllers.dictionary("sessionContext")
+
+                focus: true
+
+                store: window.store
+                session: window.inSessionScreen ? window.activeSession : null
+                sessionTitle:
+                {
+                    switch (window.session)
+                    {
+                    case "review": return qsTr("Review")
+                    case "sentences": return qsTr("Sentences")
+                    case "practice": return qsTr("Practice")
+                    case "discovery": return qsTr("Discover")
+                    }
+
+                    if (window.training.formsSession)
+                    {
+                        return qsTr("Word forms practice")
+                    }
+
+                    return qsTr("Learning")
+                }
+                wordCount:
+                {
+                    switch (window.session)
+                    {
+                    case "review": return window.review.cardCount
+                    case "sentences": return window.sentenceTraining.sessionSentenceCount
+                    case "practice": return practice.activeController ? practice.activeController.currentSessionCount : 0
+                    }
+
+                    return window.training.sessionWordCount
+                }
+                elapsedSeconds:
+                {
+                    switch (window.session)
+                    {
+                    case "review": return window.review.elapsedSeconds
+                    case "sentences": return window.sentenceTraining.elapsedSeconds
+                    case "practice": return practice.activeController ? practice.activeController.elapsedSeconds : 0
+                    }
+
+                    return window.training.elapsedSeconds
+                }
+                completeHeadline:
+                {
+                    switch (window.session)
+                    {
+                    case "review": return qsTr("Review complete")
+                    case "sentences":
+                    case "practice": return qsTr("Practice complete")
+                    }
+
+                    return window.training && window.training.formsSession ? qsTr("Practice complete") : qsTr("Learning complete")
+                }
+                countLabel: window.session === "sentences" ? qsTr("sentences practiced") : qsTr("words practiced")
+
+                suspended: wordDialog.visible
+
+                onLeaveRequested:
+                {
+                    if (window.session === "discovery")
+                    {
+                        window.discovery.leave()
+                    }
+
+                    window.leaveSession()
+                }
+                onEndRequested: window.endSession()
+                onDictionaryRequested: function(word, partOfSpeech) { window.openDictionaryFromSession(word, partOfSpeech) }
+                onFinishedClicked:
+                {
+                    if (window.session === "sentences")
+                    {
+                        window.sentenceTraining.endSession()
+                    }
+
+                    window.leaveSession()
+                }
+                onAddWordRequested: function(word, translation, partOfSpeech, hint) { window.addWord(word, translation, partOfSpeech, "", hint) }
+                onEditCardRequested: function(controller)
+                {
+                    const card = controller ? controller.currentCard : null
+
+                    if (!card || !card.id)
+                    {
+                        return
+                    }
+
+                    window.editWord(controller, card.id, card.targetWord, card.translation, card.gender, card.partOfSpeech, card.box)
+                }
+
+                onResultEditRequested: function(controller, card)
+                {
+                    window.editWord(controller, card.id, card.targetWord, card.translation, card.gender, card.partOfSpeech, card.box)
+                }
             }
-
-            if (window.training.formsSession)
-            {
-                return qsTr("Word forms practice")
-            }
-
-            return qsTr("Learning")
-        }
-        wordCount:
-        {
-            switch (window.session)
-            {
-            case "review": return window.review.cardCount
-            case "sentences": return window.sentenceTraining.sessionSentenceCount
-            case "practice": return practice.activeController ? practice.activeController.currentSessionCount : 0
-            }
-
-            return window.training.sessionWordCount
-        }
-        elapsedSeconds:
-        {
-            switch (window.session)
-            {
-            case "review": return window.review.elapsedSeconds
-            case "sentences": return window.sentenceTraining.elapsedSeconds
-            case "practice": return practice.activeController ? practice.activeController.elapsedSeconds : 0
-            }
-
-            return window.training.elapsedSeconds
-        }
-        completeHeadline:
-        {
-            switch (window.session)
-            {
-            case "review": return qsTr("Review complete")
-            case "sentences": return qsTr("Sentence practice complete")
-            case "practice": return qsTr("Practice complete")
-            }
-
-            return qsTr("Learning session complete")
-        }
-        countLabel: window.session === "sentences" ? qsTr("sentences practised") : qsTr("words practiced")
-
-        suspended: wordDialog.visible
-
-        onLeaveRequested:
-        {
-            if (window.session === "discovery")
-            {
-                window.discovery.leave()
-            }
-
-            window.leaveSession()
-        }
-        onEndRequested: window.endSession()
-        onDictionaryRequested: function(word, partOfSpeech) { window.openDictionaryFromSession(word, partOfSpeech) }
-        onFinishedClicked:
-        {
-            if (window.session === "sentences")
-            {
-                window.sentenceTraining.endSession()
-            }
-
-            window.leaveSession()
-        }
-        onAddWordRequested: function(word, translation, partOfSpeech, hint) { window.addWord(word, translation, partOfSpeech, "", hint) }
-        onEditCardRequested: function(controller)
-        {
-            const card = controller ? controller.currentCard : null
-
-            if (!card || !card.id)
-            {
-                return
-            }
-
-            window.editWord(controller, card.id, card.targetWord, card.translation, card.gender, card.partOfSpeech, card.box)
-        }
-
-        onResultEditRequested: function(controller, card)
-        {
-            window.editWord(controller, card.id, card.targetWord, card.translation, card.gender, card.partOfSpeech, card.box)
         }
     }
 
-    AppHeartbeat {}
-
-    DesktopTriageScreen
+    Loader
     {
-        id: triageScreen
-
-        dictionary: window.controllers.dictionary("triage")
+        id: triageLoader
 
         anchors.fill: parent
+        active: false
+        asynchronous: true
         visible: !window.onboarding && window.session === "triage"
         focus: visible
 
-        store: window.store
-        controller: window.triage
+        onLoaded: window.screenLoaded("triage")
 
-        onDictionaryRequested: function(word, partOfSpeech) { window.openDictionaryFromSession(word, partOfSpeech) }
+        sourceComponent: Component
+        {
+            DesktopTriageScreen
+            {
+                dictionary: window.controllers.dictionary("triage")
 
-        onLeaveRequested: window.leaveSession()
+                focus: true
+
+                store: window.store
+                controller: window.triage
+
+                onDictionaryRequested: function(word, partOfSpeech) { window.openDictionaryFromSession(word, partOfSpeech) }
+
+                onLeaveRequested: window.leaveSession()
+            }
+        }
     }
 
     Loader
@@ -1672,6 +1868,7 @@ Page
                 {
                     AppOnboarding.finish()
                     window.navigate("today")
+                    window.buildScreensInBackground()
                 }
             }
         }
@@ -1689,11 +1886,14 @@ Page
         {
             if (window.focusMode)
             {
-                sessionScreen.focusExercise()
+                if (window.sessionScreen)
+                {
+                    window.sessionScreen.focusExercise()
+                }
             }
             else if (window.readingBook)
             {
-                readerScreen.focusReading()
+                window.readerScreen.focusReading()
             }
         }
         onDictionaryRequested: function(word, partOfSpeech) { window.openDictionary(word, partOfSpeech) }
@@ -1702,19 +1902,19 @@ Page
         {
             if (window.screen === "vocabulary")
             {
-                vocabularyScreen.refresh()
+                window.vocabularyScreen.refresh()
             }
             else if (window.screen === "decks")
             {
-                decksScreen.refresh()
+                window.decksScreen.refresh()
             }
             else if (window.screen === "reader")
             {
-                readerScreen.refresh()
+                window.readerScreen.refresh()
             }
             else if (window.screen === "words")
             {
-                wordsScreen.refresh()
+                window.wordsScreen.refresh()
             }
         }
     }
@@ -1780,7 +1980,7 @@ Page
     {
         id: practiceDialog
 
-        vocabulary: practiceDialog.userDeckId.length > 0 ? decksScreen.vocabulary : vocabularyScreen.vocabulary
+        vocabulary: practiceDialog.userDeckId.length > 0 ? window.controllers.deckVocabulary : window.controllers.vocabulary
 
         onExerciseChosen: function(exercise, cardCount, repetitionCount, filterKeys, reverse)
         {
@@ -1816,7 +2016,11 @@ Page
         showLearnRing: todayScreen.hasLearnGoal
         target: todayScreen.goalRing
 
-        onFinished: console.info("Welcome screen finished")
+        onFinished:
+        {
+            console.info("Welcome screen finished")
+            window.buildScreensInBackground()
+        }
     }
 
     Binding
@@ -1845,7 +2049,7 @@ Page
         id: languageSwitchShortcut
 
         sequence: "Ctrl+0"
-        enabled: !window.focusMode && !(window.screen === "reader" && readerScreen.reading)
+        enabled: !window.focusMode && !(window.screen === "reader" && !!window.readerScreen && window.readerScreen.reading)
         onActivated: topBar.openLanguageSwitch()
     }
 
@@ -1853,14 +2057,14 @@ Page
     {
         sequence: "Ctrl+T"
         enabled: !window.focusMode && window.readingBook && !window.immersive
-        onActivated: readerScreen.toggleContents()
+        onActivated: window.readerScreen.toggleContents()
     }
 
     Shortcut
     {
         sequence: "Ctrl+F11"
         enabled: !window.focusMode && window.readingBook
-        onActivated: readerScreen.toggleImmersive()
+        onActivated: window.readerScreen.toggleImmersive()
     }
 
     function toggleFullScreen()
@@ -1969,7 +2173,7 @@ Page
     {
         id: dictionaryBenchmark
 
-        view: wordsScreen
+        view: window.wordsScreen
     }
 
     Connections
@@ -2024,8 +2228,16 @@ Page
 
             window.session = ""
             window.suspendedSession = ""
-            decksScreen.closeDeck()
-            wordsScreen.selectedIndex = -1
+            if (window.decksScreen)
+            {
+                window.decksScreen.closeDeck()
+            }
+
+            if (window.wordsScreen)
+            {
+                window.wordsScreen.selectedIndex = -1
+            }
+
             window.refreshCurrentScreen()
 
             if (window.onboarding)

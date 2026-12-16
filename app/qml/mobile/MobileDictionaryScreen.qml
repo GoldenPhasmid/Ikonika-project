@@ -75,7 +75,6 @@ Item
                 + (formTranslation.visible && root.controller.results.length > 0 ? formTranslation.height + AppMetrics.gapSmall : 0)
 
             model: root.controller.results
-            maxStage: root.store.stageCount
 
             showPartOfSpeech: false
             showAddAction: true

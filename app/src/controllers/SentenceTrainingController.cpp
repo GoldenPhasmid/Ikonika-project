@@ -596,7 +596,7 @@ bool SentenceTrainingController::start(const QString& InExercise)
 
     AccumulatedElapsedMs = 0;
     FinishedElapsedMs = 0;
-    SessionTimer.restart();
+    SessionTimer.Start();
 
     qCInfo(LogSession) << "Sentence training started:" << Exercise << "-" << CardState->GetCount()
                        << "sentences";
@@ -659,7 +659,7 @@ int SentenceTrainingController::GetElapsedSeconds() const
         return static_cast<int>(FinishedElapsedMs / 1000);
     }
 
-    const qint64 RunningMs = SessionTimer.isValid() ? SessionTimer.elapsed() : 0;
+    const qint64 RunningMs = SessionTimer.IsValid() ? SessionTimer.GetElapsed() : 0;
 
     return static_cast<int>((AccumulatedElapsedMs + RunningMs) / 1000);
 }
@@ -828,13 +828,12 @@ void SentenceTrainingController::BuildStages()
 
 void SentenceTrainingController::ApplyOutcomes()
 {
-    FinishedElapsedMs = AccumulatedElapsedMs + (SessionTimer.isValid() ? SessionTimer.elapsed() : 0);
+    FinishedElapsedMs = AccumulatedElapsedMs + (SessionTimer.IsValid() ? SessionTimer.GetElapsed() : 0);
 
     if (Exercise == TrainingExercise)
     {
         AppDatabase::Get().GetCardRepository().RecordDailyProgress(
-            GetTodayDayNumber(), 0, 0, FTSettings::Get().GetIntensiveLearningRules().GetDailyGoal(), true,
-            static_cast<int>(FinishedElapsedMs / 1000));
+            GetTodayDayNumber(), 0, 0, FTSettings::Get().GetIntensiveLearningRules().GetDailyGoal(), true);
     }
 
     qCInfo(LogSession) << "Sentence training completed:" << Exercise << "-" << GetSessionSentenceCount()
@@ -856,7 +855,7 @@ void SentenceTrainingController::ReleaseSession()
     Sentences.clear();
     AccumulatedElapsedMs = 0;
     FinishedElapsedMs = 0;
-    SessionTimer.invalidate();
+    SessionTimer.Invalidate();
 
     MasteryStages.clear();
 
@@ -921,7 +920,7 @@ QByteArray SentenceTrainingController::BuildCheckpointJson() const
     Json["sentences"] = SavedSentences;
     Json["stageIndex"] = CurrentStageIndex;
     Json["stageCount"] = static_cast<int>(Stages.size());
-    Json["elapsedMs"] = AccumulatedElapsedMs + (SessionTimer.isValid() ? SessionTimer.elapsed() : 0);
+    Json["elapsedMs"] = AccumulatedElapsedMs + (SessionTimer.IsValid() ? SessionTimer.GetElapsed() : 0);
 
     if (const FMasteryLoopStage* Stage = GetCurrentMasteryStage())
     {
@@ -1041,7 +1040,7 @@ bool SentenceTrainingController::LoadCheckpoint(const std::string& Json)
 
     AccumulatedElapsedMs = static_cast<qint64>(Root["elapsedMs"].toDouble(0));
     FinishedElapsedMs = 0;
-    SessionTimer.restart();
+    SessionTimer.Start();
 
     BuildStages();
 

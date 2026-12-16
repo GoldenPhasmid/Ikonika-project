@@ -569,7 +569,9 @@ TEST_CASE("A verb's forms carry the persons and mark the endings where training 
     CHECK(Present[0].toString() == "vien<a href=\"ending\">s</a>");
     CHECK(Present[3].toString() == "ven<a href=\"ending\">ons</a>");
 
-    CHECK(Subjunctive.isEmpty());
+    REQUIRE(Subjunctive.size() == 6);
+    CHECK(Subjunctive[0].toString() == "vienn<a href=\"ending\">e</a>");
+    CHECK(Subjunctive[3].toString() == "ven<a href=\"ending\">ions</a>");
 }
 
 TEST_CASE("An adjective's forms carry the pronouns and fill the headword in", "[dictionarycontroller]")
@@ -598,7 +600,7 @@ TEST_CASE("An adjective's forms carry the pronouns and fill the headword in", "[
     CHECK(Marked[1].toList()[0].toString() == "be<a href=\"ending\">lle</a>");
 }
 
-TEST_CASE("A noun or adjective that does not qualify for forms training shows no forms", "[dictionarycontroller]")
+TEST_CASE("A regular adjective shows its forms although forms training skips it", "[dictionarycontroller]")
 {
     FAppDatabaseGuard DatabaseGuard;
     FAppDictionaryGuard DictionaryGuard;
@@ -611,7 +613,16 @@ TEST_CASE("A noun or adjective that does not qualify for forms training shows no
     DictionaryController Controller;
     Controller.openEntry("jeune", "adj");
 
-    CHECK(Controller.GetEntry().value("forms").toMap().value("kind").toString() == "none");
+    const QVariantMap Forms = Controller.GetEntry().value("forms").toMap();
+
+    REQUIRE(Forms.value("kind").toString() == "agreement");
+    CHECK(Forms.value("language").toString() == "fr");
+
+    const QVariantList Cells = Forms.value("cells").toList();
+
+    REQUIRE(Cells.size() == 2);
+    CHECK(Cells[0].toList()[0].toString() == "jeune");
+    CHECK(Cells[0].toList()[1].toString() == "jeunes");
 }
 
 TEST_CASE("An inflected word is found by its headword with the headword's level", "[dictionarycontroller]")

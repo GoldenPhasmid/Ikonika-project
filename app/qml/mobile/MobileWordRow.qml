@@ -10,6 +10,7 @@ Item
     required property int stage
 
     property bool completed: false
+    property real progress: 0
 
     property bool editing: false
 
@@ -58,14 +59,13 @@ Item
             }
         }
 
-        LearnedMark
+        MobileProgressRing
         {
             Layout.alignment: Qt.AlignVCenter
 
-            visible: !root.editing
-            stage: root.stage
+            visible: !root.editing && (root.stage >= 0 || root.completed)
+            progress: root.progress
             completed: root.completed
-            size: 18
         }
 
         RowLayout

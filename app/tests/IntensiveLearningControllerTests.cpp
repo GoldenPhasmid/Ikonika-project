@@ -13,6 +13,7 @@
 #include "MultipleChoiceController.h"
 #include "SpeedMatchController.h"
 #include "TestAppDatabase.h"
+#include "VocabularyController.h"
 #include "WrittenProductionController.h"
 
 #include "core/FTCard.h"
@@ -23,6 +24,7 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 
+#include <functional>
 #include <set>
 #include <string>
 
@@ -193,12 +195,20 @@ namespace
         return -1;
     }
 
-    void CompleteSpeedMatchStage(IntensiveLearningController& Controller, int MaxSteps = 1000)
+    using FScreenCheck = std::function<void(const SpeedMatchController& Match)>;
+
+    void CompleteSpeedMatchStage(IntensiveLearningController& Controller, const FScreenCheck& CheckScreen = {},
+                                 int MaxSteps = 1000)
     {
         int Steps = 0;
 
         while (auto* Match = qobject_cast<SpeedMatchController*>(Controller.GetActiveController()))
         {
+            if (CheckScreen)
+            {
+                CheckScreen(*Match);
+            }
+
             while (Match->IsAwaitingAnswer())
             {
                 const int LeftRow = FindUnmatchedLeftRow(*Match);
@@ -216,6 +226,36 @@ namespace
 
             REQUIRE(++Steps < MaxSteps);
         }
+    }
+}
+
+static void DeleteFromVocabulary(const QString& CardId)
+{
+    VocabularyController Vocabulary;
+    REQUIRE(Vocabulary.removeCard(CardId));
+}
+
+static void CheckShownCard(const ExerciseControllerBase* Active, const std::string& DeletedCardId)
+{
+    REQUIRE(Active != nullptr);
+
+    const FTCard* Shown = Active->GetCurrentCard();
+    REQUIRE(Shown != nullptr);
+    CHECK(Shown->Id != DeletedCardId);
+}
+
+static void CheckPromoted(const QStringList& CardIds, const std::string& DeletedCardId)
+{
+    for (const QString& CardId : CardIds)
+    {
+        if (CardId.toStdString() == DeletedCardId)
+        {
+            continue;
+        }
+
+        const std::optional<FTCardHandle> Card = AppDatabase::Get().GetCardRepository().LoadCard(CardId.toStdString());
+        REQUIRE(Card.has_value());
+        CHECK((*Card)->LeitnerStage > PoolStage);
     }
 }
 
@@ -1285,4 +1325,136 @@ TEST_CASE("A training checkpoint saved with two separate sentence stages resumes
         CHECK(Controller.GetStage() == 5);
         CHECK(qobject_cast<SpeedMatchController*>(Controller.GetActiveController()) != nullptr);
     }
+}
+
+TEST_CASE("A card deleted from My Vocabulary never shows again in the mastery loop", "[intensivelearning]")
+{
+    FAppDatabaseGuard DatabaseGuard;
+    FAppSpeechGuard SpeechGuard;
+
+    const FSeededSession Seeded = SeedSession(3);
+    const std::string DeletedCardId = Seeded.CardIds[0].toStdString();
+
+    IntensiveLearningController Controller;
+    REQUIRE(Controller.startCards(QString::fromStdString(Seeded.SessionKey), Seeded.CardIds));
+
+    CompleteFlashcardStage(Controller);
+    CompleteFlipRecallStage(Controller);
+    CompleteChoiceStage(Controller);
+    REQUIRE(IsMasteryLoopController(Controller.GetActiveController()));
+
+    DeleteFromVocabulary(Seeded.CardIds[0]);
+
+    int Steps = 0;
+
+    while (IsMasteryLoopController(Controller.GetActiveController()))
+    {
+        CheckShownCard(Controller.GetActiveController(), DeletedCardId);
+        AnswerMasteryLoopController(Controller.GetActiveController());
+
+        REQUIRE(++Steps < 1000);
+    }
+
+    CompleteSpeedMatchStage(Controller);
+
+    REQUIRE(Controller.IsFinished());
+    CheckPromoted(Seeded.CardIds, DeletedCardId);
+}
+
+TEST_CASE("A card deleted while its pair is on the speed match screen leaves that screen and every later one",
+          "[intensivelearning]")
+{
+    FAppDatabaseGuard DatabaseGuard;
+    FAppSpeechGuard SpeechGuard;
+
+    const FSeededSession Seeded = SeedSession(3);
+
+    IntensiveLearningController Controller;
+    REQUIRE(Controller.startCards(QString::fromStdString(Seeded.SessionKey), Seeded.CardIds));
+
+    CompleteFlashcardStage(Controller);
+    CompleteFlipRecallStage(Controller);
+    CompleteChoiceStage(Controller);
+    CompleteMasteryLoopStage(Controller);
+
+    auto* Match = qobject_cast<SpeedMatchController*>(Controller.GetActiveController());
+    REQUIRE(Match != nullptr);
+
+    const int DeletedNumber = ExtractCardNumber(Match->GetLeftItems()[0]);
+    std::string DeletedCardId;
+
+    for (const QString& CardId : Seeded.CardIds)
+    {
+        const std::optional<FTCardHandle> Card = AppDatabase::Get().GetCardRepository().LoadCard(CardId.toStdString());
+        REQUIRE(Card.has_value());
+
+        if ((*Card)->TargetWord == "word" + std::to_string(DeletedNumber))
+        {
+            DeletedCardId = CardId.toStdString();
+        }
+    }
+
+    REQUIRE_FALSE(DeletedCardId.empty());
+
+    DeleteFromVocabulary(QString::fromStdString(DeletedCardId));
+
+    REQUIRE(Controller.GetActiveController() == Match);
+    CHECK(Match->GetLeftMatched()[0]);
+
+    CompleteSpeedMatchStage(Controller, [DeletedNumber](const SpeedMatchController& Screen)
+    {
+        const QStringList Items = Screen.GetLeftItems();
+        const QList<bool> Matched = Screen.GetLeftMatched();
+
+        for (int Row = 0; Row < Items.size(); ++Row)
+        {
+            CHECK((Matched[Row] || ExtractCardNumber(Items[Row]) != DeletedNumber));
+        }
+    });
+
+    REQUIRE(Controller.IsFinished());
+    CheckPromoted(Seeded.CardIds, DeletedCardId);
+}
+
+TEST_CASE("A parked session resumes without a card deleted from My Vocabulary meanwhile", "[intensivelearning]")
+{
+    FAppDatabaseGuard DatabaseGuard;
+    FAppSpeechGuard SpeechGuard;
+
+    const FSeededSession Seeded = SeedSession(3);
+    const std::string DeletedCardId = Seeded.CardIds[0].toStdString();
+
+    {
+        IntensiveLearningController Controller;
+        REQUIRE(Controller.startCards(QString::fromStdString(Seeded.SessionKey), Seeded.CardIds));
+
+        CompleteFlashcardStage(Controller);
+        REQUIRE(Controller.GetStage() == 2);
+    }
+
+    DeleteFromVocabulary(Seeded.CardIds[0]);
+
+    IntensiveLearningController Resumed;
+    REQUIRE(Resumed.resume(QString::fromStdString(Seeded.SessionKey)));
+    CHECK(Resumed.GetStage() == 2);
+
+    int Steps = 0;
+
+    while (Resumed.GetStage() == 2)
+    {
+        auto* Flip = qobject_cast<FlipRecallController*>(Resumed.GetActiveController());
+        REQUIRE(Flip != nullptr);
+
+        CheckShownCard(Flip, DeletedCardId);
+        Flip->advance();
+
+        REQUIRE(++Steps < 1000);
+    }
+
+    CompleteChoiceStage(Resumed);
+    CompleteMasteryLoopStage(Resumed);
+    CompleteSpeedMatchStage(Resumed);
+
+    REQUIRE(Resumed.IsFinished());
+    CheckPromoted(Seeded.CardIds, DeletedCardId);
 }

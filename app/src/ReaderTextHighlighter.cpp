@@ -2,8 +2,6 @@
 
 #include "ReaderVocabulary.h"
 
-#include "core/FTSchedule.h"
-
 #include <QTextBlock>
 #include <QTextCharFormat>
 
@@ -11,7 +9,7 @@
 
 static constexpr double LightPaperShade = 0.26;
 static constexpr double DarkPaperShade = 0.32;
-static constexpr double LastStageShare = 0.3;
+static constexpr double LearnedShare = 0.3;
 
 ReaderTextHighlighter::ReaderTextHighlighter(QObject* Parent)
     : QSyntaxHighlighter(Parent)
@@ -101,11 +99,9 @@ void ReaderTextHighlighter::SetDarkPaper(bool bValue)
     emit darkPaperChanged();
 }
 
-QColor ReaderTextHighlighter::ShadeForStage(int Stage) const
+QColor ReaderTextHighlighter::ShadeForProgress(double Progress) const
 {
-    const int LastStage{std::max(GetLastStage(), 1)};
-    const double Progress{static_cast<double>(std::clamp(Stage, 0, LastStage)) / LastStage};
-    const double Share{1.0 - (1.0 - LastStageShare) * Progress};
+    const double Share{1.0 - (1.0 - LearnedShare) * std::clamp(Progress, 0.0, 1.0)};
 
     QColor Shade{LearningColour};
     Shade.setAlphaF(static_cast<float>((bDarkPaper ? DarkPaperShade : LightPaperShade) * Share));
@@ -203,7 +199,7 @@ void ReaderTextHighlighter::highlightBlock(const QString& Text)
         }
         else
         {
-            Format.setBackground(ShadeForStage(Mark.Stage));
+            Format.setBackground(ShadeForProgress(Mark.Progress));
         }
 
         setFormat(MarkStart, MarkEnd - MarkStart, Format);
@@ -221,7 +217,7 @@ void ReaderTextHighlighter::highlightBlock(const QString& Text)
             continue;
         }
 
-        Format.setBackground(Mark.bKnown ? SentenceColour : LayerColour(ShadeForStage(Mark.Stage), SentenceColour));
+        Format.setBackground(Mark.bKnown ? SentenceColour : LayerColour(ShadeForProgress(Mark.Progress), SentenceColour));
 
         setFormat(OverlapStart, OverlapEnd - OverlapStart, Format);
     }

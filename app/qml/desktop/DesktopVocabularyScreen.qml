@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls.Basic
 import QtQuick.Layouts
+import "../VocabularySort.js" as VocabularySort
 
 Item
 {
@@ -40,29 +41,10 @@ Item
     signal removeCardRequested(string cardId, string word)
     signal addCardRequested()
     signal cardActionsRequested()
+    signal cardAddRequested(var card)
+    signal cardEditRequested(var card)
 
-    readonly property var sortOptions: root.deckMode ? [
-        { key: "deck", primary: qsTr("Deck order"), inverted: qsTr("Reverse deck order") },
-        { key: "word", primary: qsTr("A–Z"), inverted: qsTr("Z–A") }
-    ] : [
-        { key: "word", primary: qsTr("A–Z"), inverted: qsTr("Z–A") },
-        { key: "created", primary: qsTr("Recently added"), inverted: qsTr("First added") },
-        { key: "lastupdated", primary: qsTr("Recently changed"), inverted: qsTr("Oldest changes first") },
-        { key: "due", primary: qsTr("Soonest due first"), inverted: qsTr("Latest due first") }
-    ]
-
-    readonly property string sortLabel:
-    {
-        for (const option of root.sortOptions)
-        {
-            if (option.key === root.controller.sortKey)
-            {
-                return root.controller.sortDescending ? option.inverted : option.primary
-            }
-        }
-
-        return qsTr("Sort")
-    }
+    readonly property string sortLabel: VocabularySort.label(root.controller.sortKey)
 
     function resetView()
     {
@@ -229,8 +211,8 @@ Item
 
                 objectName: "vocabulary_sort"
 
-                iconOnly: tools.width - fullWidth - tools.spacing < AppMetrics.listSearchMinimumWidth
-                iconName: root.controller.sortDescending ? "arrow_up_narrow_wide" : "arrow_down_wide_narrow"
+                iconOnly: tools.width - AppMetrics.listSearchMinimumWidth - tools.spacing < sortButton.fullWidth
+                iconName: VocabularySort.directionIcon(root.controller.sortDescending)
                 text: root.sortLabel
 
                 Accessible.name: qsTr("Sort by: %1").arg(root.sortLabel)
@@ -243,45 +225,58 @@ Item
 
                     x: sortButton.width - width
                     y: sortButton.height + AppMetrics.gapTight
+                    width: implicitWidth
                     heading: qsTr("Sort by")
 
                     Repeater
                     {
-                        model: root.sortOptions
+                        model: VocabularySort.options()
 
-                        delegate: ColumnLayout
+                        delegate: DesktopPopoverRow
                         {
                             required property var modelData
 
-                            Layout.fillWidth: true
-                            spacing: 0
+                            objectName: "vocabulary_sort_" + modelData.key
 
-                            DesktopPopoverRow
+                            text: modelData.label
+                            showsCheck: true
+                            selected: root.controller.sortKey === modelData.key
+
+                            onClicked:
                             {
-                                text: modelData.primary
-                                showsCheck: true
-                                selected: root.controller.sortKey === modelData.key && !root.controller.sortDescending
-
-                                onClicked:
-                                {
-                                    root.controller.sortKey = modelData.key
-                                    root.controller.sortDescending = false
-                                    sortPopover.close()
-                                }
+                                root.controller.sortKey = modelData.key
+                                root.controller.sortDescending = false
+                                sortPopover.close()
                             }
+                        }
+                    }
 
-                            DesktopPopoverRow
+                    DesktopSectionLabel
+                    {
+                        text: qsTr("Order")
+                        Layout.leftMargin: AppMetrics.gapCompact
+                        Layout.topMargin: AppMetrics.gapCompact
+                        Layout.bottomMargin: AppMetrics.gapSmall
+                    }
+
+                    Repeater
+                    {
+                        model: VocabularySort.orders(root.controller.sortKey)
+
+                        delegate: DesktopPopoverRow
+                        {
+                            required property var modelData
+
+                            objectName: modelData.descending ? "vocabulary_sort_descending" : "vocabulary_sort_ascending"
+
+                            text: modelData.label
+                            showsCheck: true
+                            selected: root.controller.sortDescending === modelData.descending
+
+                            onClicked:
                             {
-                                text: modelData.inverted
-                                showsCheck: true
-                                selected: root.controller.sortKey === modelData.key && root.controller.sortDescending
-
-                                onClicked:
-                                {
-                                    root.controller.sortKey = modelData.key
-                                    root.controller.sortDescending = true
-                                    sortPopover.close()
-                                }
+                                root.controller.sortDescending = modelData.descending
+                                sortPopover.close()
                             }
                         }
                     }
@@ -289,16 +284,15 @@ Item
             }
         }
 
-        MobileVocabularyBar
+        VocabularyStairs
         {
             readonly property string selectedFilterKey: root.controller.filterKeys.length === 1 ? root.controller.filterKeys[0] : ""
 
-            notStartedCount: root.controller.notLearnedCount
-            learningCount: root.controller.learningCount
-            learnedCount: root.controller.learnedCount
+            Layout.fillWidth: true
+
+            counts: [root.controller.notLearnedCount].concat(root.controller.learningQuarterCounts,
+                                                             [root.controller.learnedCount])
             selectedKey: selectedFilterKey
-            trackShown: !root.deckMode
-            joined: true
 
             onStageOpened: function(filterKey)
             {
@@ -338,9 +332,10 @@ Item
                 translation: modelData.translation
                 partOfSpeech: modelData.partOfSpeech
                 gender: modelData.gender
+                cefrLevel: modelData.cefrLevel
                 stage: modelData.inVocabulary ? modelData.box : -1
+                progress: modelData.progress ?? 0
                 completed: modelData.completed
-                maxStage: root.store.stageCount
                 selected: index === root.selectedIndex
 
                 onClicked: root.select(index)
@@ -397,11 +392,11 @@ Item
 
         removable: root.deckId <= 0
         quiet: root.deckMode
+        readOnly: root.deckMode
         compact: root.compact
         selectionPicker: root.cardPicker
         controller: root.controller
         card: root.selectedCard
-        stageCount: root.store.stageCount
         emptyText: root.controller.visibleCards.length === 0
                    ? (root.userDeckId.length > 0 ? qsTr("This deck is empty.")
                                                  : qsTr("Look up a word in Words and add it to My Vocabulary."))
@@ -411,5 +406,7 @@ Item
         onRemoveRequested: function(cardId, word) { root.removeCardRequested(cardId, word) }
         onDictionaryRequested: function(word, partOfSpeech) { root.dictionaryRequested(word, partOfSpeech) }
         onActionsRequested: root.cardActionsRequested()
+        onAddRequested: function(card) { root.cardAddRequested(card) }
+        onEditRequested: function(card) { root.cardEditRequested(card) }
     }
 }

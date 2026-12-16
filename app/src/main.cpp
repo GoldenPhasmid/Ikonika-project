@@ -22,6 +22,7 @@
 #include "AppScheduleOptimizer.h"
 #include "AppSoundEffects.h"
 #include "AppHeartbeat.h"
+#include "AppStudyClock.h"
 #include "AppSwitchCover.h"
 #include "AppSessionCheckpoints.h"
 #include "AppSpeech.h"
@@ -71,6 +72,7 @@
 #endif
 
 #if defined(Q_OS_WIN)
+#include "AppGraphicsWarmup.h"
 #include "AppQuickLookup.h"
 #include "AppStartupTask.h"
 #endif
@@ -229,19 +231,12 @@ namespace
 
     std::optional<int> ParseCardGender(const QString& Code)
     {
-        if (Code == QStringLiteral("m"))
+        for (int Gender = GenderMasculine; Gender <= GenderPlural; ++Gender)
         {
-            return GenderMasculine;
-        }
-
-        if (Code == QStringLiteral("f"))
-        {
-            return GenderFeminine;
-        }
-
-        if (Code == QStringLiteral("n"))
-        {
-            return GenderNeuter;
+            if (Code.toStdString() == GetGenderCode(Gender))
+            {
+                return Gender;
+            }
         }
 
         return std::nullopt;
@@ -555,6 +550,16 @@ int main(int ArgumentCount, char* Arguments[])
     }
 
     AppStartup::Mark("single instance");
+
+#if defined(Q_OS_WIN)
+    AppGraphicsWarmup GraphicsWarmup;
+
+    if (!bStartHidden)
+    {
+        GraphicsWarmup.Start();
+    }
+#endif
+
     QObject::connect(&SingleInstance, &AppSingleInstance::bookRequested,
                      &AppReaderIntake::Get(), &AppReaderIntake::OpenPath);
 #endif
@@ -929,6 +934,7 @@ int main(int ArgumentCount, char* Arguments[])
 
     QObject::connect(&Application, &QGuiApplication::applicationStateChanged, &SyncController,
                      &AppSyncController::OnApplicationStateChanged);
+    AppStudyClock::Get().Install(Application);
     QObject::connect(&Application, &QGuiApplication::applicationStateChanged, &ScheduleOptimizer,
                      &AppScheduleOptimizer::OnApplicationStateChanged);
 
@@ -1006,6 +1012,10 @@ int main(int ArgumentCount, char* Arguments[])
 
     AppStartup::Mark("window");
     AppStartup::ReportReady();
+
+#if defined(Q_OS_WIN)
+    GraphicsWarmup.Finish();
+#endif
 
     // Read after the window is up: an offline machine would otherwise pay a connection timeout
     // before its first frame.

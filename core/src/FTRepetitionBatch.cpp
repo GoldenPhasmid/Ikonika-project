@@ -1,5 +1,6 @@
 #include "core/FTRepetitionBatch.h"
 
+#include "core/FTAnswerComparison.h"
 #include "core/FTSettings.h"
 #include "core/FTTextNormalization.h"
 
@@ -28,6 +29,67 @@ namespace
 
         return static_cast<size_t>(Found - BalancedPartsOfSpeech.begin());
     }
+
+    std::string MakeSpellingKey(const FTCard& Card)
+    {
+        return FoldAccents(ExpandLigatures(Card.TargetWord));
+    }
+
+    std::vector<std::string> MakeTranslationKeys(const FTCard& Card)
+    {
+        std::vector<std::string> Keys;
+
+        if (Card.Translation.empty())
+        {
+            return Keys;
+        }
+
+        for (const std::string& Part : SplitTranslations(Card.Translation))
+        {
+            std::string Key = FoldAccents(StripLeadingParticle(Part));
+
+            if (!Key.empty())
+            {
+                Keys.push_back(std::move(Key));
+            }
+        }
+
+        return Keys;
+    }
+
+    struct FTSessionWords
+    {
+        std::unordered_set<std::string> Spellings;
+        std::unordered_set<std::string> Translations;
+
+        bool Clashes(const FTCard& Card) const
+        {
+            if (Spellings.count(MakeSpellingKey(Card)) > 0)
+            {
+                return true;
+            }
+
+            for (const std::string& Key : MakeTranslationKeys(Card))
+            {
+                if (Translations.count(Key) > 0)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        void Add(const FTCard& Card)
+        {
+            Spellings.insert(MakeSpellingKey(Card));
+
+            for (std::string& Key : MakeTranslationKeys(Card))
+            {
+                Translations.insert(std::move(Key));
+            }
+        }
+    };
 }
 
 int GetTargetRepetitionBatchSize()
@@ -92,7 +154,7 @@ std::vector<std::vector<FTCardHandle>> SplitIntoRepetitionBatches(std::vector<FT
     std::stable_sort(DueCards.begin(), DueCards.end(),
      [](const FTCardHandle& A, const FTCardHandle& B)
      {
-         return A->LeitnerStage < B->LeitnerStage;
+         return A->Stability.value_or(0.0) < B->Stability.value_or(0.0);
      });
 
     const std::vector<int> Sizes = ComputeRepetitionBatchSizes(static_cast<int>(DueCards.size()));
@@ -100,19 +162,16 @@ std::vector<std::vector<FTCardHandle>> SplitIntoRepetitionBatches(std::vector<FT
 
     std::vector<std::vector<FTCardHandle>> Batches(BatchCount);
     
-    std::vector<std::unordered_set<std::string>> SpellingsInBatch(BatchCount);
+    std::vector<FTSessionWords> WordsInBatch(BatchCount);
 
     for (const FTCardHandle& Card : DueCards)
     {
-        const std::string Key = FoldCase(Card->TargetWord);
-
-        // The earliest batch with room that does not already hold this spelling.
         int Chosen = -1;
 
         for (size_t Index = 0; Index < BatchCount; ++Index)
         {
             if (Batches[Index].size() >= static_cast<size_t>(Sizes[Index])
-                || SpellingsInBatch[Index].count(Key) > 0)
+                || WordsInBatch[Index].Clashes(*Card))
             {
                 continue;
             }
@@ -133,7 +192,7 @@ std::vector<std::vector<FTCardHandle>> SplitIntoRepetitionBatches(std::vector<FT
             }
         }
 
-        SpellingsInBatch[static_cast<size_t>(Chosen)].insert(Key);
+        WordsInBatch[static_cast<size_t>(Chosen)].Add(*Card);
         Batches[static_cast<size_t>(Chosen)].push_back(Card);
     }
 
@@ -150,7 +209,7 @@ std::vector<FTCardHandle> PickTrainingCards(const std::vector<FTCardHandle>& Poo
     }
 
     std::vector<size_t> Cursors(Queues.size(), 0);
-    std::unordered_set<std::string> Spellings;
+    FTSessionWords Words;
     std::vector<FTCardHandle> Picked;
 
     while (Picked.size() < Count)
@@ -163,8 +222,9 @@ std::vector<FTCardHandle> PickTrainingCards(const std::vector<FTCardHandle>& Poo
             {
                 const FTCardHandle& Card = Queues[Queue][Cursors[Queue]++];
 
-                if (Spellings.insert(FoldCase(Card->TargetWord)).second)
+                if (!Words.Clashes(*Card))
                 {
+                    Words.Add(*Card);
                     Picked.push_back(Card);
                     bTookAny = true;
 

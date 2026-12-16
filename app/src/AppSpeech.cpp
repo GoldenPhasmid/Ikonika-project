@@ -13,7 +13,6 @@ AppSpeech* AppSpeech::CurrentInstance = nullptr;
 AppSpeech::AppSpeech()
 {
     connect(this, &AppSpeech::speechReleased, this, &AppSpeech::SpeakPending);
-    connect(this, &AppSpeech::speakingChanged, this, &AppSpeech::SpeakFollowUp);
 }
 
 AppSpeech& AppSpeech::Get()
@@ -103,6 +102,7 @@ void AppSpeech::SpeakAtRate(const QString& Text, const QString& LanguageCode, fl
     FollowUpRequest.reset();
 
     Enqueue(FSpeechRequest{Text, LanguageCode, RateScale});
+    UpdateBusy();
 }
 
 void AppSpeech::SpeakAfterCurrent(const QString& Text, const QString& LanguageCode)
@@ -112,7 +112,7 @@ void AppSpeech::SpeakAfterCurrent(const QString& Text, const QString& LanguageCo
         return;
     }
 
-    if (!PendingRequest.has_value() && !IsSpeaking())
+    if (!PendingRequest.has_value() && !bSpeechInFlight)
     {
         qCInfo(LogSpeech) << "no speech to follow, dropped:" << Text;
 
@@ -120,6 +120,8 @@ void AppSpeech::SpeakAfterCurrent(const QString& Text, const QString& LanguageCo
     }
 
     FollowUpRequest = FSpeechRequest{Text, LanguageCode, IsSentence(Text) ? GetSentenceSpeed() : 1.0f};
+
+    UpdateBusy();
 }
 
 void AppSpeech::Enqueue(const FSpeechRequest& Request)
@@ -146,9 +148,9 @@ void AppSpeech::Enqueue(const FSpeechRequest& Request)
     }
 }
 
-void AppSpeech::SpeakFollowUp(bool bSpeakingNow)
+void AppSpeech::SpeakFollowUp()
 {
-    if (bSpeakingNow || !FollowUpRequest.has_value())
+    if (!FollowUpRequest.has_value())
     {
         return;
     }
@@ -167,6 +169,7 @@ void AppSpeech::SpeakPending()
     if (FTAudioPlayer::IsPlaybackSuspended())
     {
         PendingRequest.reset();
+        UpdateBusy();
 
         return;
     }
@@ -186,6 +189,7 @@ void AppSpeech::SpeakPending()
 
     const FSpeechRequest Request = *PendingRequest;
     PendingRequest.reset();
+    bSpeechInFlight = true;
 
     qCDebug(LogSpeech) << "speak request:" << Request.Text << "language:" << Request.LanguageCode;
 
@@ -194,13 +198,49 @@ void AppSpeech::SpeakPending()
 
 void AppSpeech::ReportSpeaking(bool bValue)
 {
-    if (bSpeaking.fetchAndStoreRelaxed(bValue ? 1 : 0) == (bValue ? 1 : 0))
+    const bool bChanged = bSpeaking.fetchAndStoreRelaxed(bValue ? 1 : 0) != (bValue ? 1 : 0);
+
+    if (bValue && !bChanged)
     {
         return;
     }
 
-    QMetaObject::invokeMethod(this, [this, bValue]() { emit speakingChanged(bValue); },
-                              Qt::QueuedConnection);
+    QMetaObject::invokeMethod(this, [this, bValue, bChanged]()
+    {
+        if (bChanged)
+        {
+            emit speakingChanged(bValue);
+        }
+
+        if (!bValue)
+        {
+            FinishSpeech();
+        }
+    }, Qt::QueuedConnection);
+}
+
+void AppSpeech::FinishSpeech()
+{
+    bSpeechInFlight = false;
+
+    SpeakFollowUp();
+    UpdateBusy();
+}
+
+void AppSpeech::UpdateBusy()
+{
+    const bool bNowBusy = PendingRequest.has_value() || FollowUpRequest.has_value() || bSpeechInFlight;
+
+    if (bNowBusy == bBusy)
+    {
+        return;
+    }
+
+    bBusy = bNowBusy;
+
+    qCDebug(LogSpeech) << "speech busy:" << bBusy;
+
+    emit busyChanged(bBusy);
 }
 
 void AppSpeech::ReportNarrationStarted(int Id)
@@ -257,10 +297,12 @@ void AppSpeech::stopSpeech()
 {
     PendingRequest.reset();
     FollowUpRequest.reset();
+    bSpeechInFlight = false;
 
     qCInfo(LogSpeech) << "Learner stopped the speech";
 
     StopSpeaking();
+    UpdateBusy();
 }
 
 bool AppSpeech::IsSpeechHeld() const

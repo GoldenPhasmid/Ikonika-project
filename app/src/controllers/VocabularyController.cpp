@@ -5,10 +5,12 @@
 #include "AppDictionary.h"
 #include "AppImport.h"
 #include "AppSpeech.h"
+#include "CefrFormatting.h"
 
 #include "core/FTCard.h"
 #include "core/FTDeckProgress.h"
 #include "core/FTLog.h"
+#include "core/FTSchedule.h"
 #include "core/FTSettings.h"
 #include "core/FTTextNormalization.h"
 #include "core/FTUserDeckRepository.h"
@@ -57,8 +59,13 @@ void VocabularyController::resetView()
 void VocabularyController::ClearView()
 {
     Search.clear();
-    FilterKeys.clear();
-    SortKey = DeckId > 0 || !UserDeckId.isEmpty() ? QStringLiteral("deck") : QStringLiteral("lastupdated");
+
+    if (bSortChosen)
+    {
+        return;
+    }
+
+    SortKey = DeckId > 0 || !UserDeckId.isEmpty() ? QStringLiteral("rank") : QStringLiteral("lastupdated");
     bSortDescending = false;
 }
 
@@ -83,6 +90,8 @@ bool VocabularyController::removeCard(const QString& CardId)
     }
 
     qCInfo(LogApp) << "Word removed from My Vocabulary -" << CardId;
+
+    emit AppCards::Notifier().cardRemoved(CardId);
 
     Load();
 
@@ -121,6 +130,31 @@ bool VocabularyController::completeCardProgress(const QString& CardId)
     }
 
     qCInfo(LogApp) << "Card marked learned" << CardId;
+
+    Load();
+
+    return true;
+}
+
+bool VocabularyController::markWordKnown(const QString& Word, const QString& PartOfSpeech, int Gender,
+                                         const QString& MeaningGist)
+{
+    if (Word.isEmpty() || !AppDatabase::Get().IsReady())
+    {
+        return false;
+    }
+
+    const std::optional<int> KnownGender{Gender >= 0 ? std::optional<int>{Gender} : std::nullopt};
+
+    if (!AppDatabase::Get().GetCardRepository().MarkWordTriaged(Word.toStdString(), PartOfSpeech.toStdString(),
+                                                                 KnownGender, MeaningGist.toStdString()))
+    {
+        qCWarning(LogApp) << "Could not mark" << Word << PartOfSpeech << "as known";
+
+        return false;
+    }
+
+    qCInfo(LogApp) << "Word marked known" << Word << PartOfSpeech;
 
     Load();
 
@@ -295,6 +329,18 @@ int VocabularyController::GetLearnedCount() const
     return CountMatching(QStringLiteral("completed"));
 }
 
+QVariantList VocabularyController::GetLearningQuarterCounts() const
+{
+    QVariantList Result;
+
+    for (int Quarter = FirstLadderStage; Quarter <= ProgressStageCount; ++Quarter)
+    {
+        Result.append(CountMatching(QStringLiteral("learning%1").arg(Quarter)));
+    }
+
+    return Result;
+}
+
 int VocabularyController::CountMatching(const QString& Key) const
 {
     return static_cast<int>(std::count_if(Cards.begin(), Cards.end(), [&Key](const FTCardHandle& Card)
@@ -350,6 +396,7 @@ void VocabularyController::SetSortKey(const QString& Value)
     }
 
     SortKey = Value;
+    bSortChosen = true;
 
     RebuildView();
 }
@@ -367,6 +414,7 @@ void VocabularyController::SetSortDescending(bool Value)
     }
 
     bSortDescending = Value;
+    bSortChosen = true;
 
     RebuildView();
 }
@@ -403,9 +451,44 @@ void VocabularyController::ShowCards()
         Cards = VocabularyCards;
     }
 
+    LoadWordGrades();
     RebuildView();
 
     emit vocabularyChanged();
+}
+
+void VocabularyController::LoadWordGrades()
+{
+    WordGrades.clear();
+
+    if (Cards.empty() || !AppDictionary::GetActive().IsReady())
+    {
+        return;
+    }
+
+    std::vector<std::string> Headwords;
+    Headwords.reserve(Cards.size());
+
+    for (const FTCardHandle& Card : Cards)
+    {
+        Headwords.push_back(Card->TargetWord);
+    }
+
+    const FTDictionaryRepository& Repository = AppDictionary::GetActive().GetRepository();
+
+    for (FTWordGrade& Grade : Repository.LoadWordGrades(Headwords))
+    {
+        Grade.CefrLevel = Repository.ResolveCefrLevel(Grade.CefrLevel, Grade.TeachingRank);
+        std::string Key = Grade.Headword + '\n' + Grade.PartOfSpeech;
+        WordGrades.emplace(std::move(Key), std::move(Grade));
+    }
+}
+
+const FTWordGrade* VocabularyController::FindWordGrade(const FTCard& Card) const
+{
+    const auto Found = WordGrades.find(Card.TargetWord + '\n' + Card.PartOfSpeech);
+
+    return Found != WordGrades.end() ? &Found->second : nullptr;
 }
 
 void VocabularyController::LoadDeck()
@@ -540,33 +623,47 @@ void VocabularyController::RebuildView()
             Filtered.end());
     }
 
-    const std::string TargetLanguage = FTSettings::Get().GetLanguageRules().TargetLanguage;
     const QString ActiveSortKey = SortKey;
+
+    const auto SortValue = [&](const FTCard& Card) -> std::optional<int64_t>
+    {
+        if (ActiveSortKey == QStringLiteral("rank"))
+        {
+            const FTWordGrade* Grade = FindWordGrade(Card);
+
+            if (!Grade || !Grade->TeachingRank.has_value())
+            {
+                return std::nullopt;
+            }
+
+            return -static_cast<int64_t>(*Grade->TeachingRank);
+        }
+
+        if (Card.Id.empty())
+        {
+            return std::nullopt;
+        }
+
+        return ActiveSortKey == QStringLiteral("created") ? Card.CreatedDate : Card.LastUpdatedDate;
+    };
+
+    std::unordered_map<const FTCard*, std::optional<int64_t>> SortValues;
+    SortValues.reserve(Filtered.size());
+
+    for (const FTCardHandle& Card : Filtered)
+    {
+        SortValues[Card.get()] = SortValue(*Card);
+    }
 
     std::stable_sort(Filtered.begin(), Filtered.end(),
         [&](const FTCardHandle& A, const FTCardHandle& B)
         {
-            if (ActiveSortKey == QStringLiteral("deck"))
-            {
-                return false;
-            }
+            const std::optional<int64_t>& AValue = SortValues[A.get()];
+            const std::optional<int64_t>& BValue = SortValues[B.get()];
 
-            if (ActiveSortKey == QStringLiteral("created"))
+            if (AValue != BValue)
             {
-                return A->CreatedDate > B->CreatedDate;
-            }
-
-            if (ActiveSortKey == QStringLiteral("lastupdated"))
-            {
-                return A->LastUpdatedDate > B->LastUpdatedDate;
-            }
-
-            if (ActiveSortKey == QStringLiteral("due"))
-            {
-                const FTDayNumber ADue = A->DueDate.value_or(std::numeric_limits<FTDayNumber>::max());
-                const FTDayNumber BDue = B->DueDate.value_or(std::numeric_limits<FTDayNumber>::max());
-
-                return ADue < BDue;
+                return AValue > BValue;
             }
 
             return A->TargetWord < B->TargetWord;
@@ -576,6 +673,9 @@ void VocabularyController::RebuildView()
     {
         std::reverse(Filtered.begin(), Filtered.end());
     }
+
+    std::stable_partition(Filtered.begin(), Filtered.end(),
+        [&](const FTCardHandle& Card) { return SortValues[Card.get()].has_value(); });
 
     if (!FoldedNeedle.empty())
     {
@@ -602,8 +702,13 @@ void VocabularyController::RebuildView()
                 *Card, FTSettings::Get().GetLanguageRules().NativeLanguage));
         Entry[QStringLiteral("targetWord")] = QString::fromStdString(Card->TargetWord);
         Entry[QStringLiteral("partOfSpeech")] = QString::fromStdString(Card->PartOfSpeech);
+        Entry[QStringLiteral("gist")] = QString::fromStdString(Card->MeaningGist);
+
+        const FTWordGrade* Grade = FindWordGrade(*Card);
+        Entry[QStringLiteral("cefrLevel")] = Grade ? CefrLetter(Grade->CefrLevel) : QString();
         Entry[QStringLiteral("gender")] = Card->Gender.value_or(-1);
         Entry[QStringLiteral("box")] = Card->LeitnerStage;
+        Entry[QStringLiteral("progress")] = GetLearningProgress(*Card);
         Entry[QStringLiteral("completed")] = IsCompleted(*Card);
         Entry[QStringLiteral("inVocabulary")] = !Card->Id.empty();
 
@@ -687,6 +792,12 @@ bool VocabularyController::MatchesFilter(const FTCard& Card, const QString& Key)
     if (Key == QStringLiteral("learning"))
     {
         return Card.LeitnerStage > PoolStage && !IsCompleted(Card);
+    }
+
+    if (Key.startsWith(QStringLiteral("learning")))
+    {
+        return Card.LeitnerStage > PoolStage && !IsCompleted(Card)
+            && Key.mid(QStringLiteral("learning").size()).toInt() == GetProgressQuarter(Card);
     }
 
     return Key == QStringLiteral("completed") && IsCompleted(Card);

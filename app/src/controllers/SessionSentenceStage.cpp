@@ -592,14 +592,15 @@ FSessionSentenceStage BuildSessionSentenceStage(QObject* Parent, const FTSession
         }
 
         FSentencePicks Picks;
+        const FCardState WordCards(Params.CardState->GetActiveCards());
 
-        PickMeaningSentences(*Params.CardState, Picks);
-        PickKnownWordSentences(*Params.CardState, Picks);
-        PickPhraseSentences(*Params.CardState, Picks);
+        PickMeaningSentences(WordCards, Picks);
+        PickKnownWordSentences(WordCards, Picks);
+        PickPhraseSentences(WordCards, Picks);
 
         qCInfo(LogSession) << "Sentence stage:" << Picks.MeaningCount << "meaning examples," << Picks.KnownWordCount
                            << "known-word sentences and" << Picks.PhraseCount << "phrase sentences for"
-                           << Params.CardState->GetCount() << "words";
+                           << WordCards.GetCount() << "words";
 
         std::shuffle(Picks.Cards.begin(), Picks.Cards.end(), std::mt19937{MakeRandomSeed()});
 
